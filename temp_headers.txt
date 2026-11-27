@@ -1,0 +1,17 @@
+HTTP/1.1 200 OK
+keep-alive: timeout=5, max=100
+strict-transport-security: max-age=31536000
+content-type: application/x-apple-aspen-config; charset=utf-8
+content-disposition: attachment; filename="ipastore.mobileconfig"
+cache-control: private, no-cache, no-store, must-revalidate
+pragma: no-cache
+expires: 0
+x-robots-tag: noindex
+content-length: 59228
+date: Fri, 13 Nov 2026 04:34:33 GMT
+server: LiteSpeed
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+x-frame-options: SAMEORIGIN
+x-turbo-charged-by: LiteSpeed
+

@@ -9,6 +9,7 @@ import 'package:mnd_rider/core/constants/route_paths.dart';
 import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
 import 'package:mnd_rider/features/auth/data/rider_registration_validator.dart';
 import 'package:mnd_rider/features/auth/presentation/providers/rider_phone_auth_provider.dart';
+import 'package:mnd_rider/features/auth/presentation/providers/rider_registration_provider.dart';
 
 /// Login — brand logo + light cyan wash matching the app icon.
 class RiderPhoneLoginPage extends ConsumerStatefulWidget {
@@ -51,7 +52,11 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
     }
     final String? error = ref.read(riderPhoneAuthProvider).errorMessage;
     if (error != null) {
-      _showSnack(error);
+      if (_isNotRegisteredError(error)) {
+        _showSnack('This number is not registered as a rider yet. Tap Register below.');
+      } else {
+        _showSnack(error);
+      }
       return;
     }
     if (verificationId == null || verificationId.isEmpty) {
@@ -59,6 +64,17 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
     }
 
     context.push(RoutePaths.otp);
+  }
+
+  void _navigateToRegister() {
+    final String enteredPhone = _phone.text.trim();
+    if (enteredPhone.isNotEmpty) {
+      final currentDraft = ref.read(riderRegistrationFormProvider);
+      ref.read(riderRegistrationFormProvider.notifier).update(
+            currentDraft.copyWith(phone: enteredPhone),
+          );
+    }
+    context.push(RoutePaths.register);
   }
 
   bool _isNotRegisteredError(String? message) {
@@ -233,9 +249,7 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
                             ),
                             const SizedBox(height: 16),
                             TextButton(
-                              onPressed: busy
-                                  ? null
-                                  : () => context.push(RoutePaths.register),
+                              onPressed: busy ? null : _navigateToRegister,
                               style: TextButton.styleFrom(
                                 foregroundColor: _accent,
                                 disabledForegroundColor:

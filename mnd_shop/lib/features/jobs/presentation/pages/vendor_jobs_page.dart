@@ -54,6 +54,48 @@ class VendorJobsPage extends ConsumerWidget {
     }
   }
 
+  Future<void> _updateLaborCount(
+    BuildContext context,
+    WidgetRef ref,
+    JobListing job,
+    int newCount,
+  ) async {
+    try {
+      await ref.read(vendorJobsRepositoryProvider).updateLaborCount(
+            jobId: job.id,
+            newCount: newCount,
+          );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              newCount == 0
+                  ? _vTxt(
+                      context,
+                      en: 'Positions marked as filled',
+                      si: 'පුරප්පාඩු සම්පූර්ණයි ලෙස සලකුණු විය',
+                    )
+                  : _vTxt(
+                      context,
+                      en: 'Vacancies updated to $newCount',
+                      si: 'පුරප්පාඩු $newCount ලෙස යාවත්කාලීන විය',
+                    ),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(userFacingError(e, fallback: 'Could not update vacancies.')),
+            backgroundColor: const Color(0xFFB91C1C),
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _confirmDelete(
     BuildContext context,
     WidgetRef ref,
@@ -100,12 +142,8 @@ class VendorJobsPage extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              userFacingError(
-                e,
-                fallback: 'Could not delete job. Please try again.',
-              ),
-            ),
+            content: Text(userFacingError(e, fallback: 'Could not delete job.')),
+            backgroundColor: const Color(0xFFB91C1C),
           ),
         );
       }
@@ -202,8 +240,6 @@ class VendorJobsPage extends ConsumerWidget {
                 );
                 final AsyncValue<int> countAsync =
                     ref.watch(vendorJobApplicationCountProvider(job.id));
-                final AsyncValue<int> bookedAsync =
-                    ref.watch(vendorJobBookedCountProvider(job.id));
 
                 return Material(
                   color: Theme.of(context).cardColor,
@@ -245,7 +281,7 @@ class VendorJobsPage extends ConsumerWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '${job.category} · ${job.type}',
+                            '${job.type} · ${job.category}',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                           if (job.salary.isNotEmpty) ...<Widget>[
@@ -259,6 +295,8 @@ class VendorJobsPage extends ConsumerWidget {
                             ),
                           ],
                           const SizedBox(height: 8),
+
+                          // Status chip & Applicants
                           Row(
                             children: <Widget>[
                               Container(
@@ -283,15 +321,74 @@ class VendorJobsPage extends ConsumerWidget {
                                   Widget>[
                                 const SizedBox(width: 10),
                                 Text(
-                                  '${countAsync.valueOrNull ?? 0} ${_vTxt(context, en: 'applicants', si: 'අයදුම්')}'
-                                  ' · ${bookedAsync.valueOrNull ?? 0}/${job.availableLaborCount} '
-                                  '${_vTxt(context, en: 'booked', si: 'booked')}',
+                                  '${countAsync.valueOrNull ?? 0} ${_vTxt(context, en: 'applicants', si: 'අයදුම්')}',
                                   style: Theme.of(context)
                                       .textTheme
                                       .labelSmall
                                       ?.copyWith(fontWeight: FontWeight.w600),
                                 ),
                               ],
+                            ],
+                          ),
+
+                          const SizedBox(height: 10),
+                          const Divider(height: 1),
+                          const SizedBox(height: 8),
+
+                          // Vacancy / Labor Count Row with quick steppers
+                          Row(
+                            children: <Widget>[
+                              Icon(
+                                Icons.people_outline,
+                                size: 18,
+                                color: Theme.of(context).textTheme.bodySmall?.color,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                job.isFilled
+                                    ? _vTxt(context, en: 'Positions filled', si: 'පුරප්පාඩු සම්පූර්ණයි')
+                                    : '${job.availableLaborCount} ${_vTxt(context, en: 'openings', si: 'පුරප්පාඩු')}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: job.isFilled
+                                      ? const Color(0xFFB45309)
+                                      : const Color(0xFF2563EB),
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                _vTxt(context, en: 'Edit openings:', si: 'වෙනස් කරන්න:'),
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.remove_circle_outline, size: 20),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                onPressed: job.availableLaborCount > 0
+                                    ? () => _updateLaborCount(
+                                          context,
+                                          ref,
+                                          job,
+                                          job.availableLaborCount - 1,
+                                        )
+                                    : null,
+                                tooltip: _vTxt(context, en: 'Decrease', si: 'අඩු කරන්න'),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.add_circle_outline, size: 20),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                onPressed: job.availableLaborCount < JobConstants.maxLaborCount
+                                    ? () => _updateLaborCount(
+                                          context,
+                                          ref,
+                                          job,
+                                          job.availableLaborCount + 1,
+                                        )
+                                    : null,
+                                tooltip: _vTxt(context, en: 'Increase', si: 'වැඩි කරන්න'),
+                              ),
                             ],
                           ),
                         ],

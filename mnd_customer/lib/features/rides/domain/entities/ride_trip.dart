@@ -26,6 +26,7 @@ class RideTrip {
     this.riderRatingStars,
     this.createdAt,
     this.updatedAt,
+    this.cancelReason,
     this.extraFareLkr = 0,
     this.completedOffLocation = false,
   });
@@ -57,6 +58,7 @@ class RideTrip {
   final int? riderRatingStars;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final String? cancelReason;
 
   /// Extra fare charged when the ride was completed farther from the pinned
   /// drop-off than quoted — already folded into [estimatedFareLkr]; kept
@@ -162,6 +164,7 @@ class RideTrip {
       riderRatingStars: (data['riderRatingStars'] as num?)?.toInt(),
       createdAt: readTs(data['createdAt']),
       updatedAt: readTs(data['updatedAt']),
+      cancelReason: (data['cancelReason'] as String?)?.trim(),
       extraFareLkr: (data['extraFareLkr'] as num?)?.toInt() ?? 0,
       completedOffLocation: data['completedOffLocation'] == true,
     );

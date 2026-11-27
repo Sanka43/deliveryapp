@@ -7,5 +7,9 @@ class LegalUrls {
       'https://mnd-customer-legal.web.app/privacy';
   static const String termsOfService =
       'https://mnd-customer-legal.web.app/terms';
+  static const String refundPolicy =
+      'https://mnd-customer-legal.web.app/refund';
+  static const String returnPolicy =
+      'https://mnd-customer-legal.web.app/return-policy';
   static const String supportEmail = 'support@mnddelivery.com';
 }

@@ -10,9 +10,7 @@ import * as logger from "firebase-functions/logger";
 
 const REGION = "asia-south1";
 const DEFAULT_LISTING_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
-const DUPLICATE_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
 const MAX_LABOR_COUNT = 99;
-const MIN_LABOR_COUNT = 1;
 
 function requireString(
   value: unknown,
@@ -47,142 +45,133 @@ export const createJobPost = onCall(
     const data = (request.data ?? {}) as Record<string, unknown>;
 
     const title = requireString(data.title, "title", {min: 3, max: 120});
-    const category = requireString(data.category, "category", {min: 1, max: 80});
-    const type = requireString(data.type, "type", {min: 1, max: 80});
-    const salary = String(data.salary ?? "").trim().slice(0, 200);
-    const location = String(data.location ?? "").trim().slice(0, 200);
     const description = requireString(data.description, "description", {
-      min: 10,
+      min: 5,
       max: 5000,
     });
-    const companyName = requireString(data.companyName, "companyName", {
-      min: 1,
-      max: 160,
-    });
-    const contactPhone = requireString(data.contactPhone, "contactPhone", {
-      min: 8,
-      max: 20,
-    });
-    if (contactPhone.replace(/\D/g, "").length < 8) {
-      throw new HttpsError("invalid-argument", "Invalid contactPhone.");
-    }
-    const whatsappRaw = String(data.whatsapp ?? "").trim();
-    const whatsapp = whatsappRaw.length > 0 ? whatsappRaw.slice(0, 20) : undefined;
-    const responsibilities = String(data.responsibilities ?? "").trim().slice(0, 5000);
-    const schedule = String(data.schedule ?? "").trim().slice(0, 500);
-    const skillsRaw = Array.isArray(data.skills) ? data.skills : [];
-    const skills = skillsRaw
-      .map((s) => String(s ?? "").trim().slice(0, 60))
-      .filter((s) => s.length > 0)
-      .slice(0, 20);
-    const urgent = data.urgent === true;
-    const remote = data.remote === true;
+    const type = requireString(data.type, "type", {min: 1, max: 80});
+    const category = String(data.category ?? type).trim().slice(0, 80) || type;
+    const salary = String(data.salary ?? "").trim().slice(0, 200);
+    const location = String(data.location ?? "").trim().slice(0, 200);
     const city = String(data.city ?? "").trim().slice(0, 80);
-    const latitude = data.latitude == null ? null : Number(data.latitude);
-    const longitude = data.longitude == null ? null : Number(data.longitude);
-    const laborRaw = Number(data.availableLaborCount ?? MIN_LABOR_COUNT);
+    const companyName = String(data.companyName ?? "").trim().slice(0, 160);
+    const contactPhone = String(data.contactPhone ?? "").trim().slice(0, 30);
+    const whatsapp = String(data.whatsapp ?? "").trim().slice(0, 30);
+    const posterType = String(data.posterType ?? "user").trim().toLowerCase() === "shop" ? "shop" : "user";
+    const imageUrl = String(data.imageUrl ?? "").trim().slice(0, 1000);
+
+    const laborRaw = Number(data.availableLaborCount ?? 1);
     const availableLaborCount = Number.isFinite(laborRaw)
-      ? Math.min(MAX_LABOR_COUNT, Math.max(MIN_LABOR_COUNT, Math.floor(laborRaw)))
-      : MIN_LABOR_COUNT;
-    const deadlineMs = data.deadline == null ? null : Number(data.deadline);
+      ? Math.min(MAX_LABOR_COUNT, Math.max(0, Math.floor(laborRaw)))
+      : 1;
+
+    const startDateMs = data.startDate == null ? null : Number(data.startDate);
+    const endDateMs = data.endDate == null ? null : Number(data.endDate);
+    const applyDeadlineMs =
+      data.applyDeadline == null
+        ? data.deadline == null
+          ? null
+          : Number(data.deadline)
+        : Number(data.applyDeadline);
 
     const db = getFirestore();
-    const customerRef = db.collection("customers").doc(uid);
-    const jobRef = db.collection("jobs").doc();
 
-    // Best-effort duplicate guard (mirrors the client's own pre-check) —
-    // spam prevention, not a security boundary. Single-field query (no
-    // orderBy) so it doesn't need a new composite index.
-    const since = Date.now() - DUPLICATE_WINDOW_MS;
+    // 1. Account block check (admin block)
+    const customerSnap = await db.collection("customers").doc(uid).get();
+    if (customerSnap.exists && customerSnap.data()?.jobsBlocked === true) {
+      throw new HttpsError("permission-denied", "Job posting is blocked for this account.");
+    }
+    const vendorSnap = await db.collection("vendors").doc(uid).get();
+    if (vendorSnap.exists && vendorSnap.data()?.jobsBlocked === true) {
+      throw new HttpsError("permission-denied", "Job posting is blocked for this account.");
+    }
+
+    // 2. Anti-spam / Pending queue flood protection: max 10 pending jobs per account
+    const pendingSnap = await db
+      .collection("jobs")
+      .where("userId", "==", uid)
+      .where("status", "==", "pending")
+      .limit(12)
+      .get();
+    if (pendingSnap.size >= 10) {
+      throw new HttpsError(
+        "resource-exhausted",
+        "You have 10 pending job posts awaiting approval. Please wait for them to be reviewed before posting more.",
+      );
+    }
+
+    // 3. Duplicate submission throttle: 5 minutes identical title guard
+    const fiveMinutesAgo = Date.now() - 5 * 60 * 1000;
     const recentSnap = await db
       .collection("jobs")
       .where("userId", "==", uid)
-      .limit(10)
+      .limit(5)
       .get();
     const normalizedTitle = title.toLowerCase();
     const isDuplicate = recentSnap.docs.some((doc) => {
       const d = doc.data();
       const t = String(d.title ?? "").trim().toLowerCase();
       const created = d.createdAt as Timestamp | undefined;
-      return t === normalizedTitle && created != null && created.toMillis() >= since;
+      return t === normalizedTitle && created != null && created.toMillis() >= fiveMinutesAgo;
     });
     if (isDuplicate) {
       throw new HttpsError(
         "failed-precondition",
-        "You already posted a similar job recently. Please wait 24 hours.",
+        "You already posted an identical job recently. Please wait a few minutes.",
       );
     }
 
+    const jobRef = db.collection("jobs").doc();
+
     const now = Timestamp.now();
-    const expiresAt = Timestamp.fromMillis(now.toMillis() + DEFAULT_LISTING_MS);
+    let expiresAt: Timestamp;
+    if (endDateMs != null && Number.isFinite(endDateMs) && endDateMs > now.toMillis()) {
+      expiresAt = Timestamp.fromMillis(endDateMs);
+    } else if (applyDeadlineMs != null && Number.isFinite(applyDeadlineMs) && applyDeadlineMs > now.toMillis()) {
+      // Keep visible up to 7 days after deadline unless expired earlier
+      expiresAt = Timestamp.fromMillis(applyDeadlineMs + 7 * 24 * 60 * 60 * 1000);
+    } else {
+      expiresAt = Timestamp.fromMillis(now.toMillis() + DEFAULT_LISTING_MS);
+    }
 
-    await db.runTransaction(async (tx) => {
-      const customerSnap = await tx.get(customerRef);
-      if (!customerSnap.exists) {
-        throw new HttpsError(
-          "failed-precondition",
-          "Complete your profile before posting a job.",
-        );
-      }
-      const customerData = customerSnap.data() ?? {};
-      if (customerData.jobsBlocked === true) {
-        throw new HttpsError(
-          "permission-denied",
-          "Job posting is blocked for this account.",
-        );
-      }
-      const credits = Math.floor(Number(customerData.jobPostCredits ?? 0));
-      if (!Number.isFinite(credits) || credits <= 0) {
-        throw new HttpsError(
-          "failed-precondition",
-          "Job posting credits required. Contact MND support if you need access.",
-        );
-      }
+    const payload: Record<string, unknown> = {
+      title,
+      description,
+      type,
+      category,
+      salary,
+      location,
+      city,
+      companyName,
+      contactPhone,
+      whatsapp,
+      posterType,
+      availableLaborCount,
+      status: "pending",
+      verified: false,
+      viewCount: 0,
+      reportedCount: 0,
+      userId: uid,
+      createdAt: now,
+      expiresAt,
+      serverPlaced: true,
+    };
 
-      const payload: Record<string, unknown> = {
-        title,
-        category,
-        type,
-        salary,
-        location,
-        description,
-        companyName,
-        contactPhone,
-        responsibilities,
-        schedule,
-        skills,
-        expiresAt,
-        userId: uid,
-        status: "pending",
-        verified: false,
-        urgent,
-        remote,
-        city,
-        viewCount: 0,
-        reportedCount: 0,
-        createdAt: now,
-        availableLaborCount,
-        serverPlaced: true,
-      };
-      if (whatsapp) {
-        payload.whatsapp = whatsapp;
-      }
-      if (latitude != null && Number.isFinite(latitude)) {
-        payload.latitude = latitude;
-      }
-      if (longitude != null && Number.isFinite(longitude)) {
-        payload.longitude = longitude;
-      }
-      if (deadlineMs != null && Number.isFinite(deadlineMs)) {
-        payload.deadline = Timestamp.fromMillis(deadlineMs);
-      }
+    if (imageUrl) {
+      payload.imageUrl = imageUrl;
+    }
+    if (startDateMs != null && Number.isFinite(startDateMs)) {
+      payload.startDate = Timestamp.fromMillis(startDateMs);
+    }
+    if (endDateMs != null && Number.isFinite(endDateMs)) {
+      payload.endDate = Timestamp.fromMillis(endDateMs);
+    }
+    if (applyDeadlineMs != null && Number.isFinite(applyDeadlineMs)) {
+      payload.applyDeadline = Timestamp.fromMillis(applyDeadlineMs);
+      payload.deadline = Timestamp.fromMillis(applyDeadlineMs);
+    }
 
-      tx.set(jobRef, payload);
-      tx.update(customerRef, {
-        jobPostCredits: credits - 1,
-        jobPostCreditsUpdatedAt: FieldValue.serverTimestamp(),
-      });
-    });
+    await jobRef.set(payload);
 
     return {jobId: jobRef.id};
   },
@@ -441,3 +430,59 @@ export const onJobApplicationCreatedNotify = onDocumentCreated(
     await sendPushToCustomer({customerId: posterId, jobId, title, body});
   },
 );
+
+/** Notifies an applicant when their application status changes (e.g. booked/selected, shortlisted, rejected). */
+export const onJobApplicationStatusUpdatedNotify = onDocumentUpdated(
+  {document: "job_applications/{applicationId}", region: REGION},
+  async (event) => {
+    const before = event.data?.before.data();
+    const after = event.data?.after.data();
+    if (!before || !after) {
+      return;
+    }
+    const beforeStatus = String(before.status ?? "").trim().toLowerCase();
+    const afterStatus = String(after.status ?? "").trim().toLowerCase();
+    if (beforeStatus === afterStatus) {
+      return;
+    }
+
+    const applicantId = String(after.applicantId ?? "").trim();
+    const jobId = String(after.jobId ?? "").trim();
+    if (!applicantId || !jobId) {
+      return;
+    }
+
+    const jobTitle = String(after.jobTitle ?? "").trim() || "the job";
+    const companyName = String(after.companyName ?? "").trim() || "the employer";
+
+    let title = "";
+    let body = "";
+    let type = "";
+
+    if (afterStatus === "booked") {
+      title = "🎉 You've been Selected!";
+      body = `Congratulations! ${companyName} has selected you for "${jobTitle}".`;
+      type = "job_application_selected";
+    } else if (afterStatus === "shortlisted") {
+      title = "📋 Application Shortlisted";
+      body = `Your application for "${jobTitle}" has been shortlisted by ${companyName}.`;
+      type = "job_application_shortlisted";
+    } else if (afterStatus === "rejected") {
+      title = "Application Update";
+      body = `${companyName} has reviewed your application for "${jobTitle}".`;
+      type = "job_application_rejected";
+    } else {
+      return;
+    }
+
+    await writeJobInboxNotification({
+      userId: applicantId,
+      jobId,
+      type,
+      title,
+      body,
+    });
+    await sendPushToCustomer({customerId: applicantId, jobId, title, body});
+  },
+);
+

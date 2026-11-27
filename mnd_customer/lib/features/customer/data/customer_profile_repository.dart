@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -27,6 +28,9 @@ class CustomerProfileRepository {
   Reference _profilePhotoRef(String uid) =>
       _storage.ref().child('customers/$uid/profile.jpg');
 
+  Reference _employerLogoRef(String uid) =>
+      _storage.ref().child('customers/$uid/employer_logo.jpg');
+
   /// Live profile from Auth + [customers] doc for [user].
   ///
   /// Callers rebind per user (see [customerProfileStreamProvider]); don't wrap
@@ -36,9 +40,46 @@ class CustomerProfileRepository {
   Stream<CustomerProfile> watchProfile(User user) {
     return _customerDoc(user.uid).snapshots().map(
       (DocumentSnapshot<Map<String, dynamic>> snapshot) {
+        if (!snapshot.exists && !snapshot.metadata.isFromCache) {
+          unawaited(ensureCustomerProfile(user));
+        }
         return CustomerProfile.merge(user, snapshot.data());
       },
     );
+  }
+
+  /// Ensures a customer profile document exists for this user.
+  /// Dual-role support: if a user registered as a rider first, this
+  /// automatically creates their customer document, prefilling name from the rider profile.
+  Future<void> ensureCustomerProfile(User user) async {
+    try {
+      final DocumentReference<Map<String, dynamic>> ref = _customerDoc(user.uid);
+      final DocumentSnapshot<Map<String, dynamic>> snap = await ref.get();
+      if (snap.exists) {
+        return;
+      }
+      String? resolvedName = user.displayName;
+      if (resolvedName == null || resolvedName.trim().isEmpty) {
+        try {
+          final DocumentSnapshot<Map<String, dynamic>> riderDoc =
+              await _firestore.collection(FirebaseCollections.riders).doc(user.uid).get();
+          final String? riderFullName = riderDoc.data()?['fullName'] as String?;
+          if (riderFullName != null && riderFullName.trim().isNotEmpty) {
+            resolvedName = riderFullName.trim();
+          }
+        } catch (_) {}
+      }
+
+      await ref.set(<String, dynamic>{
+        'uid': user.uid,
+        'role': 'customer',
+        'displayName': resolvedName,
+        'email': user.email,
+        'phoneNumber': user.phoneNumber,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {}
   }
 
   /// One-shot read of Auth + [customers] doc for the signed-in user.
@@ -52,10 +93,11 @@ class CustomerProfileRepository {
     return CustomerProfile.merge(user, snapshot.data());
   }
 
-  /// Writes [displayName] and optional [email] to Firestore and syncs name to Firebase Auth.
+  /// Writes [displayName], optional [email], and optional [bio] to Firestore and syncs name to Firebase Auth.
   Future<ProfileUpdateResult> updateProfile({
     required String displayName,
     String? email,
+    String? bio,
   }) async {
     final User? user = _auth.currentUser;
     if (user == null) {
@@ -71,6 +113,10 @@ class CustomerProfileRepository {
     final String? emailField =
         emailTrimmed == null || emailTrimmed.isEmpty ? null : emailTrimmed;
 
+    final String? bioTrimmed = bio?.trim();
+    final String? bioField =
+        bioTrimmed == null || bioTrimmed.isEmpty ? null : bioTrimmed;
+
     final Map<String, dynamic> payload = <String, dynamic>{
       'displayName': trimmedName,
       'updatedAt': FieldValue.serverTimestamp(),
@@ -79,6 +125,11 @@ class CustomerProfileRepository {
       payload['email'] = emailField;
     } else {
       payload['email'] = FieldValue.delete();
+    }
+    if (bioField != null) {
+      payload['bio'] = bioField;
+    } else {
+      payload['bio'] = FieldValue.delete();
     }
 
     try {
@@ -96,6 +147,9 @@ class CustomerProfileRepository {
         }
         if (emailField == null) {
           payload.remove('email');
+        }
+        if (bioField == null) {
+          payload.remove('bio');
         }
       }
       await ref.set(payload, SetOptions(merge: true));
@@ -210,5 +264,41 @@ class CustomerProfileRepository {
     if (profile.exists) {
       await _customerDoc(uid).delete();
     }
+  }
+
+  /// Saves or updates the employer / hiring business profile for job postings.
+  Future<void> updateEmployerProfile({
+    required String businessName,
+    File? logoFile,
+    String? phone,
+    String? whatsapp,
+    String? location,
+  }) async {
+    final User? user = _auth.currentUser;
+    if (user == null) {
+      throw StateError('You must be signed in.');
+    }
+
+    String? logoUrl;
+    if (logoFile != null) {
+      final Reference ref = _employerLogoRef(user.uid);
+      final UploadTask task = ref.putFile(
+        logoFile,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
+      final TaskSnapshot snap = await task;
+      logoUrl = await snap.ref.getDownloadURL();
+    }
+
+    final Map<String, dynamic> payload = <String, dynamic>{
+      'employerBusinessName': businessName.trim(),
+      if (logoUrl != null) 'employerLogoUrl': logoUrl,
+      if (phone != null) 'employerPhone': phone.trim(),
+      if (whatsapp != null) 'employerWhatsapp': whatsapp.trim(),
+      if (location != null) 'employerLocation': location.trim(),
+      'employerProfileUpdatedAt': FieldValue.serverTimestamp(),
+    };
+
+    await _customerDoc(user.uid).set(payload, SetOptions(merge: true));
   }
 }

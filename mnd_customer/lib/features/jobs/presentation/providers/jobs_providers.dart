@@ -182,6 +182,7 @@ class JobsFilterState {
     this.jobType,
     this.remoteOnly = false,
     this.sortNewest = true,
+    this.minSalary,
   });
 
   final String query;
@@ -190,6 +191,7 @@ class JobsFilterState {
   final String? jobType;
   final bool remoteOnly;
   final bool sortNewest;
+  final double? minSalary;
 
   JobsFilterState copyWith({
     String? query,
@@ -198,8 +200,10 @@ class JobsFilterState {
     String? jobType,
     bool? remoteOnly,
     bool? sortNewest,
+    double? minSalary,
     bool clearCategory = false,
     bool clearJobType = false,
+    bool clearMinSalary = false,
   }) {
     return JobsFilterState(
       query: query ?? this.query,
@@ -208,6 +212,7 @@ class JobsFilterState {
       jobType: clearJobType ? null : (jobType ?? this.jobType),
       remoteOnly: remoteOnly ?? this.remoteOnly,
       sortNewest: sortNewest ?? this.sortNewest,
+      minSalary: clearMinSalary ? null : (minSalary ?? this.minSalary),
     );
   }
 }
@@ -239,9 +244,13 @@ List<JobListing> filterJobs(List<JobListing> jobs, JobsFilterState filter) {
   }
 
   if (filter.jobType != null && filter.jobType!.isNotEmpty) {
-    result = result.where(
-      (JobListing j) => j.type.toLowerCase() == filter.jobType!.toLowerCase(),
-    );
+    final String cleanFilter =
+        filter.jobType!.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').toLowerCase();
+    result = result.where((JobListing j) {
+      final String cleanType =
+          j.type.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').toLowerCase();
+      return cleanType == cleanFilter;
+    });
   }
 
   if (filter.remoteOnly) {
@@ -254,6 +263,15 @@ List<JobListing> filterJobs(List<JobListing> jobs, JobsFilterState filter) {
           j.location.toLowerCase().contains(loc) ||
           j.city.toLowerCase().contains(loc),
     );
+  }
+
+  if (filter.minSalary != null && filter.minSalary! > 0) {
+    result = result.where((JobListing j) {
+      final String digits = j.salary.replaceAll(RegExp(r'[^0-9]'), '');
+      final int? num = int.tryParse(digits);
+      if (num == null) return true;
+      return num >= filter.minSalary!;
+    });
   }
 
   final List<JobListing> list = result.toList();

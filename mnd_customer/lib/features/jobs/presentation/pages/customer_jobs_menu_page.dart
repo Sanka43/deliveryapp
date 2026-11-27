@@ -8,8 +8,6 @@ import 'package:mnd_delivery_app/core/widgets/home/mnd_premium_card.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_pressable.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_section_header.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_page_app_bar.dart';
-import 'package:mnd_delivery_app/features/jobs/presentation/providers/jobs_providers.dart';
-import 'package:mnd_delivery_app/features/jobs/presentation/widgets/job_membership_gate.dart';
 
 /// Job-related shortcuts from Profile (kept out of Settings).
 class CustomerJobsMenuPage extends ConsumerWidget {
@@ -18,7 +16,6 @@ class CustomerJobsMenuPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
-    final int credits = ref.watch(jobPostCreditsProvider).valueOrNull ?? 0;
     final double bottomClearance =
         MediaQuery.paddingOf(context).bottom + AppSpacing.xl;
 
@@ -40,12 +37,6 @@ class CustomerJobsMenuPage extends ConsumerWidget {
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          JobCreditsChip(credits: credits),
-          if (credits <= 0) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            const JobMembershipRequiredBanner(),
-          ],
           const SizedBox(height: AppSpacing.lg),
           const MndSectionHeader(title: 'Find work'),
           const SizedBox(height: AppSpacing.sm),
@@ -69,7 +60,7 @@ class CustomerJobsMenuPage extends ConsumerWidget {
                 _JobsMenuRow(
                   icon: Icons.assignment_outlined,
                   title: 'My applications',
-                  subtitle: 'Track applied jobs and booked status',
+                  subtitle: 'Track applied jobs',
                   onTap: () =>
                       context.push(AppRoutes.customerMyJobApplications),
                 ),
@@ -80,7 +71,7 @@ class CustomerJobsMenuPage extends ConsumerWidget {
           const MndSectionHeader(title: 'Hire workers'),
           const SizedBox(height: 4),
           Text(
-            'Post vacancies and manage applicants. Posting credits required.',
+            'Post vacancies and manage applicants.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -93,16 +84,14 @@ class CustomerJobsMenuPage extends ConsumerWidget {
                 _JobsMenuRow(
                   icon: Icons.post_add_outlined,
                   title: 'Post a job',
-                  subtitle: credits > 0
-                      ? 'Credits left: $credits · Admin approval required'
-                      : 'Posting credits required',
+                  subtitle: 'Create a vacancy · Admin approval required',
                   onTap: () => context.push(AppRoutes.customerPostJob),
                 ),
                 const _JobsMenuDivider(),
                 _JobsMenuRow(
                   icon: Icons.business_center_outlined,
                   title: 'My job posts',
-                  subtitle: 'View applicants and book workers',
+                  subtitle: 'Manage posted jobs and update worker count',
                   onTap: () => context.push(AppRoutes.customerMyJobPosts),
                 ),
               ],
@@ -118,8 +107,8 @@ class _JobsMenuRow extends StatelessWidget {
   const _JobsMenuRow({
     required this.icon,
     required this.title,
-    required this.onTap,
     this.subtitle,
+    required this.onTap,
   });
 
   final IconData icon;
@@ -130,13 +119,12 @@ class _JobsMenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-
     return MndPressable(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm + 2,
+          vertical: 12,
         ),
         child: Row(
           children: <Widget>[
@@ -144,12 +132,12 @@ class _JobsMenuRow extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppColors.serviceJobs,
-                borderRadius: BorderRadius.circular(12),
+                color: AppColors.homeMutedFill,
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, color: AppColors.accentPurple, size: 22),
+              child: Icon(icon, color: AppColors.brandPrimary, size: 22),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,9 +161,10 @@ class _JobsMenuRow extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(
+            const Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.textSecondary.withValues(alpha: 0.8),
+              color: AppColors.textSecondary,
+              size: 20,
             ),
           ],
         ),
@@ -189,11 +178,6 @@ class _JobsMenuDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Divider(
-      height: 1,
-      indent: AppSpacing.md + 40 + AppSpacing.md,
-      endIndent: AppSpacing.md,
-      color: Colors.black.withValues(alpha: 0.06),
-    );
+    return const Divider(height: 1, indent: 56, endIndent: AppSpacing.md);
   }
 }

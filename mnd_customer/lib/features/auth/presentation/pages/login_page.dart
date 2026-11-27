@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import 'package:mnd_delivery_app/core/utils/phone_number_utils.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_snackbar.dart';
 import 'package:mnd_delivery_app/features/auth/presentation/providers/guest_browsing_provider.dart';
 import 'package:mnd_delivery_app/features/auth/presentation/providers/phone_auth_controller.dart';
+import 'package:mnd_delivery_app/features/auth/presentation/widgets/phone_number_input_card.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_profile_provider.dart';
 import 'package:mnd_delivery_app/l10n/generated/app_localizations.dart';
 
@@ -29,11 +31,6 @@ class LoginPage extends ConsumerStatefulWidget {
 
 class _LoginPageState extends ConsumerState<LoginPage>
     with SingleTickerProviderStateMixin {
-  static const Color _fieldFill = Colors.white;
-  static const Color _ink = AppColors.textPrimary;
-  static const Color _muted = AppColors.textSecondary;
-  static const Color _cyan = AppColors.brandSecondary;
-
   static const int _otpLength = 6;
   static const int _resendSeconds = 30;
 
@@ -41,7 +38,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _phoneController = TextEditingController();
   final FocusNode _phoneFocus = FocusNode();
-  final String _selectedDialCode = '+94';
+  String _selectedDialCode = '+94';
   bool _isSubmitting = false;
 
   // ── Step transition ──
@@ -67,10 +64,16 @@ class _LoginPageState extends ConsumerState<LoginPage>
   String? _otpError;
   bool _isDistributingDigits = false;
   bool _verifyQueued = false;
+  late final TapGestureRecognizer _termsRecognizer;
+  late final TapGestureRecognizer _privacyRecognizer;
 
   @override
   void initState() {
     super.initState();
+    _termsRecognizer = TapGestureRecognizer()
+      ..onTap = () => context.push(AppRoutes.customerTerms);
+    _privacyRecognizer = TapGestureRecognizer()
+      ..onTap = () => context.push(AppRoutes.customerPrivacy);
     _stepController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 380),
@@ -120,6 +123,8 @@ class _LoginPageState extends ConsumerState<LoginPage>
 
   @override
   void dispose() {
+    _termsRecognizer.dispose();
+    _privacyRecognizer.dispose();
     _phoneController.dispose();
     _phoneFocus.dispose();
     _stepController.dispose();
@@ -483,12 +488,6 @@ class _LoginPageState extends ConsumerState<LoginPage>
     Size size,
     BoxConstraints constraints,
   ) {
-    final OutlineInputBorder quietBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(28),
-      borderSide:
-          BorderSide(color: AppColors.brandPrimary.withValues(alpha: 0.14)),
-    );
-
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: ConstrainedBox(
@@ -501,129 +500,48 @@ class _LoginPageState extends ConsumerState<LoginPage>
             children: <Widget>[
               const SizedBox(height: AppSpacing.xxl),
               Text(
-                'MASTER N DELIVERY',
-                textAlign: TextAlign.left,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.brandPrimary,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 3,
-                    ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                AppLocalizations.of(context).loginTagline,
+                'Welcome to MND',
                 textAlign: TextAlign.left,
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: -0.8,
-                      height: 1.08,
+                      letterSpacing: -0.6,
+                      fontSize: 32,
                     ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               Text(
-                AppLocalizations.of(context).loginSubtitle,
+                'Your everyday needs, delivered with ease. Enter your phone number to get started.',
                 textAlign: TextAlign.left,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.78),
+                      color: Colors.white.withValues(alpha: 0.85),
                       fontWeight: FontWeight.w400,
-                      height: 1.4,
+                      fontSize: 15,
+                      height: 1.45,
                     ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    height: 56,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: _fieldFill,
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(
-                        color: AppColors.brandPrimary.withValues(alpha: 0.14),
-                      ),
-                      boxShadow: AppColors.cardShadow,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      _selectedDialCode,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: _ink,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: TextFormField(
-                      key: const ValueKey<String>('loginPhoneField'),
-                      controller: _phoneController,
-                      focusNode: _phoneFocus,
-                      keyboardType: TextInputType.phone,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: _ink,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.4,
-                          ),
-                      cursorColor: _cyan,
-                      inputFormatters: <TextInputFormatter>[
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(10),
-                      ],
-                      onFieldSubmitted: (_) {
-                        if (!authState.isLoading) {
-                          _onContinue();
-                        }
-                      },
-                      decoration: InputDecoration(
-                        hintText: AppLocalizations.of(context).loginPhoneHint,
-                        hintStyle:
-                            Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: _muted.withValues(alpha: 0.6),
-                                  fontWeight: FontWeight.w400,
-                                ),
-                        prefixIcon: Icon(
-                          Icons.phone_iphone_rounded,
-                          color: _muted.withValues(alpha: 0.7),
-                          size: 20,
-                        ),
-                        filled: true,
-                        fillColor: _fieldFill,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 16,
-                        ),
-                        border: quietBorder,
-                        enabledBorder: quietBorder,
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(28),
-                          borderSide: BorderSide(
-                            color: _cyan.withValues(alpha: 0.65),
-                          ),
-                        ),
-                        errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(28),
-                          borderSide: const BorderSide(color: AppColors.error),
-                        ),
-                        focusedErrorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(28),
-                          borderSide: const BorderSide(color: AppColors.error),
-                        ),
-                        errorStyle:
-                            Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: AppColors.error,
-                                ),
-                      ),
-                      validator: (String? value) {
-                        return PhoneNumberUtils.validateNationalNumber(
-                          dialCode: _selectedDialCode,
-                          nationalNumber: value,
-                        )?.message(AppLocalizations.of(context));
-                      },
-                    ),
-                  ),
-                ],
+              PhoneNumberInputCard(
+                controller: _phoneController,
+                focusNode: _phoneFocus,
+                selectedDialCode: _selectedDialCode,
+                enabled: !authState.isLoading,
+                onDialCodeChanged: (String newCode) {
+                  setState(() {
+                    _selectedDialCode = newCode;
+                  });
+                },
+                validator: (String? value) {
+                  return PhoneNumberUtils.validateNationalNumber(
+                    dialCode: _selectedDialCode,
+                    nationalNumber: value,
+                  )?.message(AppLocalizations.of(context));
+                },
+                onSubmitted: (_) {
+                  if (!authState.isLoading) {
+                    _onContinue();
+                  }
+                },
               ),
               if (authState.errorMessage != null) ...<Widget>[
                 const SizedBox(height: AppSpacing.md),
@@ -653,7 +571,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
                     elevation: 0,
                     shadowColor: AppColors.brandPrimary.withValues(alpha: 0.35),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                   child: authState.isLoading
@@ -665,48 +583,80 @@ class _LoginPageState extends ConsumerState<LoginPage>
                             color: Colors.white,
                           ),
                         )
-                      : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Text(
-                              AppLocalizations.of(context).actionContinue,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.3,
-                                  ),
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            const Icon(Icons.arrow_forward_rounded, size: 18),
-                          ],
+                      : const Text(
+                          'Continue',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              SizedBox(
-                height: 56,
-                width: double.infinity,
+              Center(
                 child: TextButton(
                   onPressed: authState.isLoading ? null : _onGuestContinue,
                   style: TextButton.styleFrom(
                     foregroundColor: Colors.white,
-                    disabledForegroundColor:
-                        Colors.white.withValues(alpha: 0.4),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
                     ),
                   ),
                   child: Text(
-                    AppLocalizations.of(context).loginGuestContinue,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.2,
-                          decoration: TextDecoration.underline,
-                          decorationColor: Colors.white.withValues(alpha: 0.9),
+                    'Browse as guest',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.95),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      decoration: TextDecoration.underline,
+                      decorationColor: Colors.white.withValues(alpha: 0.95),
+                      decorationThickness: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  child: Text.rich(
+                    TextSpan(
+                      text: 'By continuing, you agree to MND ',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.65),
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                      children: <InlineSpan>[
+                        TextSpan(
+                          text: 'Terms',
+                          recognizer: _termsRecognizer,
+                          style: TextStyle(
+                            color: Colors.white,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Colors.white.withValues(alpha: 0.9),
+                            decorationThickness: 1.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
+                        const TextSpan(text: ' & '),
+                        TextSpan(
+                          text: 'Privacy Policy',
+                          recognizer: _privacyRecognizer,
+                          style: TextStyle(
+                            color: Colors.white,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Colors.white.withValues(alpha: 0.9),
+                            decorationThickness: 1.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const TextSpan(text: '.'),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ),

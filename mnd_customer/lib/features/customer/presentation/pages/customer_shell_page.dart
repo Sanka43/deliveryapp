@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mnd_delivery_app/core/config/app_feature_flags.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
 import 'package:mnd_delivery_app/core/services/firebase_messaging_service.dart';
@@ -37,7 +38,8 @@ class _CustomerShellPageState extends ConsumerState<CustomerShellPage> {
   @override
   Widget build(BuildContext context) {
     final CartState cart = ref.watch(cartProvider);
-    final bool showFloatingCart = !cart.isEmpty;
+    final bool showFloatingCart =
+        AppFeatureFlags.enableFoodAndGrocery && !cart.isEmpty;
     final double navHeight = floatingNavTotalHeight(context);
     final StatefulNavigationShell navigationShell = widget.navigationShell;
 

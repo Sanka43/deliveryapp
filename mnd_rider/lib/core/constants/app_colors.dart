@@ -21,6 +21,7 @@ class AppColors {
 
   // Semantics
   static const Color onlineGreen = Color(0xFF16A34A);
+  static const Color successGreen = onlineGreen;
   static const Color offlineGrey = Color(0xFF64748B);
   static const Color warningAmber = Color(0xFFF59E0B);
   static const Color errorRed = Color(0xFFDC2626);

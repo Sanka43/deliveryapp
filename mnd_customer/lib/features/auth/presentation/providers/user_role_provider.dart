@@ -32,7 +32,10 @@ final Provider<void> userRolePersistenceProvider = Provider<void>((Ref ref) {
   });
 });
 
-/// Resolves role from `customers/{uid}`, then `vendors/{uid}`, then `riders/{uid}`.
+/// Resolves role from `customers/{uid}`, then `vendors/{uid}`.
+///
+/// Dual-role support: In the customer app, registered riders are fully
+/// supported and welcomed as customers (using the same phone number).
 ///
 /// Watches [authStateUserProvider] so the stream rebinds after sign-in / sign-out.
 final StreamProvider<String?> userRoleProvider =
@@ -52,36 +55,25 @@ final StreamProvider<String?> userRoleProvider =
     final String? roleFromUser =
         (userSnap.data()?['role'] as String?)?.trim().toLowerCase();
     if (roleFromUser != null && roleFromUser.isNotEmpty) {
+      if (roleFromUser == 'rider') {
+        return Stream<String?>.value('customer');
+      }
       return Stream<String?>.value(roleFromUser);
     }
     return firestore
         .collection(FirebaseCollections.vendors)
         .doc(user.uid)
         .snapshots()
-        .switchMap((DocumentSnapshot<Map<String, dynamic>> vSnap) {
+        .map((DocumentSnapshot<Map<String, dynamic>> vSnap) {
       final String? roleFromVendor =
           (vSnap.data()?['role'] as String?)?.trim().toLowerCase();
       if (roleFromVendor != null && roleFromVendor.isNotEmpty) {
-        return Stream<String?>.value(roleFromVendor);
+        return roleFromVendor;
       }
       if (vSnap.exists) {
-        return Stream<String?>.value('vendor');
+        return 'vendor';
       }
-      return firestore
-          .collection(FirebaseCollections.riders)
-          .doc(user.uid)
-          .snapshots()
-          .map((DocumentSnapshot<Map<String, dynamic>> rSnap) {
-        if (!rSnap.exists) {
-          return null;
-        }
-        final String? roleFromRider =
-            (rSnap.data()?['role'] as String?)?.trim().toLowerCase();
-        if (roleFromRider != null && roleFromRider.isNotEmpty) {
-          return roleFromRider;
-        }
-        return 'rider';
-      });
+      return 'customer';
     });
   });
 });

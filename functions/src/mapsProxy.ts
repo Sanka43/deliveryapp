@@ -32,6 +32,7 @@ async function fetchDrivingRoute(
   origin: string,
   destination: string,
   waypoints: string[],
+  avoid?: string,
 ): Promise<DrivingRouteResult> {
   if (mapsApiMocked()) {
     return {
@@ -53,6 +54,9 @@ async function fetchDrivingRoute(
     region: "lk",
     key: mapsKey(),
   });
+  if (avoid) {
+    params.set("avoid", avoid);
+  }
   if (waypoints.length > 0) {
     params.set("waypoints", waypoints.join("|"));
   }
@@ -135,8 +139,9 @@ export const getDrivingRoute = onRequest(
     const waypoints = Array.isArray(waypointsRaw)
       ? waypointsRaw.map((w) => String(w)).filter((w) => w.length > 0)
       : [];
+    const avoid = typeof body.avoid === "string" ? body.avoid.trim() : undefined;
 
-    const result = await fetchDrivingRoute(origin, destination, waypoints);
+    const result = await fetchDrivingRoute(origin, destination, waypoints, avoid);
     response.status(200).json(result);
   },
 );

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
-import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_page_app_bar.dart';
 import 'package:mnd_delivery_app/features/jobs/domain/entities/job_application.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/providers/jobs_providers.dart';
@@ -30,11 +28,11 @@ class _MyJobApplicationsPageState extends ConsumerState<MyJobApplicationsPage> {
         ref.watch(myJobApplicationsStreamProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF8F9FF),
       appBar: mndPageAppBar(title: 'My applications'),
       body: RefreshIndicator(
         onRefresh: _refresh,
-        color: AppColors.brandPrimary,
+        color: const Color(0xFF0B6EFF),
         child: JobsAsyncBody<List<JobApplication>>(
           async: apps,
           onRetry: _refresh,
@@ -48,7 +46,7 @@ class _MyJobApplicationsPageState extends ConsumerState<MyJobApplicationsPage> {
                     height: MediaQuery.sizeOf(context).height * 0.45,
                     child: JobsEmptyState(
                       message:
-                          'You have not applied to any jobs yet.\nBrowse jobs to find work.',
+                          'You have not applied to any jobs yet.\nBrowse openings to find work.',
                       actionLabel: 'Browse jobs',
                       onAction: () => context.go(AppRoutes.customerJobs),
                     ),
@@ -56,30 +54,92 @@ class _MyJobApplicationsPageState extends ConsumerState<MyJobApplicationsPage> {
                 ],
               );
             }
-            return ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(AppSpacing.md),
-              itemCount: list.length,
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: AppSpacing.sm),
-              itemBuilder: (_, int i) {
-                final JobApplication app = list[i];
-                return Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(
-                      AppColors.cardRadiusMd,
+
+            final int selectedCount =
+                list.where((JobApplication a) => a.isBooked).length;
+
+            return ListView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              children: <Widget>[
+                // ── Celebratory Selected Banner ──
+                if (selectedCount > 0) ...<Widget>[
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 14),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDCFCE7),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: const Color(0xFF86EFAC),
+                        width: 1,
+                      ),
                     ),
-                    onTap: () => context.push(
-                      '${AppRoutes.customerJobs}/${app.jobId}',
-                    ),
-                    child: JobApplicationCard(
-                      application: app,
-                      showEmployerActions: false,
+                    child: Row(
+                      children: <Widget>[
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF16A34A),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.celebration_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              const Text(
+                                'You\'ve been Selected!',
+                                style: TextStyle(
+                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF14532D),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'You have been selected for $selectedCount position${selectedCount == 1 ? '' : 's'}. Tap below to view job details.',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF166534),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              },
+                ],
+
+                // ── Applications List ──
+                ...list.map((JobApplication app) {
+                  return Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => context.push(
+                        '${AppRoutes.customerJobs}/${app.jobId}',
+                      ),
+                      child: JobApplicationCard(
+                        application: app,
+                        showEmployerActions: false,
+                      ),
+                    ),
+                  );
+                }),
+              ],
             );
           },
         ),

@@ -80,6 +80,18 @@ class FirebaseStorageService {
     );
   }
 
+  /// Proof of a subscription plan payment (e.g. bank deposit slip).
+  Future<String> uploadRiderSubscriptionSlip({
+    required String riderId,
+    required Uint8List bytes,
+  }) async {
+    return _uploadImage(
+      path:
+          'riders/$riderId/subscription_slips/${DateTime.now().millisecondsSinceEpoch}.jpg',
+      bytes: bytes,
+    );
+  }
+
   Future<String> _uploadImage({
     required String path,
     required Uint8List bytes,

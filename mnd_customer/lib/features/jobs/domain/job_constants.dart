@@ -16,33 +16,36 @@ class JobConstants {
     'Shop Staff',
     'Kitchen',
     'Driver',
+    'Office',
     'Other',
   ];
 
   /// Employment schedule — used by filter sheet and the post form Job type field.
   static const List<String> jobTypes = <String>[
-    'Part Time',
     'Full Time',
-    'Temporary',
-    'Weekend',
+    'Part Time',
+    'Contract',
+    'Temporary / Daily',
     'Remote',
+    'Internship',
   ];
 
   static const String defaultCategory = 'Delivery';
-  static const String defaultJobType = 'Part Time';
+  static const String defaultJobType = 'Full Time';
 
   static const List<String> searchHints = <String>[
     'Delivery rider',
     'Part time',
     'Graphic designer',
+    'Shop staff',
   ];
 
   static const Duration defaultListingDuration = Duration(days: 30);
   static const Duration duplicateWindow = Duration(hours: 24);
 
-  /// How many workers can be booked for one job post.
+  /// How many workers can be needed for one job post.
   static const int defaultLaborCount = 1;
-  static const int minLaborCount = 1;
+  static const int minLaborCount = 0;
+  static const int initialMinLaborCount = 1;
   static const int maxLaborCount = 99;
-
 }

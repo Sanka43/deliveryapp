@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mnd_rider/core/constants/route_paths.dart';
 import 'package:mnd_rider/app/providers/theme_mode_provider.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/widgets/rider_error_state.dart';
@@ -77,6 +79,13 @@ class RiderSettingsPage extends ConsumerWidget {
                 },
               ),
             ),
+          RiderSettingsTile(
+            icon: Icons.card_membership_rounded,
+            title: 'Subscription plans',
+            subtitle: 'Manage your active plan or buy a new plan',
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(RoutePaths.riderPlans),
+          ),
           const RiderSettingsSectionHeader(title: 'Notifications'),
           notifications.when(
             loading: () => const Center(

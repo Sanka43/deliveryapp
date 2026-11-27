@@ -367,10 +367,22 @@ class PhoneAuthController extends StateNotifier<PhoneAuthState> {
     final DocumentSnapshot<Map<String, dynamic>> snapshot = await userRef.get();
 
     if (!snapshot.exists) {
+      String? resolvedName = user.displayName;
+      if (resolvedName == null || resolvedName.trim().isEmpty) {
+        try {
+          final DocumentSnapshot<Map<String, dynamic>> riderDoc =
+              await _firestore.collection(FirebaseCollections.riders).doc(user.uid).get();
+          final String? riderFullName = riderDoc.data()?['fullName'] as String?;
+          if (riderFullName != null && riderFullName.trim().isNotEmpty) {
+            resolvedName = riderFullName.trim();
+          }
+        } catch (_) {}
+      }
+
       await userRef.set(<String, dynamic>{
         'uid': user.uid,
         'role': 'customer',
-        'displayName': user.displayName,
+        'displayName': resolvedName,
         'email': user.email,
         'phoneNumber': user.phoneNumber ?? fallbackPhoneNumber,
         'createdAt': FieldValue.serverTimestamp(),

@@ -9,8 +9,14 @@ class CustomerProfile extends Equatable {
     required this.phone,
     this.email,
     this.photoUrl,
+    this.bio,
     this.referralCode,
     this.referredBy,
+    this.employerBusinessName,
+    this.employerLogoUrl,
+    this.employerPhone,
+    this.employerWhatsapp,
+    this.employerLocation,
   });
 
   final String id;
@@ -18,6 +24,7 @@ class CustomerProfile extends Equatable {
   final String phone;
   final String? email;
   final String? photoUrl;
+  final String? bio;
 
   /// This customer's own code to share with friends. Server-generated —
   /// see onCustomerProfileCreatedGenerateReferralCode in functions/src/referrals.ts.
@@ -25,6 +32,13 @@ class CustomerProfile extends Equatable {
 
   /// Set once, when this customer redeems someone else's referral code.
   final String? referredBy;
+
+  /// Employer / Business Profile fields for job postings
+  final String? employerBusinessName;
+  final String? employerLogoUrl;
+  final String? employerPhone;
+  final String? employerWhatsapp;
+  final String? employerLocation;
 
   /// Prefers Firestore [customers] fields when set, otherwise Firebase Auth.
   factory CustomerProfile.merge(
@@ -43,8 +57,15 @@ class CustomerProfile extends Equatable {
     final String? docPhone = trim(doc?['phoneNumber'] as String?);
     final String? docEmail = trim(doc?['email'] as String?);
     final String? docPhoto = trim(doc?['photoUrl'] as String?);
+    final String? docBio = trim(doc?['bio'] as String?);
     final String? referralCode = trim(doc?['referralCode'] as String?);
     final String? referredBy = trim(doc?['referredBy'] as String?);
+
+    final String? employerBusinessName = trim(doc?['employerBusinessName'] as String?);
+    final String? employerLogoUrl = trim(doc?['employerLogoUrl'] as String?);
+    final String? employerPhone = trim(doc?['employerPhone'] as String?);
+    final String? employerWhatsapp = trim(doc?['employerWhatsapp'] as String?);
+    final String? employerLocation = trim(doc?['employerLocation'] as String?);
 
     final String name =
         docName ?? trim(authUser.displayName) ?? 'Customer';
@@ -59,8 +80,14 @@ class CustomerProfile extends Equatable {
       phone: phone,
       email: email,
       photoUrl: photoUrl,
+      bio: docBio,
       referralCode: referralCode,
       referredBy: referredBy,
+      employerBusinessName: employerBusinessName,
+      employerLogoUrl: employerLogoUrl,
+      employerPhone: employerPhone,
+      employerWhatsapp: employerWhatsapp,
+      employerLocation: employerLocation,
     );
   }
 
@@ -124,6 +151,19 @@ class CustomerProfile extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      <Object?>[id, name, phone, email, photoUrl, referralCode, referredBy];
+  List<Object?> get props => <Object?>[
+        id,
+        name,
+        phone,
+        email,
+        photoUrl,
+        bio,
+        referralCode,
+        referredBy,
+        employerBusinessName,
+        employerLogoUrl,
+        employerPhone,
+        employerWhatsapp,
+        employerLocation,
+      ];
 }

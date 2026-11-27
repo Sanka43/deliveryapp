@@ -33,13 +33,14 @@ import 'package:mnd_rider/features/shell/presentation/widgets/rider_app_shell.da
 import 'package:mnd_rider/features/trip/presentation/pages/rider_trip_navigation_page.dart';
 import 'package:mnd_rider/features/trips/data/rider_trips_repository.dart';
 import 'package:mnd_rider/features/trips/presentation/pages/rider_ride_navigation_page.dart';
+import 'package:mnd_rider/features/subscription/presentation/pages/rider_plan_purchase_page.dart';
 
 /// Root navigator for update prompts and in-app snackbars outside build context.
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
   final AuthRedirectNotifier refresh = ref.watch(authRedirectNotifierProvider);
-  ref.listen<AsyncValue<bool>>(riderHasCompleteProfileProvider, (_, __) {
+  ref.listen<AsyncValue<bool>>(riderHasCompleteProfileProvider, (_, _) {
     refresh.notify();
   });
 
@@ -136,27 +137,27 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
     routes: <RouteBase>[
       GoRoute(
         path: RoutePaths.splash,
-        builder: (_, __) => const RiderSplashPage(),
+        builder: (_, _) => const RiderSplashPage(),
       ),
       GoRoute(
         path: RoutePaths.onboarding,
-        builder: (_, __) => const RiderOnboardingPage(),
+        builder: (_, _) => const RiderOnboardingPage(),
       ),
       GoRoute(
         path: RoutePaths.login,
-        builder: (_, __) => const RiderPhoneLoginPage(),
+        builder: (_, _) => const RiderPhoneLoginPage(),
       ),
       GoRoute(
         path: RoutePaths.otp,
-        builder: (_, __) => const RiderOtpVerificationPage(),
+        builder: (_, _) => const RiderOtpVerificationPage(),
       ),
       GoRoute(
         path: RoutePaths.register,
-        builder: (_, __) => const RiderRegisterPage(),
+        builder: (_, _) => const RiderRegisterPage(),
       ),
       GoRoute(
         path: RoutePaths.registerSubmitting,
-        builder: (_, __) => const RiderRegisterSubmittingPage(),
+        builder: (_, _) => const RiderRegisterSubmittingPage(),
       ),
       ShellRoute(
         builder: (BuildContext context, GoRouterState state, Widget child) {
@@ -165,7 +166,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
         routes: <RouteBase>[
           GoRoute(
             path: RoutePaths.shell,
-            builder: (_, __) => const RiderShellPage(),
+            builder: (_, _) => const RiderShellPage(),
           ),
         ],
       ),
@@ -200,19 +201,19 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: RoutePaths.history,
-        builder: (_, __) => const RiderDeliveryHistoryPage(),
+        builder: (_, _) => const RiderDeliveryHistoryPage(),
       ),
       GoRoute(
         path: RoutePaths.transactions,
-        builder: (_, __) => const RiderTransactionsPage(),
+        builder: (_, _) => const RiderTransactionsPage(),
       ),
       GoRoute(
         path: RoutePaths.notifications,
-        builder: (_, __) => const RiderNotificationsPage(),
+        builder: (_, _) => const RiderNotificationsPage(),
       ),
       GoRoute(
         path: RoutePaths.report,
-        builder: (_, __) => const RiderReportPage(),
+        builder: (_, _) => const RiderReportPage(),
       ),
       GoRoute(
         path: RoutePaths.reportPreview,
@@ -231,7 +232,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: RoutePaths.settings,
-        builder: (_, __) => const RiderSettingsPage(),
+        builder: (_, _) => const RiderSettingsPage(),
       ),
       GoRoute(
         path: RoutePaths.profileEdit,
@@ -249,11 +250,17 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: RoutePaths.renewDocuments,
-        builder: (_, __) => const RiderRenewDocumentsPage(),
+        builder: (_, _) => const RiderRenewDocumentsPage(),
       ),
       GoRoute(
         path: RoutePaths.deleteAccount,
-        builder: (_, __) => const RiderDeleteAccountPage(),
+        builder: (_, _) => const RiderDeleteAccountPage(),
+
+      ),
+      GoRoute(
+        path: RoutePaths.riderPlans,
+        builder: (_, _) => const RiderPlanPurchasePage(),
+
       ),
     ],
     errorBuilder: (_, GoRouterState state) => const Scaffold(

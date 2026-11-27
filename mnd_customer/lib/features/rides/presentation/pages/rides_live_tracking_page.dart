@@ -19,6 +19,7 @@ import 'package:mnd_delivery_app/features/rides/presentation/providers/rides_pro
 import 'package:mnd_delivery_app/features/rides/presentation/ride_status_style.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_markers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_support.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/rides_theme.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/widgets/ride_completed_card.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/widgets/ride_in_progress_card.dart';
 
@@ -244,9 +245,16 @@ class _RidesLiveTrackingPageState extends ConsumerState<RidesLiveTrackingPage> {
             _lastGoodRouteTarget = legTarget;
           }
           if (riderPos != null) {
+            final bool avoidHighways =
+                trip.vehicleType == RideConstants.vehicleBike ||
+                trip.vehicleType == RideConstants.vehicleWheel;
             final AsyncValue<RideDrivingRoute?> liveRoute = ref.watch(
               liveRouteProvider(
-                LiveRouteKey(origin: riderPos, destination: legTarget),
+                LiveRouteKey(
+                  origin: riderPos,
+                  destination: legTarget,
+                  avoidHighways: avoidHighways,
+                ),
               ),
             );
             final RideDrivingRoute? fetched = liveRoute.asData?.value;
@@ -266,6 +274,7 @@ class _RidesLiveTrackingPageState extends ConsumerState<RidesLiveTrackingPage> {
           };
 
           final bool completed = trip.status == RideConstants.statusCompleted;
+          final bool isCancelled = trip.status == RideConstants.statusCancelled;
           final bool needsOnlinePay = trip.needsOnlinePayment;
 
           String? etaText;
@@ -342,28 +351,122 @@ class _RidesLiveTrackingPageState extends ConsumerState<RidesLiveTrackingPage> {
               Align(
                 alignment: Alignment.bottomCenter,
                 child: SafeArea(
-                  child: completed
-                      ? RideCompletedCard(
-                          trip: trip,
-                          payingOnline: _payingOnline,
-                          onPayOnline: () => _payOnline(trip.id),
-                          onDone: needsOnlinePay
-                              ? () => _confirmLeaveUnpaid(
-                                    context,
-                                    trip.estimatedFareLkr,
-                                  )
-                              : () => context.go(AppRoutes.customerRides),
-                        )
-                      : RideInProgressCard(
-                          trip: trip,
-                          etaText: etaText,
-                          dropoffPin: dropoffPin,
-                        ),
+                  child: isCancelled
+                      ? _RideCancelledCard(trip: trip)
+                      : completed
+                          ? RideCompletedCard(
+                              trip: trip,
+                              payingOnline: _payingOnline,
+                              onPayOnline: () => _payOnline(trip.id),
+                              onDone: needsOnlinePay
+                                  ? () => _confirmLeaveUnpaid(
+                                        context,
+                                        trip.estimatedFareLkr,
+                                      )
+                                  : () => context.go(AppRoutes.customerRides),
+                            )
+                          : RideInProgressCard(
+                              trip: trip,
+                              etaText: etaText,
+                              dropoffPin: dropoffPin,
+                            ),
                 ),
               ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _RideCancelledCard extends StatelessWidget {
+  const _RideCancelledCard({required this.trip});
+
+  final RideTrip trip;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final String reason = trip.cancelReason?.trim() ?? '';
+    final String explanation = reason == 'no_driver_found'
+        ? 'No drivers were available to accept your ride. Please try again.'
+        : 'This ride was cancelled. You have not been charged.';
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.all(RidesSheet.outerMargin),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(RidesColors.sheetNavy),
+        borderRadius: BorderRadius.circular(RidesSheet.cardRadius + 4),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.24),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Colors.redAccent.withValues(alpha: 0.18),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.cancel_rounded,
+                  color: Colors.redAccent,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Ride Cancelled',
+                      style: textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      explanation,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: RidesColors.accentBlue,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: () => context.go(AppRoutes.customerRides),
+            child: const Text(
+              'Back to Rides',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mnd_delivery_app/features/rides/data/ride_directions_service.dart';
 
@@ -60,4 +63,60 @@ void main() {
       expect(points.first.longitude, closeTo(81.05502, 1e-5));
     });
   });
+
+  group('RideDirectionsService fallback to Cloud Function', () {
+    test('calls Cloud Function proxy when GOOGLE_MAPS_KEY is empty', () async {
+      String? requestedUrl;
+      Map<String, dynamic>? requestedBody;
+
+      final dio = Dio();
+      dio.httpClientAdapter = _MockHttpClientAdapter((options) {
+        requestedUrl = options.uri.toString();
+        requestedBody = options.data as Map<String, dynamic>?;
+        return ResponseBody.fromString(
+          '{"status":"OK","points":"_p~iF~ps|U_ulLnnqC_mqNvxq`@","distanceMeters":1500,"durationSeconds":180,"summary":"A2"}',
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      });
+
+      final service = RideDirectionsService(dio: dio);
+      final route = await service.fetchDrivingRoute(
+        originLat: 6.99338,
+        originLng: 81.05502,
+        destLat: 6.95530,
+        destLng: 81.03150,
+        avoidHighways: true,
+      );
+
+      expect(requestedUrl, contains('getDrivingRoute'));
+      expect(requestedBody?['origin'], '6.99338,81.05502');
+      expect(requestedBody?['destination'], '6.9553,81.0315');
+      expect(requestedBody?['avoid'], 'highways');
+      expect(route, isNotNull);
+      expect(route?.points.length, 3);
+      expect(route?.distanceKm, 1.5);
+      expect(route?.durationMinutes, 3);
+    });
+  });
+}
+
+class _MockHttpClientAdapter implements HttpClientAdapter {
+  _MockHttpClientAdapter(this.handler);
+
+  final ResponseBody Function(RequestOptions options) handler;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    return handler(options);
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

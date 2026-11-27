@@ -62,6 +62,9 @@ class RiderPhotoPickerTile extends StatelessWidget {
     }
 
     if (status.isPermanentlyDenied) {
+      if (!context.mounted) {
+        return false;
+      }
       await _showOpenSettingsDialog(
         context,
         title: 'Photo access needed',
@@ -83,6 +86,9 @@ class RiderPhotoPickerTile extends StatelessWidget {
         return true;
       }
       if (storageStatus.isPermanentlyDenied) {
+        if (!context.mounted) {
+          return false;
+        }
         await _showOpenSettingsDialog(
           context,
           title: 'Photo access needed',
@@ -95,6 +101,9 @@ class RiderPhotoPickerTile extends StatelessWidget {
     }
 
     if (status.isPermanentlyDenied) {
+      if (!context.mounted) {
+        return false;
+      }
       await _showOpenSettingsDialog(
         context,
         title: 'Photo access needed',
@@ -119,6 +128,9 @@ class RiderPhotoPickerTile extends StatelessWidget {
     }
 
     if (status.isPermanentlyDenied) {
+      if (!context.mounted) {
+        return false;
+      }
       await _showOpenSettingsDialog(
         context,
         title: 'Camera access needed',
@@ -135,6 +147,9 @@ class RiderPhotoPickerTile extends StatelessWidget {
     }
 
     if (status.isPermanentlyDenied) {
+      if (!context.mounted) {
+        return false;
+      }
       await _showOpenSettingsDialog(
         context,
         title: 'Camera access needed',

@@ -4,9 +4,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
+import 'package:mnd_rider/core/utils/rider_delivery_eta.dart';
 import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
 import 'package:mnd_rider/features/auth/presentation/providers/rider_approval_provider.dart';
+import 'package:mnd_rider/features/delivery_requests/data/rider_delivery_requests_repository.dart';
 import 'package:mnd_rider/features/delivery_requests/presentation/providers/order_request_session_provider.dart';
+import 'package:mnd_rider/features/delivery_requests/presentation/providers/rider_delivery_requests_provider.dart';
 import 'package:mnd_rider/features/earnings/domain/rider_cash_hold_message.dart';
 import 'package:mnd_rider/features/earnings/presentation/providers/rider_cash_hold_provider.dart';
 import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
@@ -72,6 +75,7 @@ class RiderPassengerTrip {
     required this.dropoffLat,
     required this.dropoffLng,
     required this.contactPhone,
+    this.customerId,
     this.stops = const <RiderTripStop>[],
     this.currentStopIndex = 0,
     this.driverNote,
@@ -93,6 +97,7 @@ class RiderPassengerTrip {
   final double dropoffLat;
   final double dropoffLng;
   final String contactPhone;
+  final String? customerId;
 
   /// Intermediate stops between pickup and drop-off (0-2), in visit order.
   final List<RiderTripStop> stops;
@@ -157,6 +162,7 @@ class RiderPassengerTrip {
       dropoffLat: (dropoff['lat'] as num?)?.toDouble() ?? 0,
       dropoffLng: (dropoff['lng'] as num?)?.toDouble() ?? 0,
       contactPhone: (data['contactPhone'] as String?)?.trim() ?? '',
+      customerId: (data['customerId'] as String?)?.trim(),
       stops: stops,
       currentStopIndex: (data['currentStopIndex'] as num?)?.toInt() ?? 0,
       driverNote: (data['driverNote'] as String?)?.trim(),
@@ -190,6 +196,7 @@ class RiderTripsRepository {
         const <RiderPassengerTrip>[],
       );
     }
+    final String currentUid = _auth.currentUser?.uid ?? '';
     return _trips
         .where('openForRiders', isEqualTo: true)
         .where('status', isEqualTo: 'searching')
@@ -202,6 +209,12 @@ class RiderTripsRepository {
                 (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
                     RiderPassengerTrip.fromDoc(d.id, d.data()),
               )
+              .where((RiderPassengerTrip trip) {
+                if (currentUid.isNotEmpty && trip.customerId == currentUid) {
+                  return false;
+                }
+                return true;
+              })
               .toList(growable: false),
         );
   }
@@ -313,6 +326,11 @@ class RiderTripsRepository {
         }
         if (assigned != null && assigned.isNotEmpty) {
           throw StateError('Another rider already claimed this ride.');
+        }
+
+        final String? customerId = (data['customerId'] as String?)?.trim();
+        if (customerId != null && customerId == u.uid) {
+          throw StateError('You cannot accept your own ride request.');
         }
 
         final DocumentSnapshot<Map<String, dynamic>> riderSnap = await tx.get(
@@ -556,12 +574,31 @@ final Provider<AsyncValue<List<RiderPassengerTrip>>>
   // also disappears from its own open-jobs list, not just the offer popup.
   final Set<String> dismissed =
       ref.watch(orderRequestSessionProvider).dismissedOrderIds;
+  final RiderPosition? pos =
+      ref.watch(riderPositionStreamProvider).valueOrNull;
+  const double maxPickupRadiusKm = 12.0;
+
   return raw.whenData((List<RiderPassengerTrip> list) {
-    return list
-        .where((RiderPassengerTrip t) =>
-            (allowed.isEmpty || allowed.contains(t.vehicleType)) &&
-            !dismissed.contains(t.id))
-        .toList(growable: false);
+    return list.where((RiderPassengerTrip t) {
+      if (allowed.isNotEmpty && !allowed.contains(t.vehicleType)) {
+        return false;
+      }
+      if (dismissed.contains(t.id)) {
+        return false;
+      }
+      if (pos != null && t.pickupLat != 0 && t.pickupLng != 0) {
+        final double distKm = RiderDeliveryEta.haversineKm(
+          pos.latitude,
+          pos.longitude,
+          t.pickupLat,
+          t.pickupLng,
+        );
+        if (distKm > maxPickupRadiusKm) {
+          return false;
+        }
+      }
+      return true;
+    }).toList(growable: false);
   });
 });
 

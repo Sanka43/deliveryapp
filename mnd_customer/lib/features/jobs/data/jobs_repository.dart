@@ -167,23 +167,29 @@ class JobsRepository {
           .httpsCallable('createJobPost')
           .call(<String, dynamic>{
         'title': draft.title,
-        'category': draft.category,
+        'category': draft.category.isNotEmpty ? draft.category : draft.type,
         'type': draft.type,
-        'salary': draft.salary,
-        'location': draft.location,
+        if (draft.salary.isNotEmpty) 'salary': draft.salary,
+        if (draft.location.isNotEmpty) 'location': draft.location,
         'description': draft.description,
-        'companyName': draft.companyName,
-        'contactPhone': draft.contactPhone,
+        if (draft.companyName.isNotEmpty) 'companyName': draft.companyName,
+        if (draft.contactPhone.isNotEmpty) 'contactPhone': draft.contactPhone,
         if (draft.whatsapp != null && draft.whatsapp!.isNotEmpty)
           'whatsapp': draft.whatsapp,
-        'responsibilities': draft.responsibilities,
-        'schedule': draft.schedule,
-        'skills': draft.skills,
-        if (draft.deadline != null)
-          'deadline': draft.deadline!.millisecondsSinceEpoch,
+        if (draft.responsibilities.isNotEmpty)
+          'responsibilities': draft.responsibilities,
+        if (draft.schedule.isNotEmpty) 'schedule': draft.schedule,
+        if (draft.skills.isNotEmpty) 'skills': draft.skills,
+        if (draft.effectiveDeadline != null)
+          'applyDeadline': draft.effectiveDeadline!.millisecondsSinceEpoch,
+        if (draft.startDate != null)
+          'startDate': draft.startDate!.millisecondsSinceEpoch,
+        if (draft.endDate != null)
+          'endDate': draft.endDate!.millisecondsSinceEpoch,
+        'posterType': draft.posterType,
         'urgent': draft.urgent,
         'remote': draft.remote,
-        'city': draft.city,
+        if (draft.city.isNotEmpty) 'city': draft.city,
         if (draft.latitude != null) 'latitude': draft.latitude,
         if (draft.longitude != null) 'longitude': draft.longitude,
         'availableLaborCount': draft.availableLaborCount,
@@ -203,8 +209,8 @@ class JobsRepository {
     }
 
     final DocumentReference<Map<String, dynamic>> ref = _jobs.doc(jobId);
-    String? imageUrl;
-    String? logoUrl;
+    String? imageUrl = draft.imageUrl;
+    String? logoUrl = draft.logoUrl;
     try {
       if (imageFile != null) {
         imageUrl = await _uploadJobAsset(jobId, imageFile, 'banner');
@@ -223,6 +229,70 @@ class JobsRepository {
     }
 
     return jobId;
+  }
+
+  Future<void> updateJob({
+    required JobListing job,
+    File? imageFile,
+    File? logoFile,
+  }) async {
+    final String? uid = _uid;
+    if (uid == null) {
+      throw StateError('Sign in to edit a job.');
+    }
+    if (job.id.isEmpty) {
+      throw ArgumentError('Job ID is required.');
+    }
+
+    String? imageUrl = job.imageUrl;
+    String? logoUrl = job.logoUrl;
+    try {
+      if (imageFile != null) {
+        imageUrl = await _uploadJobAsset(job.id, imageFile, 'banner');
+      }
+      if (logoFile != null) {
+        logoUrl = await _uploadJobAsset(job.id, logoFile, 'logo');
+      }
+    } on FirebaseException {
+      // Keep existing URLs if Storage fails or lags
+    }
+
+    final Map<String, dynamic> updateData = <String, dynamic>{
+      'title': job.title,
+      'category': job.category.isNotEmpty ? job.category : job.type,
+      'type': job.type,
+      'salary': job.salary,
+      'location': job.location,
+      'description': job.description,
+      'companyName': job.companyName,
+      'contactPhone': job.contactPhone,
+      if (job.whatsapp != null && job.whatsapp!.isNotEmpty)
+        'whatsapp': job.whatsapp,
+      'availableLaborCount': job.availableLaborCount,
+      if (imageUrl != null) 'imageUrl': imageUrl,
+      if (logoUrl != null) 'logoUrl': logoUrl,
+      if (job.startDate != null)
+        'startDate': Timestamp.fromDate(job.startDate!),
+      if (job.endDate != null) 'endDate': Timestamp.fromDate(job.endDate!),
+      if (job.effectiveDeadline != null) ...<String, dynamic>{
+        'applyDeadline': Timestamp.fromDate(job.effectiveDeadline!),
+        'deadline': Timestamp.fromDate(job.effectiveDeadline!),
+      },
+      if (job.status.trim().toLowerCase() == 'rejected') 'status': 'pending',
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
+    await _jobs.doc(job.id).update(updateData);
+  }
+
+  Future<void> updateLaborCount({
+    required String jobId,
+    required int newCount,
+  }) async {
+    final int clamped = newCount.clamp(0, JobConstants.maxLaborCount);
+    await _jobs.doc(jobId).update(<String, dynamic>{
+      'availableLaborCount': clamped,
+    });
   }
 
   Future<String> _uploadJobAsset(String jobId, File file, String kind) async {
@@ -505,7 +575,12 @@ class JobsRepository {
           (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
               JobListing.fromFirestore(d.id, d.data()),
         )
-        .where((JobListing j) => !j.isExpired)
+        .where((JobListing j) {
+          if (j.status == JobConstants.statusActive && j.isExpired) {
+            return false;
+          }
+          return true;
+        })
         .toList();
   }
 }

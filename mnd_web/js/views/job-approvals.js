@@ -20,15 +20,26 @@
         : pending
             .map((j) => {
               const title = j.title || "—";
+              const laborCount = j.availableLaborCount != null ? j.availableLaborCount : 1;
+              const posterType = String(j.posterType || "user").toLowerCase() === "shop" ? "Shop" : "User";
+              const imgHtml = j.imageUrl
+                ? `<div style="margin-bottom:8px;"><img src="${escapeHtml(j.imageUrl)}" alt="Job flyer" style="max-height:120px; border-radius:6px; object-fit:cover; width:100%;" onerror="this.style.display='none'" /></div>`
+                : "";
+              const logoHtml = j.logoUrl
+                ? `<img src="${escapeHtml(j.logoUrl)}" alt="Logo" style="width:20px; height:20px; border-radius:50%; vertical-align:middle; margin-right:4px; object-fit:cover; display:inline-block;" onerror="this.style.display='none'" />`
+                : "";
+
               return `<div class="data-card">
+        ${imgHtml}
         <div class="data-card__header">
           <span class="data-card__title">${escapeHtml(title)}</span>
           <span class="status-chip" style="background: var(--warning-soft); color: var(--warning)">Pending</span>
         </div>
-        <div class="data-card__meta">${escapeHtml(j.companyName || "—")} · ${escapeHtml(j.salary || "—")}</div>
-        <div class="data-card__meta">${escapeHtml(j.remote ? "Remote" : j.location || "—")} · ${escapeHtml(j.type || j.category || "—")}</div>
-        <div class="data-card__meta">Posted ${escapeHtml(fmtTs(j.createdAt))}</div>
-        <div class="data-card__actions">
+        <div class="data-card__meta"><strong>${escapeHtml(posterType)}:</strong> ${logoHtml}${escapeHtml(j.companyName || "Employer")} · <strong>Type:</strong> ${escapeHtml(j.type || j.category || "—")}</div>
+        <div class="data-card__meta"><strong>Openings:</strong> ${escapeHtml(laborCount)} worker(s) needed · <strong>Pay:</strong> ${escapeHtml(j.salary || "Negotiable")}</div>
+        <div class="data-card__meta"><strong>Location:</strong> ${escapeHtml(j.location || "—")} · Posted ${escapeHtml(fmtTs(j.createdAt))}</div>
+        ${j.description ? `<div class="data-card__meta" style="margin-top:4px; font-size:12px; color:var(--text-muted);">${escapeHtml(j.description)}</div>` : ""}
+        <div class="data-card__actions" style="margin-top:10px;">
           <button type="button" class="btn btn-primary btn-sm u-w-auto" data-approve-job="${escapeHtml(j.id)}" aria-label="Approve job ${escapeHtml(title)}">Approve</button>
           <button type="button" class="btn btn-ghost btn-sm u-w-auto" data-reject-job="${escapeHtml(j.id)}" aria-label="Reject job ${escapeHtml(title)}">Reject</button>
         </div>

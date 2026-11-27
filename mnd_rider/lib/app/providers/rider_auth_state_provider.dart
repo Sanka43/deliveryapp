@@ -12,7 +12,7 @@ final Provider<AuthRedirectNotifier> authRedirectNotifierProvider =
     Provider<AuthRedirectNotifier>((Ref ref) {
   final AuthRedirectNotifier notifier = AuthRedirectNotifier();
   ref.onDispose(notifier.dispose);
-  ref.listen<AsyncValue<User?>>(riderAuthStateProvider, (_, __) {
+  ref.listen<AsyncValue<User?>>(riderAuthStateProvider, (_, _) {
     notifier.notify();
   });
   return notifier;

@@ -20,6 +20,9 @@ import 'package:mnd_rider/features/profile/domain/rider_profile.dart';
 import 'package:mnd_rider/features/profile/presentation/widgets/rider_profile_header_card.dart';
 import 'package:mnd_rider/features/profile/presentation/widgets/rider_settings_tile.dart';
 import 'package:mnd_rider/features/shell/presentation/widgets/rider_floating_nav_bar.dart';
+import 'package:mnd_rider/features/subscription/domain/rider_active_plan.dart';
+import 'package:mnd_rider/features/subscription/presentation/providers/rider_active_plan_provider.dart';
+import 'package:mnd_rider/features/subscription/presentation/widgets/rider_active_plan_countdown_card.dart';
 
 class RiderProfilePage extends ConsumerWidget {
   const RiderProfilePage({super.key});
@@ -95,7 +98,9 @@ class RiderProfilePage extends ConsumerWidget {
                   delegate: SliverChildListDelegate(
                     <Widget>[
                       RiderProfileHeaderCard(profile: profile),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 14),
+                      const RiderActivePlanCountdownCard(),
+                      const SizedBox(height: 8),
                       _AvailabilityCard(
                         isOnline: isOnline,
                         canGoOnline: canGoOnline,
@@ -113,6 +118,42 @@ class RiderProfilePage extends ConsumerWidget {
                       const RiderSettingsSectionHeader(title: 'Account'),
                       RiderProfileMenuGroup(
                         children: <Widget>[
+                          Consumer(
+                            builder: (BuildContext context, WidgetRef ref, _) {
+                              final RiderActivePlan? plan = ref
+                                  .watch(riderActivePlanStreamProvider)
+                                  .valueOrNull;
+                              final bool hasActive = plan != null && plan.isActive;
+                              return RiderProfileMenuRow(
+                                icon: Icons.card_membership_rounded,
+                                title: 'Subscription plan',
+                                subtitle: hasActive
+                                    ? '${plan.planTitle} · ${plan.remainingLabel}'
+                                    : 'No active plan · Tap to view plans',
+                                trailing: hasActive
+                                    ? Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.successGreen.withValues(alpha: 0.15),
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                        child: const Text(
+                                          'Active',
+                                          style: TextStyle(
+                                            color: AppColors.successGreen,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      )
+                                    : const Icon(Icons.chevron_right, size: 20),
+                                onTap: () => context.push(RoutePaths.riderPlans),
+                              );
+                            },
+                          ),
                           RiderProfileMenuRow(
                             icon: Icons.notifications_outlined,
                             title: 'Notifications',

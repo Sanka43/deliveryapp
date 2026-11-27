@@ -1,15 +1,25 @@
 {
   "@@locale": "en",
-
   "navHome": "Home",
-  "@navHome": { "description": "Bottom nav tab label" },
+  "@navHome": {
+    "description": "Bottom nav tab label"
+  },
   "navOrders": "Orders",
-  "@navOrders": { "description": "Bottom nav tab label" },
+  "@navOrders": {
+    "description": "Bottom nav tab label"
+  },
   "navFavorites": "Favorites",
-  "@navFavorites": { "description": "Bottom nav tab label" },
+  "@navFavorites": {
+    "description": "Bottom nav tab label"
+  },
   "navSettings": "Settings",
-  "@navSettings": { "description": "Bottom nav tab label" },
-
+  "@navSettings": {
+    "description": "Bottom nav tab label"
+  },
+  "navProfile": "Profile",
+  "@navProfile": {
+    "description": "Bottom nav tab label"
+  },
   "actionAdd": "Add",
   "actionApply": "Apply",
   "actionBack": "Back",
@@ -30,21 +40,32 @@
   "actionSeeAll": "See all",
   "actionSignIn": "Sign in",
   "actionTrack": "Track",
-
   "homeSearchHint": "Search foods, restaurants...",
   "categoryFood": "Food",
   "categoryGroceries": "Groceries",
   "categoryRides": "Rides",
   "categoryJobs": "Jobs",
   "homeOfferBadge": "Offer",
-  "@homeOfferBadge": { "description": "Small badge on a promotional offer banner" },
+  "@homeOfferBadge": {
+    "description": "Small badge on a promotional offer banner"
+  },
   "homeOfferFromLabel": "From",
-  "@homeOfferFromLabel": { "description": "Prefix before a starting price, e.g. \"From LKR 500\"" },
+  "@homeOfferFromLabel": {
+    "description": "Prefix before a starting price, e.g. \"From LKR 500\""
+  },
   "homeOfferEnded": "Ended",
   "homeLiveDispatchBadge": "Live dispatch",
   "homeHeroTitle": "Anything you need,\nstraight to your door.",
   "homeHeroSubtitle": "Food, groceries, rides and jobs in one premium flow.",
   "homeHeroOrderFood": "Order food",
+  "homeHeroBookRide": "Book a ride",
+  "badgeComingSoon": "Soon",
+  "foodComingSoonTitle": "Food Delivery Launching Soon",
+  "foodComingSoonDesc": "We are currently onboarding top local restaurants and food vendors in your area. In the meantime, enjoy quick rides and explore local job opportunities!",
+  "groceryComingSoonTitle": "Grocery Delivery Launching Soon",
+  "groceryComingSoonDesc": "Daily essentials, supermarkets, and fresh groceries will be available soon. In the meantime, enjoy quick rides and explore local job opportunities!",
+  "btnBookRide": "Book a Ride",
+  "btnExploreJobs": "Browse Jobs",
   "homeHeroFindJobs": "Find jobs",
   "homeNearbyShopsTitle": "Popular Near You",
   "homeRecentlyOrderedTitle": "Recently Ordered",
@@ -54,7 +75,6 @@
   "shopClosedScheduleHint": "This shop is closed right now. You can still order for later — choose Schedule.",
   "cartDifferentStoreWarning": "Cart has items from another store. Open cart and clear it first, or add from the same store.",
   "productSizeStandard": "Standard",
-
   "a2hsTitle": "Add to Home Screen",
   "a2hsSubtitle": "Open MND faster, like an app.",
   "a2hsSheetTitle": "Add MND to your Home Screen",
@@ -65,7 +85,6 @@
   "a2hsStep2Detail": "Scroll the share sheet and select Add to Home Screen.",
   "a2hsStep3Title": "Confirm",
   "a2hsStep3Detail": "Tap Add. MND will appear on your home screen.",
-
   "loginTagline": "Everything You Need, One App",
   "loginSubtitle": "Sign in to order food, shop for groceries, book a ride, or find your next job.",
   "loginPhoneHint": "Phone number",
@@ -74,48 +93,85 @@
   "loginVerifyLabel": "VERIFY",
   "loginEnterCodeTitle": "Enter your code",
   "loginEnterCodeSubtitle": "Enter the 6-digit code sent to {phoneNumber}",
-  "@loginEnterCodeSubtitle": { "placeholders": { "phoneNumber": { "type": "String" } } },
+  "@loginEnterCodeSubtitle": {
+    "placeholders": {
+      "phoneNumber": {
+        "type": "String"
+      }
+    }
+  },
   "loginSmsHelpHint": "Didn't get a code? Check mobile signal, tap Resend, or try again later. Some networks deliver SMS slower than others.",
   "loginVerifyAndContinue": "Verify & continue",
   "loginResendCountdown": "Resend in {seconds}s",
-  "@loginResendCountdown": { "placeholders": { "seconds": { "type": "int" } } },
+  "@loginResendCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "loginDidNotGetCode": "Didn't get the code?",
   "loginOtpIncomplete": "Enter the full 6-digit code",
   "loginOtpResentSuccess": "OTP code resent successfully.",
-
   "phoneValidationRequired": "Phone number is required",
   "phoneValidationInvalid": "Enter a valid phone number",
   "phoneValidationInvalidSriLankan": "Enter a valid Sri Lankan mobile number",
   "phoneValidationInvalidIndian": "Enter a valid Indian mobile number",
   "phoneValidationInvalidUk": "Enter a valid UK phone number",
-
   "cartTitle": "Your Cart",
   "cartClearTitle": "Clear cart?",
   "cartClearMessage": "Remove all items from your cart.",
   "cartItemsHeader": "Items ({count})",
-  "@cartItemsHeader": { "placeholders": { "count": { "type": "int" } } },
+  "@cartItemsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cartItemCountSummary": "{count, plural, one{1 item · {subtotal}} other{{count} items · {subtotal}}}",
   "@cartItemCountSummary": {
     "placeholders": {
-      "count": { "type": "int" },
-      "subtotal": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "subtotal": {
+        "type": "String"
+      }
     }
   },
   "fulfillmentDelivery": "Delivery",
   "fulfillmentSelfPickup": "Self pickup",
   "cartItemSizeLabel": "Size: {size}",
-  "@cartItemSizeLabel": { "placeholders": { "size": { "type": "String" } } },
+  "@cartItemSizeLabel": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "cartDiscountLabel": "Discount ({coupon})",
-  "@cartDiscountLabel": { "placeholders": { "coupon": { "type": "String" } } },
+  "@cartDiscountLabel": {
+    "placeholders": {
+      "coupon": {
+        "type": "String"
+      }
+    }
+  },
   "cartGenericCouponLabel": "COUPON",
   "cartMaxOrderValueExceeded": "Order total cannot exceed {amount}. Please remove some items.",
-  "@cartMaxOrderValueExceeded": { "placeholders": { "amount": { "type": "String" } } },
+  "@cartMaxOrderValueExceeded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "cartTotalLabel": "Total",
   "cartSignInToCheckout": "Sign in to checkout",
   "cartProceedToCheckout": "Proceed to checkout",
   "cartEmptyTitle": "Your cart is empty",
   "cartEmptySubtitle": "Browse nearby stores and add items to get started.",
-
   "checkoutCheckingSignIn": "Checking sign-in…",
   "checkoutSignInStateError": "Could not load sign-in state.",
   "checkoutSignInRequired": "Sign in to place an order.",
@@ -127,7 +183,13 @@
   "checkoutHintAddPhone": "Add a phone on your profile or enter a contact number",
   "checkoutResumedTitle": "Picked up where you left off",
   "checkoutResumedWithTrackingMessage": "Your earlier payment attempt (tracking {trackingNumber}) may still be processing — check My Orders before placing again, or continue below with Cash on delivery.",
-  "@checkoutResumedWithTrackingMessage": { "placeholders": { "trackingNumber": { "type": "String" } } },
+  "@checkoutResumedWithTrackingMessage": {
+    "placeholders": {
+      "trackingNumber": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutResumedMessage": "Your earlier payment attempt may still be processing — check My Orders before placing again, or continue below with Cash on delivery.",
   "checkoutStoreFallback": "Store",
   "checkoutOrderOptionsHeader": "Order options",
@@ -142,13 +204,25 @@
   "checkoutOrderTypeScheduleNote": "Pick a date and time to bring your order",
   "checkoutSchedulePickTimeCta": "Pick date & time",
   "checkoutScheduledForLabel": "Scheduled for {when}",
-  "@checkoutScheduledForLabel": { "placeholders": { "when": { "type": "String" } } },
+  "@checkoutScheduledForLabel": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutScheduleOutsideHoursWarning": "Outside the store's usual hours",
   "checkoutScheduleRequiredWarning": "Pick a date and time for your order",
   "checkoutScheduledTimePastError": "Pick a time that hasn't passed yet",
   "summaryEmergencyFeeLabel": "Emergency fee",
   "checkoutConfirmScheduledNote": "Scheduled for {when}",
-  "@checkoutConfirmScheduledNote": { "placeholders": { "when": { "type": "String" } } },
+  "@checkoutConfirmScheduledNote": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutPaymentMethodHeader": "Payment method",
   "paymentCashOnDelivery": "Cash on delivery",
   "paymentPayOnline": "Pay online",
@@ -163,27 +237,81 @@
   "checkoutEstimatedFeeWithPinDetail": "Estimated delivery fee",
   "checkoutSelfPickupFreeDetail": "Self pickup — Free",
   "checkoutDistanceFromStoreDetail": "{km} km from store",
-  "@checkoutDistanceFromStoreDetail": { "placeholders": { "km": { "type": "String" } } },
+  "@checkoutDistanceFromStoreDetail": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutServiceChargeLabel": "Service charge ({percent}%)",
-  "@checkoutServiceChargeLabel": { "placeholders": { "percent": { "type": "String" } } },
+  "@checkoutServiceChargeLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutBankFeeLabel": "Bank processing fee ({percent}%)",
-  "@checkoutBankFeeLabel": { "placeholders": { "percent": { "type": "String" } } },
+  "@checkoutBankFeeLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutConfirmTitle": "Place order?",
   "checkoutConfirmPayOnline": "You'll pay {totalLabel} now via PayHere.",
-  "@checkoutConfirmPayOnline": { "placeholders": { "totalLabel": { "type": "String" } } },
+  "@checkoutConfirmPayOnline": {
+    "placeholders": {
+      "totalLabel": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutConfirmPayPickup": "You'll pay {totalLabel} at the store on pickup.",
-  "@checkoutConfirmPayPickup": { "placeholders": { "totalLabel": { "type": "String" } } },
+  "@checkoutConfirmPayPickup": {
+    "placeholders": {
+      "totalLabel": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutConfirmPayCash": "You'll pay {totalLabel} in cash on delivery.",
-  "@checkoutConfirmPayCash": { "placeholders": { "totalLabel": { "type": "String" } } },
+  "@checkoutConfirmPayCash": {
+    "placeholders": {
+      "totalLabel": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutItemCountLabel": "{count, plural, one{1 item} other{{count} items}}",
-  "@checkoutItemCountLabel": { "placeholders": { "count": { "type": "int" } } },
+  "@checkoutItemCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "checkoutPromoAppliedTitle": "Promo code applied",
   "checkoutPromoPromptTitle": "Have a promo code?",
   "checkoutPromoAppliedMessage": "{code} applied to this order",
-  "@checkoutPromoAppliedMessage": { "placeholders": { "code": { "type": "String" } } },
+  "@checkoutPromoAppliedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutPromoHint": "Enter promo code",
   "checkoutCouponAppliedMessage": "Coupon applied: {code}",
-  "@checkoutCouponAppliedMessage": { "placeholders": { "code": { "type": "String" } } },
+  "@checkoutCouponAppliedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutCouponInvalidMessage": "Invalid coupon code",
   "checkoutInstructionsTitle": "Delivery & instructions",
   "checkoutDeliveryNoteLabel": "Delivery note",
@@ -211,16 +339,33 @@
   "checkoutOrderFailedFallback": "Order failed.",
   "checkoutOrderPlacedSuccess": "Order placed — thank you!",
   "checkoutPaymentSuccessMessage": "Payment successful — tracking {trackingNumber}.",
-  "@checkoutPaymentSuccessMessage": { "placeholders": { "trackingNumber": { "type": "String" } } },
+  "@checkoutPaymentSuccessMessage": {
+    "placeholders": {
+      "trackingNumber": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutRedirectingPaymentMessage": "Redirecting to payment — tracking {trackingNumber}.",
-  "@checkoutRedirectingPaymentMessage": { "placeholders": { "trackingNumber": { "type": "String" } } },
+  "@checkoutRedirectingPaymentMessage": {
+    "placeholders": {
+      "trackingNumber": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutPaymentCancelledMessage": "Payment cancelled.",
   "checkoutPaymentFailedFallback": "Payment failed.",
   "checkoutStartPaymentError": "Could not start payment.",
-
   "orderConfirmationTitle": "Order placed!",
   "orderConfirmationMessageWithTracking": "Thank you — your order is confirmed with tracking {trackingNumber}.",
-  "@orderConfirmationMessageWithTracking": { "placeholders": { "trackingNumber": { "type": "String" } } },
+  "@orderConfirmationMessageWithTracking": {
+    "placeholders": {
+      "trackingNumber": {
+        "type": "String"
+      }
+    }
+  },
   "orderConfirmationMessage": "Thank you — your order has been confirmed.",
   "orderConfirmationTotalLabel": "Order total",
   "orderConfirmationFulfillmentLabel": "Fulfillment",
@@ -228,23 +373,39 @@
   "orderConfirmationTrackingNumberLabel": "Tracking number",
   "orderConfirmationViewDetails": "View order details",
   "orderConfirmationContinueShopping": "Continue shopping",
-
   "ordersHistoryTitle": "My orders",
   "ordersSignInTitle": "Sign in to see your orders",
   "ordersSignInSubtitle": "Your order history is saved to your account.",
   "ordersEmptyTitle": "No orders yet",
   "ordersEmptySubtitle": "When you place an order, it will show up here.",
   "ordersActiveHeader": "Active ({count})",
-  "@ordersActiveHeader": { "placeholders": { "count": { "type": "int" } } },
+  "@ordersActiveHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ordersNoActiveHint": "No active orders right now.",
   "ordersCompletedHeader": "Completed ({count})",
-  "@ordersCompletedHeader": { "placeholders": { "count": { "type": "int" } } },
+  "@ordersCompletedHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ordersNoCompletedHint": "No completed orders yet.",
   "ordersLoadErrorFallback": "Could not load orders.",
   "ordersVerifySignInErrorFallback": "Could not verify sign-in. Please try again.",
   "ordersTrackingLabel": "Tracking {reference}",
-  "@ordersTrackingLabel": { "placeholders": { "reference": { "type": "String" } } },
-
+  "@ordersTrackingLabel": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
   "orderPaymentPaidOnline": "Paid online",
   "orderPaymentCard": "Card",
   "orderPaymentWallet": "Wallet",
@@ -253,12 +414,30 @@
   "orderTrackRiderButton": "Track rider on map",
   "orderCancelledTitle": "Order cancelled",
   "orderCancelledReasonLabel": "Reason: {reason}",
-  "@orderCancelledReasonLabel": { "placeholders": { "reason": { "type": "String" } } },
+  "@orderCancelledReasonLabel": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "orderCollectAtLabel": "Collect at",
   "orderDeliveryNoteLabel": "Note: {note}",
-  "@orderDeliveryNoteLabel": { "placeholders": { "note": { "type": "String" } } },
+  "@orderDeliveryNoteLabel": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
   "orderSpecialInstructionsLabel": "Instructions: {instructions}",
-  "@orderSpecialInstructionsLabel": { "placeholders": { "instructions": { "type": "String" } } },
+  "@orderSpecialInstructionsLabel": {
+    "placeholders": {
+      "instructions": {
+        "type": "String"
+      }
+    }
+  },
   "orderPaymentStatusLabel": "Payment status",
   "orderPaymentPaid": "Paid",
   "orderPaymentRefunded": "Refunded",
@@ -280,7 +459,13 @@
   "orderRefundBannerProcessingTitle": "Refund in progress",
   "orderRefundBannerProcessingBody": "We're processing your refund.",
   "orderCouponLabel": "Coupon {code}",
-  "@orderCouponLabel": { "placeholders": { "code": { "type": "String" } } },
+  "@orderCouponLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "orderPickupFeeLabel": "Pickup fee",
   "orderDeliveryFeeLabel": "Delivery fee",
   "orderServiceChargeLabel": "Service charge",
@@ -288,12 +473,15 @@
   "orderCancelButton": "Cancel Order ({secondsLeft}s)",
   "@orderCancelButton": {
     "description": "Button label counting down the cancellation window",
-    "placeholders": { "secondsLeft": { "type": "int" } }
+    "placeholders": {
+      "secondsLeft": {
+        "type": "int"
+      }
+    }
   },
   "orderPaymentReceivedMessage": "Payment received — updating your order…",
   "orderRedirectingPaymentMessage": "Redirecting to payment…",
   "orderPayOnlineStarting": "Starting…",
-
   "liveTrackingRiderMarker": "Rider",
   "liveTrackingYourAddressMarker": "Your address",
   "liveTrackingTitle": "Live tracking",
@@ -305,11 +493,16 @@
   "liveTrackingNotActiveYet": "Tracking is only active while your order is on the way.",
   "liveTrackingRiderUnavailable": "Rider location is not available right now. They may be offline, or location sharing may be limited — pull back and try again shortly.",
   "liveTrackingLastUpdate": "Last location update · {time}",
-  "@liveTrackingLastUpdate": { "placeholders": { "time": { "type": "String" } } },
+  "@liveTrackingLastUpdate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "liveTrackingReceivingUpdates": "Receiving live location updates.",
   "liveTrackingNoDeliveryPin": "Delivery pin not set for this order — only the rider shows on the map.",
   "liveTrackingFitMapButton": "Fit map",
-
   "settingsLoadErrorFallback": "Could not load settings. Please try again.",
   "settingsSignInTitle": "Sign in to manage settings",
   "settingsSignInSubtitle": "Save addresses, track orders, and manage your account.",
@@ -324,6 +517,7 @@
   "settingsHelpSupportSubtitle": "Chat with our support team.",
   "settingsPrivacyPolicy": "Privacy policy",
   "settingsTermsOfService": "Terms of service",
+  "settingsRefundPolicy": "Return & refund policy",
   "settingsAboutApp": "About this app",
   "settingsAboutBody": "Order food and groceries, book rides, and browse local jobs.",
   "settingsSignOutTitle": "Sign out",
@@ -332,31 +526,40 @@
   "settingsDeleteAccountMessage": "This permanently deletes your sign-in and profile data from MND (addresses, photo, account). Order history may be kept in anonymised form for records. This cannot be undone.",
   "settingsAccountDeletedMessage": "Your account has been deleted.",
   "settingsDeleteAccountButton": "Delete account",
-
   "settingsInviteFriends": "Invite friends",
   "settingsInviteFriendsSubtitle": "Give friends a discount, earn rewards.",
   "referralPageTitle": "Invite friends",
   "referralYourCodeLabel": "Your referral code",
   "referralShareButton": "Share invite",
   "referralShareMessage": "Use my MND referral code {code} to get a discount on your first order! Download MND: https://mnd.lk",
-  "@referralShareMessage": { "placeholders": { "code": { "type": "String" } } },
+  "@referralShareMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "referralRewardExplainer": "Share your code. When a friend signs up and completes their first order, you both get a discount coupon.",
   "referralEnterCodeTitle": "Have a referral code?",
   "referralEnterCodeHint": "Enter code",
   "referralApplyButton": "Apply",
   "referralAppliedMessage": "Referral code applied! Check your coupons at checkout.",
   "referralDismissTooltip": "Dismiss",
-
   "languageDeviceDefault": "Device default",
   "languagePartialCoverageNotice": "Sinhala and Tamil now cover the main screens. Some sections are still in English and will be translated in a future update.",
   "languageUsingDeviceMessage": "Using your device language.",
   "languageSetToMessage": "Language set to {title}.",
-  "@languageSetToMessage": { "placeholders": { "title": { "type": "String" } } },
+  "@languageSetToMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "languageSaveErrorFallback": "Could not save language. Please try again.",
   "languageLoadErrorFallback": "Could not load language. Please try again.",
   "languageUseDeviceOption": "Use device language",
   "languageFollowsDeviceSubtitle": "Follows your phone settings",
-
   "completeProfileTitle": "Complete your profile",
   "completeProfileSubtitle": "Tell us your name so riders and shops know who you are.",
   "completeProfileNameLabel": "Full name",
@@ -369,5 +572,36 @@
   "completeProfilePhoneLabel": "Phone",
   "completeProfileContinue": "Continue",
   "completeProfileWrongNumber": "Not your number? Log out",
-  "completeProfileSaveFailed": "Could not save your profile. Please try again."
+  "completeProfileSaveFailed": "Could not save your profile. Please try again.",
+  "homeWhereToHint": "Where are you heading?",
+  "homeQuickRideTitle": "Book a Ride",
+  "homeQuickRideSubtitle": "Fast pickup with verified drivers",
+  "homeVehicleTuk": "Tuk-Tuk",
+  "homeVehicleBike": "Bike",
+  "homeVehicleCar": "Car",
+  "homeRecentJobsTitle": "Recent Jobs Near You",
+  "homePostJobBannerTitle": "Need to hire someone?",
+  "homePostJobBannerSubtitle": "Post your requirement in seconds and connect with verified local workers.",
+  "homePostJobBannerBtn": "Post a Job",
+  "homeActiveRideTitle": "Ride in Progress",
+  "homeActiveRideTrackBtn": "Track on Map",
+  "homeRiderBannerBadge": "Drive & Earn",
+  "homeRiderBannerTitle": "Earn with MND,\nRide on your schedule.",
+  "homeRiderBannerSubtitle": "Deliver parcels, food & rides with great daily income and flexible hours.",
+  "homeRiderBannerRegisterBtn": "Register as Rider",
+  "homeRiderBannerDownloadBtn": "Rider App",
+  "homeRiderModalTitle": "Become an MND Rider",
+  "homeRiderModalSubtitle": "Join our delivery & ride partner fleet across Sri Lanka and start earning today.",
+  "homeRiderBenefit1Title": "Daily & Weekly Payouts",
+  "homeRiderBenefit1Desc": "Earn transparent rates and cash out your income on time.",
+  "homeRiderBenefit2Title": "Flexible Working Hours",
+  "homeRiderBenefit2Desc": "Work whenever you want — part-time or full-time.",
+  "homeRiderBenefit3Title": "Deliveries & Rides",
+  "homeRiderBenefit3Desc": "Earn from parcel delivery, food delivery, and taxi rides.",
+  "homeRiderRequirementsTitle": "What you will need:",
+  "homeRiderRequirement1": "Valid Sri Lankan Driving License",
+  "homeRiderRequirement2": "Vehicle Revenue License & Insurance",
+  "homeRiderRequirement3": "Android smartphone with MND Rider app",
+  "homeRiderActionDownload": "Download MND Rider App",
+  "homeRiderActionSupport": "Contact Support"
 }

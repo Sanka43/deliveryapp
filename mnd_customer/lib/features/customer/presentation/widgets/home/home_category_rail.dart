@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mnd_delivery_app/core/config/app_feature_flags.dart';
 import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/constants/category_assets.dart';
+import 'package:mnd_delivery_app/core/widgets/coming_soon_bottom_sheet.dart';
 import 'package:mnd_delivery_app/core/widgets/home/home_section_entrance.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_pressable.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/providers/jobs_providers.dart';
@@ -60,8 +62,16 @@ String _categoryLabel(BuildContext context, _CategoryAction action) {
 void _onCategoryTap(BuildContext context, WidgetRef ref, _CategoryItem item) {
   switch (item.action) {
     case _CategoryAction.food:
+      if (!AppFeatureFlags.enableFoodAndGrocery) {
+        showComingSoonBottomSheet(context, service: ComingSoonService.food);
+        return;
+      }
       context.push(AppRoutes.customerFood);
     case _CategoryAction.groceries:
+      if (!AppFeatureFlags.enableFoodAndGrocery) {
+        showComingSoonBottomSheet(context, service: ComingSoonService.grocery);
+        return;
+      }
       context.push(AppRoutes.customerGrocery);
     case _CategoryAction.ride:
       ref.read(activeRideTripProvider);
@@ -128,6 +138,10 @@ class _ServiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String label = _categoryLabel(context, item.action);
+    final bool isComingSoon = !AppFeatureFlags.enableFoodAndGrocery &&
+        (item.action == _CategoryAction.food ||
+            item.action == _CategoryAction.groceries);
+
     return Semantics(
       button: true,
       label: label,
@@ -140,17 +154,48 @@ class _ServiceTile extends StatelessWidget {
           children: <Widget>[
             AspectRatio(
               aspectRatio: 1,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: AppColors.homeMutedFill,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                padding: const EdgeInsets.all(8),
-                child: Image.asset(
-                  item.assetPath,
-                  fit: BoxFit.contain,
-                  semanticLabel: label,
-                ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.homeMutedFill,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      padding: const EdgeInsets.all(8),
+                      child: Image.asset(
+                        item.assetPath,
+                        fit: BoxFit.contain,
+                        semanticLabel: label,
+                      ),
+                    ),
+                  ),
+                  if (isComingSoon)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.brandPrimary,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          AppLocalizations.of(context).badgeComingSoon,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 8),

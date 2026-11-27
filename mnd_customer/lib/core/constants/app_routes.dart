@@ -19,6 +19,7 @@ class AppRoutes {
   static const String customerSavedJobs = '/customer/jobs/saved';
   static const String customerMyJobPosts = '/customer/jobs/my-posts';
   static const String customerMyJobApplications = '/customer/jobs/my-applications';
+  static const String customerEmployerProfile = '/customer/jobs/profile';
   static const String customerRides = '/customer/rides';
   static const String customerRidesVehicle = '/customer/rides/vehicle';
   static const String customerRidesHistory = '/customer/rides/history';
@@ -47,6 +48,7 @@ class AppRoutes {
   static const String customerReferral = '/customer/settings/invite';
   static const String customerPrivacy = '/customer/settings/privacy';
   static const String customerTerms = '/customer/settings/terms';
+  static const String customerRefund = '/customer/settings/refund';
 
   /// GoRouter path pattern: [customerOrders]/:orderId/tracking
   static String customerOrderLiveTracking(String orderId) =>

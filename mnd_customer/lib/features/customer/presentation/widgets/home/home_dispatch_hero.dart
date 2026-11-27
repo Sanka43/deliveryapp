@@ -4,11 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mnd_delivery_app/core/config/app_feature_flags.dart';
 import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/widgets/home/home_section_entrance.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_pressable.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_network_image.dart';
+import 'package:mnd_delivery_app/features/customer/presentation/widgets/home/rider_registration_sheet.dart';
 import 'package:mnd_delivery_app/features/offers/domain/customer_offer.dart';
 import 'package:mnd_delivery_app/features/offers/presentation/offer_order_helpers.dart';
 import 'package:mnd_delivery_app/features/offers/presentation/providers/customer_offers_provider.dart';
@@ -137,101 +139,111 @@ class _HomeDispatchHeroState extends ConsumerState<HomeDispatchHero> {
     if (realIndex == 0) {
       return const _DispatchHeroCard();
     }
-    return _OfferHeroBanner(offer: offers[realIndex - 1]);
+    if (realIndex == 1) {
+      return const _RiderRegistrationHeroCard();
+    }
+    return _OfferHeroBanner(offer: offers[realIndex - 2]);
+  }
+
+  Widget _buildCarousel(
+    BuildContext context, {
+    required List<CustomerOffer> offers,
+  }) {
+    final int slideCount = 2 + offers.length;
+    if (slideCount != _slideCount) {
+      _slideCount = slideCount;
+      _ensureLoopStart();
+    }
+
+    return HomeSectionEntrance(
+      child: Column(
+        children: <Widget>[
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final double bannerWidth = constraints.maxWidth;
+              final bool widthChanged = (_bannerWidth - bannerWidth).abs() > 0.5;
+              _bannerWidth = bannerWidth;
+              if (widthChanged && _slideCount > 1) {
+                _ensureLoopStart();
+              }
+              return SizedBox(
+                height: _kHeroBannerHeight,
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (ScrollNotification n) {
+                    if (n is ScrollUpdateNotification) {
+                      _onScroll(isEnd: false);
+                    } else if (n is ScrollEndNotification) {
+                      _onScroll(isEnd: true);
+                    }
+                    return false;
+                  },
+                  child: ListView.builder(
+                    controller: _scrollController,
+                    scrollDirection: Axis.horizontal,
+                    physics: _BannerSnapPhysics(itemExtent: _extent),
+                    itemCount: _virtualCount,
+                    itemBuilder: (BuildContext context, int index) {
+                      final int realIndex = index % slideCount;
+                      return SizedBox(
+                        width: bannerWidth + _kHeroSlideGap,
+                        height: _kHeroBannerHeight,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: SizedBox(
+                            width: bannerWidth,
+                            height: _kHeroBannerHeight,
+                            child: _slideAt(realIndex, offers),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
+          if (slideCount > 1) ...<Widget>[
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List<Widget>.generate(slideCount, (int i) {
+                final bool active = i == _current;
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: active
+                        ? AppColors.brandPrimary
+                        : AppColors.textSecondary.withValues(alpha: 0.22),
+                  ),
+                );
+              }),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!AppFeatureFlags.enableFoodAndGrocery) {
+      return _buildCarousel(context, offers: const <CustomerOffer>[]);
+    }
+
     final AsyncValue<List<CustomerOffer>> offersState =
         ref.watch(customerLiveOffersProvider);
 
     return offersState.when(
       loading: () => const _HeroSkeleton(),
-      error: (_, __) => const _StaticDispatchHero(),
-      data: (List<CustomerOffer> offers) {
-        if (offers.isEmpty) {
-          return const _StaticDispatchHero();
-        }
-
-        final int slideCount = offers.length + 1;
-        if (slideCount != _slideCount) {
-          _slideCount = slideCount;
-          _ensureLoopStart();
-        }
-
-        return HomeSectionEntrance(
-          child: Column(
-            children: <Widget>[
-              LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints constraints) {
-                  final double bannerWidth = constraints.maxWidth;
-                  final bool widthChanged = (_bannerWidth - bannerWidth).abs() > 0.5;
-                  _bannerWidth = bannerWidth;
-                  if (widthChanged && _slideCount > 1) {
-                    _ensureLoopStart();
-                  }
-                  return SizedBox(
-                    height: _kHeroBannerHeight,
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: (ScrollNotification n) {
-                        if (n is ScrollUpdateNotification) {
-                          _onScroll(isEnd: false);
-                        } else if (n is ScrollEndNotification) {
-                          _onScroll(isEnd: true);
-                        }
-                        return false;
-                      },
-                      child: ListView.builder(
-                        controller: _scrollController,
-                        scrollDirection: Axis.horizontal,
-                        physics: _BannerSnapPhysics(itemExtent: _extent),
-                        itemCount: _virtualCount,
-                        itemBuilder: (BuildContext context, int index) {
-                          final int realIndex = index % slideCount;
-                          return SizedBox(
-                            width: bannerWidth + _kHeroSlideGap,
-                            height: _kHeroBannerHeight,
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: SizedBox(
-                                width: bannerWidth,
-                                height: _kHeroBannerHeight,
-                                child: _slideAt(realIndex, offers),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  );
-                },
-              ),
-              if (slideCount > 1) ...<Widget>[
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List<Widget>.generate(slideCount, (int i) {
-                    final bool active = i == _current;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: active
-                            ? AppColors.brandPrimary
-                            : AppColors.textSecondary.withValues(alpha: 0.22),
-                      ),
-                    );
-                  }),
-                ),
-              ],
-            ],
-          ),
-        );
-      },
+      error: (_, __) =>
+          _buildCarousel(context, offers: const <CustomerOffer>[]),
+      data: (List<CustomerOffer> offers) =>
+          _buildCarousel(context, offers: offers),
     );
   }
 }
@@ -588,17 +600,6 @@ class _BannerChip extends StatelessWidget {
   }
 }
 
-class _StaticDispatchHero extends StatelessWidget {
-  const _StaticDispatchHero();
-
-  @override
-  Widget build(BuildContext context) {
-    return const HomeSectionEntrance(
-      child: _DispatchHeroCard(),
-    );
-  }
-}
-
 class _DispatchHeroCard extends StatelessWidget {
   const _DispatchHeroCard();
 
@@ -728,10 +729,18 @@ class _DispatchHeroCard extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: _HeroCta(
-                        label: AppLocalizations.of(context).homeHeroOrderFood,
-                        icon: Icons.restaurant_rounded,
+                        label: AppFeatureFlags.enableFoodAndGrocery
+                            ? AppLocalizations.of(context).homeHeroOrderFood
+                            : AppLocalizations.of(context).homeHeroBookRide,
+                        icon: AppFeatureFlags.enableFoodAndGrocery
+                            ? Icons.restaurant_rounded
+                            : Icons.local_taxi_rounded,
                         filled: true,
-                        onTap: () => context.push(AppRoutes.customerFood),
+                        onTap: () => context.push(
+                          AppFeatureFlags.enableFoodAndGrocery
+                              ? AppRoutes.customerFood
+                              : AppRoutes.customerRides,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -754,17 +763,187 @@ class _DispatchHeroCard extends StatelessWidget {
   }
 }
 
+class _RiderRegistrationHeroCard extends StatelessWidget {
+  const _RiderRegistrationHeroCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return Container(
+      width: double.infinity,
+      height: _kHeroBannerHeight,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[
+            Color(0xFF071B3B),
+            Color(0xFF0B2D6B),
+            Color(0xFF0F766E),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(AppColors.cardRadiusLg),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: const Color(0xFF0F766E).withValues(alpha: 0.28),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: <Widget>[
+          Positioned(
+            right: -36,
+            top: -28,
+            child: IgnorePointer(
+              child: Container(
+                width: 168,
+                height: 168,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 20,
+            bottom: -50,
+            child: IgnorePointer(
+              child: Container(
+                width: 148,
+                height: 148,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFF14B8A6).withValues(alpha: 0.2),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          const Icon(
+                            Icons.two_wheeler_rounded,
+                            size: 14,
+                            color: Color(0xFF34D399),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            l10n.homeRiderBannerBadge,
+                            style: text.labelSmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              height: 1.1,
+                              letterSpacing: 0.1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    MndPressable(
+                      onTap: launchRiderAppStore,
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.14),
+                        ),
+                        child: Icon(
+                          Icons.arrow_outward_rounded,
+                          size: 17,
+                          color: Colors.white.withValues(alpha: 0.95),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  l10n.homeRiderBannerTitle,
+                  style: text.headlineSmall?.copyWith(
+                    color: Colors.white,
+                    height: 1.16,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.homeRiderBannerSubtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodyMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.8),
+                    height: 1.3,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const Spacer(),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _HeroCta(
+                        label: l10n.homeRiderBannerRegisterBtn,
+                        icon: Icons.how_to_reg_rounded,
+                        filled: true,
+                        filledColor: const Color(0xFF0D9488),
+                        onTap: () => showRiderRegistrationModal(context),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _HeroCta(
+                        label: l10n.homeRiderBannerDownloadBtn,
+                        icon: Icons.download_rounded,
+                        filled: false,
+                        onTap: launchRiderAppStore,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _HeroCta extends StatelessWidget {
   const _HeroCta({
     required this.label,
     required this.icon,
     required this.filled,
     required this.onTap,
+    this.filledColor,
   });
 
   final String label;
   final IconData icon;
   final bool filled;
+  final Color? filledColor;
   final VoidCallback onTap;
 
   @override
@@ -776,7 +955,9 @@ class _HeroCta extends StatelessWidget {
         height: 42,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: filled ? AppColors.brandPrimary : Colors.transparent,
+          color: filled
+              ? (filledColor ?? AppColors.brandPrimary)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
           border: filled
               ? null

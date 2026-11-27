@@ -1,4 +1,4 @@
-﻿{
+{
   "flutter": {
     "platforms": {
       "android": {
@@ -195,6 +195,13 @@
           "source": "/payhere-checkout",
           "function": {
             "functionId": "payHereCheckoutPage",
+            "region": "asia-south1"
+          }
+        },
+        {
+          "source": "/payhere-return",
+          "function": {
+            "functionId": "payHereReturnPage",
             "region": "asia-south1"
           }
         },

@@ -904,6 +904,12 @@ service cloud.firestore {
       }
 
       // Written only by the delivery-credit Cloud Function (Admin SDK).
+      // Rider active subscription plan: `riders/{riderId}/active_plan/current`
+      match /active_plan/{docId} {
+        allow read: if isSelf(riderId) || isAdmin();
+        allow write: if isAdmin();
+      }
+
       match /earnings_aggregates/{periodKey} {
         allow read: if isSelf(riderId) || isAdmin();
         allow write: if isAdmin();
@@ -1053,6 +1059,7 @@ service cloud.firestore {
           // handover. Deliberately absent from the progress rules below so a
           // rider who crosses the limit mid-delivery can still finish it.
           && !riderCashHoldActive()
+          && resource.data.customerId != request.auth.uid
           && orderOpenForRiderClaim()
           && orderCoreFieldsUnchanged()
           && o.assignedRiderId == request.auth.uid
@@ -1402,7 +1409,7 @@ service cloud.firestore {
           && d.expiresAt is timestamp
           && (!('availableLaborCount' in d)
             || (d.availableLaborCount is int
-              && d.availableLaborCount >= 1
+              && d.availableLaborCount >= 0
               && d.availableLaborCount <= 99));
       }
 
@@ -1428,8 +1435,36 @@ service cloud.firestore {
           );
       }
 
+      function ownerLaborCountUpdateOk() {
+        let c = request.resource.data.diff(resource.data).affectedKeys();
+        return isSignedIn()
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.userId == resource.data.userId
+          && (c.hasOnly(['availableLaborCount']) || c.hasOnly(['availableLaborCount', 'updatedAt']))
+          && request.resource.data.availableLaborCount is int
+          && request.resource.data.availableLaborCount >= 0
+          && request.resource.data.availableLaborCount <= 99;
+      }
+
+      function ownerJobUpdateOk() {
+        let c = request.resource.data.diff(resource.data).affectedKeys();
+        let d = request.resource.data;
+        return isSignedIn()
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.userId == resource.data.userId
+          && !c.hasAny(['userId', 'createdAt', 'verified', 'viewCount', 'reportedCount', 'approvedBy', 'approvedAt'])
+          && (!c.hasAny(['status']) || (resource.data.status == 'rejected' && request.resource.data.status == 'pending'))
+          && d.title is string && d.title.size() >= 3 && d.title.size() <= 120
+          && d.description is string && d.description.size() >= 5
+          && d.type is string
+          && d.companyName is string && d.companyName.size() > 0
+          && d.contactPhone is string && d.contactPhone.size() >= 8;
+      }
+
       allow update: if isAdmin()
-        || ownerPendingJobPatchOk();
+        || ownerPendingJobPatchOk()
+        || ownerLaborCountUpdateOk()
+        || ownerJobUpdateOk();
 
       allow delete: if isAdmin()
         || (isSignedIn() && resource.data.userId == request.auth.uid);
@@ -1674,6 +1709,12 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // In-flight / completed rider subscription plan purchases
+    match /rider_plan_purchases/{purchaseId} {
+      allow read: if isSignedIn() && (request.auth.uid == resource.data.riderId || isAdmin());
+      allow write: if isAdmin();
+    }
+
     // Passenger ride trips.
     match /trips/{tripId} {
       function isAssignedRiderForTrip() {
@@ -1810,6 +1851,7 @@ service cloud.firestore {
           // See validRiderClaimOrder — same cash-in-hand gate, and likewise
           // only on the claim, never on an in-flight trip's progress.
           && !riderCashHoldActive()
+          && resource.data.customerId != request.auth.uid
           && tripOpenForRiderClaim()
           && tripCoreFieldsUnchanged()
           && riderVehicleMatchesTripVehicle(resource.data.vehicleType)

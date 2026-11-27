@@ -8,6 +8,7 @@ import {
   markExistingOrderPaidOnline,
   markOrderPaidAndPlace,
 } from "./placeOrder";
+import {activateRiderPlan} from "./riderPlans";
 
 function escapeHtml(value: string): string {
   return value
@@ -31,44 +32,55 @@ export const payHereCheckoutPage = onRequest(
   async (req, res) => {
     const type = String(req.query.type ?? "").trim();
     const id = String(req.query.id ?? "").trim();
-    if ((type !== "order" && type !== "trip") || !id) {
+    if ((type !== "order" && type !== "trip" && type !== "rider_plan") || !id) {
       res.status(400).send("Invalid checkout link.");
       return;
     }
 
     const db = getFirestore();
-    const snap = await db
-      .collection(type === "order" ? "orders" : "trips")
-      .doc(id)
-      .get();
+    const collectionName =
+      type === "order" ? "orders" : type === "trip" ? "trips" : "rider_plan_purchases";
+    const snap = await db.collection(collectionName).doc(id).get();
     if (!snap.exists) {
       res.status(404).send("This checkout link is no longer valid.");
       return;
     }
     const data = snap.data()!;
-    // Either the original pre-booking checkout (order or trip still in
-    // draft_payment), or a "pay later" checkout for an order paid online
-    // after COD placement, or a ride trip paid online after it completed.
-    const isDraftPayment =
-      data.status === "draft_payment" && data.paymentStatus === "pending";
-    const isLateOrderPay =
-      type === "order" &&
-      ELIGIBLE_STATUSES_FOR_LATE_PAYHERE.has(String(data.status ?? "")) &&
-      data.paymentMethod === "cashOnDelivery" &&
-      data.paymentStatus !== "paid";
-    const isLateTripPay =
-      type === "trip" &&
-      data.status === "completed" &&
-      data.paymentMethod === "payhere" &&
-      data.paymentStatus !== "paid";
-    if (!isDraftPayment && !isLateOrderPay && !isLateTripPay) {
-      res.status(410).send("This checkout has already been used.");
-      return;
+
+    if (type === "rider_plan") {
+      if (data.status !== "pending") {
+        res.status(410).send("This checkout has already been used.");
+        return;
+      }
+    } else {
+      // Either the original pre-booking checkout (order or trip still in
+      // draft_payment), or a "pay later" checkout for an order paid online
+      // after COD placement, or a ride trip paid online after it completed.
+      const isDraftPayment =
+        data.status === "draft_payment" && data.paymentStatus === "pending";
+      const isLateOrderPay =
+        type === "order" &&
+        ELIGIBLE_STATUSES_FOR_LATE_PAYHERE.has(String(data.status ?? "")) &&
+        data.paymentMethod === "cashOnDelivery" &&
+        data.paymentStatus !== "paid";
+      const isLateTripPay =
+        type === "trip" &&
+        data.status === "completed" &&
+        data.paymentMethod === "payhere" &&
+        data.paymentStatus !== "paid";
+      if (!isDraftPayment && !isLateOrderPay && !isLateTripPay) {
+        res.status(410).send("This checkout has already been used.");
+        return;
+      }
     }
 
     const cfg = payHereConfig();
     const amount = Number(
-      type === "order" ? data.total : data.estimatedFareLkr,
+      type === "order"
+        ? data.total
+        : type === "trip"
+          ? data.estimatedFareLkr
+          : data.priceLkr,
     ).toFixed(2);
     const currency = "LKR";
     // This page always presents as the mnd.lk origin to PayHere (browser
@@ -84,48 +96,82 @@ export const payHereCheckoutPage = onRequest(
     const checkoutUrl = cfg.sandbox
       ? "https://sandbox.payhere.lk/pay/checkout"
       : "https://www.payhere.lk/pay/checkout";
-    const firstName = String(data.customerFirstName ?? "Customer");
-    const lastName = String(data.customerLastName ?? "MND");
-    const email = String(data.customerEmail ?? `${data.customerId}@mnd.local`);
+    const firstName = String(
+      type === "rider_plan"
+        ? (String(data.riderName ?? "Rider").split(" ")[0] || "Rider")
+        : (data.customerFirstName ?? "Customer"),
+    );
+    const lastName = String(
+      type === "rider_plan"
+        ? (String(data.riderName ?? "").split(" ").slice(1).join(" ") || "MND")
+        : (data.customerLastName ?? "MND"),
+    );
+    const email = String(
+      type === "rider_plan"
+        ? (data.riderEmail ?? `${data.riderId}@riders.mnd.app`)
+        : (data.customerEmail ?? `${data.customerId}@mnd.local`),
+    );
 
-    const fields: Record<string, string> =
-      type === "order"
-        ? {
-          merchant_id: cfg.merchantId,
-          return_url: cfg.returnUrl,
-          cancel_url: cfg.cancelUrl,
-          notify_url: cfg.notifyUrl,
-          order_id: id,
-          items: `MND Order ${String(data.trackingNumber ?? id)} (${String(data.storeName ?? "")})`,
-          currency,
-          amount,
-          first_name: firstName,
-          last_name: lastName,
-          email,
-          phone: String(data.deliveryAddress?.phone ?? ""),
-          address: String(data.deliveryAddress?.line1 ?? "").slice(0, 100),
-          city: String(data.deliveryAddress?.city ?? "Sri Lanka"),
-          country: "Sri Lanka",
-          hash,
-        }
-        : {
-          merchant_id: cfg.merchantId,
-          return_url: cfg.returnUrl,
-          cancel_url: cfg.cancelUrl,
-          notify_url: cfg.notifyUrl,
-          order_id: id,
-          items: `MND Ride (${String(data.vehicleType ?? "")})`,
-          currency,
-          amount,
-          first_name: firstName,
-          last_name: lastName,
-          email,
-          phone: String(data.contactPhone ?? ""),
-          address: "Sri Lanka",
-          city: "Sri Lanka",
-          country: "Sri Lanka",
-          hash,
-        };
+    let fields: Record<string, string>;
+    if (type === "rider_plan") {
+      const riderReturnUrl = `${cfg.checkoutPageUrl.replace("/payhere-checkout", "/payhere-return")}?type=rider_plan&id=${encodeURIComponent(id)}`;
+      fields = {
+        merchant_id: cfg.merchantId,
+        return_url: riderReturnUrl,
+        cancel_url: cfg.cancelUrl,
+        notify_url: cfg.notifyUrl,
+        order_id: id,
+        items: `MND Rider Subscription - ${String(data.planTitle ?? "Plan")}`,
+        currency,
+        amount,
+        first_name: firstName,
+        last_name: lastName,
+        email,
+        phone: String(data.riderPhone ?? ""),
+        address: "Sri Lanka",
+        city: "Sri Lanka",
+        country: "Sri Lanka",
+        hash,
+      };
+    } else if (type === "order") {
+      fields = {
+        merchant_id: cfg.merchantId,
+        return_url: cfg.returnUrl,
+        cancel_url: cfg.cancelUrl,
+        notify_url: cfg.notifyUrl,
+        order_id: id,
+        items: `MND Order ${String(data.trackingNumber ?? id)} (${String(data.storeName ?? "")})`,
+        currency,
+        amount,
+        first_name: firstName,
+        last_name: lastName,
+        email,
+        phone: String(data.deliveryAddress?.phone ?? ""),
+        address: String(data.deliveryAddress?.line1 ?? "").slice(0, 100),
+        city: String(data.deliveryAddress?.city ?? "Sri Lanka"),
+        country: "Sri Lanka",
+        hash,
+      };
+    } else {
+      fields = {
+        merchant_id: cfg.merchantId,
+        return_url: cfg.returnUrl,
+        cancel_url: cfg.cancelUrl,
+        notify_url: cfg.notifyUrl,
+        order_id: id,
+        items: `MND Ride (${String(data.vehicleType ?? "")})`,
+        currency,
+        amount,
+        first_name: firstName,
+        last_name: lastName,
+        email,
+        phone: String(data.contactPhone ?? ""),
+        address: "Sri Lanka",
+        city: "Sri Lanka",
+        country: "Sri Lanka",
+        hash,
+      };
+    }
 
     const inputs = Object.entries(fields)
       .map(
@@ -208,6 +254,45 @@ export const payHereNotify = onRequest(
     }
 
     const db = getFirestore();
+    const isPlan = referenceId.startsWith("plan_");
+    let planSnap = isPlan
+      ? await db.collection("rider_plan_purchases").doc(referenceId).get()
+      : null;
+    if (!planSnap && !isPlan) {
+      const maybePlan = await db.collection("rider_plan_purchases").doc(referenceId).get();
+      if (maybePlan.exists) {
+        planSnap = maybePlan;
+      }
+    }
+
+    if (planSnap?.exists) {
+      if (statusCode === "2") {
+        try {
+          const paidAmount = Number(payhereAmount);
+          await activateRiderPlan(referenceId, paymentId || undefined, paidAmount);
+        } catch (e) {
+          logger.error("payHereNotify: activateRiderPlan failed", {e, referenceId});
+          res.status(500).send("Update failed");
+          return;
+        }
+      } else {
+        const nextPaymentStatus =
+          statusCode === "-1" || statusCode === "0" || statusCode === "3"
+            ? "pending"
+            : "failed";
+        await db.collection("rider_plan_purchases").doc(referenceId).set(
+          {
+            status: nextPaymentStatus,
+            paymentUpdatedAt: FieldValue.serverTimestamp(),
+          },
+          {merge: true},
+        );
+      }
+      logger.info("payHereNotify processed rider plan", {referenceId, statusCode});
+      res.status(200).send("OK");
+      return;
+    }
+
     const tripSnap = await db.collection("trips").doc(referenceId).get();
     const isTrip = tripSnap.exists;
     let orderData: Record<string, unknown> | undefined;
@@ -339,5 +424,98 @@ export const payHereNotify = onRequest(
 
     logger.info("payHereNotify processed", {referenceId, isTrip, statusCode});
     res.status(200).send("OK");
+  },
+);
+
+/**
+ * Hosted landing page when PayHere redirects back after checkout.
+ */
+export const payHereReturnPage = onRequest(
+  {region: "asia-south1", cors: false},
+  async (req, res) => {
+    const type = String(req.query.type ?? "").trim();
+    const isRiderPlan = type === "rider_plan";
+
+    const title = isRiderPlan ? "MND Rider Subscription" : "Payment Received";
+    const message = isRiderPlan
+      ? "Your subscription plan is active! You can now close this tab and return to the MND Rider App to go online."
+      : "Your payment has been received! You can now return to the MND App.";
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(title)}</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 40px 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+    }
+    .icon-box {
+      width: 80px;
+      height: 80px;
+      background: #dcfce7;
+      color: #16a34a;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 40px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: #0f172a;
+    }
+    p {
+      font-size: 15px;
+      color: #64748b;
+      line-height: 1.5;
+      margin: 0 0 32px;
+    }
+    .btn {
+      display: block;
+      background: #1463ff;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon-box">✓</div>
+    <h1>${escapeHtml(title)}</h1>
+    <p>${escapeHtml(message)}</p>
+    <a href="javascript:window.close()" class="btn">Close & Return to App</a>
+  </div>
+</body>
+</html>`;
+
+    res.status(200).send(html);
   },
 );

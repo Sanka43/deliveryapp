@@ -56,7 +56,7 @@ class RiderAvatarStorage {
         riderId: user.uid,
         bytes: bytes,
       );
-      return _profileRepo.updateProfilePhotoUrl(url);
+      return await _profileRepo.updateProfilePhotoUrl(url);
     } catch (e) {
       return e.toString();
     }

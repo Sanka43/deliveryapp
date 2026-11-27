@@ -37,6 +37,7 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
   bool _didRedirectActive = false;
   bool _locating = false;
   bool _markersReady = false;
+  bool _userManuallyChangedPickup = false;
   double _zoom = 14;
 
   @override
@@ -51,12 +52,66 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
     } else {
       _markersReady = true;
     }
+    // Eagerly grab user's live position as the pick-up location when opened from home
+    _resolveLivePickup();
   }
 
   @override
   void dispose() {
     _mapController?.dispose();
     super.dispose();
+  }
+
+  Future<void> _resolveLivePickup() async {
+    if (_userManuallyChangedPickup) {
+      return;
+    }
+
+    // Step 1: Fast path - last-known GPS location (instant pin & camera move)
+    final Position? fastPos =
+        await resolveCurrentPosition(allowLastKnown: true);
+    if (mounted && fastPos != null && !_userManuallyChangedPickup) {
+      final RidePlace provisional = ridePlaceFromPosition(
+        fastPos,
+        label: 'Current location',
+      );
+      ref.read(rideBookingDraftProvider.notifier).setPickup(provisional);
+      if (_mapController != null) {
+        await _mapController?.animateCamera(
+          CameraUpdate.newLatLngZoom(
+            LatLng(provisional.lat, provisional.lng),
+            16,
+          ),
+        );
+      }
+      if (mounted) {
+        setState(() => _zoom = 16);
+      }
+    }
+
+    // Step 2: Precise live location + reverse-geocoding into clean address
+    final PlaceResolveResult result =
+        await resolveCurrentPlaceResult(allowLastKnown: false);
+    final RidePlace? livePlace = result.place ??
+        (fastPos != null
+            ? await reverseGeocodeRidePlace(
+                LatLng(fastPos.latitude, fastPos.longitude),
+              )
+            : null);
+
+    if (!mounted || _userManuallyChangedPickup || livePlace == null) {
+      return;
+    }
+
+    ref.read(rideBookingDraftProvider.notifier).setPickup(livePlace);
+    if (_mapController != null) {
+      await _mapController?.animateCamera(
+        CameraUpdate.newLatLngZoom(LatLng(livePlace.lat, livePlace.lng), 16),
+      );
+    }
+    if (mounted) {
+      setState(() => _zoom = 16);
+    }
   }
 
   Future<void> _bootstrapPickup() async {
@@ -69,36 +124,12 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
       await _mapController?.animateCamera(
         CameraUpdate.newLatLngZoom(
           LatLng(draft.pickup!.lat, draft.pickup!.lng),
-          15,
+          16,
         ),
       );
       return;
     }
-    // Fast path: last-known / medium GPS → pin immediately, label async.
-    final Position? pos = await resolveCurrentPosition();
-    if (!mounted || pos == null) {
-      return;
-    }
-    final RidePlace provisional = ridePlaceFromPosition(pos);
-    ref.read(rideBookingDraftProvider.notifier).setPickup(provisional);
-    await _mapController?.animateCamera(
-      CameraUpdate.newLatLngZoom(LatLng(provisional.lat, provisional.lng), 15),
-    );
-    if (mounted) {
-      setState(() => _zoom = 15);
-    }
-    final RidePlace labeled = await reverseGeocodeRidePlace(
-      LatLng(pos.latitude, pos.longitude),
-    );
-    if (!mounted) {
-      return;
-    }
-    final RidePlace? current = ref.read(rideBookingDraftProvider).pickup;
-    if (current != null &&
-        (current.lat - labeled.lat).abs() < 0.0002 &&
-        (current.lng - labeled.lng).abs() < 0.0002) {
-      ref.read(rideBookingDraftProvider.notifier).setPickup(labeled);
-    }
+    await _resolveLivePickup();
   }
 
   Future<void> _goToLiveLocation() async {
@@ -120,6 +151,8 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
         );
         return;
       }
+      _userManuallyChangedPickup = false;
+      ref.read(rideBookingDraftProvider.notifier).setPickup(place);
       setState(() => _zoom = 16);
       await _mapController?.animateCamera(
         CameraUpdate.newLatLngZoom(LatLng(place.lat, place.lng), 16),
@@ -147,9 +180,10 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
     if (place == null || !mounted) {
       return;
     }
+    _userManuallyChangedPickup = true;
     ref.read(rideBookingDraftProvider.notifier).setPickup(place);
     await _mapController?.animateCamera(
-      CameraUpdate.newLatLngZoom(LatLng(place.lat, place.lng), 15),
+      CameraUpdate.newLatLngZoom(LatLng(place.lat, place.lng), 16),
     );
   }
 
@@ -195,6 +229,7 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
 
   void _removeStop(int index) {
     ref.read(rideBookingDraftProvider.notifier).removeStopAt(index);
+    _settleThenFitRoute();
   }
 
   /// The picker is a full-screen route pushed on top of this page; popping
@@ -582,19 +617,12 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
                               onRemove: () => _removeStop(i),
                             ),
                           ],
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 10),
-                            child: Divider(color: Color(0xFF1E3A6E), height: 1),
-                          ),
-                          _LocationRow(
-                            pill: 'Drop-off',
-                            pillColor: const Color(RidesColors.dropoffRed),
-                            title: draft.dropoff?.label ?? 'Where to?',
-                            hint: 'tap to choose on map',
-                            onTap: _openDropoffPicker,
-                          ),
                           if (draft.stops.length < kMaxRideStops) ...<Widget>[
-                            const SizedBox(height: 8),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 8),
+                              child:
+                                  Divider(color: Color(0xFF1E3A6E), height: 1),
+                            ),
                             Align(
                               alignment: Alignment.centerLeft,
                               child: TextButton.icon(
@@ -614,7 +642,10 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
                                   ),
                                 ),
                                 style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 2,
+                                  ),
                                   minimumSize: const Size(0, 32),
                                   tapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
@@ -623,6 +654,17 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
                               ),
                             ),
                           ],
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 10),
+                            child: Divider(color: Color(0xFF1E3A6E), height: 1),
+                          ),
+                          _LocationRow(
+                            pill: 'Drop-off',
+                            pillColor: const Color(RidesColors.dropoffRed),
+                            title: draft.dropoff?.label ?? 'Where to?',
+                            hint: 'tap to choose on map',
+                            onTap: _openDropoffPicker,
+                          ),
                         ],
                       ),
                     ),

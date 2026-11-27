@@ -9,7 +9,12 @@ abstract final class ShopLegalUrls {
   static const String termsOfService =
       'https://mnd-masterndelivery.web.app/legal/shop-terms.html';
 
+  static const String refundPolicy =
+      'https://mnd-masterndelivery.web.app/legal/refund-policy.html';
+
   static Uri get privacyPolicyUri => Uri.parse(privacyPolicy);
 
   static Uri get termsOfServiceUri => Uri.parse(termsOfService);
+
+  static Uri get refundPolicyUri => Uri.parse(refundPolicy);
 }

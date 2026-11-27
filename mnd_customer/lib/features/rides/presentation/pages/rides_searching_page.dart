@@ -104,6 +104,7 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
       final List<RideFareQuote> quotes = await repo.quoteAllFares(
         pickup: trip.pickup,
         dropoff: trip.dropoff,
+        stops: trip.stops,
       );
       final String vehicle = trip.vehicleType.trim().toLowerCase();
       RideFareQuote? quote;
@@ -243,10 +244,18 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
                   const <OnlineRideRider>[])
               : const <OnlineRideRider>[];
 
+          final bool avoidHighways =
+              trip.vehicleType == RideConstants.vehicleBike ||
+              trip.vehicleType == RideConstants.vehicleWheel;
           final RideDrivingRoute? road = ref
               .watch(
                 rideDrivingRouteProvider(
-                  RideRouteKey(trip.pickup, trip.dropoff, trip.stops),
+                  RideRouteKey(
+                    trip.pickup,
+                    trip.dropoff,
+                    trip.stops,
+                    avoidHighways,
+                  ),
                 ),
               )
               .asData

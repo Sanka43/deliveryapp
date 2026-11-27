@@ -38,32 +38,64 @@ class RideDirectionsService {
     required double destLat,
     required double destLng,
     List<LatLng> waypoints = const <LatLng>[],
+    bool avoidHighways = false,
+    bool avoidTolls = false,
   }) async {
-    if (kIsWeb) {
-      // Google's Directions REST API doesn't send CORS headers, so the
-      // browser blocks a direct call — go through our own Cloud Function
-      // instead (server-to-server, no CORS). Mobile keeps calling Google
-      // directly below (works fine, no CORS in a native HTTP client).
-      return _fetchViaCloudFunction(
-        originLat: originLat,
-        originLng: originLng,
-        destLat: destLat,
-        destLng: destLng,
-        waypoints: waypoints,
-      );
-    }
+    final List<String> avoids = <String>[
+      if (avoidHighways) 'highways',
+      if (avoidTolls) 'tolls',
+    ];
+    final String? avoidParam = avoids.isNotEmpty ? avoids.join('|') : null;
 
     final String key = EnvConfig.googleMapsApiKey.trim();
-    if (key.isEmpty) {
-      debugPrint(
-        '[RideDirectionsService] GOOGLE_MAPS_KEY dart-define is empty — '
-        'skipping Directions call. Copy dart_defines.example.json to '
-        'dart_defines.json, fill in GOOGLE_MAPS_KEY, and run with '
-        '--dart-define-from-file=dart_defines.json (see README.md).',
-      );
-      return null;
+
+    // 1. If not on web and a Google Maps API key is configured, try direct Google API first.
+    if (!kIsWeb && key.isNotEmpty) {
+      try {
+        final RideDrivingRoute? direct = await _fetchViaGoogleDirect(
+          key: key,
+          originLat: originLat,
+          originLng: originLng,
+          destLat: destLat,
+          destLng: destLng,
+          waypoints: waypoints,
+          avoidParam: avoidParam,
+        );
+        if (direct != null) {
+          return direct;
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint(
+            '[RideDirectionsService] Direct Google call failed ($e). '
+            'Falling back to getDrivingRoute Cloud Function.',
+          );
+        }
+      }
     }
 
+    // 2. Reliable backend fallback: Call our deployed Cloud Function proxy.
+    // This works on web (avoiding CORS) and on mobile (when GOOGLE_MAPS_KEY is
+    // omitted from dart-defines or restricted to Android SHA-1).
+    return _fetchViaCloudFunction(
+      originLat: originLat,
+      originLng: originLng,
+      destLat: destLat,
+      destLng: destLng,
+      waypoints: waypoints,
+      avoid: avoidParam,
+    );
+  }
+
+  Future<RideDrivingRoute?> _fetchViaGoogleDirect({
+    required String key,
+    required double originLat,
+    required double originLng,
+    required double destLat,
+    required double destLng,
+    required List<LatLng> waypoints,
+    required String? avoidParam,
+  }) async {
     final Map<String, dynamic> data;
     try {
       final Response<dynamic> response = await _dio.get<dynamic>(
@@ -76,6 +108,7 @@ class RideDirectionsService {
           'units': 'metric',
           'region': 'lk',
           'key': key,
+          if (avoidParam != null) 'avoid': avoidParam,
           if (waypoints.isNotEmpty)
             // Ordered (not optimized) — must match the customer's chosen
             // stop order, not the shortest route.
@@ -87,7 +120,7 @@ class RideDirectionsService {
       data = Map<String, dynamic>.from(response.data as Map);
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('[RideDirectionsService] Directions request failed: $e');
+        debugPrint('[RideDirectionsService] Direct Directions request failed: $e');
       }
       return null;
     }
@@ -107,7 +140,7 @@ class RideDirectionsService {
     if (status != 'OK') {
       if (kDebugMode) {
         debugPrint(
-          '[RideDirectionsService] Directions API status="$status" '
+          '[RideDirectionsService] Direct Directions API status="$status" '
           'error_message="${data['error_message']}"',
         );
       }
@@ -159,6 +192,7 @@ class RideDirectionsService {
     required double destLat,
     required double destLng,
     required List<LatLng> waypoints,
+    String? avoid,
   }) async {
     try {
       // Plain HTTPS POST rather than `cloud_functions`'s Callable client —
@@ -169,6 +203,7 @@ class RideDirectionsService {
         data: <String, dynamic>{
           'origin': '$originLat,$originLng',
           'destination': '$destLat,$destLng',
+          if (avoid != null && avoid.isNotEmpty) 'avoid': avoid,
           if (waypoints.isNotEmpty)
             'waypoints': waypoints
                 .map((LatLng p) => '${p.latitude},${p.longitude}')

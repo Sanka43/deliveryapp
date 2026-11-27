@@ -21,6 +21,7 @@ class RoutePaths {
   static const String profileEdit = '/profile/edit';
   static const String renewDocuments = '/profile/documents';
   static const String notifications = '/notifications';
+  static const String riderPlans = '/plans';
 
   static bool isPublicAuthRoute(String location) {
     return location.startsWith('/auth');

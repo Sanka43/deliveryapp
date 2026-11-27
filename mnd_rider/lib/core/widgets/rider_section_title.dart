@@ -21,7 +21,7 @@ class RiderSectionTitle extends StatelessWidget {
             ),
           ),
         ),
-        if (trailing != null) trailing!,
+        if (trailing case final Widget t) t,
       ],
     );
   }

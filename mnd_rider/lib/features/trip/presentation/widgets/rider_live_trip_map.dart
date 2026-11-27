@@ -286,11 +286,21 @@ class _RiderLiveTripMapState extends ConsumerState<RiderLiveTripMap> {
     return markers;
   }
 
+  bool get _avoidHighways {
+    final RiderVehicleType vehicle =
+        ref.watch(riderAuthProfileProvider).valueOrNull?.vehicleType ??
+        RiderVehicleType.bike;
+    return vehicle == RiderVehicleType.bike ||
+        vehicle == RiderVehicleType.threeWheeler;
+  }
+
   /// Road-following points for [from]→[to], or the straight fallback while
   /// the Directions call is loading, fails, or no API key is configured.
   List<LatLng> _roadPoints(LatLng from, LatLng to) {
     final AsyncValue<RiderDrivingRoute?> route = ref.watch(
-      riderDrivingRouteProvider(RiderRouteKey(from, to)),
+      riderDrivingRouteProvider(
+        RiderRouteKey(from, to, avoidHighways: _avoidHighways),
+      ),
     );
     final List<LatLng> road = riderRoadRoutePoints(route.valueOrNull);
     if (road.isNotEmpty) {
@@ -304,7 +314,13 @@ class _RiderLiveTripMapState extends ConsumerState<RiderLiveTripMap> {
   /// drawn line still starts exactly at the rider's true position.
   List<LatLng> _activeRoutePoints(LatLng rider, LatLng target) {
     final AsyncValue<RiderDrivingRoute?> route = ref.watch(
-      riderDrivingRouteProvider(RiderRouteKey(riderRouteAnchor(rider), target)),
+      riderDrivingRouteProvider(
+        RiderRouteKey(
+          riderRouteAnchor(rider),
+          target,
+          avoidHighways: _avoidHighways,
+        ),
+      ),
     );
     final List<LatLng> road = riderRoadRoutePoints(route.valueOrNull);
     if (road.isEmpty) {

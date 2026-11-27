@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
+import 'package:mnd_delivery_app/core/utils/user_facing_error.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_premium_card.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_pressable.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_page_app_bar.dart';
+import 'package:mnd_delivery_app/core/widgets/mnd_snackbar.dart';
 import 'package:mnd_delivery_app/features/jobs/domain/entities/job_listing.dart';
 import 'package:mnd_delivery_app/features/jobs/domain/job_constants.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/providers/jobs_providers.dart';
@@ -97,10 +99,68 @@ class _MyJobPostTile extends ConsumerWidget {
   final JobListing job;
 
   void _onTap(BuildContext context) {
-    if (job.status == JobConstants.statusActive) {
-      context.push('${AppRoutes.customerJobs}/${job.id}/applications');
-    } else {
-      context.push('${AppRoutes.customerJobs}/${job.id}');
+    context.push('${AppRoutes.customerJobs}/${job.id}');
+  }
+
+  Future<void> _deleteJob(BuildContext context, WidgetRef ref) async {
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        title: const Text(
+          'Delete Job Post?',
+          style: TextStyle(
+            fontFamily: 'Plus Jakarta Sans',
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
+        ),
+        content: Text(
+          'Are you sure you want to permanently delete "${job.title}"? This cannot be undone.',
+          style: const TextStyle(fontSize: 14, color: Color(0xFF43474D)),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFBA1A1A),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) {
+      return;
+    }
+
+    try {
+      await ref.read(jobsRepositoryProvider).deleteJob(job.id);
+      ref.invalidate(myPostedJobsStreamProvider);
+      ref.invalidate(activeJobsStreamProvider);
+      if (context.mounted) {
+        showMndSnackBar(
+          context,
+          'Job post deleted.',
+          variant: MndSnackBarVariant.success,
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        showMndSnackBar(
+          context,
+          userFacingError(e, fallback: 'Could not delete job.'),
+          variant: MndSnackBarVariant.error,
+        );
+      }
     }
   }
 
@@ -109,81 +169,227 @@ class _MyJobPostTile extends ConsumerWidget {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final AsyncValue<int> countAsync =
         ref.watch(jobApplicationCountProvider(job.id));
-    final AsyncValue<int> bookedAsync =
-        ref.watch(jobBookedCountProvider(job.id));
 
     return MndPremiumCard(
       borderRadius: AppColors.cardRadiusMd,
-      child: MndPressable(
-        onTap: () => _onTap(context),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      job.title,
-                      style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          MndPressable(
+            onTap: () => _onTap(context),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.sm,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            _StatusBadge(status: job.status),
+                            const SizedBox(width: 8),
+                            Text(
+                              job.type,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          job.title,
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          job.laborCountLabel,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: job.isFilled
+                                ? AppColors.warning
+                                : AppColors.brandPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Posted ${job.postedAgo}',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _statusLabel(job),
-                      style: textTheme.bodySmall?.copyWith(
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
+                      countAsync.when(
+                        data: (int n) => _ApplicantBadge(count: n),
+                        loading: () => const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        error: (_, __) => const SizedBox.shrink(),
+                      ),
+                      const SizedBox(height: 8),
+                      const Icon(
+                        Icons.chevron_right_rounded,
                         color: AppColors.textSecondary,
                       ),
-                    ),
-                    if (job.status == JobConstants.statusActive) ...<Widget>[
-                      const SizedBox(height: 4),
-                      Text(
-                        '${job.availableLaborCount} worker${job.availableLaborCount == 1 ? '' : 's'} · '
-                        '${bookedAsync.valueOrNull ?? 0} booked',
-                        style: textTheme.labelSmall?.copyWith(
-                          color: AppColors.brandPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
                     ],
-                  ],
-                ),
+                  ),
+                ],
               ),
-              countAsync.when(
-                data: (int n) => _ApplicantBadge(count: n),
-                loading: () => const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                error: (_, __) => const SizedBox.shrink(),
-              ),
-              const SizedBox(width: 8),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.textSecondary.withValues(alpha: 0.8),
-              ),
-            ],
+            ),
           ),
-        ),
+          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              children: <Widget>[
+                // 1-Tap View Applicants Action Button
+                TextButton.icon(
+                  onPressed: () {
+                    context.push(
+                      '${AppRoutes.customerJobs}/${job.id}/applications',
+                    );
+                  },
+                  icon: const Icon(Icons.people_alt_rounded, size: 16),
+                  label: Text(
+                    (countAsync.valueOrNull ?? 0) > 0
+                        ? 'Applicants (${countAsync.valueOrNull})'
+                        : 'Applicants',
+                  ),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF0B6EFF),
+                    backgroundColor: const Color(0xFFEFF4FF),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    textStyle: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: () {
+                    context.push(AppRoutes.customerPostJob, extra: job);
+                  },
+                  icon: const Icon(Icons.edit_outlined, size: 16),
+                  label: const Text('Edit'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF215084),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    textStyle: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                TextButton.icon(
+                  onPressed: () => _deleteJob(context, ref),
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    size: 16,
+                    color: Color(0xFFBA1A1A),
+                  ),
+                  label: const Text(
+                    'Delete',
+                    style: TextStyle(color: Color(0xFFBA1A1A)),
+                  ),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    textStyle: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
+}
 
-  static String _statusLabel(JobListing job) {
-    switch (job.status) {
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    Color bg;
+    Color fg;
+    String label;
+
+    switch (status) {
       case JobConstants.statusActive:
-        return 'Live — tap to manage applicants';
+        bg = AppColors.success.withValues(alpha: 0.12);
+        fg = AppColors.success;
+        label = 'Live';
+        break;
       case JobConstants.statusPending:
-        return 'Pending approval — tap to preview';
+        bg = AppColors.warning.withValues(alpha: 0.15);
+        fg = AppColors.warning;
+        label = 'Pending Approval';
+        break;
       case JobConstants.statusRejected:
-        return 'Rejected — tap to view details';
+        bg = AppColors.error.withValues(alpha: 0.12);
+        fg = AppColors.error;
+        label = 'Rejected';
+        break;
+      case JobConstants.statusExpired:
       default:
-        return job.status;
+        bg = AppColors.homeMutedFill;
+        fg = AppColors.textSecondary;
+        label = 'Expired';
+        break;
     }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: fg,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
   }
 }
 
@@ -194,21 +400,33 @@ class _ApplicantBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
+    if (count <= 0) {
+      return const SizedBox.shrink();
+    }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: count > 0
-            ? AppColors.brandPrimary.withValues(alpha: 0.12)
-            : AppColors.homeMutedFill,
-        borderRadius: BorderRadius.circular(AppColors.buttonRadius),
+        color: AppColors.brandPrimary.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
-        count == 0 ? 'No apps' : '$count applicant${count == 1 ? '' : 's'}',
-        style: textTheme.labelSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: count > 0 ? AppColors.brandPrimary : AppColors.textSecondary,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const Icon(
+            Icons.people_outline_rounded,
+            size: 14,
+            color: AppColors.brandPrimary,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            '$count',
+            style: const TextStyle(
+              color: AppColors.brandPrimary,
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+            ),
+          ),
+        ],
       ),
     );
   }

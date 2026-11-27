@@ -91,6 +91,12 @@ gradle.taskGraph.whenReady {
     }
 }
 
+// Mapping is included inside the .aab automatically for Play Console deobfuscation.
+// Disabling network upload during gradle build prevents SSLHandshake failure in restricted environments.
+tasks.matching { it.name.startsWith("uploadCrashlyticsMappingFile") }.configureEach {
+    enabled = false
+}
+
 flutter {
     source = "../.."
 }

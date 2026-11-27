@@ -1,7 +1,8 @@
 import {FieldValue, getFirestore} from "firebase-admin/firestore";
 import {getMessaging} from "firebase-admin/messaging";
-import {onDocumentUpdated} from "firebase-functions/v2/firestore";
+import {onDocumentCreated, onDocumentUpdated} from "firebase-functions/v2/firestore";
 import * as logger from "firebase-functions/logger";
+import {haversineKm} from "./rideFare";
 
 const REGION = "asia-south1";
 
@@ -234,6 +235,70 @@ export const onTripStatusUpdatedNotify = onDocumentUpdated(
       );
     }
 
+    await Promise.all(tasks);
+  },
+);
+
+/**
+ * Notifies nearby matching online riders when a passenger trip is created.
+ */
+export const onTripCreatedNotifyRiders = onDocumentCreated(
+  {document: "trips/{tripId}", region: REGION},
+  async (event) => {
+    const data = event.data?.data();
+    if (!data) {
+      return;
+    }
+    const status = String(data.status ?? "").trim().toLowerCase();
+    const openForRiders = data.openForRiders === true;
+    if (status !== "searching" || !openForRiders) {
+      return;
+    }
+    const tripId = event.params.tripId;
+    const vehicleType = String(data.vehicleType ?? "").trim().toLowerCase();
+    const pickup = data.pickup as {lat?: number; lng?: number} | undefined;
+    const pickupLat = Number(pickup?.lat);
+    const pickupLng = Number(pickup?.lng);
+
+    const db = getFirestore();
+    let query = db
+      .collection("rider_locations")
+      .where("online", "==", true);
+    if (vehicleType) {
+      query = query.where("vehicleType", "==", vehicleType);
+    }
+    const snap = await query.limit(25).get();
+    if (snap.empty) {
+      return;
+    }
+
+    const tasks: Array<Promise<unknown>> = [];
+    for (const doc of snap.docs) {
+      const locData = doc.data();
+      const riderLat = Number(locData.latitude);
+      const riderLng = Number(locData.longitude);
+      if (
+        Number.isFinite(pickupLat) &&
+        Number.isFinite(pickupLng) &&
+        Number.isFinite(riderLat) &&
+        Number.isFinite(riderLng)
+      ) {
+        // Only notify riders within 15 km of pickup
+        const distKm = haversineKm(riderLat, riderLng, pickupLat, pickupLng);
+        if (distKm > 15) {
+          continue;
+        }
+      }
+      tasks.push(
+        sendPushToRider({
+          riderId: doc.id,
+          title: "New Ride Request",
+          body: `New ${vehicleType ? vehicleType.toUpperCase() : "passenger"} ride nearby. Tap to view.`,
+          type: "ride_request",
+          tripId,
+        }),
+      );
+    }
     await Promise.all(tasks);
   },
 );

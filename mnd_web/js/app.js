@@ -1,4 +1,4 @@
-﻿/**
+/**
  * MND web admin — Firestore CRUD aligned with mnd_customer:
  * collections: orders, trips, customers, vendors, products, banners, coupons, offers, shop_categories, shop_types, grocery_aisles, riders, store_ratings, ride_fare_config (see firebase_collections.dart).
  * Auth: Firebase Email/Password; Firestore customers/{uid}.role must be "admin".
@@ -23,6 +23,8 @@
     jobReports: "job_reports",
     platformConfig: "platform_config",
     platformFeesDoc: "fees",
+    riderPlansDoc: "rider_plans",
+    riderPlanPurchases: "rider_plan_purchases",
     rideFareConfig: "ride_fare_config",
     riderCashLedger: "cash_ledger",
     riderCashSettlements: "cash_settlements",
@@ -67,9 +69,49 @@
   };
 
   const DEFAULT_RIDE_FARES = {
-    bike: { baseLkr: 100, perKmLkr: 25, minLkr: 150, perStopLkr: 50 },
-    wheel: { baseLkr: 150, perKmLkr: 40, minLkr: 250, perStopLkr: 50 },
-    car: { baseLkr: 200, perKmLkr: 50, minLkr: 400, perStopLkr: 100 },
+    bike: {
+      baseLkr: 100,
+      baseKm: 1.0,
+      per500mLkr: 13,
+      perKmLkr: 25,
+      minLkr: 150,
+      perStopLkr: 50,
+      waitingPerMinLkr: 3,
+      freeWaitingMins: 3,
+      taxType: "fixed",
+      taxValue: 0,
+    },
+    wheel: {
+      baseLkr: 150,
+      baseKm: 1.0,
+      per500mLkr: 20,
+      perKmLkr: 40,
+      minLkr: 250,
+      perStopLkr: 50,
+      waitingPerMinLkr: 4,
+      freeWaitingMins: 3,
+      taxType: "fixed",
+      taxValue: 0,
+    },
+    car: {
+      baseLkr: 200,
+      baseKm: 1.0,
+      per500mLkr: 25,
+      perKmLkr: 50,
+      minLkr: 400,
+      perStopLkr: 100,
+      waitingPerMinLkr: 6,
+      freeWaitingMins: 3,
+      taxType: "fixed",
+      taxValue: 0,
+    },
+  };
+
+  const DEFAULT_RIDER_PLAN_PRICES = {
+    plan_1day: { durationDays: 1, priceLkr: 200, originalPriceLkr: null, title: "1-Day Plan" },
+    plan_7day: { durationDays: 7, priceLkr: 800, originalPriceLkr: null, title: "7-Day Plan" },
+    plan_14day: { durationDays: 14, priceLkr: 1400, originalPriceLkr: null, title: "14-Day Plan" },
+    plan_30day: { durationDays: 30, priceLkr: 2500, originalPriceLkr: null, title: "30-Day Plan" },
   };
 
   const RIDE_FARE_VEHICLES = [
@@ -172,6 +214,9 @@
     jobApplications: [],
     jobReports: [],
     platformFees: { ...PLATFORM_FEES_DEFAULTS },
+    riderPlans: null,
+    riderPlanPurchases: [],
+    riderPlanPurchasesHistory: [],
     monthlyInvoices: [],
     ratings: [],
     rideFares: null,
@@ -195,6 +240,7 @@
   };
 
   let ongoingUnsubs = [];
+  let riderSubscriptionsUnsubs = [];
   let supportThreadsUnsub = null;
   let supportMessagesUnsub = null;
   let activeSupportThreadId = null;
@@ -1079,6 +1125,8 @@
     "ride-fares": "Ride fares",
     ratings: "Rating Management",
     "platform-fees": "Fees & commissions",
+    "rider-plans": "Rider Plans",
+    "rider-subscriptions": "Rider Subscriptions",
     help: "Setup",
   };
 
@@ -1123,6 +1171,9 @@
     }
     if (currentView === "refunds" && name !== "refunds") {
       stopRefundRequestsListeners();
+    }
+    if (currentView === "rider-subscriptions" && name !== "rider-subscriptions") {
+      stopRiderSubscriptionsListeners();
     }
     if (currentView === "cash-flow" && name !== "cash-flow" && window.stopCashFlowListeners) {
       window.stopCashFlowListeners();
@@ -1539,6 +1590,15 @@
       })
     );
 
+    waits.push(
+      attachDashboardListener(
+        db.collection(COL.riderPlanPurchases).where("status", "==", "pending_approval").limit(100),
+        (snap) => {
+          setRiderSubscriptionsNavBadge(snap.size);
+        }
+      )
+    );
+
     await Promise.all(waits);
   }
 
@@ -1600,6 +1660,9 @@
     if (name === "rider-cash") await startRiderCashListeners();
     if (name === "ride-fares") await loadRideFares();
     if (name === "ratings") await loadRatings();
+    if (name === "rider-plans") await loadRiderPlanPrices();
+    if (name === "rider-plans") renderRiderPlansForm();
+    if (name === "rider-subscriptions") await startRiderSubscriptionsListeners();
     if (name === "platform-fees") {
       await Promise.all([loadPlatformFees(), loadVendors()]);
       seedInvoiceMonthInput();
@@ -5530,21 +5593,42 @@
 
   async function approveRider(id) {
     if (!id) return;
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
     await db.collection(COL.riders).doc(id).set(
       {
         status: "approved",
         online: false,
+        freeTrialClaimed: true,
+        freeTrialClaimedAt: firebase.firestore.FieldValue.serverTimestamp(),
         approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
       },
       { merge: true }
     );
+    try {
+      const planRef = db.collection(COL.riders).doc(id).collection("active_plan").doc("current");
+      const snap = await planRef.get();
+      if (!snap.exists) {
+        await planRef.set({
+          planKey: "plan_free_trial",
+          planTitle: "3-Day Free Trial",
+          durationDays: 3,
+          priceLkr: 0,
+          status: "active",
+          isFreeTrial: true,
+          purchasedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          expiresAt: firebase.firestore.Timestamp.fromDate(expiresAt),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+    } catch (_) {}
     await loadRiders();
     if (currentView === "approvals") renderRiderApprovals();
     if (currentView === "riders") renderRiders();
     if (currentView === "dashboard") renderDashboard();
     updatePendingRiderNavBadge();
-    toast("Rider approved.", "success");
+    toast("Rider approved with 3-day free trial.", "success");
   }
 
   async function rejectRider(id) {
@@ -5974,15 +6058,70 @@
   function normalizeRideFareVehicle(raw, fallback) {
     const m = raw && typeof raw === "object" ? raw : {};
     const base = Math.floor(Number(m.baseLkr));
-    const perKm = Math.floor(Number(m.perKmLkr));
     const min = Math.floor(Number(m.minLkr));
-    // Older configs predate this field — fall back rather than reject.
-    const perStop = m.perStopLkr === undefined ? NaN : Math.floor(Number(m.perStopLkr));
+    const perStop =
+      m.perStopLkr === undefined ? NaN : Math.floor(Number(m.perStopLkr));
+    const baseKm = m.baseKm === undefined ? NaN : Number(m.baseKm);
+
+    const perKmRaw =
+      m.perKmLkr === undefined ? NaN : Math.floor(Number(m.perKmLkr));
+    let per500m =
+      m.per500mLkr === undefined ? NaN : Math.floor(Number(m.per500mLkr));
+    if (!Number.isFinite(per500m) && Number.isFinite(perKmRaw)) {
+      per500m = Math.ceil(perKmRaw / 2);
+    }
+    const perKm =
+      Number.isFinite(perKmRaw) ?
+        perKmRaw :
+        Number.isFinite(per500m) ?
+          per500m * 2 :
+          fallback.perKmLkr;
+
+    const waitingPerMin =
+      m.waitingPerMinLkr === undefined ?
+        NaN :
+        Math.floor(Number(m.waitingPerMinLkr));
+    const freeWaiting =
+      m.freeWaitingMins === undefined ?
+        NaN :
+        Math.floor(Number(m.freeWaitingMins));
+    const taxType =
+      String(m.taxType ?? fallback.taxType ?? "fixed").toLowerCase() ===
+      "percentage" ?
+        "percentage" :
+        "fixed";
+    const taxValue = m.taxValue === undefined ? NaN : Number(m.taxValue);
+
     return {
       baseLkr: Number.isFinite(base) && base >= 0 ? base : fallback.baseLkr,
-      perKmLkr: Number.isFinite(perKm) && perKm >= 0 ? perKm : fallback.perKmLkr,
+      baseKm:
+        Number.isFinite(baseKm) && baseKm >= 0 ?
+          baseKm :
+          (fallback.baseKm ?? 1.0),
+      per500mLkr:
+        Number.isFinite(per500m) && per500m >= 0 ?
+          per500m :
+          (fallback.per500mLkr ?? 20),
+      perKmLkr:
+        Number.isFinite(perKm) && perKm >= 0 ? perKm : fallback.perKmLkr,
       minLkr: Number.isFinite(min) && min >= 0 ? min : fallback.minLkr,
-      perStopLkr: Number.isFinite(perStop) && perStop >= 0 ? perStop : (fallback.perStopLkr ?? 0),
+      perStopLkr:
+        Number.isFinite(perStop) && perStop >= 0 ?
+          perStop :
+          (fallback.perStopLkr ?? 0),
+      waitingPerMinLkr:
+        Number.isFinite(waitingPerMin) && waitingPerMin >= 0 ?
+          waitingPerMin :
+          (fallback.waitingPerMinLkr ?? 0),
+      freeWaitingMins:
+        Number.isFinite(freeWaiting) && freeWaiting >= 0 ?
+          freeWaiting :
+          (fallback.freeWaitingMins ?? 3),
+      taxType,
+      taxValue:
+        Number.isFinite(taxValue) && taxValue >= 0 ?
+          taxValue :
+          (fallback.taxValue ?? 0),
     };
   }
 
@@ -6008,11 +6147,43 @@
     };
   }
 
-  function estimateRideFareLkr(rates, distanceKm, stopCount = 0) {
+  function estimateRideFareLkr(rates, distanceKm, stopCount = 0, waitingMins = 0) {
     const km = Math.max(0, Number(distanceKm) || 0);
     const stops = Math.max(0, Number(stopCount) || 0);
-    const raw = rates.baseLkr + Math.ceil(km * rates.perKmLkr) + stops * (rates.perStopLkr || 0);
-    return Math.max(rates.minLkr, raw);
+    const wait = Math.max(0, Number(waitingMins) || 0);
+
+    const baseKm = rates.baseKm > 0 ? rates.baseKm : 1.0;
+    const extraKm = Math.max(0, Math.round((km - baseKm) * 10) / 10);
+    const steps500m = extraKm > 0 ? Math.ceil(extraKm / 0.5) : 0;
+    const per500mLkr =
+      rates.per500mLkr > 0 ? rates.per500mLkr : Math.ceil((rates.perKmLkr || 40) / 2);
+    const distFare = steps500m * per500mLkr;
+
+    const stopsFare = stops * (rates.perStopLkr || 0);
+    const freeMins = Math.max(0, Number(rates.freeWaitingMins) || 0);
+    const billableMins = Math.max(0, wait - freeMins);
+    const waitFare = Math.ceil(billableMins * (rates.waitingPerMinLkr || 0));
+
+    const subtotalBeforeMin = rates.baseLkr + distFare + stopsFare + waitFare;
+    const subtotal = Math.max(rates.minLkr || 0, subtotalBeforeMin);
+
+    let tax = 0;
+    if (rates.taxType === "percentage") {
+      tax = Math.round((subtotal * (rates.taxValue || 0)) / 100);
+    } else {
+      tax = Math.floor(rates.taxValue || 0);
+    }
+    return {
+      baseFare: rates.baseLkr,
+      baseKm,
+      extraKm,
+      distFare,
+      stopsFare,
+      waitFare,
+      subtotal,
+      tax,
+      total: subtotal + tax,
+    };
   }
 
   function getRideFareSampleKm() {
@@ -6029,32 +6200,68 @@
     return Math.min(2, Math.floor(n));
   }
 
+  function getRideFareSampleWaiting() {
+    const el = document.getElementById("ride-fare-sample-waiting");
+    const n = Number(el?.value);
+    if (!Number.isFinite(n) || n < 0) return 0;
+    return Math.floor(n);
+  }
+
   function updateRideFarePreviews() {
     const km = getRideFareSampleKm();
     const stops = getRideFareSampleStops();
+    const wait = getRideFareSampleWaiting();
     for (const v of RIDE_FARE_VEHICLES) {
       const baseEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="baseLkr"]`);
-      const perEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="perKmLkr"]`);
+      const baseKmEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="baseKm"]`);
+      const per500mEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="per500mLkr"]`);
       const minEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="minLkr"]`);
       const perStopEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="perStopLkr"]`);
+      const waitingEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="waitingPerMinLkr"]`);
+      const freeWaitEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="freeWaitingMins"]`);
+      const taxTypeEl = document.querySelector(`select[data-ride-fare="${v.id}"][data-field="taxType"]`);
+      const taxValEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="taxValue"]`);
       const preview = document.querySelector(`[data-ride-preview="${v.id}"]`);
+      const breakdownEl = document.querySelector(`[data-ride-breakdown="${v.id}"]`);
+      const taxLabel = document.querySelector(`[data-taxval-label="${v.id}"]`);
+
+      if (taxLabel && taxTypeEl) {
+        taxLabel.textContent = `Tax ${taxTypeEl.value === "percentage" ? "(%)" : "(LKR)"}`;
+      }
       if (!preview) continue;
+
       const rates = {
         baseLkr: Math.floor(Number(baseEl?.value)),
-        perKmLkr: Math.floor(Number(perEl?.value)),
+        baseKm: Number(baseKmEl?.value ?? 1.0),
+        per500mLkr: Math.floor(Number(per500mEl?.value)),
+        perKmLkr: Math.floor(Number(per500mEl?.value) * 2),
         minLkr: Math.floor(Number(minEl?.value)),
         perStopLkr: Math.floor(Number(perStopEl?.value)),
+        waitingPerMinLkr: Math.floor(Number(waitingEl?.value ?? 0)),
+        freeWaitingMins: Math.floor(Number(freeWaitEl?.value ?? 3)),
+        taxType: taxTypeEl?.value === "percentage" ? "percentage" : "fixed",
+        taxValue: Number(taxValEl?.value ?? 0),
       };
+
       if (
         !Number.isFinite(rates.baseLkr) ||
-        !Number.isFinite(rates.perKmLkr) ||
+        !Number.isFinite(rates.baseKm) ||
+        !Number.isFinite(rates.per500mLkr) ||
         !Number.isFinite(rates.minLkr) ||
-        !Number.isFinite(rates.perStopLkr)
+        !Number.isFinite(rates.perStopLkr) ||
+        !Number.isFinite(rates.waitingPerMinLkr) ||
+        !Number.isFinite(rates.freeWaitingMins) ||
+        !Number.isFinite(rates.taxValue)
       ) {
         preview.textContent = "—";
+        if (breakdownEl) breakdownEl.textContent = "";
         continue;
       }
-      preview.textContent = fmtMoney(estimateRideFareLkr(rates, km, stops));
+      const sample = estimateRideFareLkr(rates, km, stops, wait);
+      preview.textContent = fmtMoney(sample.total);
+      if (breakdownEl) {
+        breakdownEl.textContent = `Base: ${sample.baseFare} (${sample.baseKm}km) + Dist: ${sample.distFare} (${sample.extraKm}km) + Stops: ${sample.stopsFare} + Wait: ${sample.waitFare} + Tax: ${sample.tax} = Total: ${fmtMoney(sample.total)}`;
+      }
     }
   }
 
@@ -6065,9 +6272,10 @@
     const rates = cache.rideFares || DEFAULT_RIDE_FARES;
     const km = getRideFareSampleKm();
     const stops = getRideFareSampleStops();
+    const wait = getRideFareSampleWaiting();
     grid.innerHTML = RIDE_FARE_VEHICLES.map((v) => {
       const r = rates[v.id] || DEFAULT_RIDE_FARES[v.id];
-      const sample = estimateRideFareLkr(r, km, stops);
+      const sample = estimateRideFareLkr(r, km, stops, wait);
       return `<article class="ride-fare-card" data-vehicle="${escapeHtml(v.id)}">
         <div class="ride-fare-card-head">
           <div class="ride-fare-icon">${v.icon}</div>
@@ -6078,12 +6286,16 @@
         </div>
         <div class="ride-fare-fields">
           <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-base">Base (LKR)</label>
+            <label for="ride-fare-${escapeHtml(v.id)}-base">Base fare (LKR)</label>
             <input id="ride-fare-${escapeHtml(v.id)}-base" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="baseLkr" value="${Number(r.baseLkr)}" />
           </div>
           <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-perkm">Per km (LKR)</label>
-            <input id="ride-fare-${escapeHtml(v.id)}-perkm" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="perKmLkr" value="${Number(r.perKmLkr)}" />
+            <label for="ride-fare-${escapeHtml(v.id)}-basekm">Base distance (km)</label>
+            <input id="ride-fare-${escapeHtml(v.id)}-basekm" type="number" min="0" step="0.1" data-ride-fare="${escapeHtml(v.id)}" data-field="baseKm" value="${Number(r.baseKm ?? 1.0)}" />
+          </div>
+          <div class="ride-fare-field">
+            <label for="ride-fare-${escapeHtml(v.id)}-per500m">Per 500m (LKR)</label>
+            <input id="ride-fare-${escapeHtml(v.id)}-per500m" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="per500mLkr" value="${Number(r.per500mLkr ?? 20)}" />
           </div>
           <div class="ride-fare-field">
             <label for="ride-fare-${escapeHtml(v.id)}-min">Minimum (LKR)</label>
@@ -6093,15 +6305,40 @@
             <label for="ride-fare-${escapeHtml(v.id)}-perstop">Per stop (LKR)</label>
             <input id="ride-fare-${escapeHtml(v.id)}-perstop" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="perStopLkr" value="${Number(r.perStopLkr || 0)}" />
           </div>
+          <div class="ride-fare-field">
+            <label for="ride-fare-${escapeHtml(v.id)}-waiting">Waiting / min (LKR)</label>
+            <input id="ride-fare-${escapeHtml(v.id)}-waiting" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="waitingPerMinLkr" value="${Number(r.waitingPerMinLkr || 0)}" />
+          </div>
+          <div class="ride-fare-field">
+            <label for="ride-fare-${escapeHtml(v.id)}-freewaiting">Free wait (mins)</label>
+            <input id="ride-fare-${escapeHtml(v.id)}-freewaiting" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="freeWaitingMins" value="${Number(r.freeWaitingMins ?? 3)}" />
+          </div>
+          <div class="ride-fare-field">
+            <label for="ride-fare-${escapeHtml(v.id)}-taxtype">Tax Type</label>
+            <select id="ride-fare-${escapeHtml(v.id)}-taxtype" data-ride-fare="${escapeHtml(v.id)}" data-field="taxType">
+              <option value="fixed" ${r.taxType === "percentage" ? "" : "selected"}>Fixed (LKR)</option>
+              <option value="percentage" ${r.taxType === "percentage" ? "selected" : ""}>Percentage (%)</option>
+            </select>
+          </div>
+          <div class="ride-fare-field">
+            <label for="ride-fare-${escapeHtml(v.id)}-taxval" data-taxval-label="${escapeHtml(v.id)}">Tax ${r.taxType === "percentage" ? "(%)" : "(LKR)"}</label>
+            <input id="ride-fare-${escapeHtml(v.id)}-taxval" type="number" min="0" step="0.5" data-ride-fare="${escapeHtml(v.id)}" data-field="taxValue" value="${Number(r.taxValue || 0)}" />
+          </div>
         </div>
         <div class="ride-fare-preview">
-          <span class="ride-fare-preview-label">Sample fare</span>
-          <span class="ride-fare-preview-value" data-ride-preview="${escapeHtml(v.id)}">${escapeHtml(fmtMoney(sample))}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ride-fare-preview-label">Sample fare</span>
+            <span class="ride-fare-preview-value" data-ride-preview="${escapeHtml(v.id)}">${escapeHtml(fmtMoney(sample.total))}</span>
+          </div>
+          <div data-ride-breakdown="${escapeHtml(v.id)}" style="font-size:0.75rem; color:var(--muted); margin-top:4px;">
+            Base: ${sample.baseFare} (${sample.baseKm}km) + Dist: ${sample.distFare} (${sample.extraKm}km) + Stops: ${sample.stopsFare} + Wait: ${sample.waitFare} + Tax: ${sample.tax} = Total: ${fmtMoney(sample.total)}
+          </div>
         </div>
       </article>`;
     }).join("");
-    grid.querySelectorAll("input[data-ride-fare]").forEach((input) => {
+    grid.querySelectorAll("input[data-ride-fare], select[data-ride-fare]").forEach((input) => {
       input.addEventListener("input", updateRideFarePreviews);
+      input.addEventListener("change", updateRideFarePreviews);
     });
     if (status) status.textContent = "Edit rates, preview updates live, then Save.";
   }
@@ -6110,26 +6347,58 @@
     const out = {};
     for (const v of RIDE_FARE_VEHICLES) {
       const baseEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="baseLkr"]`);
-      const perEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="perKmLkr"]`);
+      const baseKmEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="baseKm"]`);
+      const per500mEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="per500mLkr"]`);
       const minEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="minLkr"]`);
       const perStopEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="perStopLkr"]`);
+      const waitingEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="waitingPerMinLkr"]`);
+      const freeWaitEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="freeWaitingMins"]`);
+      const taxTypeEl = document.querySelector(`select[data-ride-fare="${v.id}"][data-field="taxType"]`);
+      const taxValEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="taxValue"]`);
+
       const baseLkr = Math.floor(Number(baseEl?.value));
-      const perKmLkr = Math.floor(Number(perEl?.value));
+      const baseKm = Number(baseKmEl?.value ?? 1.0);
+      const per500mLkr = Math.floor(Number(per500mEl?.value));
+      const perKmLkr = per500mLkr * 2;
       const minLkr = Math.floor(Number(minEl?.value));
       const perStopLkr = Math.floor(Number(perStopEl?.value));
+      const waitingPerMinLkr = Math.floor(Number(waitingEl?.value ?? 0));
+      const freeWaitingMins = Math.floor(Number(freeWaitEl?.value ?? 3));
+      const taxType = taxTypeEl?.value === "percentage" ? "percentage" : "fixed";
+      const taxValue = Number(taxValEl?.value ?? 0);
+
       if (
         !Number.isFinite(baseLkr) ||
-        !Number.isFinite(perKmLkr) ||
+        !Number.isFinite(baseKm) ||
+        !Number.isFinite(per500mLkr) ||
         !Number.isFinite(minLkr) ||
         !Number.isFinite(perStopLkr) ||
+        !Number.isFinite(waitingPerMinLkr) ||
+        !Number.isFinite(freeWaitingMins) ||
+        !Number.isFinite(taxValue) ||
         baseLkr < 0 ||
-        perKmLkr < 0 ||
+        baseKm < 0 ||
+        per500mLkr < 0 ||
         minLkr < 0 ||
-        perStopLkr < 0
+        perStopLkr < 0 ||
+        waitingPerMinLkr < 0 ||
+        freeWaitingMins < 0 ||
+        taxValue < 0
       ) {
-        throw new Error(`Invalid rates for ${v.label}. Use whole numbers ≥ 0.`);
+        throw new Error(`Invalid rates for ${v.label}. Use valid numbers ≥ 0.`);
       }
-      out[v.id] = { baseLkr, perKmLkr, minLkr, perStopLkr };
+      out[v.id] = {
+        baseLkr,
+        baseKm,
+        per500mLkr,
+        perKmLkr,
+        minLkr,
+        perStopLkr,
+        waitingPerMinLkr,
+        freeWaitingMins,
+        taxType,
+        taxValue,
+      };
     }
     return out;
   }
@@ -7710,6 +7979,326 @@
     }
   }
 
+  
+  async function loadRiderPlanPrices() {
+    try {
+      const snap = await db
+        .collection(COL.platformConfig)
+        .doc(COL.riderPlansDoc)
+        .get(FS_GET_SERVER);
+      if (!snap.exists) {
+        cache.riderPlans = { ...DEFAULT_RIDER_PLAN_PRICES };
+        return;
+      }
+      const d = snap.data() || {};
+      const res = {};
+      ["plan_1day", "plan_7day", "plan_14day", "plan_30day"].forEach((k) => {
+        const def = DEFAULT_RIDER_PLAN_PRICES[k];
+        const raw = d[k] || {};
+        const origVal = Number(raw.originalPriceLkr);
+        res[k] = {
+          durationDays: Number(raw.durationDays) || def.durationDays,
+          priceLkr: Number.isFinite(Number(raw.priceLkr)) && Number(raw.priceLkr) >= 0 ? Math.round(Number(raw.priceLkr)) : def.priceLkr,
+          originalPriceLkr: Number.isFinite(origVal) && origVal > 0 ? Math.round(origVal) : null,
+          title: String(raw.title || def.title),
+        };
+      });
+      cache.riderPlans = res;
+    } catch (e) {
+      cache.riderPlans = { ...DEFAULT_RIDER_PLAN_PRICES };
+      console.warn("loadRiderPlanPrices", e);
+    }
+  }
+
+  function updateRiderPlanDiscountPreview(planKeyShort) {
+    const origEl = document.getElementById(`plan-original-${planKeyShort}`);
+    const priceEl = document.getElementById(`plan-price-${planKeyShort}`);
+    const badgeEl = document.getElementById(`plan-badge-${planKeyShort}`);
+    const prevEl = document.getElementById(`plan-preview-${planKeyShort}`);
+    if (!priceEl || !prevEl) return;
+
+    const orig = Math.max(0, Math.round(Number(origEl?.value) || 0));
+    const price = Math.max(0, Math.round(Number(priceEl?.value) || 0));
+
+    if (orig > price && price > 0) {
+      const diff = orig - price;
+      const pct = Math.round((diff / orig) * 100);
+      if (badgeEl) {
+        badgeEl.textContent = `${pct}% OFF`;
+        badgeEl.style.display = "inline-block";
+      }
+      prevEl.innerHTML = `<span style="color: #16a34a; font-weight: 600;">Saves LKR ${diff.toLocaleString()} (${pct}% OFF)</span>`;
+    } else {
+      if (badgeEl) badgeEl.style.display = "none";
+      prevEl.innerHTML = `<span style="color: var(--muted);">Standard pricing (no discount)</span>`;
+    }
+  }
+
+  function renderRiderPlansForm() {
+    const plans = cache.riderPlans || DEFAULT_RIDER_PLAN_PRICES;
+    const setVal = (id, v) => {
+      const el = document.getElementById(id);
+      if (el) el.value = v != null && v !== "" ? v : "";
+    };
+
+    setVal("plan-price-1day", plans.plan_1day?.priceLkr ?? 200);
+    setVal("plan-original-1day", plans.plan_1day?.originalPriceLkr ?? "");
+
+    setVal("plan-price-7day", plans.plan_7day?.priceLkr ?? 800);
+    setVal("plan-original-7day", plans.plan_7day?.originalPriceLkr ?? "");
+
+    setVal("plan-price-14day", plans.plan_14day?.priceLkr ?? 1400);
+    setVal("plan-original-14day", plans.plan_14day?.originalPriceLkr ?? "");
+
+    setVal("plan-price-30day", plans.plan_30day?.priceLkr ?? 2500);
+    setVal("plan-original-30day", plans.plan_30day?.originalPriceLkr ?? "");
+
+    ["1day", "7day", "14day", "30day"].forEach((key) => {
+      updateRiderPlanDiscountPreview(key);
+      const origEl = document.getElementById(`plan-original-${key}`);
+      const priceEl = document.getElementById(`plan-price-${key}`);
+      if (origEl && !origEl.__boundDiscountListener) {
+        origEl.__boundDiscountListener = true;
+        origEl.addEventListener("input", () => updateRiderPlanDiscountPreview(key));
+      }
+      if (priceEl && !priceEl.__boundDiscountListener) {
+        priceEl.__boundDiscountListener = true;
+        priceEl.addEventListener("input", () => updateRiderPlanDiscountPreview(key));
+      }
+    });
+  }
+
+  async function saveRiderPlansFromForm() {
+    const getPlan = (keyShort, durationDays, title) => {
+      const p = Math.max(0, Math.round(Number(document.getElementById(`plan-price-${keyShort}`)?.value) || 0));
+      const origRaw = document.getElementById(`plan-original-${keyShort}`)?.value;
+      const origNum = Number(origRaw);
+      const item = { durationDays, priceLkr: p, title };
+      if (origRaw && Number.isFinite(origNum) && origNum > 0) {
+        item.originalPriceLkr = Math.round(origNum);
+      }
+      return item;
+    };
+
+    const payload = {
+      plan_1day: getPlan("1day", 1, "1-Day Plan"),
+      plan_7day: getPlan("7day", 7, "7-Day Plan"),
+      plan_14day: getPlan("14day", 14, "14-Day Plan"),
+      plan_30day: getPlan("30day", 30, "30-Day Plan"),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    };
+
+    await db
+      .collection(COL.platformConfig)
+      .doc(COL.riderPlansDoc)
+      .set(payload, { merge: true });
+
+    cache.riderPlans = payload;
+    renderRiderPlansForm();
+    toast("Rider subscription plan prices & discounts saved", "success");
+  }
+
+  function stopRiderSubscriptionsListeners() {
+    riderSubscriptionsUnsubs.forEach((unsub) => {
+      try {
+        unsub();
+      } catch (_) {}
+    });
+    riderSubscriptionsUnsubs = [];
+  }
+
+  function setRiderSubscriptionsNavBadge(n) {
+    const navBadge = document.getElementById("nav-rider-subscriptions");
+    if (!navBadge) return;
+    if (n > 0) {
+      navBadge.textContent = String(n);
+      navBadge.hidden = false;
+    } else {
+      navBadge.hidden = true;
+    }
+  }
+
+  async function startRiderSubscriptionsListeners() {
+    stopRiderSubscriptionsListeners();
+    if (cache.riders.length === 0) {
+      await loadRiders();
+    }
+    await new Promise((resolve) => {
+      let pendingSettled = false;
+      let historySettled = false;
+      const checkDone = () => {
+        if (pendingSettled && historySettled) resolve();
+      };
+
+      // 1. Pending approvals listener
+      const unsubPending = db
+        .collection(COL.riderPlanPurchases)
+        .where("status", "==", "pending_approval")
+        .orderBy("createdAt", "desc")
+        .limit(100)
+        .onSnapshot(
+          (snap) => {
+            cache.riderPlanPurchases = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            setRiderSubscriptionsNavBadge(cache.riderPlanPurchases.length);
+            renderRiderSubscriptions();
+            if (!pendingSettled) {
+              pendingSettled = true;
+              checkDone();
+            }
+          },
+          (err) => {
+            console.error("riderPlanPurchases pending listener error:", err);
+            if (!pendingSettled) {
+              pendingSettled = true;
+              checkDone();
+            }
+          }
+        );
+      riderSubscriptionsUnsubs.push(unsubPending);
+
+      // 2. All purchases history listener
+      const unsubHistory = db
+        .collection(COL.riderPlanPurchases)
+        .orderBy("createdAt", "desc")
+        .limit(100)
+        .onSnapshot(
+          (snap) => {
+            cache.riderPlanPurchasesHistory = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderRiderSubscriptions();
+            if (!historySettled) {
+              historySettled = true;
+              checkDone();
+            }
+          },
+          (err) => {
+            console.error("riderPlanPurchases history listener error:", err);
+            if (!historySettled) {
+              historySettled = true;
+              checkDone();
+            }
+          }
+        );
+      riderSubscriptionsUnsubs.push(unsubHistory);
+    });
+  }
+
+  function renderRiderSubscriptions() {
+    const ridersById = new Map((cache.riders || []).map((r) => [r.id, r]));
+
+    // Render pending table
+    const pendingTbody = document.querySelector("#table-rider-subscriptions tbody");
+    if (pendingTbody) {
+      const pendingList = cache.riderPlanPurchases || [];
+      if (pendingList.length === 0) {
+        pendingTbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted" style="padding: 32px">No pending subscription approvals.</td></tr>`;
+      } else {
+        pendingTbody.innerHTML = pendingList
+          .map((p) => {
+            const rider = ridersById.get(p.riderId) || {};
+            const riderName = escapeHtml(rider.name || p.riderPhone || p.riderId || "Unknown Rider");
+            const riderPhone = escapeHtml(rider.phone || p.riderPhone || "");
+            const planTitle = escapeHtml(p.planTitle || `${p.durationDays || 1}-Day Plan`);
+            const price = fmtMoney(p.priceLkr);
+            const ref = escapeHtml(p.bankReference || "—");
+            const slipCell = p.slipImageUrl
+              ? `<a href="${escapeHtml(p.slipImageUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost" style="width:auto;display:inline-flex;align-items:center;gap:4px">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  View Slip
+                </a>`
+              : `<span class="text-muted">No Slip</span>`;
+            const reqDate = fmtTs(p.createdAt);
+
+            return `<tr>
+              <td>
+                <div style="font-weight: 600;">${riderName}</div>
+                ${riderPhone ? `<div style="font-size: 12px; color: var(--muted);">${riderPhone}</div>` : ""}
+              </td>
+              <td><span class="badge badge-info">${planTitle}</span></td>
+              <td><strong style="color: #16a34a;">${price}</strong></td>
+              <td><code>${ref}</code></td>
+              <td>${slipCell}</td>
+              <td>${reqDate}</td>
+              <td style="white-space: nowrap;">
+                <button type="button" class="btn btn-sm btn-primary" data-approve-sub="${p.id}" style="width: auto; margin-right: 6px;">Approve</button>
+                <button type="button" class="btn btn-sm btn-danger" data-reject-sub="${p.id}" style="width: auto;">Reject</button>
+              </td>
+            </tr>`;
+          })
+          .join("");
+      }
+    }
+
+    // Render history table
+    const historyTbody = document.querySelector("#table-rider-subscriptions-history tbody");
+    if (historyTbody) {
+      const historyList = cache.riderPlanPurchasesHistory || [];
+      if (historyList.length === 0) {
+        historyTbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted" style="padding: 32px">No subscription purchases yet.</td></tr>`;
+      } else {
+        historyTbody.innerHTML = historyList
+          .map((p) => {
+            const rider = ridersById.get(p.riderId) || {};
+            const riderName = escapeHtml(rider.name || p.riderPhone || p.riderId || "Unknown Rider");
+            const riderPhone = escapeHtml(rider.phone || p.riderPhone || "");
+            const planTitle = escapeHtml(p.planTitle || `${p.durationDays || 1}-Day Plan`);
+            const price = fmtMoney(p.priceLkr);
+            const methodLabel = p.paymentProvider === "wallet"
+              ? "Wallet Balance"
+              : p.paymentProvider === "bank_transfer"
+              ? "Bank Transfer"
+              : p.paymentProvider === "payhere"
+              ? "PayHere (Card)"
+              : (p.paymentProvider || "—");
+
+            let badgeType = "badge-pending";
+            if (p.status === "paid") badgeType = "badge-delivered";
+            else if (p.status === "rejected") badgeType = "badge-cancelled";
+            else if (p.status === "pending_approval") badgeType = "badge-preparing";
+
+            return `<tr>
+              <td>
+                <div style="font-weight: 500;">${riderName}</div>
+                ${riderPhone ? `<div style="font-size: 12px; color: var(--muted);">${riderPhone}</div>` : ""}
+              </td>
+              <td>${planTitle}</td>
+              <td><strong>${price}</strong></td>
+              <td><span style="font-size: 13px;">${escapeHtml(methodLabel)}</span></td>
+              <td><span class="badge ${badgeType}">${escapeHtml(p.status || "—")}</span></td>
+              <td>${fmtTs(p.createdAt)}</td>
+            </tr>`;
+          })
+          .join("");
+      }
+    }
+  }
+
+  async function settleRiderSubscription(purchaseId, action) {
+    if (!purchaseId) return;
+    if (action === "approve") {
+      if (!confirm("Approve this rider subscription and activate the plan immediately?")) {
+        return;
+      }
+      try {
+        await functionsClient.httpsCallable("adminApproveRiderPlanPurchase")({ purchaseId });
+        toast("Rider subscription approved and plan activated!", "success");
+      } catch (e) {
+        toast(e.message || String(e), "error");
+      }
+    } else if (action === "reject") {
+      const reason = prompt("Enter reason for rejection (optional):", "Bank transfer slip could not be verified");
+      if (reason === null) return;
+      try {
+        await functionsClient.httpsCallable("adminRejectRiderPlanPurchase")({
+          purchaseId,
+          reason: reason.trim(),
+        });
+        toast("Rider subscription rejected.", "success");
+      } catch (e) {
+        toast(e.message || String(e), "error");
+      }
+    }
+  }
+
   async function loadPlatformFees() {
     try {
       const snap = await db
@@ -8007,6 +8596,16 @@
     await loadOrdersPage("next");
     renderOrders();
   });
+  
+  document.getElementById("btn-save-rider-plans")?.addEventListener("click", () => {
+    saveRiderPlansFromForm().catch((e) => toast(e.message || String(e), "error"));
+  });
+  document.getElementById("btn-reset-rider-plans")?.addEventListener("click", () => {
+    cache.riderPlans = { ...DEFAULT_RIDER_PLAN_PRICES };
+    renderRiderPlansForm();
+    toast("Reset form to default plan prices (click Save to persist)", "info");
+  });
+
   document.getElementById("btn-save-platform-fees")?.addEventListener("click", () => {
     savePlatformFeesFromForm().catch((e) => toast(e.message || String(e), "error"));
   });
@@ -8024,6 +8623,20 @@
     const rejectBtn = e.target.closest("[data-reject-withdrawal]");
     if (rejectBtn) {
       settleWithdrawal(rejectBtn.getAttribute("data-rider"), rejectBtn.getAttribute("data-reject-withdrawal"), "rejected");
+    }
+  });
+  document.getElementById("btn-reload-rider-subscriptions")?.addEventListener("click", () => {
+    startRiderSubscriptionsListeners().catch((e) => toast(e.message || String(e), "error"));
+  });
+  document.querySelector("#table-rider-subscriptions")?.addEventListener("click", (e) => {
+    const approveBtn = e.target.closest("[data-approve-sub]");
+    if (approveBtn) {
+      settleRiderSubscription(approveBtn.getAttribute("data-approve-sub"), "approve");
+      return;
+    }
+    const rejectBtn = e.target.closest("[data-reject-sub]");
+    if (rejectBtn) {
+      settleRiderSubscription(rejectBtn.getAttribute("data-reject-sub"), "reject");
     }
   });
   document.getElementById("btn-reload-refund-requests")?.addEventListener("click", () => {
@@ -8109,6 +8722,7 @@
   document.getElementById("btn-reset-ride-fares")?.addEventListener("click", () => resetRideFaresToDefaults());
   document.getElementById("ride-fare-sample-km")?.addEventListener("input", updateRideFarePreviews);
   document.getElementById("ride-fare-sample-stops")?.addEventListener("input", updateRideFarePreviews);
+  document.getElementById("ride-fare-sample-waiting")?.addEventListener("input", updateRideFarePreviews);
   const debouncedRenderRatings = ui().debounce
     ? ui().debounce(() => renderRatings(), 220)
     : () => renderRatings();

@@ -33,6 +33,9 @@ class JobApplication {
   final DateTime? updatedAt;
 
   bool get isBooked => status == JobApplicationStatus.booked;
+  bool get isSelected => status == JobApplicationStatus.booked;
+  bool get isShortlisted => status == JobApplicationStatus.shortlisted;
+  bool get isRejected => status == JobApplicationStatus.rejected;
 
   String get statusLabel => JobApplicationStatus.label(status);
 
@@ -85,7 +88,7 @@ class JobApplicationStatus {
       case shortlisted:
         return 'Shortlisted';
       case booked:
-        return 'Booked';
+        return 'Selected';
       case rejected:
         return 'Rejected';
       default:

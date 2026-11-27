@@ -11,10 +11,13 @@ import 'package:mnd_rider/features/dashboard/presentation/providers/rider_home_s
 import 'package:mnd_rider/features/dashboard/presentation/providers/rider_map_location_provider.dart';
 import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_home_map.dart';
 import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_home_profile_header.dart';
-import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_home_stats_panel.dart';
 import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_pending_approval_panel.dart';
 import 'package:mnd_rider/features/earnings/presentation/widgets/rider_cash_hold_banner.dart';
 import 'package:mnd_rider/features/shell/presentation/widgets/rider_floating_nav_bar.dart';
+import 'package:mnd_rider/features/subscription/data/rider_plan_repository.dart';
+import 'package:mnd_rider/features/subscription/presentation/providers/rider_active_plan_provider.dart';
+import 'package:mnd_rider/features/subscription/presentation/widgets/rider_plan_required_bottom_sheet.dart';
+import 'package:mnd_rider/features/subscription/presentation/widgets/rider_plan_status_banner.dart';
 
 /// Map-first home — full-bleed map with floating earnings + online controls.
 class RiderHomeDashboardPage extends ConsumerStatefulWidget {
@@ -55,8 +58,8 @@ class _RiderHomeDashboardPageState
     final MediaQueryData mq = MediaQuery.of(context);
     final double topPad = mq.padding.top + 64;
     final double navInset = riderFloatingNavTotalHeight(context);
-    // Dock sits above floating nav; map padding leaves room for white panel + pill.
-    final double bottomPad = (approved ? 170 : 200) + navInset;
+    // Dock sits above floating nav; map padding leaves room for bottom banner or pending panel.
+    final double bottomPad = (approved ? 56 : 200) + navInset;
 
     ref.listen<AsyncValue<RiderProfileDocument?>>(riderAuthProfileProvider, (
       AsyncValue<RiderProfileDocument?>? _,
@@ -70,6 +73,15 @@ class _RiderHomeDashboardPageState
         ctrl.setOnline(false);
       } else if (doc.isApprovedToDrive) {
         ctrl.syncOnlineFromRemote(doc.online);
+        if (!doc.freeTrialClaimed) {
+          ref.read(riderPlanRepositoryProvider).claimFreeTrial().ignore();
+        }
+      }
+    });
+
+    ref.listen<bool>(riderHasActivePlanProvider, (_, bool hasPlan) {
+      if (!hasPlan && dash.isOnline) {
+        ctrl.setOnline(false);
       }
     });
 
@@ -102,7 +114,11 @@ class _RiderHomeDashboardPageState
                           ? (bool value) async {
                               final String? err = await ctrl.setOnline(value);
                               if (err != null && context.mounted) {
-                                showRiderSnackBar(context, err);
+                                if (value && !ref.read(riderHasActivePlanProvider)) {
+                                  showRiderPlanRequiredSheet(context);
+                                } else {
+                                  showRiderSnackBar(context, err);
+                                }
                               }
                             }
                           : null,
@@ -120,37 +136,26 @@ class _RiderHomeDashboardPageState
             bottom: bottomPad + 8,
             child: _RecenterFab(onPressed: _recenter),
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: navInset),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 260),
-                switchInCurve: Curves.easeOut,
-                switchOutCurve: Curves.easeIn,
-                transitionBuilder: (Widget child, Animation<double> anim) =>
-                    FadeTransition(
-                  opacity: anim,
-                  child: SizeTransition(
-                    sizeFactor: anim,
-                    alignment: const Alignment(-1.0, -1.0),
-                    child: child,
-                  ),
-                ),
-                child: approved
-                    ? RiderHomeStatsPanel(
-                        key: const ValueKey<String>('stats'),
-                        stats: stats,
-                        isOnline: dash.isOnline,
-                      )
-                    : RiderPendingApprovalPanel(
-                        key: const ValueKey<String>('pending'),
-                        profile: profile,
-                        rejected: rejected,
-                      ),
+          if (approved)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(14, 0, 14, navInset + 6),
+                child: const RiderPlanStatusBanner(),
               ),
             ),
-          ),
+          if (!approved)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: navInset),
+                child: RiderPendingApprovalPanel(
+                  key: const ValueKey<String>('pending'),
+                  profile: profile,
+                  rejected: rejected,
+                ),
+              ),
+            ),
         ],
       ),
     );

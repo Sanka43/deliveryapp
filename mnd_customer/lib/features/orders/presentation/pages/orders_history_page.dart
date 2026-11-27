@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mnd_delivery_app/app/providers/firebase_providers.dart';
+import 'package:mnd_delivery_app/core/config/app_feature_flags.dart';
 import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
@@ -94,10 +95,29 @@ class OrdersHistoryPage extends ConsumerWidget {
                           icon: Icons.receipt_long_outlined,
                           title: l10n.ordersEmptyTitle,
                           subtitle: l10n.ordersEmptySubtitle,
-                          actionLabel: l10n.homeHeroOrderFood,
-                          onAction: () => context.go(AppRoutes.customerFood),
+                          actionLabel: AppFeatureFlags.enableFoodAndGrocery
+                              ? l10n.homeHeroOrderFood
+                              : l10n.homeHeroBookRide,
+                          onAction: () => context.go(
+                            AppFeatureFlags.enableFoodAndGrocery
+                                ? AppRoutes.customerFood
+                                : AppRoutes.customerRides,
+                          ),
                         ),
                       ),
+                      if (!AppFeatureFlags.enableFoodAndGrocery) ...<Widget>[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xl,
+                          ),
+                          child: OutlinedButton.icon(
+                            onPressed: () =>
+                                context.push(AppRoutes.customerRidesHistory),
+                            icon: const Icon(Icons.directions_car_outlined),
+                            label: const Text('View Ride History'),
+                          ),
+                        ),
+                      ],
                     ],
                   );
                 }

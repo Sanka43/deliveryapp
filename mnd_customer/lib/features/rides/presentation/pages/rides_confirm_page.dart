@@ -267,6 +267,9 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
   }
 
   void _selectVehicle(String type) {
+    if (ref.read(rideBookingDraftProvider).vehicleType != type) {
+      _didFitRoadBounds = false;
+    }
     final RideFareQuote? q = _quotes[type];
     if (q != null && q.quoteId.isNotEmpty) {
       ref.read(rideBookingDraftProvider.notifier).setQuote(q);

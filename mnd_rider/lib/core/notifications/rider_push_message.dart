@@ -151,8 +151,8 @@ class RiderPushMessage {
 
   String get payloadForTap => <String, String>{
         'type': type.name,
-        if (orderId != null) 'orderId': orderId!,
-        if (tripId != null) 'tripId': tripId!,
+        if (orderId case final String id) 'orderId': id,
+        if (tripId case final String id) 'tripId': id,
       }.entries.map((MapEntry<String, String> e) => '${e.key}=${e.value}').join('&');
 
   /// Parses tap payload from local notifications.

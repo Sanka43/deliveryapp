@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_premium_card.dart';
 import 'package:mnd_delivery_app/features/jobs/domain/entities/job_application.dart';
-import 'package:mnd_delivery_app/features/jobs/presentation/widgets/job_booked_badge.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class JobApplicationCard extends StatelessWidget {
@@ -26,26 +24,41 @@ class JobApplicationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool isSelected = application.isSelected;
+    final bool isShortlisted = application.isShortlisted;
+    final bool isRejected = application.isRejected;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: MndPremiumCard(
-        borderRadius: AppColors.cardRadiusMd,
+        borderRadius: 16,
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
+            // ── Top Row: Avatar + Name/Phone + Status Chip ──
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor:
-                      AppColors.brandPrimary.withValues(alpha: 0.12),
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFF4FF),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: const Color(0xFFD3E4FE),
+                      width: 1,
+                    ),
+                  ),
+                  alignment: Alignment.center,
                   child: Text(
                     _initials(application.applicantName),
-                    style: textTheme.titleSmall?.copyWith(
+                    style: const TextStyle(
+                      fontFamily: 'Plus Jakarta Sans',
                       fontWeight: FontWeight.w800,
-                      color: AppColors.brandPrimary,
+                      fontSize: 16,
+                      color: Color(0xFF0B6EFF),
                     ),
                   ),
                 ),
@@ -56,15 +69,20 @@ class JobApplicationCard extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         application.applicantName,
-                        style: textTheme.titleSmall?.copyWith(
+                        style: const TextStyle(
+                          fontFamily: 'Plus Jakarta Sans',
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          fontSize: 15,
+                          color: Color(0xFF0B1C30),
                         ),
                       ),
+                      const SizedBox(height: 2),
                       Text(
                         application.applicantPhone,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF64748B),
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -73,82 +91,312 @@ class JobApplicationCard extends StatelessWidget {
                 _StatusChip(status: application.status),
               ],
             ),
+
+            // ── Job Title (when shown to applicant) ──
             if (!showEmployerActions &&
                 (application.jobTitle.isNotEmpty ||
                     application.companyName.isNotEmpty)) ...<Widget>[
-              const SizedBox(height: 8),
-              Text(
-                application.jobTitle.isNotEmpty
-                    ? application.jobTitle
-                    : application.companyName,
-                style: textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8F9FF),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFFEFF4FF)),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    const Icon(
+                      Icons.work_outline_rounded,
+                      size: 15,
+                      color: Color(0xFF64748B),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        application.jobTitle.isNotEmpty
+                            ? (application.companyName.isNotEmpty
+                                ? '${application.jobTitle} • ${application.companyName}'
+                                : application.jobTitle)
+                            : application.companyName,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF0B1C30),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
+
+            // ── Bio / Cover Note ──
             if (application.bio != null &&
-                application.bio!.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 8),
-              Text(
-                application.bio!,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
-                  height: 1.35,
+                application.bio!.trim().isNotEmpty) ...<Widget>[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+                ),
+                child: Text(
+                  application.bio!.trim(),
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF334155),
+                    height: 1.4,
+                  ),
                 ),
               ),
             ],
-            const SizedBox(height: 10),
+
+            const SizedBox(height: 12),
+
+            // ── Contact & Attachments Shortcuts ──
             Row(
               children: <Widget>[
-                IconButton.outlined(
-                  tooltip: 'Call',
-                  onPressed: () => _launchTel(application.applicantPhone),
-                  icon: const Icon(Icons.phone_rounded, size: 18),
-                ),
-                const SizedBox(width: 8),
-                if (application.cvUrl != null && application.cvUrl!.isNotEmpty)
-                  TextButton.icon(
-                    onPressed: () => _launchUrl(application.cvUrl!),
-                    icon: const Icon(Icons.description_outlined, size: 18),
-                    label: const Text('CV'),
-                  ),
-                const Spacer(),
-                if (showEmployerActions &&
-                    application.status != JobApplicationStatus.booked &&
-                    onBook != null)
-                  FilledButton(
-                    onPressed: canBook ? onBook : null,
-                    child: Text(canBook ? 'Book' : 'Slots full'),
-                  ),
-              ],
-            ),
-            if (showEmployerActions &&
-                application.status != JobApplicationStatus.booked &&
-                application.status != JobApplicationStatus.rejected) ...<Widget>[
-              const SizedBox(height: 8),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: onShortlist,
-                      child: const Text('Shortlist'),
+                // Call
+                InkWell(
+                  onTap: () => _launchTel(application.applicantPhone),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEFF4FF),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          Icons.phone_rounded,
+                          size: 15,
+                          color: Color(0xFF0B6EFF),
+                        ),
+                        SizedBox(width: 4),
+                        Text(
+                          'Call',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF0B6EFF),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: onReject,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.error,
+                ),
+                const SizedBox(width: 8),
+
+                // WhatsApp
+                InkWell(
+                  onTap: () => _launchWhatsApp(application.applicantPhone),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDCFCE7),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 15,
+                          color: Color(0xFF16A34A),
+                        ),
+                        SizedBox(width: 4),
+                        Text(
+                          'WhatsApp',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF16A34A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 8),
+
+                // View CV
+                if (application.cvUrl != null &&
+                    application.cvUrl!.trim().isNotEmpty) ...<Widget>[
+                  InkWell(
+                    onTap: () => _launchUrl(application.cvUrl!),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
                       ),
-                      child: const Text('Reject'),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon(
+                            Icons.description_outlined,
+                            size: 15,
+                            color: Color(0xFF475569),
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            'View CV',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF475569),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
-              ),
+              ],
+            ),
+
+            // ── Employer Action Buttons (Select / Shortlist / Reject) ──
+            if (showEmployerActions) ...<Widget>[
+              const SizedBox(height: 12),
+              const Divider(height: 1, color: Color(0xFFF1F5F9)),
+              const SizedBox(height: 10),
+
+              if (isSelected) ...<Widget>[
+                // Already Selected confirmation banner
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFDCFCE7),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: const Color(0xFF86EFAC),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Icon(
+                        Icons.check_circle_rounded,
+                        color: Color(0xFF15803D),
+                        size: 17,
+                      ),
+                      SizedBox(width: 6),
+                      Text(
+                        'Selected for this role',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF15803D),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ] else ...<Widget>[
+                Row(
+                  children: <Widget>[
+                    // Select Candidate Button
+                    Expanded(
+                      flex: 3,
+                      child: FilledButton.icon(
+                        onPressed: canBook ? onBook : null,
+                        icon: const Icon(
+                          Icons.check_circle_outline_rounded,
+                          size: 16,
+                        ),
+                        label: Text(canBook ? 'Select' : 'Slots Full'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF0B6EFF),
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: const Color(0xFFCBD5E1),
+                          disabledForegroundColor: const Color(0xFF64748B),
+                          padding: const EdgeInsets.symmetric(vertical: 9),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          textStyle: const TextStyle(
+                            fontFamily: 'Plus Jakarta Sans',
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+
+                    // Shortlist Button
+                    if (!isShortlisted && onShortlist != null) ...<Widget>[
+                      Expanded(
+                        flex: 2,
+                        child: OutlinedButton(
+                          onPressed: onShortlist,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF0B6EFF),
+                            side: const BorderSide(
+                              color: Color(0xFFB0C8EC),
+                              width: 1,
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 9),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            textStyle: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+                          child: const Text('Shortlist'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+
+                    // Reject Button
+                    if (!isRejected && onReject != null) ...<Widget>[
+                      IconButton.outlined(
+                        tooltip: 'Reject',
+                        onPressed: onReject,
+                        style: IconButton.styleFrom(
+                          foregroundColor: const Color(0xFFBA1A1A),
+                          side: const BorderSide(
+                            color: Color(0xFFFFDAD6),
+                            width: 1,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
             ],
           ],
         ),
@@ -158,14 +406,24 @@ class JobApplicationCard extends StatelessWidget {
 
   static String _initials(String name) {
     final List<String> parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty) {
+    if (parts.isEmpty || parts.first.isEmpty) {
       return '?';
     }
     return parts.take(2).map((String p) => p[0].toUpperCase()).join();
   }
 
   Future<void> _launchTel(String phone) async {
-    await launchUrl(Uri.parse('tel:$phone'));
+    final String clean = phone.replaceAll(RegExp(r'[^\d+]'), '');
+    await launchUrl(Uri.parse('tel:$clean'));
+  }
+
+  Future<void> _launchWhatsApp(String phone) async {
+    String clean = phone.replaceAll(RegExp(r'[^\d]'), '');
+    if (clean.startsWith('0')) {
+      clean = '94${clean.substring(1)}';
+    }
+    final Uri uri = Uri.parse('https://wa.me/$clean');
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   Future<void> _launchUrl(String url) async {
@@ -180,52 +438,49 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final ({Color bg, Color fg, String label}) style = switch (status) {
+    final ({Color bg, Color fg, String label, IconData icon}) style =
+        switch (status) {
       JobApplicationStatus.booked => (
-          bg: AppColors.success.withValues(alpha: 0.15),
-          fg: AppColors.success,
-          label: 'Booked',
+          bg: const Color(0xFFDCFCE7),
+          fg: const Color(0xFF15803D),
+          label: 'Selected',
+          icon: Icons.check_circle_rounded,
         ),
       JobApplicationStatus.shortlisted => (
-          bg: AppColors.brandPrimary.withValues(alpha: 0.12),
-          fg: AppColors.brandPrimary,
+          bg: const Color(0xFFEFF4FF),
+          fg: const Color(0xFF0B6EFF),
           label: 'Shortlisted',
+          icon: Icons.star_rounded,
         ),
       JobApplicationStatus.rejected => (
-          bg: AppColors.error.withValues(alpha: 0.12),
-          fg: AppColors.error,
+          bg: const Color(0xFFFEE2E2),
+          fg: const Color(0xFFB91C1C),
           label: 'Rejected',
+          icon: Icons.cancel_rounded,
         ),
       _ => (
-          bg: AppColors.homeMutedFill,
-          fg: AppColors.textSecondary,
+          bg: const Color(0xFFF1F5F9),
+          fg: const Color(0xFF475569),
           label: 'Applied',
+          icon: Icons.schedule_rounded,
         ),
     };
 
-    final bool showIcon = status == JobApplicationStatus.booked;
-
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: style.bg,
-        borderRadius: BorderRadius.circular(AppColors.buttonRadius),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (showIcon) ...<Widget>[
-            Icon(
-              JobBookedBadge.bookedIcon,
-              size: 14,
-              color: style.fg,
-            ),
-            const SizedBox(width: 4),
-          ],
+          Icon(style.icon, size: 13, color: style.fg),
+          const SizedBox(width: 4),
           Text(
             style.label,
-            style: textTheme.labelSmall?.copyWith(
+            style: TextStyle(
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: style.fg,
             ),

@@ -1,17 +1,47 @@
 import {createHash, randomUUID} from "crypto";
 import {FieldValue, getFirestore, Timestamp} from "firebase-admin/firestore";
 import {HttpsError, onCall} from "firebase-functions/v2/https";
+import {fetchDrivingDistanceKm} from "./drivingDistance";
 
 export type RideVehicleType = "wheel" | "bike" | "car";
 
+export type TaxType = "fixed" | "percentage";
+
 export type FareRates = {
   baseLkr: number;
+  /** Distance in km included in the base fare (e.g. 1.0 km). */
+  baseKm: number;
+  /** Rate for each 500m (0.5 km) increment beyond baseKm. */
+  per500mLkr: number;
   perKmLkr: number;
   minLkr: number;
   /** Surcharge per intermediate stop. Defaults to 0 for older configs. */
   perStopLkr: number;
+  /** Waiting fee per minute. */
+  waitingPerMinLkr: number;
+  /** Free waiting minutes allowance (e.g. 3 mins). */
+  freeWaitingMins: number;
+  /** Tax mode: 'fixed' (LKR) or 'percentage' (%). */
+  taxType: TaxType;
+  /** Tax value in LKR or %. */
+  taxValue: number;
 };
 export type FareTable = Record<RideVehicleType, FareRates>;
+
+export type FareBreakdown = {
+  baseLkr: number;
+  baseKm: number;
+  extraKm: number;
+  steps500m: number;
+  distanceFareLkr: number;
+  stopsFareLkr: number;
+  waitingFareLkr: number;
+  subtotalLkr: number;
+  taxType: TaxType;
+  taxValue: number;
+  taxLkr: number;
+  totalFareLkr: number;
+};
 
 const EARTH_RADIUS_KM = 6371.0088;
 
@@ -20,9 +50,42 @@ export const MAX_RIDE_STOPS = 2;
 
 /** Built-in defaults when `ride_fare_config/rates` is missing. */
 export const DEFAULT_FARE_TABLE: FareTable = {
-  wheel: {baseLkr: 150, perKmLkr: 40, minLkr: 250, perStopLkr: 50},
-  bike: {baseLkr: 100, perKmLkr: 25, minLkr: 150, perStopLkr: 50},
-  car: {baseLkr: 200, perKmLkr: 50, minLkr: 400, perStopLkr: 100},
+  wheel: {
+    baseLkr: 150,
+    baseKm: 1.0,
+    per500mLkr: 20,
+    perKmLkr: 40,
+    minLkr: 250,
+    perStopLkr: 50,
+    waitingPerMinLkr: 4,
+    freeWaitingMins: 3,
+    taxType: "fixed",
+    taxValue: 0,
+  },
+  bike: {
+    baseLkr: 100,
+    baseKm: 1.0,
+    per500mLkr: 13,
+    perKmLkr: 25,
+    minLkr: 150,
+    perStopLkr: 50,
+    waitingPerMinLkr: 3,
+    freeWaitingMins: 3,
+    taxType: "fixed",
+    taxValue: 0,
+  },
+  car: {
+    baseLkr: 200,
+    baseKm: 1.0,
+    per500mLkr: 25,
+    perKmLkr: 50,
+    minLkr: 400,
+    perStopLkr: 100,
+    waitingPerMinLkr: 6,
+    freeWaitingMins: 3,
+    taxType: "fixed",
+    taxValue: 0,
+  },
 };
 
 const FARE_CACHE_TTL_MS = 60 * 1000;
@@ -33,26 +96,71 @@ let fareCache: {table: FareTable; loadedAt: number} | null = null;
 function parseFareRates(raw: unknown): FareRates | null {
   const m = (raw ?? {}) as Record<string, unknown>;
   const baseLkr = Math.floor(Number(m.baseLkr));
-  const perKmLkr = Math.floor(Number(m.perKmLkr));
   const minLkr = Math.floor(Number(m.minLkr));
-  // Older configs predate this field — default to 0 rather than rejecting
-  // the whole doc, so existing fare quoting isn't broken by this rollout.
-  const perStopLkr = m.perStopLkr === undefined ?
-    0 :
-    Math.floor(Number(m.perStopLkr));
+  const perStopLkr =
+    m.perStopLkr === undefined ? 0 : Math.floor(Number(m.perStopLkr));
+
+  const baseKm = m.baseKm === undefined ? 1.0 : Number(m.baseKm);
+  const perKmLkrRaw =
+    m.perKmLkr !== undefined ? Math.floor(Number(m.perKmLkr)) : NaN;
+  let per500mLkr =
+    m.per500mLkr !== undefined ? Math.floor(Number(m.per500mLkr)) : NaN;
+
+  if (Number.isNaN(per500mLkr) && Number.isFinite(perKmLkrRaw)) {
+    per500mLkr = Math.ceil(perKmLkrRaw / 2);
+  }
+  const perKmLkr = Number.isFinite(perKmLkrRaw) ?
+    perKmLkrRaw :
+    per500mLkr * 2;
+
+  const waitingPerMinLkr =
+    m.waitingPerMinLkr === undefined ?
+      0 :
+      Math.floor(Number(m.waitingPerMinLkr));
+  const freeWaitingMins =
+    m.freeWaitingMins === undefined ? 3 : Math.floor(Number(m.freeWaitingMins));
+
+  const taxType: TaxType =
+    String(m.taxType ?? "fixed").trim().toLowerCase() === "percentage" ?
+      "percentage" :
+      "fixed";
+  const taxValue =
+    m.taxValue === undefined ? 0 : Math.max(0, Number(m.taxValue));
+
   if (
     !Number.isFinite(baseLkr) ||
     !Number.isFinite(perKmLkr) ||
+    !Number.isFinite(per500mLkr) ||
     !Number.isFinite(minLkr) ||
     !Number.isFinite(perStopLkr) ||
+    !Number.isFinite(baseKm) ||
+    !Number.isFinite(waitingPerMinLkr) ||
+    !Number.isFinite(freeWaitingMins) ||
+    !Number.isFinite(taxValue) ||
     baseLkr < 0 ||
     perKmLkr < 0 ||
+    per500mLkr < 0 ||
     minLkr < 0 ||
-    perStopLkr < 0
+    perStopLkr < 0 ||
+    baseKm < 0 ||
+    waitingPerMinLkr < 0 ||
+    freeWaitingMins < 0 ||
+    taxValue < 0
   ) {
     return null;
   }
-  return {baseLkr, perKmLkr, minLkr, perStopLkr};
+  return {
+    baseLkr,
+    baseKm,
+    per500mLkr,
+    perKmLkr,
+    minLkr,
+    perStopLkr,
+    waitingPerMinLkr,
+    freeWaitingMins,
+    taxType,
+    taxValue,
+  };
 }
 
 export function parseFareTable(
@@ -114,21 +222,79 @@ export function haversineKm(
   return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+export function computeFareBreakdown(
+  vehicleType: RideVehicleType,
+  distanceKm: number,
+  table: FareTable = DEFAULT_FARE_TABLE,
+  stopCount = 0,
+  waitingMins = 0,
+): FareBreakdown {
+  const rates = table[vehicleType] ?? DEFAULT_FARE_TABLE[vehicleType];
+  const baseLkr = rates.baseLkr;
+  const baseKm = rates.baseKm > 0 ? rates.baseKm : 1.0;
+  const safeDistance = Math.max(0, Number(distanceKm) || 0);
+
+  const extraKm = Math.max(0, Math.round((safeDistance - baseKm) * 10) / 10);
+  const steps500m = extraKm > 0 ? Math.ceil(extraKm / 0.5) : 0;
+  const per500mLkr =
+    rates.per500mLkr > 0 ? rates.per500mLkr : Math.ceil(rates.perKmLkr / 2);
+  const distanceFareLkr = steps500m * per500mLkr;
+
+  const stops = Math.max(0, Math.floor(Number(stopCount) || 0));
+  const stopsFareLkr = stops * (rates.perStopLkr || 0);
+
+  const safeWaitingMins = Math.max(0, Math.floor(Number(waitingMins) || 0));
+  const freeMins = Math.max(0, Math.floor(Number(rates.freeWaitingMins) || 0));
+  const billableWaitingMins = Math.max(0, safeWaitingMins - freeMins);
+  const waitingFareLkr = Math.ceil(
+    billableWaitingMins * (rates.waitingPerMinLkr || 0),
+  );
+
+  const subtotalBeforeMin =
+    baseLkr + distanceFareLkr + stopsFareLkr + waitingFareLkr;
+  const subtotalLkr = Math.max(rates.minLkr, subtotalBeforeMin);
+
+  let taxLkr = 0;
+  if (rates.taxType === "percentage") {
+    taxLkr = Math.round((subtotalLkr * rates.taxValue) / 100);
+  } else {
+    taxLkr = Math.floor(rates.taxValue || 0);
+  }
+  const totalFareLkr = subtotalLkr + taxLkr;
+
+  return {
+    baseLkr,
+    baseKm,
+    extraKm,
+    steps500m,
+    distanceFareLkr,
+    stopsFareLkr,
+    waitingFareLkr,
+    subtotalLkr,
+    taxType: rates.taxType,
+    taxValue: rates.taxValue,
+    taxLkr,
+    totalFareLkr,
+  };
+}
+
 export function fareLkrForDistance(
   vehicleType: RideVehicleType,
   distanceKm: number,
   table: FareTable = DEFAULT_FARE_TABLE,
   stopCount = 0,
+  waitingMins = 0,
 ): number {
-  const rates = table[vehicleType];
-  if (!rates || !Number.isFinite(distanceKm) || distanceKm < 0) {
-    return rates?.minLkr ?? 0;
+  if (!Number.isFinite(distanceKm) || distanceKm < 0) {
+    return table[vehicleType]?.minLkr ?? 0;
   }
-  const raw =
-    rates.baseLkr +
-    Math.ceil(distanceKm * rates.perKmLkr) +
-    stopCount * rates.perStopLkr;
-  return Math.max(rates.minLkr, raw);
+  return computeFareBreakdown(
+    vehicleType,
+    distanceKm,
+    table,
+    stopCount,
+    waitingMins,
+  ).totalFareLkr;
 }
 
 /** Straight-line distance across consecutive points (pickup, stops…, dropoff). */
@@ -196,6 +362,44 @@ function parseVehicle(raw: unknown): RideVehicleType {
   );
 }
 
+async function calculateTripDistanceKm(
+  points: Array<{lat: number; lng: number}>,
+  avoid?: string,
+): Promise<number> {
+  const straightLine = Math.round(multiLegKm(points) * 10) / 10;
+  if (straightLine < 0.1) {
+    return straightLine;
+  }
+  let totalKm = 0;
+  let allLegsOk = true;
+  for (let i = 0; i < points.length - 1; i++) {
+    const origin = points[i];
+    const dest = points[i + 1];
+    let legKm: number | null = null;
+    try {
+      legKm = await fetchDrivingDistanceKm(
+        origin.lat,
+        origin.lng,
+        dest.lat,
+        dest.lng,
+        avoid,
+      );
+    } catch {
+      legKm = null;
+    }
+    if (legKm != null && Number.isFinite(legKm) && legKm > 0) {
+      totalKm += legKm;
+    } else {
+      allLegsOk = false;
+      break;
+    }
+  }
+  if (!allLegsOk || totalKm <= 0) {
+    return straightLine;
+  }
+  return Math.round(totalKm * 10) / 10;
+}
+
 async function createQuoteDocs(
   customerId: string,
   pickup: {lat: number; lng: number; label: string},
@@ -208,18 +412,33 @@ async function createQuoteDocs(
     vehicleType: RideVehicleType;
     distanceKm: number;
     fareLkr: number;
+    breakdown: FareBreakdown;
     expiresAtMs: number;
     trafficLabel: string;
   }>
 > {
-  const distanceKm =
-    Math.round(multiLegKm([pickup, ...stops, dropoff]) * 10) / 10;
-  if (distanceKm < 0.1) {
+  const points = [pickup, ...stops, dropoff];
+  const straightLineKm = Math.round(multiLegKm(points) * 10) / 10;
+  if (straightLineKm < 0.1) {
     throw new HttpsError(
       "invalid-argument",
       "Pickup and drop-off are too close.",
     );
   }
+
+  // Pre-calculate driving distance: avoid expressways/tolls for two-wheelers and wheels,
+  // standard driving distance for cars. Falls back to straightLineKm if API unavailable.
+  const needsHighwayAvoid = vehicleTypes.some((v) => v === "bike" || v === "wheel");
+  const needsCar = vehicleTypes.some((v) => v === "car");
+
+  const [avoidKm, directKm] = await Promise.all([
+    needsHighwayAvoid
+      ? calculateTripDistanceKm(points, "highways|tolls")
+      : Promise.resolve(straightLineKm),
+    needsCar
+      ? calculateTripDistanceKm(points)
+      : Promise.resolve(straightLineKm),
+  ]);
 
   const fareTable = await loadFareTable();
   const expiresAt = Timestamp.fromMillis(Date.now() + QUOTE_TTL_MS);
@@ -231,18 +450,25 @@ async function createQuoteDocs(
     vehicleType: RideVehicleType;
     distanceKm: number;
     fareLkr: number;
+    breakdown: FareBreakdown;
     expiresAtMs: number;
     trafficLabel: string;
   }> = [];
 
   for (const vehicleType of vehicleTypes) {
+    const distanceKm =
+      (vehicleType === "bike" || vehicleType === "wheel")
+        ? avoidKm
+        : directKm;
     const quoteId = randomUUID();
-    const fareLkr = fareLkrForDistance(
+    const breakdown = computeFareBreakdown(
       vehicleType,
       distanceKm,
       fareTable,
       stops.length,
+      0,
     );
+    const fareLkr = breakdown.totalFareLkr;
     batch.set(db.collection("ride_fare_quotes").doc(quoteId), {
       customerId,
       vehicleType,
@@ -251,6 +477,7 @@ async function createQuoteDocs(
       stops,
       distanceKm,
       fareLkr,
+      breakdown,
       expiresAt,
       createdAt: FieldValue.serverTimestamp(),
     });
@@ -259,6 +486,7 @@ async function createQuoteDocs(
       vehicleType,
       distanceKm,
       fareLkr,
+      breakdown,
       expiresAtMs,
       trafficLabel: "Normal traffic",
     });
@@ -322,6 +550,7 @@ export async function loadValidQuote(
   stops: Array<{lat: number; lng: number; label: string}>;
   distanceKm: number;
   fareLkr: number;
+  breakdown?: FareBreakdown;
 }> {
   const snap = await getFirestore()
     .collection("ride_fare_quotes")
@@ -341,14 +570,42 @@ export async function loadValidQuote(
   if (!expiresAt || expiresAt.toMillis() < Date.now()) {
     throw new HttpsError("failed-precondition", "Fare quote expired.");
   }
+  const vehicleType = parseVehicle(data.vehicleType);
+  const distanceKm = Number(data.distanceKm);
+  const fareLkr = Math.floor(Number(data.fareLkr));
+  const stops = Array.isArray(data.stops) ? parseStops(data.stops) : [];
+  const rawBreakdown = data.breakdown as Record<string, unknown> | undefined;
+
+  let breakdown: FareBreakdown | undefined;
+  if (rawBreakdown && typeof rawBreakdown === "object") {
+    breakdown = {
+      baseLkr: Math.floor(Number(rawBreakdown.baseLkr || 0)),
+      baseKm: Number(rawBreakdown.baseKm || 1.0),
+      extraKm: Number(rawBreakdown.extraKm || 0),
+      steps500m: Math.floor(Number(rawBreakdown.steps500m || 0)),
+      distanceFareLkr: Math.floor(Number(rawBreakdown.distanceFareLkr || 0)),
+      stopsFareLkr: Math.floor(Number(rawBreakdown.stopsFareLkr || 0)),
+      waitingFareLkr: Math.floor(Number(rawBreakdown.waitingFareLkr || 0)),
+      subtotalLkr: Math.floor(Number(rawBreakdown.subtotalLkr || 0)),
+      taxType:
+        String(rawBreakdown.taxType ?? "fixed").toLowerCase() === "percentage" ?
+          "percentage" :
+          "fixed",
+      taxValue: Number(rawBreakdown.taxValue || 0),
+      taxLkr: Math.floor(Number(rawBreakdown.taxLkr || 0)),
+      totalFareLkr: Math.floor(Number(rawBreakdown.totalFareLkr || fareLkr)),
+    };
+  }
+
   return {
-    vehicleType: parseVehicle(data.vehicleType),
+    vehicleType,
     pickup: parsePlace(data.pickup),
     dropoff: parsePlace(data.dropoff),
     // Older quote docs predate this field — default to no stops.
-    stops: Array.isArray(data.stops) ? parseStops(data.stops) : [],
-    distanceKm: Number(data.distanceKm),
-    fareLkr: Math.floor(Number(data.fareLkr)),
+    stops,
+    distanceKm,
+    fareLkr,
+    breakdown,
   };
 }
 

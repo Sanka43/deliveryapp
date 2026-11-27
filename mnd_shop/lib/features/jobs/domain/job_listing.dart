@@ -20,6 +20,10 @@ class JobListing {
     this.schedule = '',
     this.skills = const <String>[],
     this.deadline,
+    this.applyDeadline,
+    this.startDate,
+    this.endDate,
+    this.posterType = 'shop',
     this.expiresAt,
     this.verified = false,
     this.urgent = false,
@@ -48,6 +52,10 @@ class JobListing {
   final String schedule;
   final List<String> skills;
   final DateTime? deadline;
+  final DateTime? applyDeadline;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final String posterType;
   final DateTime? expiresAt;
   final String userId;
   final String status;
@@ -63,10 +71,18 @@ class JobListing {
   final double? longitude;
   final DateTime createdAt;
 
-  /// Max workers that can be booked for this post.
+  /// Workers needed for this post (0 = filled).
   final int availableLaborCount;
 
   bool get isActive => status == JobConstants.statusActive;
+  bool get isPending => status == JobConstants.statusPending;
+  bool get isRejected => status == JobConstants.statusRejected;
+  bool get isFilled => availableLaborCount <= 0;
+
+  DateTime? get effectiveDeadline => applyDeadline ?? deadline;
+
+  String get laborCountLabel =>
+      isFilled ? 'Positions filled' : '$availableLaborCount worker${availableLaborCount == 1 ? '' : 's'} needed';
 
   bool hasBookingSlotsOpen(int bookedCount) =>
       bookedCount < availableLaborCount;
@@ -75,9 +91,12 @@ class JobListing {
       '$bookedCount / $availableLaborCount booked';
 
   static int parseLaborCount(dynamic raw) {
-    final int n = (raw as num?)?.toInt() ?? JobConstants.defaultLaborCount;
-    if (n < JobConstants.minLaborCount) {
-      return JobConstants.minLaborCount;
+    if (raw == null) {
+      return JobConstants.defaultLaborCount;
+    }
+    final int n = (raw as num).toInt();
+    if (n < 0) {
+      return 0;
     }
     if (n > JobConstants.maxLaborCount) {
       return JobConstants.maxLaborCount;
@@ -97,6 +116,9 @@ class JobListing {
   }
 
   factory JobListing.fromFirestore(String id, Map<String, dynamic> data) {
+    final DateTime? parsedApplyDeadline =
+        _toDateTime(data['applyDeadline']) ?? _toDateTime(data['deadline']);
+
     return JobListing(
       id: id,
       title: (data['title'] as String?)?.trim() ?? '',
@@ -105,16 +127,20 @@ class JobListing {
       salary: (data['salary'] as String?)?.trim() ?? '',
       location: (data['location'] as String?)?.trim() ?? '',
       description: (data['description'] as String?)?.trim() ?? '',
-      companyName: (data['companyName'] as String?)?.trim() ?? 'Employer',
+      companyName: (data['companyName'] as String?)?.trim() ?? 'Shop',
       contactPhone: (data['contactPhone'] as String?)?.trim() ?? '',
       whatsapp: (data['whatsapp'] as String?)?.trim(),
       responsibilities: (data['responsibilities'] as String?)?.trim() ?? '',
       schedule: (data['schedule'] as String?)?.trim() ?? '',
       skills: _parseSkills(data['skills']),
-      deadline: _toDateTime(data['deadline']),
+      deadline: parsedApplyDeadline,
+      applyDeadline: parsedApplyDeadline,
+      startDate: _toDateTime(data['startDate']),
+      endDate: _toDateTime(data['endDate']),
+      posterType: (data['posterType'] as String?)?.trim() ?? 'shop',
       expiresAt: _toDateTime(data['expiresAt']),
       userId: (data['userId'] as String?)?.trim() ?? '',
-      status: (data['status'] as String?)?.trim() ?? JobConstants.statusPending,
+      status: (data['status'] as String?)?.trim() ?? 'pending',
       verified: data['verified'] == true,
       urgent: data['urgent'] == true,
       remote: data['remote'] == true,
@@ -151,6 +177,78 @@ class JobListing {
     return null;
   }
 
+  JobListing copyWith({
+    String? id,
+    String? title,
+    String? category,
+    String? type,
+    String? salary,
+    String? location,
+    String? description,
+    String? companyName,
+    String? contactPhone,
+    String? whatsapp,
+    String? responsibilities,
+    String? schedule,
+    List<String>? skills,
+    DateTime? deadline,
+    DateTime? applyDeadline,
+    DateTime? startDate,
+    DateTime? endDate,
+    String? posterType,
+    DateTime? expiresAt,
+    String? userId,
+    String? status,
+    bool? verified,
+    bool? urgent,
+    bool? remote,
+    String? city,
+    String? imageUrl,
+    String? logoUrl,
+    int? viewCount,
+    int? reportedCount,
+    double? latitude,
+    double? longitude,
+    DateTime? createdAt,
+    int? availableLaborCount,
+  }) {
+    return JobListing(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      category: category ?? this.category,
+      type: type ?? this.type,
+      salary: salary ?? this.salary,
+      location: location ?? this.location,
+      description: description ?? this.description,
+      companyName: companyName ?? this.companyName,
+      contactPhone: contactPhone ?? this.contactPhone,
+      whatsapp: whatsapp ?? this.whatsapp,
+      responsibilities: responsibilities ?? this.responsibilities,
+      schedule: schedule ?? this.schedule,
+      skills: skills ?? this.skills,
+      deadline: deadline ?? this.deadline,
+      applyDeadline: applyDeadline ?? this.applyDeadline,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      posterType: posterType ?? this.posterType,
+      expiresAt: expiresAt ?? this.expiresAt,
+      userId: userId ?? this.userId,
+      status: status ?? this.status,
+      verified: verified ?? this.verified,
+      urgent: urgent ?? this.urgent,
+      remote: remote ?? this.remote,
+      city: city ?? this.city,
+      imageUrl: imageUrl ?? this.imageUrl,
+      logoUrl: logoUrl ?? this.logoUrl,
+      viewCount: viewCount ?? this.viewCount,
+      reportedCount: reportedCount ?? this.reportedCount,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      createdAt: createdAt ?? this.createdAt,
+      availableLaborCount: availableLaborCount ?? this.availableLaborCount,
+    );
+  }
+
   Map<String, dynamic> toCreateMap({
     required String userId,
     required String status,
@@ -170,7 +268,11 @@ class JobListing {
       'responsibilities': responsibilities,
       'schedule': schedule,
       'skills': skills,
+      if (applyDeadline != null) 'applyDeadline': Timestamp.fromDate(applyDeadline!),
       if (deadline != null) 'deadline': Timestamp.fromDate(deadline!),
+      if (startDate != null) 'startDate': Timestamp.fromDate(startDate!),
+      if (endDate != null) 'endDate': Timestamp.fromDate(endDate!),
+      'posterType': posterType,
       'expiresAt': Timestamp.fromDate(expiresAt),
       'userId': userId,
       'status': status,

@@ -307,7 +307,7 @@ class RiderCashRepository {
           .call<dynamic>(<String, dynamic>{
         'method': method,
         'reference': reference.trim(),
-        if (amountLkr != null) 'amountLkr': amountLkr,
+        if (amountLkr case final int amt) 'amountLkr': amt,
         if (referenceImageUrl != null && referenceImageUrl.isNotEmpty)
           'referenceImageUrl': referenceImageUrl,
       });

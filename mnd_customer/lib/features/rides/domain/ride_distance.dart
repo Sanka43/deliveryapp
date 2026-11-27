@@ -9,9 +9,42 @@ class RideDistance {
   /// Defaults when `ride_fare_config/rates` has not loaded yet.
   static const Map<String, RideFareRates> defaultFareTable =
       <String, RideFareRates>{
-    'wheel': RideFareRates(baseLkr: 150, perKmLkr: 40, minLkr: 250, perStopLkr: 50),
-    'bike': RideFareRates(baseLkr: 100, perKmLkr: 25, minLkr: 150, perStopLkr: 50),
-    'car': RideFareRates(baseLkr: 200, perKmLkr: 50, minLkr: 400, perStopLkr: 100),
+    'wheel': RideFareRates(
+      baseLkr: 150,
+      baseKm: 1.0,
+      per500mLkr: 20,
+      perKmLkr: 40,
+      minLkr: 250,
+      perStopLkr: 50,
+      waitingPerMinLkr: 4,
+      freeWaitingMins: 3,
+      taxType: 'fixed',
+      taxValue: 0.0,
+    ),
+    'bike': RideFareRates(
+      baseLkr: 100,
+      baseKm: 1.0,
+      per500mLkr: 13,
+      perKmLkr: 25,
+      minLkr: 150,
+      perStopLkr: 50,
+      waitingPerMinLkr: 3,
+      freeWaitingMins: 3,
+      taxType: 'fixed',
+      taxValue: 0.0,
+    ),
+    'car': RideFareRates(
+      baseLkr: 200,
+      baseKm: 1.0,
+      per500mLkr: 25,
+      perKmLkr: 50,
+      minLkr: 400,
+      perStopLkr: 100,
+      waitingPerMinLkr: 6,
+      freeWaitingMins: 3,
+      taxType: 'fixed',
+      taxValue: 0.0,
+    ),
   };
 
   static double km(
@@ -67,6 +100,7 @@ class RideDistance {
     double distanceKm, {
     Map<String, RideFareRates>? fareTable,
     int stopCount = 0,
+    int waitingMins = 0,
   }) {
     final Map<String, RideFareRates> table =
         fareTable ?? defaultFareTable;
@@ -74,10 +108,33 @@ class RideDistance {
     if (rates == null || !distanceKm.isFinite || distanceKm < 0) {
       return rates?.minLkr ?? 0;
     }
-    final int raw = rates.baseLkr +
-        (distanceKm * rates.perKmLkr).ceil() +
-        stopCount * rates.perStopLkr;
-    return math.max(rates.minLkr, raw);
+
+    final double baseKm = rates.baseKm > 0 ? rates.baseKm : 1.0;
+    final double extraKm = math.max(0.0, distanceKm - baseKm);
+    final int steps500m = extraKm > 0 ? (extraKm / 0.5).ceil() : 0;
+    final int per500mLkr = rates.per500mLkr > 0
+        ? rates.per500mLkr
+        : (rates.perKmLkr / 2).ceil();
+    final int distanceFare = steps500m * per500mLkr;
+
+    final int stopsFare = stopCount * rates.perStopLkr;
+    final int billableWaitMins =
+        math.max(0, waitingMins - rates.freeWaitingMins);
+    final int waitingFare = billableWaitMins * rates.waitingPerMinLkr;
+
+    final int subtotal = math.max(
+      rates.minLkr,
+      rates.baseLkr + distanceFare + stopsFare + waitingFare,
+    );
+
+    int tax = 0;
+    if (rates.taxType == 'percentage') {
+      tax = ((subtotal * rates.taxValue) / 100).round();
+    } else {
+      tax = rates.taxValue.floor();
+    }
+
+    return subtotal + tax;
   }
 
   /// Rough ETA minutes assuming average road speed by vehicle (display only).
@@ -99,10 +156,18 @@ class RideFareRates {
     required this.baseLkr,
     required this.perKmLkr,
     required this.minLkr,
+    this.baseKm = 1.0,
+    this.per500mLkr = 20,
     this.perStopLkr = 0,
+    this.waitingPerMinLkr = 0,
+    this.freeWaitingMins = 3,
+    this.taxType = 'fixed',
+    this.taxValue = 0.0,
   });
 
   final int baseLkr;
+  final double baseKm;
+  final int per500mLkr;
   final int perKmLkr;
   final int minLkr;
 
@@ -110,18 +175,57 @@ class RideFareRates {
   /// `ride_fare_config/rates` docs written before this field existed.
   final int perStopLkr;
 
+  final int waitingPerMinLkr;
+  final int freeWaitingMins;
+  final String taxType;
+  final double taxValue;
+
   factory RideFareRates.fromMap(Map<String, dynamic>? data) {
     final Map<String, dynamic> m = data ?? <String, dynamic>{};
+    final int baseLkr = (m['baseLkr'] as num?)?.toInt() ?? 0;
+    final int minLkr = (m['minLkr'] as num?)?.toInt() ?? 0;
+    final int perStopLkr = (m['perStopLkr'] as num?)?.toInt() ?? 0;
+    final double baseKm = (m['baseKm'] as num?)?.toDouble() ?? 1.0;
+
+    final int? perKmRaw = (m['perKmLkr'] as num?)?.toInt();
+    int? per500m = (m['per500mLkr'] as num?)?.toInt();
+    if (per500m == null && perKmRaw != null) {
+      per500m = (perKmRaw / 2).ceil();
+    }
+    final int perKmLkr = perKmRaw ?? ((per500m ?? 20) * 2);
+
+    final int waitingPerMinLkr = (m['waitingPerMinLkr'] as num?)?.toInt() ?? 0;
+    final int freeWaitingMins = (m['freeWaitingMins'] as num?)?.toInt() ?? 3;
+    final String taxType =
+        ((m['taxType'] as String?)?.toLowerCase().trim() == 'percentage')
+            ? 'percentage'
+            : 'fixed';
+    final double taxValue = (m['taxValue'] as num?)?.toDouble() ?? 0.0;
+
     return RideFareRates(
-      baseLkr: (m['baseLkr'] as num?)?.toInt() ?? 0,
-      perKmLkr: (m['perKmLkr'] as num?)?.toInt() ?? 0,
-      minLkr: (m['minLkr'] as num?)?.toInt() ?? 0,
-      perStopLkr: (m['perStopLkr'] as num?)?.toInt() ?? 0,
+      baseLkr: baseLkr,
+      baseKm: baseKm,
+      per500mLkr: per500m ?? 20,
+      perKmLkr: perKmLkr,
+      minLkr: minLkr,
+      perStopLkr: perStopLkr,
+      waitingPerMinLkr: waitingPerMinLkr,
+      freeWaitingMins: freeWaitingMins,
+      taxType: taxType,
+      taxValue: taxValue,
     );
   }
 
   bool get isValid =>
-      baseLkr >= 0 && perKmLkr >= 0 && minLkr >= 0 && perStopLkr >= 0;
+      baseLkr >= 0 &&
+      baseKm >= 0 &&
+      per500mLkr >= 0 &&
+      perKmLkr >= 0 &&
+      minLkr >= 0 &&
+      perStopLkr >= 0 &&
+      waitingPerMinLkr >= 0 &&
+      freeWaitingMins >= 0 &&
+      taxValue >= 0;
 }
 
 class RideFareConfig {

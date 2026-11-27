@@ -3,6 +3,7 @@ import 'package:mnd_rider/core/services/rider_location_service.dart';
 import 'package:mnd_rider/features/auth/presentation/providers/rider_approval_provider.dart';
 import 'package:mnd_rider/features/presence/data/rider_presence_repository.dart';
 import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
+import 'package:mnd_rider/features/subscription/presentation/providers/rider_active_plan_provider.dart';
 
 /// Earnings aggregates (filled from delivered orders via [riderEarningsSummaryProvider]).
 class RiderEarningsSummary {
@@ -64,6 +65,9 @@ class RiderDashboardNotifier extends Notifier<RiderDashboardState> {
   Future<String?> setOnline(bool value) async {
     if (value && !ref.read(riderIsApprovedToDriveProvider)) {
       return 'Your account is waiting for admin approval. You cannot go online yet.';
+    }
+    if (value && !ref.read(riderHasActivePlanProvider)) {
+      return 'An active subscription plan is required to go online. Please purchase a plan first.';
     }
     if (value) {
       final profile = ref.read(riderProfileStreamProvider).asData?.value;

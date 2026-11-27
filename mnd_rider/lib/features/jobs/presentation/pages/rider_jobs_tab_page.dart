@@ -19,6 +19,8 @@ import 'package:mnd_rider/features/orders/domain/rider_order_detail.dart';
 import 'package:mnd_rider/features/orders/presentation/providers/rider_active_order_provider.dart';
 import 'package:mnd_rider/features/orders/presentation/widgets/rider_order_type_badges.dart';
 import 'package:mnd_rider/features/trips/presentation/widgets/rider_passenger_rides_section.dart';
+import 'package:mnd_rider/features/subscription/presentation/providers/rider_active_plan_provider.dart';
+import 'package:mnd_rider/features/subscription/presentation/widgets/rider_plan_required_bottom_sheet.dart';
 import 'package:mnd_rider/features/shell/presentation/widgets/rider_floating_nav_bar.dart';
 
 class RiderJobsTabPage extends ConsumerWidget {
@@ -92,10 +94,15 @@ class RiderJobsTabPage extends ConsumerWidget {
                       isOnline: dash.isOnline,
                       onTap: () async {
                         HapticFeedback.mediumImpact();
+                        final bool targetOnline = !dash.isOnline;
                         final String? err =
-                            await ctrl.setOnline(!dash.isOnline);
+                            await ctrl.setOnline(targetOnline);
                         if (context.mounted && err != null) {
-                          showRiderSnackBar(context, err);
+                          if (targetOnline && !ref.read(riderHasActivePlanProvider)) {
+                            showRiderPlanRequiredSheet(context);
+                          } else {
+                            showRiderSnackBar(context, err);
+                          }
                         }
                       },
                     ),

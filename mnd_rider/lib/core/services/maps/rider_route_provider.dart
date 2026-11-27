@@ -4,10 +4,15 @@ import 'package:mnd_rider/core/services/maps/rider_directions_service.dart';
 
 /// Cache key for an origin→destination driving route.
 class RiderRouteKey {
-  const RiderRouteKey(this.origin, this.destination);
+  const RiderRouteKey(
+    this.origin,
+    this.destination, {
+    this.avoidHighways = false,
+  });
 
   final LatLng origin;
   final LatLng destination;
+  final bool avoidHighways;
 
   @override
   bool operator ==(Object other) {
@@ -15,7 +20,8 @@ class RiderRouteKey {
         other.origin.latitude == origin.latitude &&
         other.origin.longitude == origin.longitude &&
         other.destination.latitude == destination.latitude &&
-        other.destination.longitude == destination.longitude;
+        other.destination.longitude == destination.longitude &&
+        other.avoidHighways == avoidHighways;
   }
 
   @override
@@ -24,6 +30,7 @@ class RiderRouteKey {
         origin.longitude,
         destination.latitude,
         destination.longitude,
+        avoidHighways,
       );
 }
 
@@ -36,6 +43,8 @@ final AutoDisposeFutureProviderFamily<RiderDrivingRoute?, RiderRouteKey>
           originLng: key.origin.longitude,
           destLat: key.destination.latitude,
           destLng: key.destination.longitude,
+          avoidHighways: key.avoidHighways,
+          avoidTolls: key.avoidHighways,
         );
   },
 );

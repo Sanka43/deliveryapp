@@ -70,8 +70,8 @@ Future<void> bootstrap() async {
   try {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     cachedRole = prefs.getString(kLastUserRolePrefsKey)?.trim().toLowerCase();
-    if (cachedRole != null && cachedRole.isEmpty) {
-      cachedRole = null;
+    if (cachedRole != null && (cachedRole.isEmpty || cachedRole == 'rider')) {
+      cachedRole = 'customer';
     }
     guestBrowsing = prefs.getBool(kGuestBrowsingPrefsKey) ?? false;
   } catch (_) {

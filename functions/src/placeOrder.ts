@@ -559,6 +559,7 @@ async function prepareCustomerOrder(
         origin.lng,
         dropLat,
         dropLng,
+        "highways|tolls",
       );
       deliveryFee = feeLkrForDistanceKm(
         drivingKm ?? haversineKm(origin.lat, origin.lng, dropLat, dropLng),

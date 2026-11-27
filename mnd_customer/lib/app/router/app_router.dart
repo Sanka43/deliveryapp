@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mnd_delivery_app/app/providers/firebase_providers.dart';
 import 'package:mnd_delivery_app/app/router/profile_setup_redirect.dart';
+import 'package:mnd_delivery_app/core/config/app_feature_flags.dart';
 import 'package:mnd_delivery_app/core/config/env_config.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/utils/go_router_refresh_stream.dart';
@@ -19,7 +20,6 @@ import 'package:mnd_delivery_app/features/customer/presentation/providers/custom
 import 'package:mnd_delivery_app/features/customer/presentation/pages/customer_home_page.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/pages/customer_shell_page.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/pages/customer_profile_page.dart';
-import 'package:mnd_delivery_app/features/customer/presentation/pages/customer_settings_page.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/pages/edit_customer_profile_page.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/pages/food_products_page.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/pages/grocery_products_page.dart';
@@ -27,9 +27,11 @@ import 'package:mnd_delivery_app/features/customer/presentation/pages/legal_docu
 import 'package:mnd_delivery_app/features/jobs/presentation/pages/job_applications_page.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/pages/job_detail_page.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/pages/customer_jobs_menu_page.dart';
+import 'package:mnd_delivery_app/features/jobs/presentation/pages/employer_profile_page.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/pages/jobs_home_page.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/pages/my_job_applications_page.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/pages/my_job_posts_page.dart';
+import 'package:mnd_delivery_app/features/jobs/domain/entities/job_listing.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/pages/post_job_page.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/pages/saved_jobs_page.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/pages/language_selector_page.dart';
@@ -56,7 +58,7 @@ import 'package:mnd_delivery_app/features/store/presentation/pages/store_details
 
 String _normalizedRole(String? role) {
   final String r = (role ?? '').toLowerCase().trim();
-  if (r.isEmpty) {
+  if (r.isEmpty || r == 'rider') {
     return 'customer';
   }
   return r;
@@ -64,14 +66,13 @@ String _normalizedRole(String? role) {
 
 String _homeForNormalizedRole(String normalizedRole) {
   switch (normalizedRole) {
-    case 'rider':
-      return AppRoutes.wrongAppRider;
     case 'vendor':
       return AppRoutes.wrongAppVendor;
     case 'admin':
       return EnvConfig.includeAdminUi
           ? AppRoutes.admin
           : AppRoutes.wrongAppAdmin;
+    case 'rider':
     case 'customer':
     default:
       return AppRoutes.customer;
@@ -99,10 +100,11 @@ String? _roleAccessRedirect({
   }
 
   if (normalizedRole == 'rider') {
+    // Dual-role user: riders are allowed to use the customer app.
     if (matchedLocation == AppRoutes.wrongAppRider) {
-      return null;
+      return AppRoutes.customer;
     }
-    return AppRoutes.wrongAppRider;
+    return null;
   }
 
   if (normalizedRole == 'vendor') {
@@ -151,6 +153,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       final bool isAuthFlowRoute =
           isSplash || isLoggingIn || isOnboarding;
 
+      final bool isLegalRoute =
+          state.matchedLocation == AppRoutes.customerTerms ||
+          state.matchedLocation == AppRoutes.customerPrivacy ||
+          state.matchedLocation == AppRoutes.customerRefund;
+
       final bool isCustomerGuestRoute = guestBrowsing &&
           (state.matchedLocation == AppRoutes.customer ||
               state.matchedLocation.startsWith('${AppRoutes.customer}/'));
@@ -159,7 +166,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       // Without this, `/` was force-redirected to `/login` before splash ran,
       // and logged-out guests could not reliably reach auth again.
       if (!isLoggedIn) {
-        if (isSplash || isLoggingIn || isOnboarding) {
+        if (isSplash || isLoggingIn || isOnboarding || isLegalRoute) {
           return null;
         }
         if (isCustomerGuestRoute) {
@@ -301,9 +308,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
           StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(
-                path: AppRoutes.customerSettings,
+                path: AppRoutes.customerProfile,
                 builder: (BuildContext context, GoRouterState state) =>
-                    const CustomerSettingsPage(),
+                    const CustomerProfilePage(),
               ),
             ],
           ),
@@ -312,6 +319,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: AppRoutes.customerSearch,
         parentNavigatorKey: rootNavigatorKey,
+        redirect: (BuildContext context, GoRouterState state) =>
+            AppFeatureFlags.enableFoodAndGrocery ? null : AppRoutes.customer,
         builder: (BuildContext context, GoRouterState state) {
           final String? q = state.uri.queryParameters['q'];
           return CustomerSearchPage(initialQuery: q);
@@ -320,18 +329,24 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: AppRoutes.customerShops,
         parentNavigatorKey: rootNavigatorKey,
+        redirect: (BuildContext context, GoRouterState state) =>
+            AppFeatureFlags.enableFoodAndGrocery ? null : AppRoutes.customer,
         builder: (BuildContext context, GoRouterState state) =>
             const CustomerShopsPage(),
       ),
       GoRoute(
         path: AppRoutes.customerFood,
         parentNavigatorKey: rootNavigatorKey,
+        redirect: (BuildContext context, GoRouterState state) =>
+            AppFeatureFlags.enableFoodAndGrocery ? null : AppRoutes.customer,
         builder: (BuildContext context, GoRouterState state) =>
             const FoodProductsPage(),
       ),
       GoRoute(
         path: AppRoutes.customerGrocery,
         parentNavigatorKey: rootNavigatorKey,
+        redirect: (BuildContext context, GoRouterState state) =>
+            AppFeatureFlags.enableFoodAndGrocery ? null : AppRoutes.customer,
         builder: (BuildContext context, GoRouterState state) =>
             const GroceryProductsPage(),
       ),
@@ -384,7 +399,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
           GoRoute(
             path: 'post',
             builder: (BuildContext context, GoRouterState state) =>
-                const PostJobPage(),
+                PostJobPage(jobToEdit: state.extra as JobListing?),
           ),
           GoRoute(
             path: 'saved',
@@ -400,6 +415,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
             path: 'my-applications',
             builder: (BuildContext context, GoRouterState state) =>
                 const MyJobApplicationsPage(),
+          ),
+          GoRoute(
+            path: 'profile',
+            builder: (BuildContext context, GoRouterState state) =>
+                const EmployerProfilePage(),
           ),
           GoRoute(
             path: ':jobId',
@@ -422,12 +442,16 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: AppRoutes.customerCart,
         parentNavigatorKey: rootNavigatorKey,
+        redirect: (BuildContext context, GoRouterState state) =>
+            AppFeatureFlags.enableFoodAndGrocery ? null : AppRoutes.customer,
         builder: (BuildContext context, GoRouterState state) =>
             const CartPage(),
       ),
       GoRoute(
         path: AppRoutes.customerCheckout,
         parentNavigatorKey: rootNavigatorKey,
+        redirect: (BuildContext context, GoRouterState state) =>
+            AppFeatureFlags.enableFoodAndGrocery ? null : AppRoutes.customer,
         builder: (BuildContext context, GoRouterState state) =>
             const CheckoutPage(),
       ),
@@ -475,10 +499,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
             const SavedAddressesPage(),
       ),
       GoRoute(
-        path: AppRoutes.customerProfile,
-        parentNavigatorKey: rootNavigatorKey,
-        builder: (BuildContext context, GoRouterState state) =>
-            const CustomerProfilePage(),
+        path: AppRoutes.customerSettings,
+        redirect: (BuildContext context, GoRouterState state) =>
+            AppRoutes.customerProfile,
       ),
       GoRoute(
         path: AppRoutes.customerProfileJobs,
@@ -535,8 +558,16 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
             const LegalDocumentPage(kind: LegalDocumentKind.terms),
       ),
       GoRoute(
+        path: AppRoutes.customerRefund,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (BuildContext context, GoRouterState state) =>
+            const LegalDocumentPage(kind: LegalDocumentKind.refund),
+      ),
+      GoRoute(
         path: '${AppRoutes.customerStoreDetails}/:storeId',
         parentNavigatorKey: rootNavigatorKey,
+        redirect: (BuildContext context, GoRouterState state) =>
+            AppFeatureFlags.enableFoodAndGrocery ? null : AppRoutes.customer,
         builder: (BuildContext context, GoRouterState state) {
           final String storeId = state.pathParameters['storeId'] ?? '';
           final String storeName =

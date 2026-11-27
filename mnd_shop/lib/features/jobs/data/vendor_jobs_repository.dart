@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,13 +24,17 @@ class VendorJobsRepository {
     required FirebaseFirestore firestore,
     required FirebaseAuth auth,
     FirebaseStorage? storage,
+    FirebaseFunctions? functions,
   })  : _firestore = firestore,
         _auth = auth,
-        _storage = storage ?? FirebaseStorage.instance;
+        _storage = storage ?? FirebaseStorage.instance,
+        _functions = functions ??
+            FirebaseFunctions.instanceFor(region: 'asia-south1');
 
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
   final FirebaseStorage _storage;
+  final FirebaseFunctions _functions;
 
   CollectionReference<Map<String, dynamic>> get _jobs =>
       _firestore.collection(FirebaseCollections.jobs);
@@ -114,70 +119,61 @@ class VendorJobsRepository {
       throw StateError('Sign in to post a job.');
     }
 
+    final String jobId;
     try {
-      final bool duplicate = await _hasRecentDuplicate(uid, draft.title);
-      if (duplicate) {
-        throw StateError(
-          'You already posted a similar job recently. Please wait 24 hours.',
-        );
+      final HttpsCallableResult<dynamic> result = await _functions
+          .httpsCallable('createJobPost')
+          .call(<String, dynamic>{
+        'title': draft.title,
+        'category': draft.category.isNotEmpty ? draft.category : draft.type,
+        'type': draft.type,
+        if (draft.salary.isNotEmpty) 'salary': draft.salary,
+        if (draft.location.isNotEmpty) 'location': draft.location,
+        'description': draft.description,
+        if (draft.companyName.isNotEmpty) 'companyName': draft.companyName,
+        if (draft.contactPhone.isNotEmpty) 'contactPhone': draft.contactPhone,
+        if (draft.whatsapp != null && draft.whatsapp!.isNotEmpty)
+          'whatsapp': draft.whatsapp,
+        if (draft.responsibilities.isNotEmpty)
+          'responsibilities': draft.responsibilities,
+        if (draft.schedule.isNotEmpty) 'schedule': draft.schedule,
+        if (draft.skills.isNotEmpty) 'skills': draft.skills,
+        if (draft.effectiveDeadline != null)
+          'applyDeadline': draft.effectiveDeadline!.millisecondsSinceEpoch,
+        if (draft.startDate != null)
+          'startDate': draft.startDate!.millisecondsSinceEpoch,
+        if (draft.endDate != null)
+          'endDate': draft.endDate!.millisecondsSinceEpoch,
+        'posterType': 'shop',
+        'urgent': draft.urgent,
+        'remote': draft.remote,
+        if (draft.city.isNotEmpty) 'city': draft.city,
+        'availableLaborCount': draft.availableLaborCount,
+      });
+
+      final Map<dynamic, dynamic> data =
+          result.data as Map<dynamic, dynamic>;
+      jobId = (data['jobId'] as String?)?.trim() ?? '';
+      if (jobId.isEmpty) {
+        throw StateError('Could not post job. Try again.');
       }
-    } on FirebaseException catch (e) {
-      if (e.code != 'permission-denied') {
-        rethrow;
-      }
+    } on FirebaseFunctionsException catch (e) {
+      throw StateError(
+        (e.message?.trim().isNotEmpty ?? false)
+            ? e.message!.trim()
+            : 'Could not post job. Try again.',
+      );
     }
 
-    final DateTime now = DateTime.now();
-    final DateTime expiresAt = now.add(JobConstants.defaultListingDuration);
-    final DocumentReference<Map<String, dynamic>> ref = _jobs.doc();
-
-    final JobListing toSave = JobListing(
-      id: ref.id,
-      title: draft.title,
-      category: draft.category,
-      type: draft.type,
-      salary: draft.salary,
-      location: draft.location,
-      description: draft.description,
-      companyName: draft.companyName,
-      contactPhone: draft.contactPhone,
-      whatsapp: draft.whatsapp,
-      responsibilities: draft.responsibilities,
-      schedule: draft.schedule,
-      skills: draft.skills,
-      deadline: draft.deadline,
-      expiresAt: expiresAt,
-      userId: uid,
-      status: JobConstants.statusPending,
-      verified: false,
-      urgent: draft.urgent,
-      remote: draft.remote,
-      city: draft.city,
-      imageUrl: draft.imageUrl,
-      logoUrl: draft.logoUrl,
-      latitude: draft.latitude,
-      longitude: draft.longitude,
-      createdAt: now,
-      availableLaborCount: draft.availableLaborCount,
-    );
-
-    await ref.set(
-      toSave.toCreateMap(
-        userId: uid,
-        status: JobConstants.statusPending,
-        createdAt: now,
-        expiresAt: expiresAt,
-      ),
-    );
-
+    final DocumentReference<Map<String, dynamic>> ref = _jobs.doc(jobId);
+    String? imageUrl;
+    String? logoUrl;
     try {
-      String? imageUrl;
-      String? logoUrl;
       if (imageFile != null) {
-        imageUrl = await _uploadJobAsset(ref.id, imageFile, 'banner');
+        imageUrl = await _uploadJobAsset(jobId, imageFile, 'banner');
       }
       if (logoFile != null) {
-        logoUrl = await _uploadJobAsset(ref.id, logoFile, 'logo');
+        logoUrl = await _uploadJobAsset(jobId, logoFile, 'logo');
       }
       if (imageUrl != null || logoUrl != null) {
         await ref.update(<String, dynamic>{
@@ -186,10 +182,20 @@ class VendorJobsRepository {
         });
       }
     } on FirebaseException {
-      // Listing saved; images optional if Storage rules lag behind deploy.
+      // Listing saved; images optional.
     }
 
-    return ref.id;
+    return jobId;
+  }
+
+  Future<void> updateLaborCount({
+    required String jobId,
+    required int newCount,
+  }) async {
+    final int clamped = newCount.clamp(0, JobConstants.maxLaborCount);
+    await _jobs.doc(jobId).update(<String, dynamic>{
+      'availableLaborCount': clamped,
+    });
   }
 
   Future<void> deletePendingJob(String jobId) async {
@@ -212,116 +218,22 @@ class VendorJobsRepository {
     await _jobs.doc(jobId).delete();
   }
 
-  Future<void> updateApplicationStatus({
-    required String applicationId,
-    required String status,
-  }) async {
-    if (!JobApplicationStatus.all.contains(status)) {
-      throw StateError('Invalid application status.');
-    }
-
-    final String? uid = _uid;
-    if (uid == null) {
-      throw StateError('Sign in to update applications.');
-    }
-
-    final DocumentReference<Map<String, dynamic>> appRef =
-        _applications.doc(applicationId);
-
-    await _firestore.runTransaction((Transaction tx) async {
-      final DocumentSnapshot<Map<String, dynamic>> appSnap = await tx.get(appRef);
-      if (!appSnap.exists || appSnap.data() == null) {
-        throw StateError('Application not found.');
-      }
-      final Map<String, dynamic> appData = appSnap.data()!;
-      final String jobId = (appData['jobId'] as String?)?.trim() ?? '';
-      final String currentStatus = (appData['status'] as String?)?.trim() ??
-          JobApplicationStatus.submitted;
-
-      if (status == currentStatus) {
-        return;
-      }
-
-      final Map<String, dynamic> patch = <String, dynamic>{
-        'status': status,
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
-
-      if (status == JobApplicationStatus.booked &&
-          currentStatus != JobApplicationStatus.booked) {
-        if (jobId.isEmpty) {
-          throw StateError('Invalid job on application.');
-        }
-        final DocumentReference<Map<String, dynamic>> jobRef = _jobs.doc(jobId);
-        final DocumentSnapshot<Map<String, dynamic>> jobSnap = await tx.get(jobRef);
-        if (!jobSnap.exists || jobSnap.data() == null) {
-          throw StateError('Job not found.');
-        }
-        final String ownerId =
-            (jobSnap.data()!['userId'] as String?)?.trim() ?? '';
-        if (ownerId != uid) {
-          throw StateError('Only the job poster can book applicants.');
-        }
-        final int limit = JobListing.parseLaborCount(
-          jobSnap.data()!['availableLaborCount'],
-        );
-        final int booked =
-            (jobSnap.data()!['bookedLaborCount'] as num?)?.toInt() ?? 0;
-        if (booked >= limit) {
-          throw StateError(
-            'All $limit worker slot${limit == 1 ? '' : 's'} are already booked.',
-          );
-        }
-        patch['bookedAt'] = FieldValue.serverTimestamp();
-        tx.update(jobRef, <String, dynamic>{
-          'bookedLaborCount': booked + 1,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      } else if (currentStatus == JobApplicationStatus.booked &&
-          status != JobApplicationStatus.booked &&
-          jobId.isNotEmpty) {
-        final DocumentReference<Map<String, dynamic>> jobRef = _jobs.doc(jobId);
-        final DocumentSnapshot<Map<String, dynamic>> jobSnap = await tx.get(jobRef);
-        if (jobSnap.exists && jobSnap.data() != null) {
-          final int booked =
-              (jobSnap.data()!['bookedLaborCount'] as num?)?.toInt() ?? 0;
-          tx.update(jobRef, <String, dynamic>{
-            'bookedLaborCount': booked > 0 ? booked - 1 : 0,
-            'updatedAt': FieldValue.serverTimestamp(),
-          });
-        }
-      }
-
-      tx.update(appRef, patch);
-    });
-  }
-
-  Future<bool> _hasRecentDuplicate(String userId, String title) async {
-    final String normalized = title.trim().toLowerCase();
-    if (normalized.isEmpty) {
-      return false;
-    }
-    final DateTime since =
-        DateTime.now().subtract(JobConstants.duplicateWindow);
-    final QuerySnapshot<Map<String, dynamic>> snap =
-        await _jobs.where('userId', isEqualTo: userId).limit(10).get();
-    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in snap.docs) {
-      final String t =
-          (doc.data()['title'] as String?)?.trim().toLowerCase() ?? '';
-      final Timestamp? created = doc.data()['createdAt'] as Timestamp?;
-      if (t == normalized &&
-          created != null &&
-          created.toDate().isAfter(since)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   Future<String> _uploadJobAsset(String jobId, File file, String kind) async {
     final Reference ref = _storage.ref().child('jobs/$jobId/$kind.jpg');
     await ref.putFile(file);
     return ref.getDownloadURL();
+  }
+
+  Future<void> updateApplicationStatus({
+    required String applicationId,
+    required String status,
+  }) async {
+    await _applications.doc(applicationId).update(<String, dynamic>{
+      'status': status,
+      'updatedAt': FieldValue.serverTimestamp(),
+      if (status == JobApplicationStatus.booked)
+        'bookedAt': FieldValue.serverTimestamp(),
+    });
   }
 
   List<JobApplication> _mapApplications(

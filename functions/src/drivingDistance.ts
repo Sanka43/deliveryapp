@@ -15,6 +15,7 @@ export async function fetchDrivingDistanceKm(
   originLng: number,
   destLat: number,
   destLng: number,
+  avoid?: string,
 ): Promise<number | null> {
   const key = mapsKey();
   if (!key) {
@@ -30,6 +31,9 @@ export async function fetchDrivingDistanceKm(
     region: "lk",
     key,
   });
+  if (avoid) {
+    params.set("avoid", avoid);
+  }
 
   let response: Response;
   try {

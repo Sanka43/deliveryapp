@@ -46,4 +46,14 @@ class FirebaseCollections {
   /// Admin-editable fees and limits: `platform_config/fees`
   static const String platformConfig = 'platform_config';
   static const String platformFeesDocId = 'fees';
+
+  /// Rider subscription plans: `platform_config/rider_plans`
+  static const String riderPlansDocId = 'rider_plans';
+
+  /// Active plan per rider: `riders/{riderId}/active_plan/current`
+  static const String riderActivePlan = 'active_plan';
+  static const String riderActivePlanCurrentId = 'current';
+
+  /// In-flight plan purchases: `rider_plan_purchases/{purchaseId}`
+  static const String riderPlanPurchases = 'rider_plan_purchases';
 }

@@ -90,6 +90,11 @@
             Withdrawals
             <span id="nav-withdrawals" class="nav-badge" hidden>0</span>
           </button>
+          <button type="button" class="nav-btn" data-nav="rider-subscriptions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M7 15l2 2 4-4"/></svg>
+            Subscriptions
+            <span id="nav-rider-subscriptions" class="nav-badge" hidden>0</span>
+          </button>
           <button type="button" class="nav-btn" data-nav="vendor-payouts">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M2 11h20M6 16h4"/></svg>
             Vendor payouts
@@ -162,6 +167,10 @@
           <button type="button" class="nav-btn" data-nav="platform-fees">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
             Fees &amp; commissions
+          </button>
+          <button type="button" class="nav-btn" data-nav="rider-plans">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M7 15h2M12 15h5"/></svg>
+            Rider Plans
           </button>
           <button type="button" class="nav-btn" data-nav="help">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
@@ -1336,14 +1345,68 @@
             </div>
           </section>
 
-          <section data-view="ride-fares" class="view" hidden>
+          <section data-view="rider-subscriptions" class="view" hidden>
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Pending Subscription Approvals</h3>
+                  <p class="panel-sub">
+                    Riders who transferred via bank and uploaded their deposit slip &middot; Click Approve to activate their plan.
+                  </p>
+                </div>
+                <button type="button" id="btn-reload-rider-subscriptions" class="btn btn-ghost btn-sm" style="width: auto">Reload</button>
+              </div>
+              <div class="table-wrap table-responsive">
+                <table id="table-rider-subscriptions">
+                  <thead>
+                    <tr>
+                      <th>Rider</th>
+                      <th>Plan</th>
+                      <th>Amount</th>
+                      <th>Reference</th>
+                      <th>Slip Photo</th>
+                      <th>Requested</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-top: 16px">
+              <div class="panel-header">
+                <div>
+                  <h3>Subscription History</h3>
+                  <p class="panel-sub">
+                    All processed rider subscriptions (Wallet, PayHere, and Bank Transfer).
+                  </p>
+                </div>
+              </div>
+              <div class="table-wrap table-responsive">
+                <table id="table-rider-subscriptions-history">
+                  <thead>
+                    <tr>
+                      <th>Rider</th>
+                      <th>Plan</th>
+                      <th>Amount</th>
+                      <th>Method</th>
+                      <th>Status</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
             <div class="panel ride-fares-panel">
               <div class="panel-header">
                 <div>
                   <h3>Ride fares</h3>
                   <p class="panel-sub">
                     Customer app quotes use these rates for Bike, Wheel, and Car.
-                    Formula: <code>max(min, base + ceil(km &times; perKm) + stops &times; perStop)</code>
+                    Formula: <code>Subtotal = max(min, base + ceil(extraKm / 0.5km) &times; per500m + stops &times; perStop + billableWait &times; perMin) + Tax</code>
                     &middot; Firestore <code>ride_fare_config/rates</code>
                   </p>
                 </div>
@@ -1359,6 +1422,13 @@
                   <div class="ride-fare-km-input">
                     <input type="number" id="ride-fare-sample-stops" min="0" max="2" step="1" value="0" />
                     <span>stops</span>
+                  </div>
+                </div>
+                <div class="ride-fare-preview-ctrl">
+                  <label for="ride-fare-sample-waiting">Sample waiting</label>
+                  <div class="ride-fare-km-input">
+                    <input type="number" id="ride-fare-sample-waiting" min="0" max="120" step="1" value="0" />
+                    <span>mins</span>
                   </div>
                 </div>
               </div>
@@ -1517,6 +1587,100 @@
                   </thead>
                   <tbody></tbody>
                 </table>
+              </div>
+            </div>
+          </section>
+
+          <section data-view="rider-plans" class="view" hidden>
+            <div class="panel">
+              <h3 style="margin-top: 0">Rider Subscription Plans</h3>
+              <p style="color: var(--muted); margin-top: 0">
+                Set standard pricing and discounts for rider subscription plans. If a regular price is set higher than the selling price, a discount badge and savings amount will be shown to riders in the app. Riders pay the selling price.
+              </p>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px;">
+                <!-- 1-Day Plan -->
+                <div class="panel" style="padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <h4 style="margin: 0; font-size: 1.05rem; font-weight: 700;">1-Day Plan</h4>
+                    <span id="plan-badge-1day" class="badge" style="display: none; background: #dcfce7; color: #166534; font-weight: 700; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px;"></span>
+                  </div>
+                  <p class="field-hint" style="margin-top: 0; margin-bottom: 12px;">Valid for 24 hours. Unlimited jobs/rides.</p>
+                  <div style="display: grid; gap: 10px;">
+                    <div class="form-group" style="margin: 0;">
+                      <label for="plan-original-1day" style="font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 600;">Regular Price (LKR)</label>
+                      <input type="number" id="plan-original-1day" min="0" step="1" placeholder="Optional regular price" />
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                      <label for="plan-price-1day" style="font-size: 0.78rem; color: var(--text); text-transform: uppercase; font-weight: 700;">Selling / Discount Price (LKR)</label>
+                      <input type="number" id="plan-price-1day" min="0" step="1" placeholder="200" />
+                    </div>
+                  </div>
+                  <div id="plan-preview-1day" style="margin-top: 12px; font-size: 0.8rem; min-height: 18px; color: var(--muted);"></div>
+                </div>
+
+                <!-- 7-Day Plan -->
+                <div class="panel" style="padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <h4 style="margin: 0; font-size: 1.05rem; font-weight: 700;">7-Day Plan</h4>
+                    <span id="plan-badge-7day" class="badge" style="display: none; background: #dcfce7; color: #166534; font-weight: 700; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px;"></span>
+                  </div>
+                  <p class="field-hint" style="margin-top: 0; margin-bottom: 12px;">Valid for 7 days. Unlimited jobs/rides.</p>
+                  <div style="display: grid; gap: 10px;">
+                    <div class="form-group" style="margin: 0;">
+                      <label for="plan-original-7day" style="font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 600;">Regular Price (LKR)</label>
+                      <input type="number" id="plan-original-7day" min="0" step="1" placeholder="Optional regular price" />
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                      <label for="plan-price-7day" style="font-size: 0.78rem; color: var(--text); text-transform: uppercase; font-weight: 700;">Selling / Discount Price (LKR)</label>
+                      <input type="number" id="plan-price-7day" min="0" step="1" placeholder="800" />
+                    </div>
+                  </div>
+                  <div id="plan-preview-7day" style="margin-top: 12px; font-size: 0.8rem; min-height: 18px; color: var(--muted);"></div>
+                </div>
+
+                <!-- 14-Day Plan -->
+                <div class="panel" style="padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <h4 style="margin: 0; font-size: 1.05rem; font-weight: 700;">14-Day Plan</h4>
+                    <span id="plan-badge-14day" class="badge" style="display: none; background: #dcfce7; color: #166534; font-weight: 700; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px;"></span>
+                  </div>
+                  <p class="field-hint" style="margin-top: 0; margin-bottom: 12px;">Valid for 14 days. Unlimited jobs/rides.</p>
+                  <div style="display: grid; gap: 10px;">
+                    <div class="form-group" style="margin: 0;">
+                      <label for="plan-original-14day" style="font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 600;">Regular Price (LKR)</label>
+                      <input type="number" id="plan-original-14day" min="0" step="1" placeholder="Optional regular price" />
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                      <label for="plan-price-14day" style="font-size: 0.78rem; color: var(--text); text-transform: uppercase; font-weight: 700;">Selling / Discount Price (LKR)</label>
+                      <input type="number" id="plan-price-14day" min="0" step="1" placeholder="1400" />
+                    </div>
+                  </div>
+                  <div id="plan-preview-14day" style="margin-top: 12px; font-size: 0.8rem; min-height: 18px; color: var(--muted);"></div>
+                </div>
+
+                <!-- 30-Day Plan -->
+                <div class="panel" style="padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <h4 style="margin: 0; font-size: 1.05rem; font-weight: 700;">30-Day Plan</h4>
+                    <span id="plan-badge-30day" class="badge" style="display: none; background: #dcfce7; color: #166534; font-weight: 700; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px;"></span>
+                  </div>
+                  <p class="field-hint" style="margin-top: 0; margin-bottom: 12px;">Valid for 30 days. Unlimited jobs/rides.</p>
+                  <div style="display: grid; gap: 10px;">
+                    <div class="form-group" style="margin: 0;">
+                      <label for="plan-original-30day" style="font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 600;">Regular Price (LKR)</label>
+                      <input type="number" id="plan-original-30day" min="0" step="1" placeholder="Optional regular price" />
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                      <label for="plan-price-30day" style="font-size: 0.78rem; color: var(--text); text-transform: uppercase; font-weight: 700;">Selling / Discount Price (LKR)</label>
+                      <input type="number" id="plan-price-30day" min="0" step="1" placeholder="2500" />
+                    </div>
+                  </div>
+                  <div id="plan-preview-30day" style="margin-top: 12px; font-size: 0.8rem; min-height: 18px; color: var(--muted);"></div>
+                </div>
+              </div>
+              <div class="row-actions" style="margin-top: 20px">
+                <button type="button" id="btn-save-rider-plans" class="btn btn-primary" style="width: auto">Save plan prices &amp; discounts</button>
+                <button type="button" id="btn-reset-rider-plans" class="btn btn-ghost" style="width: auto">Reset defaults</button>
               </div>
             </div>
           </section>

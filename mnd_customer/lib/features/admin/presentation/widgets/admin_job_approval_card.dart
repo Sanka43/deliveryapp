@@ -104,19 +104,52 @@ class _AdminJobApprovalCardState extends ConsumerState<AdminJobApprovalCard> {
             ),
             if (!widget.compact) ...<Widget>[
               const SizedBox(height: 12),
-              _MetaRow(icon: Icons.payments_outlined, text: job.salary),
+              if (job.imageUrl != null && job.imageUrl!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      height: 120,
+                      width: double.infinity,
+                      child: Image.network(
+                        job.imageUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                ),
               _MetaRow(
-                icon: Icons.location_on_outlined,
-                text: job.remote ? 'Remote · ${job.location}' : job.location,
+                icon: Icons.people_outline_rounded,
+                text: job.laborCountLabel,
               ),
-              _MetaRow(icon: Icons.category_outlined, text: '${job.category} · ${job.type}'),
-              _MetaRow(icon: Icons.phone_outlined, text: job.contactPhone),
+              _MetaRow(icon: Icons.work_outline_rounded, text: job.type),
+              if (job.startDate != null)
+                _MetaRow(
+                  icon: Icons.calendar_today_outlined,
+                  text: 'Starts: ${job.startDate!.day}/${job.startDate!.month}/${job.startDate!.year}',
+                ),
+              if (job.effectiveDeadline != null)
+                _MetaRow(
+                  icon: Icons.alarm_outlined,
+                  text: 'Deadline: ${job.effectiveDeadline!.day}/${job.effectiveDeadline!.month}/${job.effectiveDeadline!.year}',
+                ),
+              if (job.salary.isNotEmpty)
+                _MetaRow(icon: Icons.payments_outlined, text: job.salary),
+              if (job.location.isNotEmpty)
+                _MetaRow(
+                  icon: Icons.location_on_outlined,
+                  text: job.remote ? 'Remote · ${job.location}' : job.location,
+                ),
+              if (job.contactPhone.isNotEmpty)
+                _MetaRow(icon: Icons.phone_outlined, text: job.contactPhone),
               if (job.description.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     job.description,
-                    maxLines: 3,
+                    maxLines: 4,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: AppColors.textSecondary,

@@ -27,6 +27,8 @@ final AutoDisposeFutureProviderFamily<double?, _RoutePoints>
               originLng: p.originLng,
               destLat: p.dropLat,
               destLng: p.dropLng,
+              avoidHighways: true,
+              avoidTolls: true,
             );
     return route?.distanceKm;
   },

@@ -117,8 +117,16 @@ class _LiveRiderTrackingPageState extends ConsumerState<LiveRiderTrackingPage> {
     }
     final LatLng origin = LatLng(rider.latitude, rider.longitude);
     final LatLng destination = LatLng(dropLat, dropLng);
+    final String? vType = rider.vehicleType?.trim().toLowerCase();
+    final bool avoidHighways = vType != 'car' && vType != 'van';
     final AsyncValue<RideDrivingRoute?> route = ref.watch(
-      liveRouteProvider(LiveRouteKey(origin: origin, destination: destination)),
+      liveRouteProvider(
+        LiveRouteKey(
+          origin: origin,
+          destination: destination,
+          avoidHighways: avoidHighways,
+        ),
+      ),
     );
     final RideDrivingRoute? fetched = route.asData?.value;
     if (fetched != null) {

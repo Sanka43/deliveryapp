@@ -55,9 +55,14 @@ class RiderDeliveryRequestsRepository {
     QuerySnapshot<Map<String, dynamic>> snap,
   ) async {
     final List<RiderDeliveryRequest> out = <RiderDeliveryRequest>[];
+    final String currentUid = _auth.currentUser?.uid ?? '';
 
     for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in snap.docs) {
       final Map<String, dynamic> data = doc.data();
+      final String? custId = (data['customerId'] as String?)?.trim();
+      if (currentUid.isNotEmpty && custId != null && custId == currentUid) {
+        continue;
+      }
       final RiderOrderDetail order = RiderOrderDetail.fromDoc(doc.id, data);
 
       String? vendorAddress;

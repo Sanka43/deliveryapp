@@ -19,6 +19,7 @@ class RiderProfileDocument {
     this.email,
     this.status = 'pending',
     this.online = false,
+    this.freeTrialClaimed = false,
     this.insuranceExpiresAt,
     this.revenueLicenseExpiresAt,
   });
@@ -38,6 +39,7 @@ class RiderProfileDocument {
   final String? email;
   final String status;
   final bool online;
+  final bool freeTrialClaimed;
   final DateTime? insuranceExpiresAt;
   final DateTime? revenueLicenseExpiresAt;
 
@@ -108,6 +110,7 @@ class RiderProfileDocument {
       email: (data['email'] as String?)?.trim(),
       status: (data['status'] as String?)?.trim() ?? 'pending',
       online: data['online'] == true,
+      freeTrialClaimed: data['freeTrialClaimed'] == true,
       insuranceExpiresAt: _readDate(data['insuranceExpiresAt']),
       revenueLicenseExpiresAt: _readDate(data['revenueLicenseExpiresAt']),
     );

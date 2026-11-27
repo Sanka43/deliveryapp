@@ -108,4 +108,22 @@ class RiderMapsHelper {
       );
     }
   }
+
+  /// Builds a Google Maps turn-by-turn navigation URL that respects Sri Lanka
+  /// highway restrictions for motorbikes and three-wheelers (`avoid=highways,tolls`).
+  static Uri buildGoogleMapsNavigationUri({
+    LatLng? target,
+    String? address,
+    bool avoidHighways = false,
+    bool isTwoWheeler = false,
+  }) {
+    final String dest = target != null
+        ? '${target.latitude},${target.longitude}'
+        : (address ?? '');
+    final String mode = isTwoWheeler ? 'two-wheeler' : 'driving';
+    final String avoid = avoidHighways ? '&avoid=highways,tolls' : '';
+    return Uri.parse(
+      'https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeQueryComponent(dest)}&travelmode=$mode$avoid',
+    );
+  }
 }

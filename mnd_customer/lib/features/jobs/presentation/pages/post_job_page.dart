@@ -4,23 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mnd_delivery_app/core/constants/app_colors.dart';
+import 'package:intl/intl.dart';
+import 'package:mnd_delivery_app/app/providers/firebase_providers.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
 import 'package:mnd_delivery_app/core/utils/user_facing_error.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_snackbar.dart';
-import 'package:mnd_delivery_app/core/widgets/home/mnd_premium_card.dart';
-import 'package:mnd_delivery_app/core/widgets/mnd_page_app_bar.dart';
 import 'package:mnd_delivery_app/core/widgets/sign_in_required_prompt.dart';
 import 'package:mnd_delivery_app/features/auth/presentation/providers/guest_browsing_provider.dart';
+import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_profile_provider.dart';
 import 'package:mnd_delivery_app/features/jobs/domain/entities/job_listing.dart';
 import 'package:mnd_delivery_app/features/jobs/domain/job_constants.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/providers/jobs_providers.dart';
-import 'package:mnd_delivery_app/features/jobs/presentation/widgets/job_membership_gate.dart';
-import 'package:mnd_delivery_app/app/providers/firebase_providers.dart';
 
 class PostJobPage extends ConsumerStatefulWidget {
-  const PostJobPage({super.key});
+  const PostJobPage({this.jobToEdit, super.key});
+
+  final JobListing? jobToEdit;
 
   @override
   ConsumerState<PostJobPage> createState() => _PostJobPageState();
@@ -28,553 +28,392 @@ class PostJobPage extends ConsumerStatefulWidget {
 
 class _PostJobPageState extends ConsumerState<PostJobPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  final TextEditingController _companyName = TextEditingController();
   final TextEditingController _title = TextEditingController();
-  final TextEditingController _company = TextEditingController();
+  final TextEditingController _description = TextEditingController();
   final TextEditingController _salary = TextEditingController();
   final TextEditingController _location = TextEditingController();
-  final TextEditingController _city = TextEditingController();
-  final TextEditingController _description = TextEditingController();
-  final TextEditingController _responsibilities = TextEditingController();
-  final TextEditingController _schedule = TextEditingController();
   final TextEditingController _phone = TextEditingController();
   final TextEditingController _whatsapp = TextEditingController();
-  final TextEditingController _laborCount = TextEditingController(text: '1');
-  String _category = JobConstants.defaultCategory;
-  String _type = JobConstants.defaultJobType;
-  bool _remote = false;
-  bool _urgent = false;
-  DateTime? _deadline;
+
+  static const List<String> _types = <String>[
+    'Full Time',
+    'Part Time',
+    'Contract',
+    'Casual / Daily',
+    'Remote',
+    'Internship',
+  ];
+
+  late String _type;
+  int _laborCount = 1;
   File? _imageFile;
   File? _logoFile;
+  DateTime? _startDate;
+  DateTime? _endDate;
+  DateTime? _applyDeadline;
+
   bool _submitting = false;
+  bool _profilePrefilled = false;
 
   @override
-  void dispose() {
-    _title.dispose();
-    _company.dispose();
-    _salary.dispose();
-    _location.dispose();
-    _city.dispose();
-    _description.dispose();
-    _responsibilities.dispose();
-    _schedule.dispose();
-    _phone.dispose();
-    _whatsapp.dispose();
-    _laborCount.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    if (widget.jobToEdit != null) {
+      final JobListing j = widget.jobToEdit!;
+      _companyName.text = j.companyName;
+      _title.text = j.title;
+      _description.text = j.description;
+      _salary.text = j.salary;
+      _location.text = j.location;
+      _phone.text = j.contactPhone;
+      _whatsapp.text = j.whatsapp ?? '';
+      _type = _types.contains(j.type) ? j.type : _types.first;
+      _laborCount = j.availableLaborCount;
+      _startDate = j.startDate;
+      _endDate = j.endDate;
+      _applyDeadline = j.effectiveDeadline;
+      _profilePrefilled = true;
+    } else {
+      _type = _types.first;
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final bool guest = ref.watch(guestBrowsingProvider);
-    final bool signedOut = ref.watch(firebaseAuthProvider).currentUser == null;
-    final bool authLocked = guest || signedOut;
-    final AsyncValue<int> creditsAsync = ref.watch(jobPostCreditsProvider);
-    final bool creditsLoading =
-        creditsAsync.isLoading && !creditsAsync.hasValue;
-    final int credits = creditsAsync.valueOrNull ?? 0;
-    final bool membershipLocked =
-        !authLocked && !creditsLoading && credits <= 0;
-    final bool locked = authLocked || membershipLocked || creditsLoading;
+  void dispose() {
+    _companyName.dispose();
+    _title.dispose();
+    _description.dispose();
+    _salary.dispose();
+    _location.dispose();
+    _phone.dispose();
+    _whatsapp.dispose();
+    super.dispose();
+  }
 
-    return Scaffold(
+  void _prefillFromProfile() {
+    if (_profilePrefilled) {
+      return;
+    }
+    final profile = ref.read(customerProfileStreamProvider).valueOrNull;
+    final user = ref.read(firebaseAuthProvider).currentUser;
+    if (profile != null || user != null) {
+      // 1. Phone
+      final String defaultPhone = (profile?.employerPhone?.isNotEmpty ?? false)
+          ? profile!.employerPhone!
+          : (profile?.phone ?? '');
+      if (defaultPhone.isNotEmpty && _phone.text.isEmpty) {
+        _phone.text = defaultPhone;
+      }
+      // 2. WhatsApp
+      if ((profile?.employerWhatsapp?.isNotEmpty ?? false) &&
+          _whatsapp.text.isEmpty) {
+        _whatsapp.text = profile!.employerWhatsapp!;
+      }
+      // 3. Location
+      if ((profile?.employerLocation?.isNotEmpty ?? false) &&
+          _location.text.isEmpty) {
+        _location.text = profile!.employerLocation!;
+      }
+      // 4. Business / Employer Name
+      if (_companyName.text.isEmpty) {
+        final String name = (profile?.employerBusinessName?.isNotEmpty ?? false)
+            ? profile!.employerBusinessName!
+            : ((profile?.name.trim().isNotEmpty ?? false)
+                ? profile!.name.trim()
+                : (user?.displayName?.trim() ?? ''));
+        if (name.isNotEmpty) {
+          _companyName.text = name;
+        }
+      }
+      _profilePrefilled = true;
+    }
+  }
+
+  Future<void> _pickLogo(ImageSource source) async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? file = await picker.pickImage(
+      source: source,
+      maxWidth: 512,
+      maxHeight: 512,
+      imageQuality: 85,
+    );
+    if (file != null) {
+      setState(() => _logoFile = File(file.path));
+    }
+  }
+
+  void _showLogoPickerSheet() {
+    showModalBottomSheet<void>(
+      context: context,
       backgroundColor: Colors.white,
-      appBar: mndPageAppBar(title: 'Post a job'),
-      body: Column(
-        children: <Widget>[
-          Expanded(
-            child: ListView(
-              physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.sm,
-                AppSpacing.md,
-                locked ? AppSpacing.xl : AppSpacing.lg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (BuildContext ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Text(
+                'Business Logo / Profile Photo',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF001D39),
+                ),
               ),
-              children: <Widget>[
-                if (authLocked)
-                  const SignInRequiredBanner(
-                    message:
-                        'Sign in to post a job vacancy. Listings require admin approval.',
-                    redirectTo: AppRoutes.customerPostJob,
-                  )
-                else if (creditsLoading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (membershipLocked) ...<Widget>[
-                  const JobMembershipRequiredBanner(),
-                  const SizedBox(height: AppSpacing.md),
-                  const JobCreditsChip(credits: 0),
-                ] else ...<Widget>[
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: JobCreditsChip(credits: credits),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        const _ReviewBanner(),
-                        const SizedBox(height: AppSpacing.md),
-                        _FormSection(
-                                      title: 'Basics',
-                                      subtitle:
-                                          'Title and how applicants should filter this role',
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: <Widget>[
-                                          TextFormField(
-                                            controller: _title,
-                                            textCapitalization:
-                                                TextCapitalization.sentences,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Job title *',
-                                              hintText: 'e.g. Delivery rider',
-                                              prefixIcon: Icon(
-                                                Icons.work_outline_rounded,
-                                              ),
-                                            ),
-                                            validator: (String? v) =>
-                                                (v == null ||
-                                                        v.trim().length < 3)
-                                                    ? 'Required'
-                                                    : null,
-                                          ),
-                                          const SizedBox(height: AppSpacing.md),
-                                          _FieldLabel(label: 'Category'),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            'What kind of work',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall
-                                                ?.copyWith(
-                                                  color:
-                                                      AppColors.textSecondary,
-                                                ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          _ChoiceChipWrap(
-                                            options:
-                                                JobConstants.quickCategories,
-                                            selected: _category,
-                                            onSelected: (String v) =>
-                                                setState(() => _category = v),
-                                          ),
-                                          const SizedBox(height: AppSpacing.md),
-                                          _FieldLabel(label: 'Job type'),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            'Schedule / commitment',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall
-                                                ?.copyWith(
-                                                  color:
-                                                      AppColors.textSecondary,
-                                                ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          _ChoiceChipWrap(
-                                            options: JobConstants.jobTypes,
-                                            selected: _type,
-                                            onSelected: (String v) =>
-                                                setState(() => _type = v),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.md),
-                                    _FormSection(
-                                      title: 'Company & hiring',
-                                      subtitle:
-                                          'Who is hiring and how many people you need',
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: <Widget>[
-                                          TextFormField(
-                                            controller: _company,
-                                            textCapitalization:
-                                                TextCapitalization.words,
-                                            decoration: const InputDecoration(
-                                              labelText:
-                                                  'Company / shop name *',
-                                              hintText: 'Your business name',
-                                              prefixIcon: Icon(
-                                                Icons.storefront_outlined,
-                                              ),
-                                            ),
-                                            validator: (String? v) =>
-                                                (v == null || v.trim().isEmpty)
-                                                    ? 'Required'
-                                                    : null,
-                                          ),
-                                          const SizedBox(height: AppSpacing.md),
-                                          TextFormField(
-                                            controller: _laborCount,
-                                            keyboardType:
-                                                TextInputType.number,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Workers needed *',
-                                              hintText: '1',
-                                              prefixIcon: Icon(
-                                                Icons.groups_outlined,
-                                              ),
-                                              helperText:
-                                                  'You can book up to this many applicants',
-                                            ),
-                                            validator: (String? v) {
-                                              final int? n = int.tryParse(
-                                                v?.trim() ?? '',
-                                              );
-                                              if (n == null) {
-                                                return 'Enter a number';
-                                              }
-                                              if (n <
-                                                      JobConstants
-                                                          .minLaborCount ||
-                                                  n >
-                                                      JobConstants
-                                                          .maxLaborCount) {
-                                                return '${JobConstants.minLaborCount}–${JobConstants.maxLaborCount} only';
-                                              }
-                                              return null;
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.md),
-                                    _FormSection(
-                                      title: 'Pay & location',
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: <Widget>[
-                                          TextFormField(
-                                            controller: _salary,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Salary / rate *',
-                                              hintText: 'e.g. LKR 25,000 / month',
-                                              prefixIcon: Icon(
-                                                Icons.payments_outlined,
-                                              ),
-                                            ),
-                                            validator: (String? v) =>
-                                                (v == null || v.trim().isEmpty)
-                                                    ? 'Required'
-                                                    : null,
-                                          ),
-                                          const SizedBox(height: AppSpacing.md),
-                                          TextFormField(
-                                            controller: _location,
-                                            textCapitalization:
-                                                TextCapitalization.words,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Location *',
-                                              hintText: 'Area or landmark',
-                                              prefixIcon: Icon(
-                                                Icons.place_outlined,
-                                              ),
-                                            ),
-                                            validator: (String? v) =>
-                                                (v == null || v.trim().isEmpty)
-                                                    ? 'Required'
-                                                    : null,
-                                          ),
-                                          const SizedBox(height: AppSpacing.md),
-                                          TextFormField(
-                                            controller: _city,
-                                            textCapitalization:
-                                                TextCapitalization.words,
-                                            decoration: const InputDecoration(
-                                              labelText: 'City',
-                                              hintText: 'e.g. Colombo',
-                                              prefixIcon: Icon(
-                                                Icons.location_city_outlined,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: AppSpacing.sm),
-                                          _OptionTile(
-                                            icon: Icons.wifi_tethering_rounded,
-                                            title: 'Remote job',
-                                            subtitle:
-                                                'Work can be done from anywhere',
-                                            value: _remote,
-                                            onChanged: (bool v) =>
-                                                setState(() => _remote = v),
-                                          ),
-                                          _OptionTile(
-                                            icon: Icons.bolt_rounded,
-                                            title: 'Urgent hiring',
-                                            subtitle:
-                                                'Highlight this listing as urgent',
-                                            value: _urgent,
-                                            accent: AppColors.offerOrange,
-                                            onChanged: (bool v) =>
-                                                setState(() => _urgent = v),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.md),
-                                    _FormSection(
-                                      title: 'Description',
-                                      subtitle:
-                                          'Tell applicants what the role involves',
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: <Widget>[
-                                          TextFormField(
-                                            controller: _description,
-                                            maxLines: 5,
-                                            textCapitalization:
-                                                TextCapitalization.sentences,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Description *',
-                                              hintText:
-                                                  'Day-to-day work, requirements, and perks',
-                                              alignLabelWithHint: true,
-                                            ),
-                                            validator: (String? v) =>
-                                                (v == null ||
-                                                        v.trim().length < 10)
-                                                    ? 'Min 10 characters'
-                                                    : null,
-                                          ),
-                                          const SizedBox(height: AppSpacing.md),
-                                          TextFormField(
-                                            controller: _responsibilities,
-                                            maxLines: 3,
-                                            textCapitalization:
-                                                TextCapitalization.sentences,
-                                            decoration: const InputDecoration(
-                                              labelText:
-                                                  'Responsibilities (optional)',
-                                              alignLabelWithHint: true,
-                                            ),
-                                          ),
-                                          const SizedBox(height: AppSpacing.md),
-                                          TextFormField(
-                                            controller: _schedule,
-                                            decoration: const InputDecoration(
-                                              labelText:
-                                                  'Work schedule (optional)',
-                                              hintText: 'e.g. Mon–Fri, 9am–5pm',
-                                              prefixIcon: Icon(
-                                                Icons.schedule_outlined,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.md),
-                                    _FormSection(
-                                      title: 'Contact',
-                                      subtitle:
-                                          'How applicants can reach you',
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: <Widget>[
-                                          TextFormField(
-                                            controller: _phone,
-                                            keyboardType: TextInputType.phone,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Contact phone *',
-                                              hintText: '07x xxx xxxx',
-                                              prefixIcon: Icon(
-                                                Icons.phone_outlined,
-                                              ),
-                                            ),
-                                            validator: (String? v) {
-                                              final String digits =
-                                                  (v ?? '').replaceAll(
-                                                      RegExp(r'\D'), '');
-                                              return digits.length < 8
-                                                  ? 'Enter a valid phone number'
-                                                  : null;
-                                            },
-                                          ),
-                                          const SizedBox(height: AppSpacing.md),
-                                          TextFormField(
-                                            controller: _whatsapp,
-                                            keyboardType: TextInputType.phone,
-                                            decoration: const InputDecoration(
-                                              labelText: 'WhatsApp (optional)',
-                                              hintText: 'Same as phone is fine',
-                                              prefixIcon: Icon(
-                                                Icons.chat_outlined,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: AppSpacing.sm),
-                                          _DeadlineTile(
-                                            deadline: _deadline,
-                                            onPick: _pickDeadline,
-                                            onClear: _deadline == null
-                                                ? null
-                                                : () => setState(
-                                                      () => _deadline = null,
-                                                    ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.md),
-                                    _FormSection(
-                                      title: 'Photos',
-                                      subtitle:
-                                          'Optional banner and company logo',
-                                      child: Row(
-                                        children: <Widget>[
-                                          Expanded(
-                                            child: _MediaPickCard(
-                                              label: 'Banner',
-                                              icon: Icons.image_outlined,
-                                              file: _imageFile,
-                                              onPick: () =>
-                                                  _pickImage(isLogo: false),
-                                              onClear: _imageFile == null
-                                                  ? null
-                                                  : () => setState(
-                                                        () =>
-                                                            _imageFile = null,
-                                                      ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: _MediaPickCard(
-                                              label: 'Logo',
-                                              icon: Icons.business_outlined,
-                                              file: _logoFile,
-                                              square: true,
-                                              onPick: () =>
-                                                  _pickImage(isLogo: true),
-                                              onClear: _logoFile == null
-                                                  ? null
-                                                  : () => setState(
-                                                        () => _logoFile = null,
-                                                      ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined, color: Color(0xFF215084)),
+                title: const Text('Choose from Gallery'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickLogo(ImageSource.gallery);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.camera_alt_outlined, color: Color(0xFF215084)),
+                title: const Text('Take Photo with Camera'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickLogo(ImageSource.camera);
+                },
+              ),
+              if (_logoFile != null)
+                ListTile(
+                  leading: const Icon(Icons.delete_outline_rounded, color: Color(0xFFBA1A1A)),
+                  title: const Text('Remove Custom Logo', style: TextStyle(color: Color(0xFFBA1A1A))),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    setState(() => _logoFile = null);
+                  },
+                ),
+            ],
           ),
-          if (!locked) _SubmitBar(submitting: _submitting, onSubmit: _submit),
-        ],
+        ),
       ),
     );
   }
 
-  Future<void> _pickDeadline() async {
-    final DateTime? d = await showDatePicker(
-      context: context,
-      initialDate: _deadline ?? DateTime.now().add(const Duration(days: 14)),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-    );
-    if (d != null) {
-      setState(() => _deadline = d);
-    }
-  }
-
-  Future<void> _pickImage({required bool isLogo}) async {
-    final XFile? file = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
+  Future<void> _pickImage(ImageSource source) async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? file = await picker.pickImage(
+      source: source,
       maxWidth: 1200,
       imageQuality: 85,
     );
     if (file != null) {
-      setState(() {
-        if (isLogo) {
-          _logoFile = File(file.path);
-        } else {
-          _imageFile = File(file.path);
-        }
-      });
+      setState(() => _imageFile = File(file.path));
     }
   }
 
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) {
+  Future<void> _pickDate({
+    required BuildContext context,
+    required DateTime initialDate,
+    required ValueChanged<DateTime> onSelected,
+  }) async {
+    final DateTime now = DateTime.now();
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate.isBefore(now) ? now : initialDate,
+      firstDate: now.subtract(const Duration(days: 1)),
+      lastDate: now.add(const Duration(days: 365)),
+      builder: (BuildContext ctx, Widget? child) {
+        return Theme(
+          data: Theme.of(ctx).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF001D39),
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: Color(0xFF0B1C30),
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null) {
+      onSelected(picked);
+    }
+  }
+
+  Future<void> _pickDeadlineDateTime() async {
+    final DateTime now = DateTime.now();
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _applyDeadline ?? now.add(const Duration(days: 7)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+      builder: (BuildContext ctx, Widget? child) {
+        return Theme(
+          data: Theme.of(ctx).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF001D39),
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: Color(0xFF0B1C30),
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (pickedDate == null || !mounted) {
       return;
     }
+
+    final TimeOfDay? pickedTime = await showTimePicker(
+      context: context,
+      initialTime: _applyDeadline != null
+          ? TimeOfDay(
+              hour: _applyDeadline!.hour,
+              minute: _applyDeadline!.minute,
+            )
+          : const TimeOfDay(hour: 17, minute: 0),
+      builder: (BuildContext ctx, Widget? child) {
+        return Theme(
+          data: Theme.of(ctx).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF001D39),
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: Color(0xFF0B1C30),
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    final TimeOfDay finalTime =
+        pickedTime ?? const TimeOfDay(hour: 23, minute: 59);
+    setState(() {
+      _applyDeadline = DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        finalTime.hour,
+        finalTime.minute,
+      );
+    });
+  }
+
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    final user = ref.read(firebaseAuthProvider).currentUser;
+    if (user == null) {
+      showMndSnackBar(
+        context,
+        'Please sign in to post a job.',
+        variant: MndSnackBarVariant.error,
+      );
+      return;
+    }
+
     setState(() => _submitting = true);
     try {
-      final int laborCount = JobListing.parseLaborCount(
-        int.tryParse(_laborCount.text.trim()),
-      );
+      final profile = ref.read(customerProfileStreamProvider).valueOrNull;
+      final String employerName = _companyName.text.trim().isNotEmpty
+          ? _companyName.text.trim()
+          : (user.displayName?.trim().isNotEmpty ?? false
+              ? user.displayName!.trim()
+              : (profile?.name ?? 'Employer'));
+
+      final String? defaultLogo = (profile?.employerLogoUrl?.isNotEmpty ?? false)
+          ? profile!.employerLogoUrl
+          : (profile?.photoUrl?.isNotEmpty ?? false)
+              ? profile!.photoUrl
+              : null;
+
+      if (widget.jobToEdit != null) {
+        final JobListing updated = widget.jobToEdit!.copyWith(
+          title: _title.text.trim(),
+          description: _description.text.trim(),
+          type: _type,
+          category: _type,
+          availableLaborCount: _laborCount,
+          salary: _salary.text.trim(),
+          location: _location.text.trim(),
+          companyName: employerName,
+          contactPhone: _phone.text.trim(),
+          whatsapp: _whatsapp.text.trim(),
+          startDate: _startDate,
+          endDate: _endDate,
+          applyDeadline: _applyDeadline,
+          deadline: _applyDeadline,
+          logoUrl: (widget.jobToEdit!.logoUrl?.isNotEmpty ?? false)
+              ? widget.jobToEdit!.logoUrl
+              : defaultLogo,
+        );
+
+        await ref.read(jobsRepositoryProvider).updateJob(
+              job: updated,
+              imageFile: _imageFile,
+              logoFile: _logoFile,
+            );
+
+        ref.invalidate(myPostedJobsStreamProvider);
+        ref.invalidate(activeJobsStreamProvider);
+        ref.invalidate(jobDetailStreamProvider(widget.jobToEdit!.id));
+
+        if (mounted) {
+          showMndSnackBar(
+            context,
+            'Job post updated successfully!',
+            variant: MndSnackBarVariant.success,
+          );
+          context.pop();
+        }
+        return;
+      }
+
       final JobListing draft = JobListing(
         id: '',
         title: _title.text.trim(),
-        category: _category,
+        description: _description.text.trim(),
         type: _type,
+        category: _type,
+        availableLaborCount: _laborCount,
         salary: _salary.text.trim(),
         location: _location.text.trim(),
-        description: _description.text.trim(),
-        companyName: _company.text.trim(),
+        companyName: employerName,
         contactPhone: _phone.text.trim(),
-        whatsapp: _whatsapp.text.trim().isEmpty ? null : _whatsapp.text.trim(),
-        responsibilities: _responsibilities.text.trim(),
-        schedule: _schedule.text.trim(),
-        deadline: _deadline,
-        userId: '',
-        status: 'pending',
-        remote: _remote,
-        urgent: _urgent,
-        city: _city.text.trim(),
+        whatsapp: _whatsapp.text.trim(),
+        startDate: _startDate,
+        endDate: _endDate,
+        applyDeadline: _applyDeadline,
+        deadline: _applyDeadline,
+        posterType: 'user',
+        status: JobConstants.statusPending,
+        userId: user.uid,
         createdAt: DateTime.now(),
-        availableLaborCount: laborCount,
+        logoUrl: defaultLogo,
       );
+
       await ref.read(jobsRepositoryProvider).submitJob(
             draft: draft,
             imageFile: _imageFile,
             logoFile: _logoFile,
           );
+
       if (mounted) {
-        await showDialog<void>(
-          context: context,
-          builder: (BuildContext ctx) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppColors.cardRadiusLg),
-            ),
-            title: const Text('Pending approval'),
-            content: const Text(
-              'Your job was submitted. An admin will review it before it appears publicly.',
-            ),
-            actions: <Widget>[
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK'),
-              ),
-            ],
-          ),
+        showMndSnackBar(
+          context,
+          'Job submitted for approval! An admin will review it soon.',
+          variant: MndSnackBarVariant.success,
         );
-        context.pop();
+        context.pushReplacement(AppRoutes.customerMyJobPosts);
       }
     } catch (e) {
       if (mounted) {
         showMndSnackBar(
           context,
-          userFacingError(e, fallback: 'Could not post this job.'),
+          userFacingError(e, fallback: 'Could not post job. Please try again.'),
           variant: MndSnackBarVariant.error,
         );
       }
@@ -584,484 +423,915 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
       }
     }
   }
-}
 
-class _ReviewBanner extends StatelessWidget {
-  const _ReviewBanner();
+  String _formatDate(DateTime dt) {
+    return DateFormat('dd MMM yyyy').format(dt);
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
+  String _formatDateTime(DateTime dt) {
+    return DateFormat('dd MMM yyyy, hh:mm a').format(dt);
+  }
+
+  Widget _buildCard({
+    required String title,
+    required IconData icon,
+    required List<Widget> children,
+    Widget? trailing,
+  }) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[
-            AppColors.serviceJobs,
-            AppColors.serviceJobs.withValues(alpha: 0.55),
-            Colors.white,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(AppColors.cardRadiusLg),
-        border: Border.all(color: AppColors.accentPurple.withValues(alpha: 0.18)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x06001D39),
+            blurRadius: 10,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.verified_user_outlined,
-              color: AppColors.accentPurple,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'Admin review required',
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+          Row(
+            children: <Widget>[
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF4FF),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 18, color: const Color(0xFF001D39)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: 'Plus Jakarta Sans',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF001D39),
+                    letterSpacing: -0.2,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  'Your listing will be checked before it goes live on Jobs.',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                    height: 1.35,
+              ),
+              if (trailing != null) trailing,
+            ],
+          ),
+          const SizedBox(height: 14),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepperButton({
+    required IconData icon,
+    required VoidCallback? onTap,
+  }) {
+    final bool disabled = onTap == null;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: disabled ? const Color(0xFFE2E8F0) : Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: disabled
+              ? null
+              : const <BoxShadow>[
+                  BoxShadow(
+                    color: Color(0x10000000),
+                    blurRadius: 3,
+                    offset: Offset(0, 1),
                   ),
+                ],
+        ),
+        child: Icon(
+          icon,
+          size: 18,
+          color: disabled ? const Color(0xFF94A3B8) : const Color(0xFF001D39),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool guest = ref.watch(guestBrowsingProvider);
+    final bool signedOut = ref.watch(firebaseAuthProvider).currentUser == null;
+    final bool authLocked = guest || signedOut;
+
+    _prefillFromProfile();
+
+    final double bottomClearance =
+        MediaQuery.paddingOf(context).bottom + AppSpacing.xl;
+
+    final profile = ref.watch(customerProfileStreamProvider).valueOrNull;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FF),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        title: Text(
+          widget.jobToEdit != null ? 'Edit Job' : 'Post a Job',
+          style: const TextStyle(
+            fontFamily: 'Plus Jakarta Sans',
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF001D39),
+            letterSpacing: -0.3,
+          ),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(
+            color: const Color(0xFFE2E8F0),
+            height: 0.8,
+          ),
+        ),
+      ),
+      body: authLocked
+          ? ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: const <Widget>[
+                SignInRequiredBanner(
+                  message:
+                      'Sign in to post a job vacancy. Listings require admin approval.',
+                  redirectTo: AppRoutes.customerPostJob,
                 ),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FormSection extends StatelessWidget {
-  const _FormSection({
-    required this.title,
-    required this.child,
-    this.subtitle,
-  });
-
-  final String title;
-  final String? subtitle;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    return MndPremiumCard(
-      borderRadius: AppColors.cardRadiusLg,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            title,
-            style: textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.15,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          if (subtitle != null) ...<Widget>[
-            const SizedBox(height: 2),
-            Text(
-              subtitle!,
-              style: textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-          const SizedBox(height: 14),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      label,
-      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-    );
-  }
-}
-
-class _ChoiceChipWrap extends StatelessWidget {
-  const _ChoiceChipWrap({
-    required this.options,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final List<String> options;
-  final String selected;
-  final ValueChanged<String> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: options.map((String label) {
-        final bool isSelected = selected == label;
-        return FilterChip(
-          label: Text(
-            label,
-            style: textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: isSelected ? Colors.white : AppColors.textPrimary,
-            ),
-          ),
-          selected: isSelected,
-          showCheckmark: false,
-          onSelected: (_) => onSelected(label),
-          backgroundColor: AppColors.homeMutedFill,
-          selectedColor: AppColors.brandPrimary,
-          side: BorderSide.none,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          visualDensity: VisualDensity.compact,
-        );
-      }).toList(),
-    );
-  }
-}
-
-class _OptionTile extends StatelessWidget {
-  const _OptionTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-    this.accent,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  final Color? accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final Color tint = accent ?? AppColors.brandPrimary;
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Material(
-        color: value
-            ? tint.withValues(alpha: 0.08)
-            : AppColors.homeMutedFill.withValues(alpha: 0.65),
-        borderRadius: BorderRadius.circular(AppColors.buttonRadius),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppColors.buttonRadius),
-          onTap: () => onChanged(!value),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: <Widget>[
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, size: 20, color: tint),
+            )
+          : Form(
+              key: _formKey,
+              child: ListView(
+                physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  bottomClearance,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // 1. Employer & Business Identity
+                  _buildCard(
+                    title: 'Employer & Business Identity',
+                    icon: Icons.business_rounded,
                     children: <Widget>[
-                      Text(
-                        title,
-                        style: textTheme.titleSmall?.copyWith(
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: <Widget>[
+                          // Logo / Avatar Picker
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: <Widget>[
+                              InkWell(
+                                onTap: _showLogoPickerSheet,
+                                borderRadius: BorderRadius.circular(35),
+                                child: Container(
+                                  width: 66,
+                                  height: 66,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFEFF4FF),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: const Color(0xFFD3E4FE),
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: ClipOval(
+                                    child: _logoFile != null
+                                        ? Image.file(
+                                            _logoFile!,
+                                            width: 66,
+                                            height: 66,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : ((profile?.employerLogoUrl ?? profile?.photoUrl) != null &&
+                                                (profile?.employerLogoUrl ?? profile?.photoUrl)!.isNotEmpty
+                                            ? Image.network(
+                                                (profile?.employerLogoUrl ?? profile?.photoUrl)!,
+                                                width: 66,
+                                                height: 66,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) =>
+                                                    const Icon(
+                                                  Icons.business_rounded,
+                                                  size: 28,
+                                                  color: Color(0xFF215084),
+                                                ),
+                                              )
+                                            : const Icon(
+                                                Icons.business_rounded,
+                                                size: 28,
+                                                color: Color(0xFF215084),
+                                              )),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                bottom: -2,
+                                right: -2,
+                                child: InkWell(
+                                  onTap: _showLogoPickerSheet,
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(5),
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF001D39),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.camera_alt_rounded,
+                                      size: 13,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                const Text(
+                                  'Business Logo / Profile Photo',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF001D39),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  _logoFile != null
+                                      ? 'Custom logo selected'
+                                      : 'Tap icon to upload logo or company photo',
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    color: Color(0xFF64748B),
+                                  ),
+                                ),
+                                if (_logoFile != null)
+                                  GestureDetector(
+                                    onTap: () =>
+                                        setState(() => _logoFile = null),
+                                    child: const Padding(
+                                      padding: EdgeInsets.only(top: 4),
+                                      child: Text(
+                                        'Reset to default avatar',
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFFBA1A1A),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'Business / Employer Name *',
+                        style: TextStyle(
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
+                          color: Color(0xFF001D39),
                         ),
                       ),
-                      Text(
-                        subtitle,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _companyName,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          hintText:
+                              'e.g. Royal Bakers, Swift Logistics, Kasun Perera',
+                          prefixIcon: Icon(Icons.domain_rounded),
+                        ),
+                        validator: (String? v) {
+                          if (v == null || v.trim().length < 2) {
+                            return 'Enter your business or employer name';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  // 2. Flyer / Photo Uploader
+                  _buildCard(
+                    title: 'Job Flyer / Photo',
+                    icon: Icons.image_outlined,
+                    trailing: const Text(
+                      'Optional',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: Color(0xFF64748B),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    children: <Widget>[
+                      if (_imageFile != null)
+                        Stack(
+                          children: <Widget>[
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.file(
+                                _imageFile!,
+                                height: 180,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: InkWell(
+                                onTap: () => setState(() => _imageFile = null),
+                                borderRadius: BorderRadius.circular(20),
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.black54,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 8,
+                              right: 8,
+                              child: InkWell(
+                                onTap: () => _pickImage(ImageSource.gallery),
+                                borderRadius: BorderRadius.circular(8),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.7),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Icon(
+                                        Icons.edit_rounded,
+                                        size: 14,
+                                        color: Colors.white,
+                                      ),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        'Change',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      else
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: InkWell(
+                                onTap: () => _pickImage(ImageSource.gallery),
+                                borderRadius: BorderRadius.circular(12),
+                                child: Container(
+                                  height: 100,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF8F9FF),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: const Color(0xFFD3E4FE),
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: const Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      Icon(
+                                        Icons.add_photo_alternate_rounded,
+                                        size: 28,
+                                        color: Color(0xFF215084),
+                                      ),
+                                      SizedBox(height: 6),
+                                      Text(
+                                        'Browse Gallery',
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF001D39),
+                                        ),
+                                      ),
+                                      SizedBox(height: 2),
+                                      Text(
+                                        'JPG, PNG up to 5MB',
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          color: Color(0xFF64748B),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            InkWell(
+                              onTap: () => _pickImage(ImageSource.camera),
+                              borderRadius: BorderRadius.circular(12),
+                              child: Container(
+                                width: 95,
+                                height: 100,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8F9FF),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: const Color(0xFFD3E4FE),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: const Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Icon(
+                                      Icons.camera_alt_outlined,
+                                      size: 26,
+                                      color: Color(0xFF215084),
+                                    ),
+                                    SizedBox(height: 6),
+                                    Text(
+                                      'Take Photo',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF001D39),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  // 2. Job Overview Card (Title, Type, Vacancies)
+                  _buildCard(
+                    title: 'Job Overview',
+                    icon: Icons.work_outline_rounded,
+                    children: <Widget>[
+                      // Job Title
+                      const Text(
+                        'Job Title *',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF001D39),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _title,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          hintText:
+                              'e.g. Delivery Rider, Cashier, Shop Assistant',
+                          prefixIcon: Icon(Icons.badge_outlined),
+                        ),
+                        validator: (String? v) {
+                          if (v == null || v.trim().length < 3) {
+                            return 'Enter a descriptive title (at least 3 characters)';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Job Arrangement / Type
+                      const Text(
+                        'Job Type *',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF001D39),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: _types.map((String t) {
+                          final bool sel = _type == t;
+                          return InkWell(
+                            onTap: () => setState(() => _type = t),
+                            borderRadius: BorderRadius.circular(10),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: sel
+                                    ? const Color(0xFF001D39)
+                                    : const Color(0xFFEFF4FF),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                t,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight:
+                                      sel ? FontWeight.w700 : FontWeight.w600,
+                                  color: sel
+                                      ? Colors.white
+                                      : const Color(0xFF43474D),
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Workers Needed (Labor Count)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0F5FF),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            const Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  'Workers Needed *',
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF001D39),
+                                  ),
+                                ),
+                                SizedBox(height: 2),
+                                Text(
+                                  'Number of open vacancies',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              children: <Widget>[
+                                _buildStepperButton(
+                                  icon: Icons.remove,
+                                  onTap: _laborCount > 1
+                                      ? () => setState(() => _laborCount--)
+                                      : null,
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                  ),
+                                  child: Text(
+                                    '$_laborCount',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF001D39),
+                                    ),
+                                  ),
+                                ),
+                                _buildStepperButton(
+                                  icon: Icons.add,
+                                  onTap: _laborCount < 99
+                                      ? () => setState(() => _laborCount++)
+                                      : null,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Description
+                      const Text(
+                        'Description *',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF001D39),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _description,
+                        maxLines: 4,
+                        decoration: const InputDecoration(
+                          hintText:
+                              'Describe duties, qualifications, working hours, and benefits…',
+                          alignLabelWithHint: true,
+                        ),
+                        validator: (String? v) {
+                          if (v == null || v.trim().length < 5) {
+                            return 'Provide a brief description of the job';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  // 3. Schedule & Deadlines
+                  _buildCard(
+                    title: 'Schedule & Deadlines',
+                    icon: Icons.calendar_month_outlined,
+                    trailing: const Text(
+                      'Optional',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: Color(0xFF64748B),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    children: <Widget>[
+                      // Start Date Tile
+                      _buildDateTile(
+                        icon: Icons.event_available_outlined,
+                        title: 'Start Date',
+                        subtitle: _startDate != null
+                            ? _formatDate(_startDate!)
+                            : 'Not set (e.g. As soon as possible)',
+                        isSelected: _startDate != null,
+                        onClear: () => setState(() => _startDate = null),
+                        onTap: () => _pickDate(
+                          context: context,
+                          initialDate: _startDate ?? DateTime.now(),
+                          onSelected: (DateTime dt) =>
+                              setState(() => _startDate = dt),
+                        ),
+                      ),
+                      const Divider(height: 16, color: Color(0xFFEFF4FF)),
+
+                      // End Date Tile
+                      _buildDateTile(
+                        icon: Icons.event_busy_outlined,
+                        title: 'End Date',
+                        subtitle: _endDate != null
+                            ? _formatDate(_endDate!)
+                            : 'Not set (for contract / seasonal jobs)',
+                        isSelected: _endDate != null,
+                        onClear: () => setState(() => _endDate = null),
+                        onTap: () => _pickDate(
+                          context: context,
+                          initialDate: _endDate ??
+                              (_startDate ?? DateTime.now())
+                                  .add(const Duration(days: 30)),
+                          onSelected: (DateTime dt) =>
+                              setState(() => _endDate = dt),
+                        ),
+                      ),
+                      const Divider(height: 16, color: Color(0xFFEFF4FF)),
+
+                      // Apply Deadline Tile
+                      _buildDateTile(
+                        icon: Icons.timer_outlined,
+                        title: 'Application Deadline',
+                        subtitle: _applyDeadline != null
+                            ? _formatDateTime(_applyDeadline!)
+                            : 'Not set (cutoff date & time for applications)',
+                        isSelected: _applyDeadline != null,
+                        onClear: () => setState(() => _applyDeadline = null),
+                        onTap: _pickDeadlineDateTime,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  // 4. Compensation & Location
+                  _buildCard(
+                    title: 'Salary & Location',
+                    icon: Icons.payments_outlined,
+                    children: <Widget>[
+                      TextFormField(
+                        controller: _salary,
+                        decoration: const InputDecoration(
+                          labelText: 'Salary / Pay (Optional)',
+                          hintText:
+                              'e.g. Rs. 2,500 / day, or Rs. 65,000 / month',
+                          prefixIcon: Icon(Icons.currency_exchange_rounded),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: _location,
+                        decoration: const InputDecoration(
+                          labelText: 'Location / Work Area (Optional)',
+                          hintText: 'e.g. Colombo 03, Kandy, Remote',
+                          prefixIcon: Icon(Icons.location_on_outlined),
                         ),
                       ),
                     ],
                   ),
-                ),
-                Switch.adaptive(
-                  value: value,
-                  activeTrackColor: tint,
-                  onChanged: onChanged,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+                  const SizedBox(height: 14),
 
-class _DeadlineTile extends StatelessWidget {
-  const _DeadlineTile({
-    required this.deadline,
-    required this.onPick,
-    this.onClear,
-  });
-
-  final DateTime? deadline;
-  final VoidCallback onPick;
-  final VoidCallback? onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final bool hasDate = deadline != null;
-
-    return Material(
-      color: AppColors.homeMutedFill.withValues(alpha: 0.65),
-      borderRadius: BorderRadius.circular(AppColors.buttonRadius),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppColors.buttonRadius),
-        onTap: onPick,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  Icons.calendar_today_outlined,
-                  size: 18,
-                  color: hasDate
-                      ? AppColors.brandPrimary
-                      : AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      hasDate ? 'Application deadline' : 'Deadline (optional)',
-                      style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      hasDate
-                          ? '${deadline!.day}/${deadline!.month}/${deadline!.year}'
-                          : 'Tap to choose a closing date',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (onClear != null)
-                IconButton(
-                  tooltip: 'Clear',
-                  onPressed: onClear,
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                  color: AppColors.textSecondary,
-                )
-              else
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.textSecondary,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MediaPickCard extends StatelessWidget {
-  const _MediaPickCard({
-    required this.label,
-    required this.icon,
-    required this.onPick,
-    this.file,
-    this.onClear,
-    this.square = false,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onPick;
-  final File? file;
-  final VoidCallback? onClear;
-  final bool square;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final bool hasFile = file != null;
-
-    return AspectRatio(
-      aspectRatio: square ? 1 : 4 / 3,
-      child: Material(
-        color: AppColors.homeMutedFill.withValues(alpha: 0.65),
-        borderRadius: BorderRadius.circular(AppColors.cardRadiusMd),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPick,
-          child: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              if (hasFile)
-                Image.file(file!, fit: BoxFit.cover)
-              else
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Icon(icon, color: AppColors.brandPrimary, size: 28),
-                    const SizedBox(height: 8),
-                    Text(
-                      label,
-                      style: textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Tap to add',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              if (hasFile) ...<Widget>[
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
-                    color: Colors.black.withValues(alpha: 0.45),
-                    child: Text(
-                      label,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-                if (onClear != null)
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: Material(
-                      color: Colors.black.withValues(alpha: 0.55),
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: onClear,
-                        child: const Padding(
-                          padding: EdgeInsets.all(6),
-                          child: Icon(
-                            Icons.close_rounded,
-                            size: 16,
-                            color: Colors.white,
-                          ),
+                  // 5. Contact Information
+                  _buildCard(
+                    title: 'Contact Details',
+                    icon: Icons.contact_phone_outlined,
+                    children: <Widget>[
+                      TextFormField(
+                        controller: _phone,
+                        keyboardType: TextInputType.phone,
+                        decoration: const InputDecoration(
+                          labelText: 'Contact Phone Number',
+                          hintText: 'e.g. 0771234567',
+                          prefixIcon: Icon(Icons.phone_outlined),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: _whatsapp,
+                        keyboardType: TextInputType.phone,
+                        decoration: const InputDecoration(
+                          labelText: 'WhatsApp Number (Optional)',
+                          hintText: 'e.g. 0771234567',
+                          prefixIcon: Icon(Icons.chat_outlined),
+                        ),
+                      ),
+                    ],
                   ),
-              ],
-            ],
-          ),
-        ),
-      ),
+                  const SizedBox(height: 24),
+
+                  // Submit CTA Button
+                  ElevatedButton(
+                    onPressed: _submitting ? null : _submit,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF001D39),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      minimumSize: const Size.fromHeight(52),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: _submitting
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Text(
+                                widget.jobToEdit != null
+                                    ? 'Save Changes'
+                                    : 'Submit Job for Approval',
+                                style: const TextStyle(
+                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Icon(
+                                widget.jobToEdit != null
+                                    ? Icons.check_rounded
+                                    : Icons.arrow_forward_rounded,
+                                size: 18,
+                              ),
+                            ],
+                          ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
-}
 
-class _SubmitBar extends StatelessWidget {
-  const _SubmitBar({
-    required this.submitting,
-    required this.onSubmit,
-  });
-
-  final bool submitting;
-  final VoidCallback onSubmit;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      elevation: 8,
-      shadowColor: Colors.black.withValues(alpha: 0.08),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.md,
-            AppSpacing.sm,
-          ),
-          child: FilledButton(
-            onPressed: submitting ? null : onSubmit,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
+  Widget _buildDateTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool isSelected,
+    required VoidCallback onClear,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? const Color(0xFFEFF4FF)
+                    : const Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                icon,
+                size: 18,
+                color: isSelected
+                    ? const Color(0xFF215084)
+                    : const Color(0xFF64748B),
+              ),
             ),
-            child: submitting
-                ? const SizedBox(
-                    height: 22,
-                    width: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF001D39),
                     ),
-                  )
-                : const Text('Submit for approval'),
-          ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight:
+                          isSelected ? FontWeight.w600 : FontWeight.w400,
+                      color: isSelected
+                          ? const Color(0xFF215084)
+                          : const Color(0xFF64748B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              IconButton(
+                icon: const Icon(
+                  Icons.close_rounded,
+                  size: 18,
+                  color: Color(0xFF64748B),
+                ),
+                splashRadius: 18,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: onClear,
+              )
+            else
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: Color(0xFF94A3B8),
+              ),
+          ],
         ),
       ),
     );

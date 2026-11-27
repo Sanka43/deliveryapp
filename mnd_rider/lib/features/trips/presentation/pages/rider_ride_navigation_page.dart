@@ -17,6 +17,8 @@ import 'package:mnd_rider/core/widgets/rider_map_chrome.dart';
 import 'package:mnd_rider/core/widgets/rider_primary_cta.dart';
 import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
 import 'package:mnd_rider/core/widgets/rider_status_pill.dart';
+import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
+import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
 import 'package:mnd_rider/features/trip/domain/rider_trip_phase.dart';
 import 'package:mnd_rider/features/trip/presentation/providers/rider_trip_tracking_provider.dart';
 import 'package:mnd_rider/features/trip/presentation/widgets/rider_live_trip_map.dart';
@@ -200,9 +202,21 @@ class _RiderRideNavigationPageState
     }
   }
 
-  Future<void> _openMaps(String address) async {
-    final Uri uri = Uri.parse(
-      'https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeQueryComponent(address)}&travelmode=driving',
+  Future<void> _openMaps({LatLng? target, required String address}) async {
+    final String tripVehicle = _trip.vehicleType.trim().toLowerCase();
+    final RiderVehicleType? profileVehicle =
+        ref.read(riderProfileStreamProvider).valueOrNull?.vehicleType;
+    final bool isBike = tripVehicle == 'bike' ||
+        profileVehicle == RiderVehicleType.bike;
+    final bool isWheel = tripVehicle == 'wheel' ||
+        profileVehicle == RiderVehicleType.threeWheeler;
+    final bool avoidHighways = isBike || isWheel;
+
+    final Uri uri = RiderMapsHelper.buildGoogleMapsNavigationUri(
+      target: target,
+      address: address,
+      avoidHighways: avoidHighways,
+      isTwoWheeler: isBike,
     );
     final bool ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!mounted || ok) {
@@ -297,6 +311,27 @@ class _RiderRideNavigationPageState
 
   Future<String?> _confirmCashPayment() {
     return ref.read(riderTripsRepositoryProvider).confirmCashPayment(_trip.id);
+  }
+
+  Future<void> _handleSummaryDone() async {
+    if (!_trip.isOnlinePayment && !_trip.isPaid) {
+      final bool leave = await showRiderConfirmDialog(
+        context,
+        title: 'Payment not confirmed',
+        message:
+            "You haven't confirmed receiving cash for this ride yet. "
+            "Your earnings wallet will not be credited until payment is confirmed. Leave anyway?",
+        confirmLabel: 'Leave anyway',
+        cancelLabel: 'Stay & confirm',
+        isDestructive: false,
+      );
+      if (!leave || !mounted) {
+        return;
+      }
+    }
+    if (mounted) {
+      context.pop(true);
+    }
   }
 
   /// Arrived at an intermediate stop — advances the leg without touching
@@ -417,7 +452,12 @@ class _RiderRideNavigationPageState
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
-            child: RiderRideSummarySheet(trip: _trip),
+            child: RiderRideSummarySheet(
+              trip: _trip,
+              onConfirmCashPayment: (!_trip.isOnlinePayment && !_trip.isPaid)
+                  ? _confirmCashPayment
+                  : null,
+            ),
           ),
         ),
       );
@@ -568,7 +608,7 @@ class _RiderRideNavigationPageState
                     ? RiderRideSummarySheet(
                         trip: _trip,
                         onConfirmCashPayment: _confirmCashPayment,
-                        onDone: () => context.pop(true),
+                        onDone: _handleSummaryDone,
                       )
                     : Column(
                   mainAxisSize: MainAxisSize.min,
@@ -610,7 +650,10 @@ class _RiderRideNavigationPageState
                             tooltip: 'Open Maps',
                             onPressed: _busy
                                 ? null
-                                : () => _openMaps(mapsAddress),
+                                : () => _openMaps(
+                                      target: target,
+                                      address: mapsAddress,
+                                    ),
                             icon: Icon(
                               Icons.navigation_rounded,
                               color: cs.onSurface,

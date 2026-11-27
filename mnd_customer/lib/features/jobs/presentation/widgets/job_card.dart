@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,14 +6,15 @@ import 'package:mnd_delivery_app/app/providers/firebase_providers.dart';
 import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/utils/user_facing_error.dart';
-import 'package:mnd_delivery_app/core/widgets/mnd_snackbar.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_pressable.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_network_image.dart';
+import 'package:mnd_delivery_app/core/widgets/mnd_snackbar.dart';
 import 'package:mnd_delivery_app/core/widgets/sign_in_required_prompt.dart';
 import 'package:mnd_delivery_app/features/auth/presentation/providers/guest_browsing_provider.dart';
+import 'package:mnd_delivery_app/features/customer/domain/entities/customer_profile.dart';
+import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_profile_provider.dart';
 import 'package:mnd_delivery_app/features/jobs/domain/entities/job_listing.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/providers/jobs_providers.dart';
-import 'package:mnd_delivery_app/features/jobs/presentation/widgets/job_booked_badge.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/widgets/job_quick_apply_sheet.dart';
 
 Future<void> _toggleJobSave(
@@ -45,25 +47,21 @@ Future<void> _toggleJobSave(
   }
 }
 
-/// Job listing card — full white surface (compact rails + feed list).
+/// Job listing card — upgraded to match the design prototype.
 class JobCard extends ConsumerWidget {
   const JobCard({
     required this.job,
     this.compact = false,
+    this.isUrgentStyle = false,
     super.key,
   });
 
+  static const double compactWidth = 270;
+  static const double compactHeight = 176;
+
   final JobListing job;
   final bool compact;
-
-  static const double compactWidth = 272;
-  static const double compactHeight = 228;
-
-  static BoxDecoration get _whiteDecoration => BoxDecoration(
-        color: AppColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(AppColors.cardRadiusLg),
-        boxShadow: AppColors.shadowElevated,
-      );
+  final bool isUrgentStyle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -76,12 +74,19 @@ class JobCard extends ConsumerWidget {
       onTap: () => context.push('${AppRoutes.customerJobDetail}/${job.id}'),
       scale: 0.98,
       child: compact
-          ? _CompactJobCard(
-              job: job,
-              saved: saved,
-              isBooked: isBooked,
-              hasApplied: hasApplied,
-            )
+          ? (isUrgentStyle
+              ? _UrgentCarouselCard(
+                  job: job,
+                  saved: saved,
+                  isBooked: isBooked,
+                  hasApplied: hasApplied,
+                )
+              : _LatestCarouselCard(
+                  job: job,
+                  saved: saved,
+                  isBooked: isBooked,
+                  hasApplied: hasApplied,
+                ))
           : _FullJobCard(
               job: job,
               saved: saved,
@@ -92,8 +97,9 @@ class JobCard extends ConsumerWidget {
   }
 }
 
-class _CompactJobCard extends ConsumerWidget {
-  const _CompactJobCard({
+/// ── Urgent Carousel Card (280px) ──
+class _UrgentCarouselCard extends ConsumerWidget {
+  const _UrgentCarouselCard({
     required this.job,
     required this.saved,
     required this.isBooked,
@@ -107,81 +113,292 @@ class _CompactJobCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
     return Container(
-      width: JobCard.compactWidth,
-      height: JobCard.compactHeight,
-      clipBehavior: Clip.antiAlias,
-      decoration: JobCard._whiteDecoration,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                _CompanyAvatar(job: job, size: 44),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      _JobTitleRow(job: job, compact: true),
-                      const SizedBox(height: 2),
-                      Text(
-                        job.companyName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
-                        ),
+      width: 280,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x06000000),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          // Top Row: Vacancies Badge + Bookmark
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFDAD6),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFBA1A1A),
+                        shape: BoxShape.circle,
                       ),
-                    ],
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      job.availableLaborCount > 1
+                          ? '${job.availableLaborCount} Vacancies'
+                          : 'Urgent Hiring',
+                      style: const TextStyle(
+                        color: Color(0xFFBA1A1A),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _SaveIconButton(
+                saved: saved,
+                onTap: () => _toggleJobSave(context, ref, job.id),
+              ),
+            ],
+          ),
+
+          // Middle: Title, Company & Distance
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                job.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFF0B1C30),
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${job.companyName} • ${job.location}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFF64748B),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                job.type,
+                style: const TextStyle(
+                  color: Color(0xFF346095),
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+
+          // Bottom: Monthly Salary & Apply Action
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Text(
+                    'Monthly Salary',
+                    style: TextStyle(
+                      color: Color(0xFF64748B),
+                      fontSize: 10.5,
+                    ),
+                  ),
+                  Text(
+                    job.salary.isEmpty ? 'Negotiable' : job.salary,
+                    style: const TextStyle(
+                      color: Color(0xFF001D39),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                height: 34,
+                child: FilledButton(
+                  onPressed: (hasApplied || isBooked)
+                      ? null
+                      : () => showJobQuickApplySheet(context, ref, job),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.brandPrimary,
+                    disabledBackgroundColor: const Color(0xFFEFF4FF),
+                    disabledForegroundColor: const Color(0xFF64748B),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: Text(
+                    hasApplied
+                        ? 'Applied'
+                        : (isBooked ? 'Booked' : 'Apply'),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-                if (job.urgent) const _UrgentDot(),
-                if (isBooked)
-                  const JobBookedBadge.compact()
-                else
-                  _SaveIconButton(
-                    saved: saved,
-                    onTap: () => _toggleJobSave(context, ref, job.id),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            _SalaryLabel(salary: job.salary, compact: true),
-            const SizedBox(height: 8),
-            Expanded(
-              child: _MetaChipRow(job: job, isBooked: isBooked, dense: true),
-            ),
-            Row(
-              children: <Widget>[
-                Text(
-                  job.postedAgo,
-                  style: textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const Spacer(),
-                _QuickApplyChip(
-                  enabled: !hasApplied && !isBooked,
-                  label: hasApplied ? 'Applied' : 'Apply',
-                  onTap: () => showJobQuickApplySheet(context, ref, job),
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
-
 }
 
+/// ── Latest Carousel Card (250px) ──
+class _LatestCarouselCard extends ConsumerWidget {
+  const _LatestCarouselCard({
+    required this.job,
+    required this.saved,
+    required this.isBooked,
+    required this.hasApplied,
+  });
+
+  final JobListing job;
+  final bool saved;
+  final bool isBooked;
+  final bool hasApplied;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Container(
+      width: 250,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x06000000),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          // Top: Posted ago pill + Location
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE5EEFF),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  'Posted ${job.postedAgo}',
+                  style: const TextStyle(
+                    color: Color(0xFF43474D),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  job.location,
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF346095),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          // Middle: Title & Company
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                job.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFF0B1C30),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                job.companyName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFF64748B),
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+
+          // Bottom: Salary + Job type
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(
+                job.salary.isEmpty ? 'Negotiable' : job.salary,
+                style: const TextStyle(
+                  color: Color(0xFF001D39),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(
+                job.type,
+                style: const TextStyle(
+                  color: Color(0xFF64748B),
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// ── Full Stacked Card (Feed View) ──
 class _FullJobCard extends ConsumerWidget {
   const _FullJobCard({
     required this.job,
@@ -197,176 +414,225 @@ class _FullJobCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final bool hasBanner =
-        job.imageUrl != null && job.imageUrl!.trim().isNotEmpty;
-
     return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: JobCard._whiteDecoration,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x06000000),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (hasBanner) _JobBanner(imageUrl: job.imageUrl!),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Row(
+          // Top Row: Avatar + Title + Company + Bookmark
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _CompanyAvatar(job: job, size: 48),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    _CompanyAvatar(job: job, size: 50),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          _JobTitleRow(job: job, compact: false),
-                          const SizedBox(height: 3),
-                          Text(
-                            job.companyName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
+                    Text(
+                      job.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF0B1C30),
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
                       ),
                     ),
-                    if (isBooked)
-                      const JobBookedBadge.compact()
-                    else
-                      _SaveIconButton(
-                        saved: saved,
-                        onTap: () => _toggleJobSave(context, ref, job.id),
+                    const SizedBox(height: 2),
+                    Text(
+                      job.companyName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF64748B),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
                       ),
+                    ),
                   ],
                 ),
-                if (job.urgent) ...<Widget>[
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: const _UrgentBanner(),
+              ),
+              _SaveIconButton(
+                saved: saved,
+                onTap: () => _toggleJobSave(context, ref, job.id),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // Location Row
+          Row(
+            children: <Widget>[
+              const Icon(
+                Icons.location_on_rounded,
+                size: 14,
+                color: Color(0xFF346095),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  job.location,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF64748B),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          // Badges Wrap
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              _BadgeChip(
+                label: job.type,
+                backgroundColor: const Color(0xFFEFF4FF),
+                textColor: const Color(0xFF0B1C30),
+              ),
+              if (job.urgent)
+                const _BadgeChip(
+                  label: 'Urgent hiring',
+                  backgroundColor: Color(0xFFFFDAD6),
+                  textColor: Color(0xFFBA1A1A),
+                ),
+              if (job.availableLaborCount > 0)
+                _BadgeChip(
+                  label: '${job.availableLaborCount} positions',
+                  backgroundColor: const Color(0xFFD3E3FF),
+                  textColor: const Color(0xFF215084),
+                ),
+              if (hasApplied)
+                const _BadgeChip(
+                  label: 'Applied',
+                  icon: Icons.check_rounded,
+                  backgroundColor: Color(0xFFD1FAE5),
+                  textColor: Color(0xFF065F46),
+                ),
+              if (isBooked)
+                const _BadgeChip(
+                  label: 'Interview Booked',
+                  icon: Icons.event_available_rounded,
+                  backgroundColor: Color(0xFFE0E7FF),
+                  textColor: Color(0xFF3730A3),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Bottom: Compensation & Apply Button
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Text(
+                    'Compensation',
+                    style: TextStyle(
+                      color: Color(0xFF64748B),
+                      fontSize: 11,
+                    ),
+                  ),
+                  Text(
+                    job.salary.isEmpty ? 'Negotiable' : job.salary,
+                    style: const TextStyle(
+                      color: Color(0xFF001D39),
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ],
-                const SizedBox(height: 12),
-                _SalaryLabel(salary: job.salary),
-                const SizedBox(height: 10),
-                _MetaChipRow(job: job, isBooked: isBooked),
-                const SizedBox(height: 14),
-                Row(
-                  children: <Widget>[
-                    Text(
-                      job.postedAgo,
-                      style: textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
-                      ),
+              ),
+              SizedBox(
+                height: 38,
+                child: FilledButton(
+                  onPressed: (hasApplied || isBooked)
+                      ? null
+                      : () => showJobQuickApplySheet(context, ref, job),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.brandPrimary,
+                    disabledBackgroundColor: const Color(0xFFEFF4FF),
+                    disabledForegroundColor: const Color(0xFF64748B),
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    const Spacer(),
-                    if (hasApplied || isBooked)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isBooked
-                              ? AppColors.success.withValues(alpha: 0.1)
-                              : AppColors.homeMutedFill,
-                          borderRadius:
-                              BorderRadius.circular(AppColors.buttonRadius),
-                        ),
-                        child: Text(
-                          isBooked ? 'Booked' : 'Applied',
-                          style: textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: isBooked
-                                ? AppColors.success
-                                : AppColors.textSecondary,
-                          ),
-                        ),
-                      )
-                    else
-                      FilledButton(
-                        onPressed: () =>
-                            showJobQuickApplySheet(context, ref, job),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.brandPrimary,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 10,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppColors.buttonRadius),
-                          ),
-                        ),
-                        child: Text(
-                          'Quick apply',
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                  ],
+                  ),
+                  child: Text(
+                    hasApplied
+                        ? 'Applied'
+                        : (isBooked ? 'View Slip' : 'Apply'),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
-
 }
 
-class _UrgentDot extends StatelessWidget {
-  const _UrgentDot();
+/// ── Badge Chip Helper ──
+class _BadgeChip extends StatelessWidget {
+  const _BadgeChip({
+    required this.label,
+    required this.backgroundColor,
+    required this.textColor,
+    this.icon,
+  });
+
+  final String label;
+  final Color backgroundColor;
+  final Color textColor;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(right: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
-        color: AppColors.offerOrange.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: const Icon(
-        Icons.bolt_rounded,
-        size: 14,
-        color: AppColors.offerOrange,
-      ),
-    );
-  }
-}
-
-class _UrgentBanner extends StatelessWidget {
-  const _UrgentBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.offerOrange.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppColors.buttonRadius),
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Icon(Icons.bolt_rounded, size: 16, color: AppColors.offerOrange),
-          const SizedBox(width: 6),
+          if (icon != null) ...<Widget>[
+            Icon(icon, size: 13, color: textColor),
+            const SizedBox(width: 4),
+          ],
           Text(
-            'Urgent hiring',
-            style: textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppColors.offerOrange,
+            label,
+            style: TextStyle(
+              color: textColor,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -375,21 +641,32 @@ class _UrgentBanner extends StatelessWidget {
   }
 }
 
-class _JobBanner extends StatelessWidget {
-  const _JobBanner({required this.imageUrl});
+/// ── Save Bookmark Icon Button ──
+class _SaveIconButton extends StatelessWidget {
+  const _SaveIconButton({required this.saved, required this.onTap});
 
-  final String imageUrl;
+  final bool saved;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 120,
-      child: MndNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover),
+    return IconButton(
+      icon: Icon(
+        saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+        size: 22,
+        color: saved ? AppColors.brandPrimary : const Color(0xFF64748B),
+      ),
+      onPressed: onTap,
+      visualDensity: VisualDensity.compact,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      tooltip: saved ? 'Remove bookmark' : 'Bookmark job',
     );
   }
 }
 
-class _CompanyAvatar extends StatelessWidget {
+/// ── Company Avatar Box ──
+class _CompanyAvatar extends ConsumerWidget {
   const _CompanyAvatar({required this.job, required this.size});
 
   final JobListing job;
@@ -409,29 +686,34 @@ class _CompanyAvatar extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final String? logo = job.logoUrl?.trim();
+  Widget build(BuildContext context, WidgetRef ref) {
+    String? logo = job.logoUrl?.trim();
+    if (logo == null || logo.isEmpty) {
+      logo = job.imageUrl?.trim();
+    }
+
+    // Fallback: If not stored on job document yet, check if the current user is the poster
+    if (logo == null || logo.isEmpty) {
+      final User? user = ref.watch(firebaseAuthProvider).currentUser;
+      if (user != null && user.uid == job.userId) {
+        final CustomerProfile? profile =
+            ref.watch(customerProfileStreamProvider).valueOrNull;
+        final String? posterPhoto =
+            profile?.employerLogoUrl ?? profile?.photoUrl;
+        if (posterPhoto != null && posterPhoto.trim().isNotEmpty) {
+          logo = posterPhoto.trim();
+        }
+      }
+    }
+
     final bool hasLogo = logo != null && logo.isNotEmpty;
-    final TextStyle initialsStyle = size >= 48
-        ? textTheme.titleSmall!.copyWith(
-            fontWeight: FontWeight.w800,
-            color: AppColors.brandPrimary,
-            letterSpacing: -0.5,
-          )
-        : textTheme.bodyMedium!.copyWith(
-            fontWeight: FontWeight.w800,
-            color: AppColors.brandPrimary,
-            letterSpacing: -0.5,
-          );
 
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.homeMutedFill,
-        borderRadius: BorderRadius.circular(size * 0.26),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+        color: const Color(0xFF001D39),
+        borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
       child: hasLogo
@@ -439,266 +721,14 @@ class _CompanyAvatar extends StatelessWidget {
           : Center(
               child: Text(
                 _initials,
-                style: initialsStyle,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                  letterSpacing: -0.5,
+                ),
               ),
             ),
-    );
-  }
-}
-
-class _JobTitleRow extends StatelessWidget {
-  const _JobTitleRow({required this.job, required this.compact});
-
-  final JobListing job;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final TextStyle titleStyle = compact
-        ? textTheme.bodyMedium!.copyWith(
-            fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
-            letterSpacing: -0.35,
-            height: 1.15,
-          )
-        : textTheme.titleSmall!.copyWith(
-            fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
-            letterSpacing: -0.35,
-            height: 1.15,
-          );
-    final double iconSize = compact ? 16 : 18;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Expanded(
-          child: Text(
-            job.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: titleStyle,
-          ),
-        ),
-        if (job.verified) ...<Widget>[
-          const SizedBox(width: 4),
-          Icon(
-            Icons.verified_rounded,
-            size: iconSize,
-            color: AppColors.brandPrimary,
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _SalaryLabel extends StatelessWidget {
-  const _SalaryLabel({required this.salary, this.compact = false});
-
-  final String salary;
-  final bool compact;
-
-  static String _formatSalary(String raw) {
-    final String t = raw.trim();
-    if (t.isEmpty) {
-      return 'Negotiable';
-    }
-    if (RegExp(r'^[0-9.,]+$').hasMatch(t.replaceAll(' ', ''))) {
-      return 'LKR $t';
-    }
-    return t;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    return Row(
-      children: <Widget>[
-        Icon(
-          Icons.payments_outlined,
-          size: compact ? 16 : 18,
-          color: AppColors.brandPrimary,
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            _formatSalary(salary),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: (compact ? textTheme.bodyMedium : textTheme.titleSmall)
-                ?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
-              letterSpacing: -0.25,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MetaChipRow extends StatelessWidget {
-  const _MetaChipRow({
-    required this.job,
-    this.isBooked = false,
-    this.dense = false,
-  });
-
-  final JobListing job;
-  final bool isBooked;
-  final bool dense;
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: dense ? 5 : 6,
-      runSpacing: dense ? 5 : 6,
-      children: <Widget>[
-        if (isBooked)
-          const _InfoChip(
-            icon: JobBookedBadge.bookedIcon,
-            label: 'Booked',
-            tint: AppColors.success,
-            filled: true,
-          ),
-        _InfoChip(
-          icon: job.remote ? Icons.wifi_rounded : Icons.location_on_outlined,
-          label: job.remote ? 'Remote' : job.location,
-          tint: job.remote ? AppColors.accentPurple : AppColors.brandPrimary,
-        ),
-        _InfoChip(
-          icon: Icons.work_outline_rounded,
-          label: job.type,
-          tint: AppColors.textSecondary,
-        ),
-        if (job.availableLaborCount > 1)
-          _InfoChip(
-            icon: Icons.groups_outlined,
-            label: '${job.availableLaborCount} workers',
-            tint: AppColors.brandPrimary,
-          ),
-        if (job.urgent && !dense)
-          const _InfoChip(
-            icon: Icons.bolt_rounded,
-            label: 'Urgent',
-            tint: AppColors.offerOrange,
-            filled: true,
-          ),
-      ],
-    );
-  }
-}
-
-class _InfoChip extends StatelessWidget {
-  const _InfoChip({
-    required this.icon,
-    required this.label,
-    required this.tint,
-    this.filled = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color tint;
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: filled
-            ? tint.withValues(alpha: 0.1)
-            : AppColors.homeMutedFill,
-        borderRadius: BorderRadius.circular(8),
-        border: filled
-            ? Border.all(color: tint.withValues(alpha: 0.2))
-            : null,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(icon, size: 13, color: filled ? tint : AppColors.textSecondary),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: filled ? tint : AppColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SaveIconButton extends StatelessWidget {
-  const _SaveIconButton({required this.saved, required this.onTap});
-
-  final bool saved;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: saved
-          ? AppColors.brandPrimary.withValues(alpha: 0.1)
-          : AppColors.homeMutedFill,
-      borderRadius: BorderRadius.circular(AppColors.buttonRadius),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppColors.buttonRadius),
-        child: Padding(
-          padding: const EdgeInsets.all(7),
-          child: Icon(
-            saved ? Icons.bookmark_rounded : Icons.bookmark_outline_rounded,
-            size: 20,
-            color: saved ? AppColors.brandPrimary : AppColors.textSecondary,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickApplyChip extends StatelessWidget {
-  const _QuickApplyChip({
-    required this.onTap,
-    this.enabled = true,
-    this.label = 'Apply',
-  });
-
-  final VoidCallback onTap;
-  final bool enabled;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    return Material(
-      color: enabled ? AppColors.brandPrimary : AppColors.homeMutedFill,
-      borderRadius: BorderRadius.circular(AppColors.buttonRadius),
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(AppColors.buttonRadius),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          child: Text(
-            label,
-            style: textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: enabled ? Colors.white : AppColors.textSecondary,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

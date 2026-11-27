@@ -4,7 +4,7 @@ import 'package:mnd_delivery_app/core/constants/legal_urls.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_page_app_bar.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-enum LegalDocumentKind { privacy, terms }
+enum LegalDocumentKind { privacy, terms, refund }
 
 /// In-app Privacy Policy / Terms (Play Store: easily accessible from the app).
 class LegalDocumentPage extends StatelessWidget {
@@ -12,18 +12,44 @@ class LegalDocumentPage extends StatelessWidget {
 
   final LegalDocumentKind kind;
 
-  bool get _isPrivacy => kind == LegalDocumentKind.privacy;
 
-  String get _title => _isPrivacy ? 'Privacy Policy' : 'Terms of Service';
 
-  String get _webUrl =>
-      _isPrivacy ? LegalUrls.privacyPolicy : LegalUrls.termsOfService;
+  String get _title {
+    switch (kind) {
+      case LegalDocumentKind.privacy:
+        return 'Privacy Policy';
+      case LegalDocumentKind.terms:
+        return 'Terms of Service';
+      case LegalDocumentKind.refund:
+        return 'Return & Refund Policy';
+    }
+  }
+
+  String get _webUrl {
+    switch (kind) {
+      case LegalDocumentKind.privacy:
+        return LegalUrls.privacyPolicy;
+      case LegalDocumentKind.terms:
+        return LegalUrls.termsOfService;
+      case LegalDocumentKind.refund:
+        return LegalUrls.refundPolicy;
+    }
+  }
+
+  String get _lastUpdated => kind == LegalDocumentKind.refund
+      ? 'Last updated: 29 October 2026'
+      : 'Last updated: 6 August 2026';
+
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final List<_LegalSection> sections =
-        _isPrivacy ? _privacySections : _termsSections;
+    final List<_LegalSection> sections = switch (kind) {
+      LegalDocumentKind.privacy => _privacySections,
+      LegalDocumentKind.terms => _termsSections,
+      LegalDocumentKind.refund => _refundSections,
+    };
+
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -37,7 +63,7 @@ class LegalDocumentPage extends StatelessWidget {
         ),
         children: <Widget>[
           Text(
-            'Last updated: 6 August 2026',
+            _lastUpdated,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.outline,
             ),
@@ -171,6 +197,48 @@ const List<_LegalSection> _termsSections = <_LegalSection>[
         'consequential losses arising from third-party vendors, riders, or '
         'network outages. Nothing in these Terms limits rights you have under '
         'mandatory consumer law in your country.',
+  ),
+  _LegalSection(
+    'Contact',
+    'Support: ${LegalUrls.supportEmail}',
+  ),
+];
+
+const List<_LegalSection> _refundSections = <_LegalSection>[
+  _LegalSection(
+    'Overview',
+    'At MND Delivery (“MND”, “we”, “us”), we connect customers with local vendors, merchants, '
+        'and riders for food, grocery, and on-demand delivery services. We are committed to '
+        'ensuring customer satisfaction with every order.',
+  ),
+  _LegalSection(
+    'Order Cancellation & Immediate Refunds',
+    'You may cancel an order before it is accepted or prepared by the vendor. For orders paid '
+        'online (e.g. via PayHere or card), if cancelled before the vendor confirms or dispatches, '
+        'an automatic refund is triggered immediately to the original payment method. If a vendor '
+        'is unable to fulfill an order, a full refund is automatically initiated.',
+  ),
+  _LegalSection(
+    'Eligibility for Return & Refunds',
+    'Because many deliveries involve perishable food or grocery items, physical returns may not '
+        'always be accepted by vendors once delivered. However, you are eligible for a refund or '
+        'partial refund under the following circumstances:\n'
+        '• Missing or Incorrect Items: Items delivered do not match your order confirmation.\n'
+        '• Damaged or Tampered Goods: Packaging or items arrive spoiled, spilled, damaged, or expired.\n'
+        '• Non-Delivery: The order was marked delivered but you did not receive it.\n'
+        '• Vendor Quality Issues: Food is unsafe, spoiled, or significantly differs from the menu description.',
+  ),
+  _LegalSection(
+    'How to Request a Refund',
+    'Open the MND Customer App, navigate to My Orders, select the relevant order, and tap '
+        '“Request Refund”. Provide a clear description of the issue and attach photos if applicable. '
+        'Refund requests must be submitted within 24 hours of scheduled delivery.',
+  ),
+  _LegalSection(
+    'Processing & Refund Timelines',
+    'Our support team reviews claims promptly within 12–24 hours. Once approved, refunds to online '
+        'payment methods (cards/PayHere) are credited within 3–7 business days depending on your bank. '
+        'Refunds may also be issued as MND wallet balance / app credits.',
   ),
   _LegalSection(
     'Contact',

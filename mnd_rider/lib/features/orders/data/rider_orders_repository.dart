@@ -180,11 +180,19 @@ class RiderOrdersRepository {
   List<RiderOrderDetail> _mapDetailSnapshot(
     QuerySnapshot<Map<String, dynamic>> snap,
   ) {
+    final String currentUid = _auth.currentUser?.uid ?? '';
     return snap.docs
         .map(
           (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
               RiderOrderDetail.fromDoc(d.id, d.data()),
         )
+        .where((RiderOrderDetail d) {
+          // Never surface rider's own customer orders as open jobs to claim
+          if (currentUid.isNotEmpty && d.customerId != null && d.customerId == currentUid) {
+            return false;
+          }
+          return true;
+        })
         .toList(growable: false);
   }
 
@@ -272,6 +280,11 @@ class RiderOrdersRepository {
         }
         if (assigned != null && assigned.isNotEmpty) {
           throw StateError('Another rider already claimed this order.');
+        }
+
+        final String? customerId = (data['customerId'] as String?)?.trim();
+        if (customerId != null && customerId == u.uid) {
+          throw StateError('You cannot claim your own order.');
         }
 
         // Same cash-in-hand gate the rules enforce on the claim, checked here

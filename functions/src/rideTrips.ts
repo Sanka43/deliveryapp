@@ -4,6 +4,7 @@ import {HttpsError, onCall} from "firebase-functions/v2/https";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 import {
+  computeFareBreakdown,
   haversineKm,
   loadFareTable,
   loadValidQuote,
@@ -22,7 +23,7 @@ export const SEARCH_TIMEOUT_MS = 15 * 60 * 1000;
  * "completed" from anywhere, with no proof the passenger was actually
  * dropped off.
  */
-const DROPOFF_PROXIMITY_KM = 0.1;
+const DROPOFF_PROXIMITY_KM = 0.15;
 
 /** Extra distance under this is treated as GPS noise, not a real detour. */
 const EXTRA_DISTANCE_NOISE_KM = 0.05;
@@ -138,6 +139,37 @@ export const confirmCashRide = onCall(
         ? "payhere"
         : "cash";
 
+    const db = getFirestore();
+    const activeTripSnap = await db
+      .collection("trips")
+      .where("customerId", "==", request.auth.uid)
+      .where("status", "in", ["searching", "accepted", "arrived", "in_progress"])
+      .orderBy("createdAt", "desc")
+      .limit(1)
+      .get();
+    if (!activeTripSnap.empty) {
+      throw new HttpsError(
+        "failed-precondition",
+        "You already have an active ride in progress.",
+      );
+    }
+
+    const unpaidTripSnap = await db
+      .collection("trips")
+      .where("customerId", "==", request.auth.uid)
+      .where("status", "==", "completed")
+      .where("paymentMethod", "==", "payhere")
+      .where("paymentStatus", "==", "pending")
+      .orderBy("createdAt", "desc")
+      .limit(1)
+      .get();
+    if (!unpaidTripSnap.empty) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Please settle payment for your previous ride before booking a new one.",
+      );
+    }
+
     const quote = await loadValidQuote(quoteId, request.auth.uid);
     const tripRef = getFirestore().collection("trips").doc();
     const quoteRef = getFirestore().collection("ride_fare_quotes").doc(quoteId);
@@ -169,6 +201,7 @@ export const confirmCashRide = onCall(
         vehicleType: quote.vehicleType,
         distanceKm: quote.distanceKm,
         estimatedFareLkr: quote.fareLkr,
+        breakdown: quote.breakdown ?? null,
         fareQuoteId: quoteId,
         status: "searching",
         openForRiders: true,
@@ -251,6 +284,7 @@ export const createPayHereCheckout = onCall(
         vehicleType: quote.vehicleType,
         distanceKm: quote.distanceKm,
         estimatedFareLkr: quote.fareLkr,
+        breakdown: quote.breakdown ?? null,
         fareQuoteId: quoteId,
         status: "draft_payment",
         openForRiders: false,
@@ -410,6 +444,16 @@ export const completeCashOrRideTrip = onCall(
         updatedAt: FieldValue.serverTimestamp(),
       };
 
+      // Calculate actual waiting time (minutes between rider arrival and trip start)
+      let waitingMins = 0;
+      const arrivedAt = data.arrivedAt as Timestamp | undefined;
+      const startedAt = data.startedAt as Timestamp | undefined;
+      if (arrivedAt?.toMillis && startedAt?.toMillis) {
+        const diffMs = Math.max(0, startedAt.toMillis() - arrivedAt.toMillis());
+        waitingMins = Math.floor(diffMs / 60000);
+      }
+
+      let extraKm = 0;
       if (distanceToDropoffKm > DROPOFF_PROXIMITY_KM) {
         const pinSnap = await tx.get(pinRef);
         const storedCode = pinSnap.exists ?
@@ -457,21 +501,43 @@ export const completeCashOrRideTrip = onCall(
             riderLat,
             riderLng,
           );
-          const extraKm = actualLegKm - plannedLegKm;
-          if (extraKm > EXTRA_DISTANCE_NOISE_KM) {
-            const vehicleType = String(data.vehicleType ?? "") as RideVehicleType;
-            const perKmLkr = fareTable[vehicleType]?.perKmLkr ?? 0;
-            const extraFareLkr = Math.ceil(extraKm * perKmLkr);
-            const baseFareLkr = Math.floor(Number(data.estimatedFareLkr ?? 0));
-            patch.estimatedFareLkr = baseFareLkr + extraFareLkr;
-            patch.extraDistanceKm = Math.round(extraKm * 100) / 100;
-            patch.extraFareLkr = extraFareLkr;
+          const rawExtra = actualLegKm - plannedLegKm;
+          if (rawExtra > EXTRA_DISTANCE_NOISE_KM) {
+            extraKm = rawExtra;
           }
         }
 
         patch.completedOffLocation = true;
         patch.actualDropoff = {lat: riderLat, lng: riderLng};
         patch.dropoffPinVerifiedAt = FieldValue.serverTimestamp();
+      }
+
+      const originalQuotedFare = Math.floor(Number(data.estimatedFareLkr ?? 0));
+      const plannedDistanceKm = Number(data.distanceKm ?? 0);
+      const actualDistanceKm =
+        Math.round((plannedDistanceKm + extraKm) * 10) / 10;
+      const vehicleType = String(data.vehicleType ?? "") as RideVehicleType;
+
+      const finalBreakdown = computeFareBreakdown(
+        vehicleType,
+        actualDistanceKm,
+        fareTable,
+        stops.length,
+        waitingMins,
+      );
+      const finalFareLkr = Math.max(
+        originalQuotedFare,
+        finalBreakdown.totalFareLkr,
+      );
+
+      patch.estimatedFareLkr = finalFareLkr;
+      patch.breakdown = finalBreakdown;
+      patch.waitingMins = waitingMins;
+      patch.waitingFareLkr = finalBreakdown.waitingFareLkr;
+
+      if (extraKm > EXTRA_DISTANCE_NOISE_KM) {
+        patch.extraDistanceKm = Math.round(extraKm * 100) / 100;
+        patch.extraFareLkr = Math.max(0, finalFareLkr - originalQuotedFare);
       }
 
       tx.update(tripRef, patch);

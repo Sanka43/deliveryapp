@@ -1,11 +1,10 @@
 {
   "@@locale": "ta",
-
   "navHome": "முகப்பு",
   "navOrders": "ஆர்டர்கள்",
   "navFavorites": "பிடித்தவை",
   "navSettings": "அமைப்புகள்",
-
+  "navProfile": "சுயவிவரம்",
   "actionAdd": "சேர்",
   "actionApply": "பயன்படுத்து",
   "actionBack": "பின்",
@@ -26,7 +25,6 @@
   "actionSeeAll": "எல்லாம் பார்க்க",
   "actionSignIn": "உள்நுழையவும்",
   "actionTrack": "கண்காணி",
-
   "homeSearchHint": "உணவு, உணவகங்களைத் தேடுங்கள்...",
   "categoryFood": "உணவு",
   "categoryGroceries": "மளிகை",
@@ -39,6 +37,14 @@
   "homeHeroTitle": "உங்களுக்கு தேவையான எதுவும்,\nநேராக உங்கள் வீட்டு வாசலுக்கு.",
   "homeHeroSubtitle": "உணவு, மளிகை, சவாரி மற்றும் வேலைகள் அனைத்தும் ஒரே இடத்தில்.",
   "homeHeroOrderFood": "உணவு ஆர்டர் செய்யவும்",
+  "homeHeroBookRide": "சவாரி முன்பதிவு",
+  "badgeComingSoon": "விரைவில்",
+  "foodComingSoonTitle": "உணவு டெலிவரி விரைவில் தொடங்குகிறது",
+  "foodComingSoonDesc": "உங்கள் பகுதியில் உள்ள சிறந்த உணவகங்களை நாங்கள் இணைத்து வருகிறோம். இதற்கிடையில், விரைவான சவாரிகள் மற்றும் வேலை வாய்ப்புகளைப் பயன்படுத்தவும்!",
+  "groceryComingSoonTitle": "மளிகைப் பொருட்கள் டெலிவரி விரைவில்",
+  "groceryComingSoonDesc": "அத்தியாவசியப் பொருட்கள் மற்றும் புதிய மளிகைப் பொருட்கள் விரைவில் கிடைக்கும். இதற்கிடையில், விரைவான சவாரிகள் மற்றும் வேலை வாய்ப்புகளைப் பயன்படுத்தவும்!",
+  "btnBookRide": "சவாரி முன்பதிவு",
+  "btnExploreJobs": "வேலைகளை உலாவவும்",
   "homeHeroFindJobs": "வேலைகளைத் தேடு",
   "homeNearbyShopsTitle": "உங்கள் அருகில் பிரபலமானவை",
   "homeRecentlyOrderedTitle": "சமீபத்தில் ஆர்டர் செய்தவை",
@@ -48,7 +54,6 @@
   "shopClosedScheduleHint": "இந்தக் கடை இப்போது மூடப்பட்டுள்ளது. நீங்கள் பின்னர் ஆர்டர் செய்யலாம் — திட்டமிடலைத் தேர்ந்தெடுக்கவும்.",
   "cartDifferentStoreWarning": "உங்கள் கார்ட்டில் வேறொரு கடையின் பொருட்கள் உள்ளன. முதலில் கார்ட்டைத் திறந்து அதை காலி செய்யவும், அல்லது அதே கடையிலிருந்து சேர்க்கவும்.",
   "productSizeStandard": "சாதாரண",
-
   "a2hsTitle": "முகப்புத் திரையில் சேர்க்கவும்",
   "a2hsSubtitle": "ஒரு ஆப் போல MND ஐ வேகமாகத் திறக்கவும்.",
   "a2hsSheetTitle": "MND ஐ உங்கள் முகப்புத் திரையில் சேர்க்கவும்",
@@ -59,7 +64,6 @@
   "a2hsStep2Detail": "பகிர் தாளை உருட்டி முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுக்கவும்.",
   "a2hsStep3Title": "உறுதிப்படுத்தவும்",
   "a2hsStep3Detail": "சேர் என்பதைத் தட்டவும். MND உங்கள் முகப்புத் திரையில் தோன்றும்.",
-
   "loginTagline": "உங்களுக்கு தேவையான அனைத்தும், ஒரே ஆப்பில்",
   "loginSubtitle": "உணவு ஆர்டர் செய்ய, மளிகை வாங்க, சவாரி முன்பதிவு செய்ய, அல்லது உங்கள் அடுத்த வேலையைக் கண்டறிய உள்நுழையவும்.",
   "loginPhoneHint": "தொலைபேசி எண்",
@@ -74,13 +78,11 @@
   "loginDidNotGetCode": "குறியீடு கிடைக்கவில்லையா?",
   "loginOtpIncomplete": "முழு 6 இலக்க குறியீட்டை உள்ளிடவும்",
   "loginOtpResentSuccess": "OTP குறியீடு வெற்றிகரமாக மீண்டும் அனுப்பப்பட்டது.",
-
   "phoneValidationRequired": "தொலைபேசி எண் தேவை",
   "phoneValidationInvalid": "சரியான தொலைபேசி எண்ணை உள்ளிடவும்",
   "phoneValidationInvalidSriLankan": "சரியான இலங்கை மொபைல் எண்ணை உள்ளிடவும்",
   "phoneValidationInvalidIndian": "சரியான இந்திய மொபைல் எண்ணை உள்ளிடவும்",
   "phoneValidationInvalidUk": "சரியான யுகே தொலைபேசி எண்ணை உள்ளிடவும்",
-
   "cartTitle": "உங்கள் கார்ட்",
   "cartClearTitle": "கார்ட்டை காலி செய்யவா?",
   "cartClearMessage": "உங்கள் கார்ட்டிலிருந்து அனைத்து பொருட்களையும் அகற்றவும்.",
@@ -97,7 +99,6 @@
   "cartProceedToCheckout": "செக்அவுட்டிற்குச் செல்லவும்",
   "cartEmptyTitle": "உங்கள் கார்ட் காலியாக உள்ளது",
   "cartEmptySubtitle": "தொடங்க அருகிலுள்ள கடைகளை உலாவி பொருட்களைச் சேர்க்கவும்.",
-
   "checkoutCheckingSignIn": "உள்நுழைவைச் சரிபார்க்கிறது…",
   "checkoutSignInStateError": "உள்நுழைவு நிலையை ஏற்ற முடியவில்லை.",
   "checkoutSignInRequired": "ஆர்டர் செய்ய உள்நுழையவும்.",
@@ -185,7 +186,6 @@
   "checkoutPaymentCancelledMessage": "கட்டணம் ரத்து செய்யப்பட்டது.",
   "checkoutPaymentFailedFallback": "கட்டணம் தோல்வியடைந்தது.",
   "checkoutStartPaymentError": "கட்டணத்தைத் தொடங்க முடியவில்லை.",
-
   "orderConfirmationTitle": "ஆர்டர் வைக்கப்பட்டது!",
   "orderConfirmationMessageWithTracking": "நன்றி — உங்கள் ஆர்டர் கண்காணிப்பு {trackingNumber} உடன் உறுதிப்படுத்தப்பட்டது.",
   "orderConfirmationMessage": "நன்றி — உங்கள் ஆர்டர் உறுதிப்படுத்தப்பட்டது.",
@@ -195,7 +195,6 @@
   "orderConfirmationTrackingNumberLabel": "கண்காணிப்பு எண்",
   "orderConfirmationViewDetails": "ஆர்டர் விவரங்களைப் பார்க்கவும்",
   "orderConfirmationContinueShopping": "ஷாப்பிங்கைத் தொடரவும்",
-
   "ordersHistoryTitle": "எனது ஆர்டர்கள்",
   "ordersSignInTitle": "உங்கள் ஆர்டர்களைப் பார்க்க உள்நுழையவும்",
   "ordersSignInSubtitle": "உங்கள் ஆர்டர் வரலாறு உங்கள் கணக்கில் சேமிக்கப்படும்.",
@@ -208,7 +207,6 @@
   "ordersLoadErrorFallback": "ஆர்டர்களை ஏற்ற முடியவில்லை.",
   "ordersVerifySignInErrorFallback": "உள்நுழைவை சரிபார்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   "ordersTrackingLabel": "கண்காணிப்பு {reference}",
-
   "orderPaymentPaidOnline": "ஆன்லைனில் செலுத்தப்பட்டது",
   "orderPaymentCard": "அட்டை",
   "orderPaymentWallet": "வாலட்",
@@ -249,7 +247,6 @@
   "orderPaymentReceivedMessage": "கட்டணம் பெறப்பட்டது — உங்கள் ஆர்டரைப் புதுப்பிக்கிறது…",
   "orderRedirectingPaymentMessage": "கட்டணத்திற்கு திருப்பி விடப்படுகிறது…",
   "orderPayOnlineStarting": "தொடங்குகிறது…",
-
   "liveTrackingRiderMarker": "ரைடர்",
   "liveTrackingYourAddressMarker": "உங்கள் முகவரி",
   "liveTrackingTitle": "நேரடி கண்காணிப்பு",
@@ -264,7 +261,6 @@
   "liveTrackingReceivingUpdates": "நேரடி இருப்பிட புதுப்பிப்புகளைப் பெறுகிறது.",
   "liveTrackingNoDeliveryPin": "இந்த ஆர்டருக்கு டெலிவரி பின் அமைக்கப்படவில்லை — வரைபடத்தில் ரைடர் மட்டுமே காட்டப்படும்.",
   "liveTrackingFitMapButton": "வரைபடத்தை பொருத்தவும்",
-
   "settingsLoadErrorFallback": "அமைப்புகளை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   "settingsSignInTitle": "அமைப்புகளை நிர்வகிக்க உள்நுழையவும்",
   "settingsSignInSubtitle": "முகவரிகளைச் சேமிக்கவும், ஆர்டர்களைக் கண்காணிக்கவும், உங்கள் கணக்கை நிர்வகிக்கவும்.",
@@ -279,6 +275,7 @@
   "settingsHelpSupportSubtitle": "எங்கள் ஆதரவு குழுவுடன் அரட்டையடிக்கவும்.",
   "settingsPrivacyPolicy": "தனியுரிமைக் கொள்கை",
   "settingsTermsOfService": "சேவை விதிமுறைகள்",
+  "settingsRefundPolicy": "திரும்பப் பெறுதல் & பணத்தைத் திரும்பப்பெறுதல் கொள்கை",
   "settingsAboutApp": "இந்த ஆப் பற்றி",
   "settingsAboutBody": "உணவு மற்றும் மளிகைப் பொருட்களை ஆர்டர் செய்யவும், சவாரிகளை முன்பதிவு செய்யவும், உள்ளூர் வேலைகளை உலாவவும்.",
   "settingsSignOutTitle": "வெளியேறு",
@@ -287,21 +284,25 @@
   "settingsDeleteAccountMessage": "இது உங்கள் MND உள்நுழைவு மற்றும் சுயவிவரத் தரவை (முகவரிகள், புகைப்படம், கணக்கு) நிரந்தரமாக நீக்கும். பதிவுகளுக்காக ஆர்டர் வரலாறு அநாமதேயமான வடிவத்தில் வைக்கப்படலாம். இதை மாற்ற முடியாது.",
   "settingsAccountDeletedMessage": "உங்கள் கணக்கு நீக்கப்பட்டது.",
   "settingsDeleteAccountButton": "கணக்கை நீக்கு",
-
   "settingsInviteFriends": "நண்பர்களை அழையுங்கள்",
   "settingsInviteFriendsSubtitle": "நண்பர்களுக்கு தள்ளுபடி கொடுங்கள், வெகுமதிகளைப் பெறுங்கள்.",
   "referralPageTitle": "நண்பர்களை அழையுங்கள்",
   "referralYourCodeLabel": "உங்கள் பரிந்துரை குறியீடு",
   "referralShareButton": "அழைப்பைப் பகிரவும்",
   "referralShareMessage": "உங்கள் முதல் ஆர்டரில் தள்ளுபடி பெற எனது MND பரிந்துரை குறியீடு {code} ஐப் பயன்படுத்துங்கள்! MND ஐப் பதிவிறக்கவும்: https://mnd.lk",
-  "@referralShareMessage": { "placeholders": { "code": { "type": "String" } } },
+  "@referralShareMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "referralRewardExplainer": "உங்கள் குறியீட்டைப் பகிரவும். ஒரு நண்பர் பதிவு செய்து அவர்களின் முதல் ஆர்டரை முடித்தவுடன், நீங்கள் இருவரும் தள்ளுபடி கூப்பன் பெறுவீர்கள்.",
   "referralEnterCodeTitle": "பரிந்துரை குறியீடு உள்ளதா?",
   "referralEnterCodeHint": "குறியீட்டை உள்ளிடவும்",
   "referralApplyButton": "செயல்படுத்து",
   "referralAppliedMessage": "பரிந்துரை குறியீடு பயன்படுத்தப்பட்டது! செக்அவுட்டில் உங்கள் கூப்பன்களைப் பார்க்கவும்.",
   "referralDismissTooltip": "நிராகரி",
-
   "languageDeviceDefault": "சாதன இயல்புநிலை",
   "languagePartialCoverageNotice": "சிங்களம் மற்றும் தமிழ் இப்போது முக்கிய திரைகளை உள்ளடக்குகின்றன. சில பகுதிகள் இன்னும் ஆங்கிலத்தில் உள்ளன, அவை எதிர்கால புதுப்பிப்பில் மொழிபெயர்க்கப்படும்.",
   "languageUsingDeviceMessage": "உங்கள் சாதன மொழியைப் பயன்படுத்துகிறது.",
@@ -310,7 +311,6 @@
   "languageLoadErrorFallback": "மொழியை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   "languageUseDeviceOption": "சாதன மொழியைப் பயன்படுத்தவும்",
   "languageFollowsDeviceSubtitle": "உங்கள் தொலைபேசி அமைப்புகளைப் பின்பற்றுகிறது",
-
   "completeProfileTitle": "உங்கள் சுயவிவரத்தை நிறைவு செய்யுங்கள்",
   "completeProfileSubtitle": "ரைடர்களும் கடைகளும் உங்களை அறிய உங்கள் பெயரை உள்ளிடவும்.",
   "completeProfileNameLabel": "முழுப் பெயர்",
@@ -323,5 +323,36 @@
   "completeProfilePhoneLabel": "தொலைபேசி",
   "completeProfileContinue": "தொடரவும்",
   "completeProfileWrongNumber": "உங்கள் எண் இல்லையா? வெளியேறு",
-  "completeProfileSaveFailed": "சுயவிவரத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+  "completeProfileSaveFailed": "சுயவிவரத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+  "homeWhereToHint": "எங்கே செல்கிறீர்கள்?",
+  "homeQuickRideTitle": "சவாரி முன்பதிவு செய்க",
+  "homeQuickRideSubtitle": "சரிபார்க்கப்பட்ட ஓட்டுநர்களுடன் விரைவான பயணம்",
+  "homeVehicleTuk": "துக்-துக் (ஆட்டோ)",
+  "homeVehicleBike": "பைக்",
+  "homeVehicleCar": "கார்",
+  "homeRecentJobsTitle": "சமீபத்திய வேலைகள்",
+  "homePostJobBannerTitle": "வேலைக்கு ஆள் தேவையா?",
+  "homePostJobBannerSubtitle": "நொடிகளில் உங்கள் வேலையைப் பதிவு செய்து ஊழியர்களைக் கண்டறியுங்கள்.",
+  "homePostJobBannerBtn": "வேலையை இடுகையிடவும்",
+  "homeActiveRideTitle": "சவாரி செயல்பாட்டில் உள்ளது",
+  "homeActiveRideTrackBtn": "வரைபடத்தில் காண்க",
+  "homeRiderBannerBadge": "ஓட்டி சம்பாதிக்கவும்",
+  "homeRiderBannerTitle": "MND உடன் இணையுங்கள்,\nஉங்கள் நேரத்தில் சம்பாதிக்கவும்.",
+  "homeRiderBannerSubtitle": "பார்சல்கள், உணவு விநியோகம் மற்றும் சவாரிகள் மூலம் தினசரி சிறந்த வருமானம் ஈட்டுங்கள்.",
+  "homeRiderBannerRegisterBtn": "ரைடராக பதிவு செய்க",
+  "homeRiderBannerDownloadBtn": "Rider App",
+  "homeRiderModalTitle": "MND ரைடராக இணையுங்கள்",
+  "homeRiderModalSubtitle": "இலங்கை முழுவதிலும் உள்ள எமது டெலிவரி மற்றும் சவாரி சேவையில் இணைந்து இன்றே சம்பாதிக்க தொடங்குங்கள்.",
+  "homeRiderBenefit1Title": "தினசரி மற்றும் வாராந்திர வருமானம்",
+  "homeRiderBenefit1Desc": "வெளிப்படையான கட்டணங்களுடன் உங்கள் வருமானத்தை சரியான நேரத்தில் பெறுங்கள்.",
+  "homeRiderBenefit2Title": "நெகிழ்வான வேலை நேரம்",
+  "homeRiderBenefit2Desc": "முழு நேரம் அல்லது பகுதி நேரம் — உங்கள் வசதிக்கேற்ப வேலை செய்யுங்கள்.",
+  "homeRiderBenefit3Title": "விநியோகங்கள் மற்றும் சவாரிகள்",
+  "homeRiderBenefit3Desc": "பார்சல், உணவு விநியோகம் மற்றும் டாக்ஸி சவாரிகள் மூலம் சம்பாதிக்கலாம்.",
+  "homeRiderRequirementsTitle": "தேவையானவை:",
+  "homeRiderRequirement1": "செல்லுபடியாகும் சாரதி அனுமதிப்பத்திரம்",
+  "homeRiderRequirement2": "வாகன வருமான அனுமதி மற்றும் காப்புறுதி",
+  "homeRiderRequirement3": "MND Rider செயலியுடன் கூடிய Android ஸ்மார்ட்போன்",
+  "homeRiderActionDownload": "MND Rider செயலியைப் பதிவிறக்கவும்",
+  "homeRiderActionSupport": "ஆதரவு மையத்தைத் தொடர்பு கொள்ளவும்"
 }

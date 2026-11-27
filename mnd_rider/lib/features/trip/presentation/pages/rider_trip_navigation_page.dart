@@ -15,9 +15,11 @@ import 'package:mnd_rider/core/utils/rider_delivery_eta.dart';
 import 'package:mnd_rider/core/widgets/rider_map_chrome.dart';
 import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
 import 'package:mnd_rider/core/widgets/rider_status_pill.dart';
+import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
 import 'package:mnd_rider/features/orders/data/rider_orders_repository.dart';
 import 'package:mnd_rider/features/orders/domain/rider_order_detail.dart';
 import 'package:mnd_rider/features/orders/presentation/providers/vendor_phone_provider.dart';
+import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
 import 'package:mnd_rider/features/trip/domain/rider_trip_phase.dart';
 import 'package:mnd_rider/features/trip/presentation/providers/rider_trip_tracking_provider.dart';
 import 'package:mnd_rider/features/trip/presentation/widgets/rider_delivery_confirm_dialog.dart';
@@ -126,9 +128,18 @@ class _RiderTripNavigationPageState
     }
   }
 
-  Future<void> _openMaps(String address) async {
-    final Uri uri = Uri.parse(
-      'https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeQueryComponent(address)}&travelmode=driving',
+  Future<void> _openMaps({LatLng? target, required String address}) async {
+    final RiderVehicleType? profileVehicle =
+        ref.read(riderProfileStreamProvider).valueOrNull?.vehicleType;
+    final bool isBike = profileVehicle == RiderVehicleType.bike;
+    final bool isWheel = profileVehicle == RiderVehicleType.threeWheeler;
+    final bool avoidHighways = isBike || isWheel;
+
+    final Uri uri = RiderMapsHelper.buildGoogleMapsNavigationUri(
+      target: target,
+      address: address,
+      avoidHighways: avoidHighways,
+      isTwoWheeler: isBike,
     );
     final bool ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!mounted || ok) {
@@ -476,6 +487,8 @@ class _RiderTripNavigationPageState
     final String mapsAddress = _phase.isVendorLeg
         ? _pickupAddress
         : _order.dropoffAddressSingleLine;
+    final LatLng? target =
+        _phase.isVendorLeg ? _vendorPosition : _customerPosition;
     final (String phaseLabel, RiderStatusPillTone phaseTone) = _phaseChrome;
     final String? shopPhone = ref
         .watch(vendorPhoneProvider(_order.vendorId))
@@ -596,7 +609,10 @@ class _RiderTripNavigationPageState
                     showPrepaidNote: onCustomerLeg && _order.isPrepaidOnline,
                     onOrderPickedUp: _onOrderPickedUp,
                     onDelivered: _onDelivered,
-                    onOpenMaps: () => _openMaps(mapsAddress),
+                    onOpenMaps: () => _openMaps(
+                      target: target,
+                      address: mapsAddress,
+                    ),
                     onCallShop: (shopPhone != null && shopPhone.isNotEmpty)
                         ? _callShop
                         : null,
