@@ -15,6 +15,7 @@ import 'package:mnd_delivery_app/features/rides/domain/ride_constants.dart';
 import 'package:mnd_delivery_app/features/rides/domain/ride_distance.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_quotes_provider.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_route_provider.dart';
+import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/rides_providers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_markers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_support.dart';
@@ -278,6 +279,20 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
     }
   }
 
+  /// True once we know the customer has no completed, paid ride yet — the
+  /// server enforces the same rule; this only avoids offering the option.
+  bool get _onlinePayLocked {
+    final List<RideTrip>? trips = ref.watch(myRideTripsProvider).asData?.value;
+    if (trips == null) {
+      return false;
+    }
+    return !trips.any(
+      (RideTrip t) =>
+          t.status == RideConstants.statusCompleted &&
+          t.paymentStatus == 'paid',
+    );
+  }
+
   Future<void> _confirm() async {
     final user = ref.read(firebaseAuthProvider).currentUser;
     if (user == null) {
@@ -297,11 +312,13 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
 
     final RideFareQuote? quote = _quotes[draft.vehicleType] ?? draft.quote;
     if (quote == null || quote.quoteId.isEmpty) {
-      showMndSnackBar(context, 'Confirming fares… try again in a moment.', variant: MndSnackBarVariant.warning);
+      showMndSnackBar(context, 'Confirming fares… try again in a moment.',
+          variant: MndSnackBarVariant.warning);
       return;
     }
     if (phone.length < 8) {
-      showMndSnackBar(context, 'Enter a contact phone for the driver.', variant: MndSnackBarVariant.warning);
+      showMndSnackBar(context, 'Enter a contact phone for the driver.',
+          variant: MndSnackBarVariant.warning);
       return;
     }
 
@@ -316,7 +333,8 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
         quoteId: quote.quoteId,
         contactPhone: phone,
         driverNote: note,
-        paymentMethod: draft.paymentMethod,
+        paymentMethod:
+            _onlinePayLocked ? RideConstants.paymentCash : draft.paymentMethod,
       );
       if (!mounted) {
         return;
@@ -401,9 +419,8 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
     final String traffic = road != null
         ? '${road.durationMinutes} min · road'
         : (draft.quote?.trafficLabel ?? 'Normal traffic');
-    final int selectedFare = _quotes[draft.vehicleType]?.fareLkr ??
-        draft.quote?.fareLkr ??
-        0;
+    final int selectedFare =
+        _quotes[draft.vehicleType]?.fareLkr ?? draft.quote?.fareLkr ?? 0;
     final bool canConfirm = _quotesConfirmed && !_submitting;
     final TextTheme textTheme = Theme.of(context).textTheme;
     final double sheetMaxHeight = MediaQuery.sizeOf(context).height * 0.72;
@@ -593,8 +610,7 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
                                       Expanded(
                                         child: Text(
                                           'Choose a vehicle',
-                                          style:
-                                              textTheme.titleSmall?.copyWith(
+                                          style: textTheme.titleSmall?.copyWith(
                                             color: Colors.white,
                                             fontWeight: FontWeight.w800,
                                           ),
@@ -641,47 +657,45 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
                                     child: Row(
                                       children: <Widget>[
                                         for (final RideVehicleType type
-                                            in RideVehicleType.values)
-                                          ...<Widget>[
-                                            if (type !=
-                                                RideVehicleType.values.first)
-                                              const SizedBox(width: 8),
-                                            Expanded(
-                                              child: RidesVehicleCard(
-                                                type: type,
-                                                etaMinutes: road?.durationMinutes !=
-                                                        null
-                                                    ? _scaledEta(
-                                                        road!.durationMinutes,
-                                                        type.firestoreValue,
-                                                      )
-                                                    : RideDistance.etaMinutes(
-                                                        type.firestoreValue,
-                                                        _quotes[type
-                                                                    .firestoreValue]
-                                                                ?.distanceKm ??
-                                                            distanceKm,
-                                                      ),
-                                                fareLkr: _quotes[type
-                                                            .firestoreValue]
-                                                        ?.fareLkr ??
-                                                    0,
-                                                fareConfirmed: (_quotes[type
-                                                                .firestoreValue]
-                                                            ?.quoteId ??
-                                                        '')
-                                                    .isNotEmpty,
-                                                selected:
-                                                    draft.vehicleType ==
-                                                        type.firestoreValue,
-                                                isNew: type ==
-                                                    RideVehicleType.bike,
-                                                onTap: () => _selectVehicle(
+                                            in RideVehicleType
+                                                .values) ...<Widget>[
+                                          if (type !=
+                                              RideVehicleType.values.first)
+                                            const SizedBox(width: 8),
+                                          Expanded(
+                                            child: RidesVehicleCard(
+                                              type: type,
+                                              etaMinutes:
+                                                  road?.durationMinutes != null
+                                                      ? _scaledEta(
+                                                          road!.durationMinutes,
+                                                          type.firestoreValue,
+                                                        )
+                                                      : RideDistance.etaMinutes(
+                                                          type.firestoreValue,
+                                                          _quotes[type.firestoreValue]
+                                                                  ?.distanceKm ??
+                                                              distanceKm,
+                                                        ),
+                                              fareLkr:
+                                                  _quotes[type.firestoreValue]
+                                                          ?.fareLkr ??
+                                                      0,
+                                              fareConfirmed:
+                                                  (_quotes[type.firestoreValue]
+                                                              ?.quoteId ??
+                                                          '')
+                                                      .isNotEmpty,
+                                              selected: draft.vehicleType ==
                                                   type.firestoreValue,
-                                                ),
+                                              isNew:
+                                                  type == RideVehicleType.bike,
+                                              onTap: () => _selectVehicle(
+                                                type.firestoreValue,
                                               ),
                                             ),
-                                          ],
+                                          ),
+                                        ],
                                       ],
                                     ),
                                   ),
@@ -697,8 +711,7 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
                                       filled: true,
                                       fillColor: Colors.white,
                                       hintText: 'Add note to driver',
-                                      hintStyle:
-                                          textTheme.bodyMedium?.copyWith(
+                                      hintStyle: textTheme.bodyMedium?.copyWith(
                                         color: AppColors.textSecondary,
                                         fontWeight: FontWeight.w500,
                                       ),
@@ -753,7 +766,8 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
                                           icon: Icons.credit_card_rounded,
                                           selected: draft.paymentMethod ==
                                               RideConstants.paymentPayHere,
-                                          enabled: !_submitting,
+                                          enabled:
+                                              !_submitting && !_onlinePayLocked,
                                           onTap: () => ref
                                               .read(
                                                 rideBookingDraftProvider
@@ -768,10 +782,12 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    draft.paymentMethod ==
-                                            RideConstants.paymentPayHere
-                                        ? 'Pay securely online via PayHere'
-                                        : 'Pay the driver in cash',
+                                    _onlinePayLocked
+                                        ? 'Online payment unlocks after your first paid ride'
+                                        : draft.paymentMethod ==
+                                                RideConstants.paymentPayHere
+                                            ? 'Pay securely online via PayHere'
+                                            : 'Pay the driver in cash',
                                     style: textTheme.labelSmall?.copyWith(
                                       color: const Color(
                                         RidesColors.mutedOnNavy,
@@ -820,11 +836,9 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
                           child: FilledButton(
                             onPressed: canConfirm ? _confirm : null,
                             style: FilledButton.styleFrom(
-                              backgroundColor:
-                                  RidesColors.accentBlue,
+                              backgroundColor: RidesColors.accentBlue,
                               disabledBackgroundColor:
-                                  RidesColors.accentBlue
-                                      .withValues(alpha: 0.4),
+                                  RidesColors.accentBlue.withValues(alpha: 0.4),
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
@@ -918,9 +932,8 @@ class _PaymentButton extends StatelessWidget {
                       Icon(
                         icon,
                         size: RidesSheet.actionIconSize,
-                        color: selected && enabled
-                            ? Colors.white
-                            : Colors.white70,
+                        color:
+                            selected && enabled ? Colors.white : Colors.white70,
                       ),
                       const SizedBox(width: 8),
                       Text(

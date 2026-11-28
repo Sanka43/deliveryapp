@@ -170,6 +170,25 @@ export const confirmCashRide = onCall(
       );
     }
 
+    // Online pay is settled after the ride, so the rider carries the risk if
+    // it is never paid. Only customers who have already completed and paid
+    // for a ride may use it; first rides must be cash.
+    if (paymentMethod === "payhere") {
+      const paidSnap = await db
+        .collection("trips")
+        .where("customerId", "==", request.auth.uid)
+        .where("status", "==", "completed")
+        .where("paymentStatus", "==", "paid")
+        .limit(1)
+        .get();
+      if (paidSnap.empty) {
+        throw new HttpsError(
+          "failed-precondition",
+          "Online payment unlocks after your first paid ride. Please choose cash for this ride.",
+        );
+      }
+    }
+
     const quote = await loadValidQuote(quoteId, request.auth.uid);
     const tripRef = getFirestore().collection("trips").doc();
     const quoteRef = getFirestore().collection("ride_fare_quotes").doc(quoteId);
@@ -934,3 +953,181 @@ export const getCustomerTripRiderContact = onCall(
   },
 );
 
+
+const CUSTOMER_CANCEL_REASONS = new Set([
+  "customer_cancelled",
+  "customer_refind",
+  "changed_mind",
+  "driver_too_far",
+  "driver_not_coming",
+  "wrong_pickup",
+  "other",
+]);
+
+/**
+ * Customer cancels their own trip. Done server-side (instead of a direct
+ * client write) so the reason is whitelisted, `cancelledBy` is recorded, and
+ * the assigned rider is notified when a ride they already accepted is pulled.
+ *
+ * `onlyIfSearching` lets "find another driver" flows cancel safely: if a
+ * rider claimed the trip in the meantime, nothing is cancelled and the
+ * caller gets `{cancelled: false, status}` instead.
+ */
+export const cancelRideTrip = onCall(
+  {region: "asia-south1"},
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Sign in to cancel a ride.");
+    }
+    const uid = request.auth.uid;
+    const tripId = String(request.data?.tripId ?? "").trim();
+    if (!tripId) {
+      throw new HttpsError("invalid-argument", "tripId is required.");
+    }
+    const rawReason = String(request.data?.reason ?? "customer_cancelled")
+      .trim()
+      .toLowerCase();
+    const reason = CUSTOMER_CANCEL_REASONS.has(rawReason) ?
+      rawReason :
+      "customer_cancelled";
+    const onlyIfSearching = request.data?.onlyIfSearching === true;
+
+    const db = getFirestore();
+    const ref = db.collection("trips").doc(tripId);
+    const result = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists) {
+        throw new HttpsError("not-found", "Trip not found.");
+      }
+      const data = snap.data()!;
+      if (String(data.customerId ?? "") !== uid) {
+        throw new HttpsError("permission-denied", "This trip is not yours.");
+      }
+      const status = String(data.status ?? "");
+      if (status === "cancelled") {
+        return {cancelled: true, status, riderId: ""};
+      }
+      const cancellable = onlyIfSearching ?
+        ["searching", "draft_payment"] :
+        ["searching", "draft_payment", "accepted"];
+      if (!cancellable.includes(status)) {
+        if (onlyIfSearching) {
+          return {cancelled: false, status, riderId: ""};
+        }
+        throw new HttpsError(
+          "failed-precondition",
+          status === "arrived" || status === "in_progress" ?
+            "The rider is already on this trip, so it can't be cancelled here." :
+            `Trip cannot be cancelled from status ${status}.`,
+        );
+      }
+      const riderId = String(data.riderId ?? data.assignedRiderId ?? "").trim();
+      tx.update(ref, {
+        status: "cancelled",
+        openForRiders: false,
+        cancelledBy: "customer",
+        cancelReason: reason,
+        cancelledAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      return {cancelled: true, status, riderId};
+    });
+
+    if (result.cancelled && result.status === "accepted" && result.riderId) {
+      await db.collection("notifications").add({
+        userId: result.riderId,
+        tripId,
+        type: "ride_cancelled_by_customer",
+        title: "Ride cancelled",
+        body: "The passenger cancelled this ride.",
+        read: false,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+    }
+    return {cancelled: result.cancelled, status: result.status};
+  },
+);
+
+const UNPAID_REMIND_1_MS = 30 * 60 * 1000;
+const UNPAID_REMIND_2_MS = 24 * 60 * 60 * 1000;
+const UNPAID_ESCALATE_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Chases completed online-pay rides that are still unpaid: a reminder after
+ * 30 minutes, another after 24 hours, and an admin alert after 7 days. Each
+ * stage is stamped on the trip so it only fires once.
+ */
+export const sweepUnpaidCompletedTrips = onSchedule(
+  {
+    schedule: "every 15 minutes",
+    timeZone: "Asia/Colombo",
+    region: "asia-south1",
+    timeoutSeconds: 120,
+    memory: "256MiB",
+  },
+  async () => {
+    const db = getFirestore();
+    const nowMs = Date.now();
+    const snap = await db
+      .collection("trips")
+      .where("status", "==", "completed")
+      .where("paymentMethod", "==", "payhere")
+      .where("paymentStatus", "==", "pending")
+      .limit(300)
+      .get();
+
+    let reminded = 0;
+    let escalated = 0;
+    for (const doc of snap.docs) {
+      const data = doc.data();
+      const doneMs =
+        tripCreatedAtMillis(data.completedAt) ??
+        tripCreatedAtMillis(data.updatedAt);
+      if (doneMs == null) {
+        continue;
+      }
+      const age = nowMs - doneMs;
+      const customerId = String(data.customerId ?? "").trim();
+      const fare = Math.floor(Number(data.estimatedFareLkr ?? 0));
+      try {
+        if (age >= UNPAID_ESCALATE_MS && !data.unpaidEscalatedAt) {
+          await db.collection("admin_alerts").doc(`unpaid_trip_${doc.id}`).set({
+            type: "unpaid_ride",
+            tripId: doc.id,
+            customerId,
+            riderId: String(data.riderId ?? data.assignedRiderId ?? ""),
+            fareLkr: fare,
+            createdAt: FieldValue.serverTimestamp(),
+            read: false,
+          }, {merge: true});
+          await doc.ref.update({unpaidEscalatedAt: FieldValue.serverTimestamp()});
+          escalated += 1;
+        }
+        const stage =
+          age >= UNPAID_REMIND_2_MS ? 2 : age >= UNPAID_REMIND_1_MS ? 1 : 0;
+        const field = stage === 2 ? "unpaidRemind2At" : "unpaidRemind1At";
+        if (stage > 0 && customerId && !data[field]) {
+          // Mark first, so a failed notification isn't re-sent every sweep.
+          await doc.ref.update({[field]: FieldValue.serverTimestamp()});
+          await db.collection("notifications").add({
+            userId: customerId,
+            tripId: doc.id,
+            type: "ride_payment_due",
+            title: "Payment due for your ride",
+            body: `Please pay Rs. ${fare} for your completed ride. You can't book new rides until it's settled.`,
+            read: false,
+            createdAt: FieldValue.serverTimestamp(),
+          });
+          reminded += 1;
+        }
+      } catch (err) {
+        logger.error("sweepUnpaidCompletedTrips failed", {err, tripId: doc.id});
+      }
+    }
+    logger.info("Unpaid ride sweep complete", {
+      scanned: snap.size,
+      reminded,
+      escalated,
+    });
+  },
+);

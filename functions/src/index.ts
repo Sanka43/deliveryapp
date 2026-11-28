@@ -96,6 +96,8 @@ export {
   confirmCashRidePayment,
   sweepStaleSearchingTrips,
   getCustomerTripRiderContact,
+  cancelRideTrip,
+  sweepUnpaidCompletedTrips,
 } from "./rideTrips";
 export {payHereNotify, payHereCheckoutPage, payHereReturnPage} from "./payHere";
 export {

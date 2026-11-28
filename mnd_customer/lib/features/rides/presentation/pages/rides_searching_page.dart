@@ -90,17 +90,8 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
     setState(() => _refinding = true);
     final RidesRepository repo = ref.read(ridesRepositoryProvider);
     try {
-      final String? cancelErr = await repo.cancelSearchingTrip(
-        trip.id,
-        reason: 'customer_refind',
-      );
-      if (cancelErr != null) {
-        if (mounted) {
-          showMndSnackBar(context, cancelErr, variant: MndSnackBarVariant.error);
-        }
-        return;
-      }
-
+      // Get the new fare first, so a quote failure can't leave the customer
+      // with a cancelled ride and nothing replacing it.
       final List<RideFareQuote> quotes = await repo.quoteAllFares(
         pickup: trip.pickup,
         dropoff: trip.dropoff,
@@ -117,22 +108,48 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
       }
       if (quote == null) {
         if (mounted) {
-          showMndSnackBar(context, 'Could not refresh fare. Try again.', variant: MndSnackBarVariant.error);
+          showMndSnackBar(context,
+              'Could not refresh fare. Your current search is still running.',
+              variant: MndSnackBarVariant.error);
         }
         return;
       }
 
-      final String newTripId = await repo.confirmCashRide(
-        quoteId: quote.quoteId,
-        contactPhone: trip.contactPhone,
-        driverNote: trip.driverNote ?? '',
-        paymentMethod: trip.paymentMethod,
+      // Never cancels a ride a driver has already accepted.
+      final String? cancelErr = await repo.cancelSearchingTrip(
+        trip.id,
+        reason: 'customer_refind',
+        onlyIfSearching: true,
       );
+      if (cancelErr != null) {
+        if (mounted) {
+          showMndSnackBar(context, cancelErr,
+              variant: MndSnackBarVariant.error);
+        }
+        return;
+      }
+
+      // The old search is already cancelled, so retry once on a transient
+      // failure before giving up.
+      Future<String> rebook() => repo.confirmCashRide(
+            quoteId: quote!.quoteId,
+            contactPhone: trip.contactPhone,
+            driverNote: trip.driverNote ?? '',
+            paymentMethod: trip.paymentMethod,
+          );
+      String newTripId;
+      try {
+        newTripId = await rebook();
+      } catch (_) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        newTripId = await rebook();
+      }
       if (!mounted) {
         return;
       }
       if (newTripId.isEmpty) {
-        showMndSnackBar(context, 'Could not start a new search.', variant: MndSnackBarVariant.error);
+        showMndSnackBar(context, 'Could not start a new search.',
+            variant: MndSnackBarVariant.error);
         return;
       }
       context.go(AppRoutes.customerRideTrip(newTripId));
@@ -239,14 +256,16 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
                 )
               : '';
           final List<OnlineRideRider> riders = searching
-              ? (ref.watch(onlineRidersNearPickupProvider(fleetKey)).asData
+              ? (ref
+                      .watch(onlineRidersNearPickupProvider(fleetKey))
+                      .asData
                       ?.value ??
                   const <OnlineRideRider>[])
               : const <OnlineRideRider>[];
 
           final bool avoidHighways =
               trip.vehicleType == RideConstants.vehicleBike ||
-              trip.vehicleType == RideConstants.vehicleWheel;
+                  trip.vehicleType == RideConstants.vehicleWheel;
           final RideDrivingRoute? road = ref
               .watch(
                 rideDrivingRouteProvider(
@@ -450,8 +469,7 @@ class _SearchingSheetState extends State<_SearchingSheet> {
     final _SearchPhase phase = _SearchPhase.fromElapsed(
       widget.searching ? _elapsedSeconds : 0,
     );
-    final bool exhausted =
-        widget.searching && phase == _SearchPhase.exhausted;
+    final bool exhausted = widget.searching && phase == _SearchPhase.exhausted;
     final bool busy = widget.cancelling || widget.refinding;
     final String vehicleLabel = widget.vehicle.label;
     final bool waitingPay = widget.waitingPay;
@@ -575,8 +593,7 @@ class _SearchingSheetState extends State<_SearchingSheet> {
                       backgroundColor: RidesColors.accentBlue,
                       foregroundColor: Colors.white,
                       disabledBackgroundColor:
-                          RidesColors.accentBlue
-                              .withValues(alpha: 0.45),
+                          RidesColors.accentBlue.withValues(alpha: 0.45),
                       disabledForegroundColor: Colors.white70,
                       shape: RoundedRectangleBorder(
                         borderRadius:
@@ -690,12 +707,9 @@ enum _SearchPhase {
       return 'Setting up your booking — this usually takes a moment.';
     }
     return switch (this) {
-      _SearchPhase.step1 =>
-        'Hang tight — matching the best driver for you.',
-      _SearchPhase.step2 =>
-        'Looking a bit farther for available drivers.',
-      _SearchPhase.step3 =>
-        'Almost there — checking more nearby riders.',
+      _SearchPhase.step1 => 'Hang tight — matching the best driver for you.',
+      _SearchPhase.step2 => 'Looking a bit farther for available drivers.',
+      _SearchPhase.step3 => 'Almost there — checking more nearby riders.',
       _SearchPhase.exhausted =>
         'No drivers nearby yet. Tap Refind to search again.',
     };
@@ -774,10 +788,8 @@ class _SearchStepProgressState extends State<_SearchStepProgress>
             int i,
           ) {
             final bool completed = widget.exhausted || i < widget.activeIndex;
-            final bool isActive =
-                !widget.exhausted && i == widget.activeIndex;
-            final double fillAmount =
-                completed ? 1.0 : (isActive ? t : 0.0);
+            final bool isActive = !widget.exhausted && i == widget.activeIndex;
+            final double fillAmount = completed ? 1.0 : (isActive ? t : 0.0);
 
             return Container(
               width: barW,

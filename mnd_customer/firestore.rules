@@ -1825,6 +1825,7 @@ service cloud.firestore {
           && resource.data.status in ['searching', 'draft_payment', 'accepted']
           && o.status == 'cancelled'
           && o.openForRiders == false
+          && o.cancelReason in ['customer_cancelled', 'customer_refind']
           && c.hasOnly([
             'status', 'openForRiders', 'cancelledAt', 'cancelReason', 'updatedAt'
           ]);

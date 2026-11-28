@@ -104,7 +104,8 @@ class RidesRepository {
     } catch (e) {
       // Older backends without quoteRideFares — parallel singles below.
       assert(() {
-        debugPrint('quoteRideFares failed, falling back to quoteRideFare×3: $e');
+        debugPrint(
+            'quoteRideFares failed, falling back to quoteRideFare×3: $e');
         return true;
       }());
     }
@@ -213,12 +214,7 @@ class RidesRepository {
     if (id.isEmpty) {
       return Stream<String?>.value(null);
     }
-    return _trips
-        .doc(id)
-        .collection('dropoff_pin')
-        .doc('code')
-        .snapshots()
-        .map(
+    return _trips.doc(id).collection('dropoff_pin').doc('code').snapshots().map(
           (DocumentSnapshot<Map<String, dynamic>> snap) =>
               (snap.data()?['code'] as String?)?.trim(),
         );
@@ -289,19 +285,32 @@ class RidesRepository {
     });
   }
 
-  Future<String?> cancelSearchingTrip(String tripId, {String? reason}) async {
+  /// Cancels the trip via the `cancelRideTrip` callable. Returns an error
+  /// message, or null on success. With [onlyIfSearching] a trip a rider has
+  /// already accepted is left alone and a message is returned instead.
+  Future<String?> cancelSearchingTrip(
+    String tripId, {
+    String? reason,
+    bool onlyIfSearching = false,
+  }) async {
     final User? u = _auth.currentUser;
     if (u == null) {
       return 'Not signed in.';
     }
     try {
-      await _trips.doc(tripId).update(<String, dynamic>{
-        'status': RideConstants.statusCancelled,
-        'openForRiders': false,
-        'cancelledAt': FieldValue.serverTimestamp(),
-        'cancelReason': reason ?? 'customer_cancelled',
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      final HttpsCallableResult<dynamic> result =
+          await _functions.httpsCallable('cancelRideTrip').call(
+        <String, dynamic>{
+          'tripId': tripId,
+          'reason': reason ?? 'customer_cancelled',
+          'onlyIfSearching': onlyIfSearching,
+        },
+      );
+      final Map<String, dynamic> data =
+          Map<String, dynamic>.from(result.data as Map);
+      if (data['cancelled'] != true) {
+        return 'A driver just accepted your ride.';
+      }
       return null;
     } catch (e) {
       return userFacingError(e, fallback: 'Could not cancel trip.');
@@ -381,16 +390,16 @@ class RidesRepository {
 
     final String trimmedComment = (comment ?? '').trim();
     if (trimmedComment.length > 500) {
-      return RideRatingResult.failure('Comment must be 500 characters or less.');
+      return RideRatingResult.failure(
+          'Comment must be 500 characters or less.');
     }
 
     try {
       await _firestore.runTransaction((Transaction transaction) async {
         final DocumentReference<Map<String, dynamic>> tripRef =
             _trips.doc(tripId);
-        final DocumentReference<Map<String, dynamic>> ratingRef = _firestore
-            .collection(FirebaseCollections.riderRatings)
-            .doc(tripId);
+        final DocumentReference<Map<String, dynamic>> ratingRef =
+            _firestore.collection(FirebaseCollections.riderRatings).doc(tripId);
 
         final DocumentSnapshot<Map<String, dynamic>> tripSnap =
             await transaction.get(tripRef);
@@ -417,8 +426,7 @@ class RidesRepository {
         }
 
         final String riderId =
-            ((trip['riderId'] ?? trip['assignedRiderId']) as String?)
-                    ?.trim() ??
+            ((trip['riderId'] ?? trip['assignedRiderId']) as String?)?.trim() ??
                 '';
         if (riderId.isEmpty) {
           throw StateError('Rider is missing on this ride.');
