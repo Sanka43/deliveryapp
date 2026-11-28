@@ -46,6 +46,14 @@ class OnlineRideRider {
     if (data['online'] != true) {
       return null;
     }
+    // Drop ghost riders: the app heartbeats ~every 60s, so anything older than
+    // the server's stale window (3 min, +1 min grace) is not really online.
+    final dynamic updated = data['locationUpdatedAt'];
+    if (updated is Timestamp &&
+        DateTime.now().difference(updated.toDate()) >
+            const Duration(minutes: 4)) {
+      return null;
+    }
     final String vehicleType =
         (data['vehicleType'] as String?)?.trim().toLowerCase() ?? '';
     if (vehicleType.isEmpty) {

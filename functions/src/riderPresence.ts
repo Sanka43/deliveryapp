@@ -37,12 +37,18 @@ export const sweepStaleRiderPresence = onSchedule(
       return;
     }
 
-    // Firestore batches cap at 500 writes; chunk defensively.
-    for (let i = 0; i < stale.length; i += 400) {
+    // Firestore batches cap at 500 writes; 2 writes per rider → 200 each.
+    for (let i = 0; i < stale.length; i += 200) {
       const batch = db.batch();
-      for (const doc of stale.slice(i, i + 400)) {
+      for (const doc of stale.slice(i, i + 200)) {
         batch.set(
           doc.ref,
+          {online: false, updatedAt: FieldValue.serverTimestamp()},
+          {merge: true},
+        );
+        // Keep the public tracking doc in sync so customer maps drop ghosts.
+        batch.set(
+          db.collection("rider_locations").doc(doc.id),
           {online: false, updatedAt: FieldValue.serverTimestamp()},
           {merge: true},
         );
