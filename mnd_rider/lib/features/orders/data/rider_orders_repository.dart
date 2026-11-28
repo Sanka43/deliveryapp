@@ -442,7 +442,7 @@ class RiderOrdersRepository {
 
   /// Finalize actual-trip fee + mark delivered (server-authoritative).
   ///
-  /// [confirmationCode] is required only for guest orders (no MND account) —
+  /// [confirmationCode] is required only for guest orders (no BRUM account) —
   /// the 4-digit code the customer received by SMS, proving a real recipient
   /// is at the address. The server rejects with `permission-denied` on a
   /// wrong code so the caller can prompt the rider to ask again.

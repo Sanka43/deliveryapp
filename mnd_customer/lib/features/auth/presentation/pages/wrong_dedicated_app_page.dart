@@ -29,14 +29,14 @@ class WrongDedicatedAppPage extends StatelessWidget {
       title = 'Rider account';
       icon = Icons.delivery_dining_rounded;
       body =
-          'This phone build is the customer app. Riders should sign in using the MND Rider app.';
-      nextStep = 'Install and open: MND Rider';
+          'This phone build is the customer app. Riders should sign in using the BRUM Rider app.';
+      nextStep = 'Install and open: BRUM Rider';
     } else {
       title = 'Vendor account';
       icon = Icons.storefront_rounded;
       body =
-          'This phone build is the customer app. Shop owners should sign in using the MND Vendor app.';
-      nextStep = 'Install and open: MND Vendor';
+          'This phone build is the customer app. Shop owners should sign in using the BRUM Vendor app.';
+      nextStep = 'Install and open: BRUM Vendor';
     }
 
     return Scaffold(

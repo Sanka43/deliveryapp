@@ -38,11 +38,11 @@ class RideInProgressCard extends ConsumerWidget {
           ),
         RideConstants.statusInProgress => (
             icon: Icons.navigation_rounded,
-            color: RidesColors.accentBlue,
+            color: RidesColors.accentDark,
           ),
         RideConstants.statusAccepted => (
             icon: Icons.directions_car_filled_rounded,
-            color: RidesColors.accentBlue,
+            color: RidesColors.accentDark,
           ),
         _ => (
             icon: Icons.search_rounded,
@@ -56,130 +56,111 @@ class RideInProgressCard extends ConsumerWidget {
     final ({IconData icon, Color color}) visual = _statusVisual;
     final String? riderId = trip.effectiveRiderId;
 
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.all(RidesSheet.outerMargin),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(RidesColors.sheetNavy),
-        borderRadius: BorderRadius.circular(RidesSheet.cardRadius + 4),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.24),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: visual.color.withValues(alpha: 0.18),
-                  shape: BoxShape.circle,
+    return Padding(
+      padding: const EdgeInsets.all(RidesSheet.outerMargin),
+      child: RidesCard(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: visual.color.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(visual.icon, color: visual.color, size: 26),
                 ),
-                child: Icon(visual.icon, color: visual.color, size: 24),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      RideStatusStyle.labelFor(trip.status),
-                      style: textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        RideStatusStyle.labelFor(trip.status),
+                        style: textTheme.titleMedium?.copyWith(
+                          color: RidesColors.ink,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    Text(
-                      etaText != null ? 'ETA $etaText' : 'Getting the latest update…',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: const Color(RidesColors.mutedOnNavy),
-                        fontWeight: FontWeight.w600,
+                      Text(
+                        etaText != null
+                            ? 'ETA $etaText'
+                            : 'Getting the latest update…',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: RidesColors.muted,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              if (riderId != null) ...<Widget>[
-                _CallRiderButton(tripId: trip.id),
-                const SizedBox(width: 8),
-              ],
-              if (dropoffPin != null) _DropoffPinChip(pin: dropoffPin!),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: _MetricTile(
-                  icon: Icons.local_taxi_rounded,
-                  label: 'Vehicle',
-                  value: trip.vehicle?.label ?? trip.vehicleType,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _MetricTile(
-                  icon: Icons.payments_rounded,
-                  label: 'Fare',
-                  value: MoneyFormat.lkr(
-                    trip.estimatedFareLkr,
-                    showDecimals: false,
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _MetricTile(
-                  icon: Icons.route_rounded,
-                  label: 'Distance',
-                  value: '${trip.distanceKm.toStringAsFixed(1)} km',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                if (riderId != null) _CallRiderButton(tripId: trip.id),
+              ],
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            if (dropoffPin != null) ...<Widget>[
+              const SizedBox(height: 12),
+              _DropoffPinChip(pin: dropoffPin!),
+            ],
+            const SizedBox(height: 14),
+            Row(
               children: <Widget>[
-                Icon(
-                  Icons.place_rounded,
-                  size: 18,
-                  color: visual.color,
+                Expanded(
+                  child: RidesStat(
+                    icon: Icons.local_taxi_rounded,
+                    label: 'Vehicle',
+                    value: trip.vehicle?.label ?? trip.vehicleType,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    trip.currentLegLabel,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      height: 1.25,
+                  child: RidesStat(
+                    icon: Icons.payments_rounded,
+                    label: 'Fare',
+                    value: MoneyFormat.lkr(
+                      trip.estimatedFareLkr,
+                      showDecimals: false,
                     ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: RidesStat(
+                    icon: Icons.route_rounded,
+                    label: 'Distance',
+                    value: '${trip.distanceKm.toStringAsFixed(1)} km',
                   ),
                 ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            RidesTile(
+              color: RidesColors.accentSoft,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(Icons.place_rounded, size: 18, color: visual.color),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      trip.currentLegLabel,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: RidesColors.ink,
+                        fontWeight: FontWeight.w700,
+                        height: 1.25,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -227,23 +208,30 @@ class _CallRiderButtonState extends ConsumerState<_CallRiderButton> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.14),
+      color: RidesColors.accent,
       shape: const CircleBorder(),
       child: InkWell(
         onTap: _loading ? null : _call,
         customBorder: const CircleBorder(),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: _loading
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Center(
+            child: _loading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: RidesColors.onAccent,
+                    ),
+                  )
+                : const Icon(
+                    Icons.phone_rounded,
+                    size: 20,
+                    color: RidesColors.onAccent,
                   ),
-                )
-              : const Icon(Icons.phone_rounded, size: 18, color: Colors.white),
+          ),
         ),
       ),
     );
@@ -260,79 +248,32 @@ class _DropoffPinChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+    return RidesTile(
+      color: RidesColors.accentSoft,
+      child: Row(
         children: <Widget>[
-          Text(
-            'DROP-OFF PIN',
-            style: textTheme.labelSmall?.copyWith(
-              color: const Color(RidesColors.mutedOnNavy),
-              fontWeight: FontWeight.w800,
-              fontSize: 9,
-              letterSpacing: 0.4,
+          const Icon(
+            Icons.lock_outline_rounded,
+            size: 18,
+            color: RidesColors.accentDark,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'DROP-OFF PIN',
+              style: textTheme.labelSmall?.copyWith(
+                color: RidesColors.muted,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
+              ),
             ),
           ),
           Text(
             pin,
-            style: textTheme.titleMedium?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 3,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MetricTile extends StatelessWidget {
-  const _MetricTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Icon(icon, size: RidesSheet.actionIconSize, color: Colors.white70),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: textTheme.labelSmall?.copyWith(
-              color: const Color(RidesColors.mutedOnNavy),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.titleSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
+            style: textTheme.titleLarge?.copyWith(
+              color: RidesColors.ink,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 4,
             ),
           ),
         ],

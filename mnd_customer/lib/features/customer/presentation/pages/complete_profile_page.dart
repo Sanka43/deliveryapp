@@ -196,7 +196,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8F9FF),
+        backgroundColor: const Color(0xFFFFFBF0),
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -218,7 +218,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                             Text(
                               l10n.completeProfileTitle,
                               style: const TextStyle(
-                                color: Color(0xFF011D38),
+                                color: Color(0xFF2E0A00),
                                 fontSize: 26,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.5,
@@ -228,7 +228,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                             Container(
                               padding: const EdgeInsets.all(5),
                               decoration: const BoxDecoration(
-                                color: Color(0xFFE8F1FF),
+                                color: Color(0xFFFFF6D6),
                                 shape: BoxShape.circle,
                               ),
                               child: const Text(
@@ -242,7 +242,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                         const Text(
                           'Just a few quick details to set up your deliveries and personalized island concierge.',
                           style: TextStyle(
-                            color: Color(0xFF5A6B82),
+                            color: Color(0xFF7A6A63),
                             fontSize: 13.5,
                             height: 1.4,
                             fontWeight: FontWeight.w400,
@@ -257,7 +257,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                             Text(
                               'Full Name',
                               style: TextStyle(
-                                color: Color(0xFF0F172A),
+                                color: Color(0xFF2E0A00),
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13.5,
                               ),
@@ -265,7 +265,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                             Text(
                               'Required',
                               style: TextStyle(
-                                color: Color(0xFF64748B),
+                                color: Color(0xFF7A6A63),
                                 fontWeight: FontWeight.w500,
                                 fontSize: 12,
                               ),
@@ -279,7 +279,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                           autofillHints: const <String>[AutofillHints.name],
                           enabled: !_busy,
                           style: const TextStyle(
-                            color: Color(0xFF0F172A),
+                            color: Color(0xFF2E0A00),
                             fontWeight: FontWeight.w500,
                             fontSize: 14.5,
                           ),
@@ -292,24 +292,24 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                             ),
                             prefixIcon: const Icon(
                               Icons.person_outline_rounded,
-                              color: Color(0xFF64748B),
+                              color: Color(0xFF7A6A63),
                               size: 20,
                             ),
                             hintText: 'e.g. Kasun Perera',
                             hintStyle: const TextStyle(
-                              color: Color(0xFF94A3B8),
+                              color: Color(0xFFA89A93),
                               fontSize: 13.5,
                               fontWeight: FontWeight.w400,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide:
-                                  const BorderSide(color: Color(0xFFE2E8F0)),
+                                  const BorderSide(color: Color(0xFFEADFC8)),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide:
-                                  const BorderSide(color: Color(0xFFE2E8F0)),
+                                  const BorderSide(color: Color(0xFFEADFC8)),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -345,7 +345,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                             Text(
                               'Email Address',
                               style: TextStyle(
-                                color: Color(0xFF0F172A),
+                                color: Color(0xFF2E0A00),
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13.5,
                               ),
@@ -353,7 +353,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                             Text(
                               'For digital receipts',
                               style: TextStyle(
-                                color: Color(0xFF64748B),
+                                color: Color(0xFF7A6A63),
                                 fontWeight: FontWeight.w500,
                                 fontSize: 12,
                               ),
@@ -367,7 +367,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                           autofillHints: const <String>[AutofillHints.email],
                           enabled: !_busy,
                           style: const TextStyle(
-                            color: Color(0xFF0F172A),
+                            color: Color(0xFF2E0A00),
                             fontWeight: FontWeight.w500,
                             fontSize: 14.5,
                           ),
@@ -380,24 +380,24 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                             ),
                             prefixIcon: const Icon(
                               Icons.mail_outline_rounded,
-                              color: Color(0xFF64748B),
+                              color: Color(0xFF7A6A63),
                               size: 20,
                             ),
                             hintText: 'example@gmail.com',
                             hintStyle: const TextStyle(
-                              color: Color(0xFF94A3B8),
+                              color: Color(0xFFA89A93),
                               fontSize: 13.5,
                               fontWeight: FontWeight.w400,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide:
-                                  const BorderSide(color: Color(0xFFE2E8F0)),
+                                  const BorderSide(color: Color(0xFFEADFC8)),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide:
-                                  const BorderSide(color: Color(0xFFE2E8F0)),
+                                  const BorderSide(color: Color(0xFFEADFC8)),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -433,7 +433,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                             const Text(
                               'Phone Number',
                               style: TextStyle(
-                                color: Color(0xFF0F172A),
+                                color: Color(0xFF2E0A00),
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13.5,
                               ),
@@ -444,7 +444,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFDCEBFE),
+                                color: const Color(0xFFFFF6D6),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Row(
@@ -453,13 +453,13 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                                   Icon(
                                     Icons.check_circle_rounded,
                                     size: 13,
-                                    color: Color(0xFF1D4ED8),
+                                    color: Color(0xFFFF8A00),
                                   ),
                                   SizedBox(width: 4),
                                   Text(
                                     'Verified',
                                     style: TextStyle(
-                                      color: Color(0xFF1D4ED8),
+                                      color: Color(0xFFFF8A00),
                                       fontWeight: FontWeight.w700,
                                       fontSize: 11,
                                     ),
@@ -476,7 +476,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            border: Border.all(color: const Color(0xFFEADFC8)),
                             boxShadow: const <BoxShadow>[
                               BoxShadow(
                                 color: Color(0x06000000),
@@ -495,7 +495,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                               const Text(
                                 '+94',
                                 style: TextStyle(
-                                  color: Color(0xFF64748B),
+                                  color: Color(0xFF7A6A63),
                                   fontWeight: FontWeight.w500,
                                   fontSize: 13.5,
                                 ),
@@ -506,13 +506,13 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                                 margin: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                 ),
-                                color: const Color(0xFFE2E8F0),
+                                color: const Color(0xFFEADFC8),
                               ),
                               Expanded(
                                 child: Text(
                                   formattedPhone,
                                   style: const TextStyle(
-                                    color: Color(0xFF0F172A),
+                                    color: Color(0xFF2E0A00),
                                     fontWeight: FontWeight.w500,
                                     fontSize: 14.5,
                                     letterSpacing: 0.3,
@@ -522,7 +522,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                               const Icon(
                                 Icons.lock_outline_rounded,
                                 size: 18,
-                                color: Color(0xFF3B82F6),
+                                color: Color(0xFFFF8A00),
                               ),
                             ],
                           ),
@@ -537,7 +537,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                               Text(
                                 'Referral Code',
                                 style: TextStyle(
-                                  color: Color(0xFF0F172A),
+                                  color: Color(0xFF2E0A00),
                                   fontWeight: FontWeight.w700,
                                   fontSize: 13.5,
                                 ),
@@ -545,7 +545,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                               Text(
                                 'Optional',
                                 style: TextStyle(
-                                  color: Color(0xFF64748B),
+                                  color: Color(0xFF7A6A63),
                                   fontWeight: FontWeight.w500,
                                   fontSize: 12,
                                 ),
@@ -563,7 +563,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                             ],
                             enabled: !_busy,
                             style: const TextStyle(
-                              color: Color(0xFF0F172A),
+                              color: Color(0xFF2E0A00),
                               fontWeight: FontWeight.w600,
                               fontSize: 14.5,
                               letterSpacing: 1.0,
@@ -577,12 +577,12 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                               ),
                               prefixIcon: const Icon(
                                 Icons.card_giftcard_rounded,
-                                color: Color(0xFF64748B),
+                                color: Color(0xFF7A6A63),
                                 size: 20,
                               ),
-                              hintText: 'e.g. MND12345',
+                              hintText: 'e.g. BRUM12345',
                               hintStyle: const TextStyle(
-                                color: Color(0xFF94A3B8),
+                                color: Color(0xFFA89A93),
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w400,
                                 letterSpacing: 0,
@@ -591,12 +591,12 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
                                 borderSide:
-                                    const BorderSide(color: Color(0xFFE2E8F0)),
+                                    const BorderSide(color: Color(0xFFEADFC8)),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
                                 borderSide:
-                                    const BorderSide(color: Color(0xFFE2E8F0)),
+                                    const BorderSide(color: Color(0xFFEADFC8)),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
@@ -640,7 +640,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                           decoration: BoxDecoration(
                             color: const Color(0xFFEEF5FF),
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFD6E6FE)),
+                            border: Border.all(color: const Color(0xFFFFF6D6)),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -648,13 +648,13 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                               Container(
                                 padding: const EdgeInsets.all(7),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFDCEBFE),
+                                  color: const Color(0xFFFFF6D6),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: const Icon(
                                   Icons.gpp_good_outlined,
                                   size: 20,
-                                  color: Color(0xFF1D4ED8),
+                                  color: Color(0xFFFF8A00),
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -665,7 +665,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                                     Text(
                                       'Private & Secure Logistics',
                                       style: TextStyle(
-                                        color: Color(0xFF0F172A),
+                                        color: Color(0xFF2E0A00),
                                         fontWeight: FontWeight.w700,
                                         fontSize: 12.5,
                                       ),
@@ -674,7 +674,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                                     Text(
                                       'Your data is only shared with active delivery dispatchers.',
                                       style: TextStyle(
-                                        color: Color(0xFF5A6B82),
+                                        color: Color(0xFF7A6A63),
                                         fontSize: 11.5,
                                         height: 1.35,
                                       ),
@@ -696,7 +696,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                               backgroundColor: AppColors.brandPrimary,
                               disabledBackgroundColor:
                                   AppColors.brandPrimary.withValues(alpha: 0.45),
-                              foregroundColor: Colors.white,
+                              foregroundColor: AppColors.onBrand,
                               elevation: 0,
                               shadowColor:
                                   AppColors.brandPrimary.withValues(alpha: 0.35),
@@ -759,7 +759,7 @@ class _CompleteProfilePageState extends ConsumerState<CompleteProfilePage> {
                                       Text(
                                         'Not your number? ',
                                         style: TextStyle(
-                                          color: Color(0xFF64748B),
+                                          color: Color(0xFF7A6A63),
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w400,
                                         ),

@@ -1,5 +1,5 @@
 /**
- * MND web admin — Firestore CRUD aligned with mnd_customer:
+ * BRUM web admin — Firestore CRUD aligned with mnd_customer:
  * collections: orders, trips, customers, vendors, products, banners, coupons, offers, shop_categories, shop_types, grocery_aisles, riders, store_ratings, ride_fare_config (see firebase_collections.dart).
  * Auth: Firebase Email/Password; Firestore customers/{uid}.role must be "admin".
  */
@@ -1641,7 +1641,7 @@
     }
     if (name === "banners") await loadBanners();
     if (name === "coupons") await loadCoupons();
-    if (name === "offers") await loadOffers();
+    if (name === "offers") await Promise.all([loadOffers(), loadVendors()]);
     if (name === "shop-types") await loadShopTypes();
     if (name === "riders" || name === "approvals") {
       await loadRiders();
@@ -2872,7 +2872,7 @@
     const html = `<div class="order-detail">
       <div class="order-detail-receipt">
         <div class="order-detail-head">
-          <span class="order-detail-kicker">MND Ride</span>
+          <span class="order-detail-kicker">BRUM Ride</span>
           <h4>${escapeHtml(title)}</h4>
           <p>${escapeHtml(vehicle)}</p>
         </div>
@@ -4978,23 +4978,208 @@
     openProductShopStep(null);
   }
 
+  /** Live preview of the customer-app hero slide, mirroring _AdminBannerHeroCard. */
+  function updateBannerPreview() {
+    const box = document.getElementById("bn-preview");
+    if (!box || modalMode !== "banner") return;
+    const v = (id) => document.getElementById(id);
+    const hex = (id, fb) => {
+      const h = String(v(id)?.value || "").replace(/#/g, "").trim();
+      return /^[0-9a-fA-F]{6}$/.test(h) ? `#${h}` : fb;
+    };
+    const start = hex("f-b-sc", "#2563eb");
+    const end = hex("f-b-ec", "#1d4ed8");
+    const fg = hex("f-b-tc", "#ffffff");
+    const ctaDefault = v("f-b-ctadef")?.checked !== false;
+    const ctaBg = ctaDefault ? "#ff8a00" : hex("f-b-cc", "#ff8a00");
+    const overlay = Math.min(80, Math.max(0, Number(v("f-b-ov")?.value) || 0)) / 100;
+    const align = v("f-b-al")?.value || "left";
+    const hideText = v("f-b-hide")?.checked === true;
+    const title = v("f-b-t")?.value.trim() || "Special Offer";
+    const subtitle = v("f-b-s")?.value.trim() || "";
+    const badge = v("f-b-badge")?.value.trim() || "";
+    const cta = v("f-b-cta")?.value.trim() || "";
+    const file = v("f-b-img")?.files?.[0];
+    if (bannerPreviewUrl && (!file || bannerPreviewUrlFile !== file)) {
+      URL.revokeObjectURL(bannerPreviewUrl);
+      bannerPreviewUrl = "";
+    }
+    if (file && bannerPreviewUrlFile !== file) {
+      bannerPreviewUrl = URL.createObjectURL(file);
+      bannerPreviewUrlFile = file;
+    }
+    const removeImg = v("f-b-rmimg")?.checked === true;
+    const img = file ? bannerPreviewUrl : removeImg ? "" : bannerPreviewExistingImg;
+    const items = align === "center" ? "center" : align === "right" ? "flex-end" : "flex-start";
+    const ctaFg = (() => {
+      const n = parseInt(ctaBg.slice(1), 16);
+      const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+      return lum < 0.5 ? "#fff" : "#111";
+    })();
+    box.style.background = `linear-gradient(135deg, ${start}, ${end})`;
+    box.innerHTML = `
+      ${img ? `<img src="${escapeHtml(img)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ""}
+      ${img && overlay > 0 ? `<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(7,30,92,${overlay}),rgba(7,30,92,${overlay * 0.6}) 45%,rgba(7,30,92,${overlay * 0.3}))"></div>` : ""}
+      ${
+        hideText
+          ? ""
+          : `<div style="position:absolute;inset:0;padding:14px 16px 14px 18px;display:flex;flex-direction:column;align-items:${items};text-align:${align};color:${fg}">
+        ${badge ? `<span style="background:rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;margin-bottom:10px">${escapeHtml(badge)}</span>` : ""}
+        <div style="font-size:22px;font-weight:800;line-height:1.16;max-width:100%">${escapeHtml(title)}</div>
+        ${subtitle ? `<div style="font-size:13px;opacity:.85;margin-top:4px;line-height:1.3">${escapeHtml(subtitle)}</div>` : ""}
+        <div style="flex:1"></div>
+        ${cta ? `<span style="background:${ctaBg};color:${ctaFg};border-radius:999px;padding:11px 18px;font-size:13px;font-weight:700">${escapeHtml(cta)} →</span>` : ""}
+      </div>`
+      }`;
+  }
+  let bannerPreviewUrl = "";
+  let bannerPreviewUrlFile = null;
+  let bannerPreviewExistingImg = "";
+
   function openBannerModal(id) {
     const b = id ? cache.banners.find((x) => x.id === id) : null;
-    const sc = colorToHexInput(b?.startColor);
-    const ec = colorToHexInput(b?.endColor);
+    const sc = colorToHexInput(b?.startColor) || "2563EB";
+    const ec = colorToHexInput(b?.endColor) || "1D4ED8";
+    const tc = colorToHexInput(b?.textColor) || "FFFFFF";
+    const cc = colorToHexInput(b?.ctaColor) || "FF8A00";
+    const knownTargets = ["food", "grocery", "rides", "jobs", "shops", "rider_register", "rider_app"];
+    const existingRoute = String(b?.targetRoute || b?.link || "").trim();
+    const bannerTargetKind = !existingRoute
+      ? ""
+      : /^https?:\/\//i.test(existingRoute)
+        ? "url"
+        : knownTargets.includes(existingRoute.toLowerCase())
+          ? existingRoute.toLowerCase()
+          : "custom";
+    const bannerEndsVal =
+      b?.endsAt && typeof b.endsAt.toDate === "function" ? b.endsAt.toDate().toISOString().slice(0, 10) : "";
+    const overlayPct = Math.round((b?.overlay != null ? Number(b.overlay) : 0.45) * 100);
+    const align = ["left", "center", "right"].includes(b?.align) ? b.align : "left";
+    bannerPreviewExistingImg = b?.imageUrl || "";
+    bannerPreviewUrl = "";
+    bannerPreviewUrlFile = null;
     openModal(
       id ? "Edit banner" : "New banner",
-      `<div class="form-group"><label>Title</label><input type="text" id="f-b-t" value="${escapeHtml(b?.title || "")}"></div>
-      <div class="form-group"><label>Subtitle</label><input type="text" id="f-b-s" value="${escapeHtml(b?.subtitle || "")}"></div>
-      <div class="form-group"><label>Start color (#RRGGBB)</label><input type="text" id="f-b-sc" value="${escapeHtml(sc)}" placeholder="2563EB"></div>
-      <div class="form-group"><label>End color (#RRGGBB)</label><input type="text" id="f-b-ec" value="${escapeHtml(ec)}" placeholder="1D4ED8"></div>
-      <div class="form-group"><label>Icon key</label><input type="text" id="f-b-ik" value="${escapeHtml(b?.iconKey || "delivery")}"></div>
-      <div class="form-group"><label>Sort order</label><input type="number" id="f-b-o" value="${Number(b?.order) || 0}"></div>
+      `<div style="position:sticky;top:-1px;z-index:2;background:var(--surface,#fff);padding-bottom:10px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Live preview (customer app home)</div>
+        <div id="bn-preview" style="position:relative;overflow:hidden;border-radius:20px;width:100%;max-width:420px;aspect-ratio:360/224;box-shadow:0 8px 22px rgba(0,0,0,.2)"></div>
+      </div>
+      <p style="color:var(--muted);margin-top:0">A banner can be any promotion, announcement or link — not only shop offers. It shows as a slide at the top of the customer app home screen.</p>
+      <div class="form-group"><label>Title</label><input type="text" id="f-b-t" maxlength="80" value="${escapeHtml(b?.title || "")}"></div>
+      <div class="form-group"><label>Subtitle</label><input type="text" id="f-b-s" maxlength="160" value="${escapeHtml(b?.subtitle || "")}"></div>
+      <div class="form-group"><label>Badge text (small pill, optional)</label><input type="text" id="f-b-badge" maxlength="30" value="${escapeHtml(b?.badge || "")}" placeholder="e.g. Live dispatch"></div>
+      <div class="form-group"><label>Button label (optional — leave empty for no button)</label><input type="text" id="f-b-cta" maxlength="30" value="${escapeHtml(b?.ctaLabel || "")}" placeholder="e.g. Order food"></div>
+      <div class="form-group"><label>When tapped, open</label><select id="f-b-target">
+        ${[
+          ["", "Search (default)"],
+          ["url", "Website link (https://…)"],
+          ["food", "Food"],
+          ["grocery", "Grocery"],
+          ["rides", "Rides"],
+          ["jobs", "Jobs"],
+          ["shops", "Shops"],
+          ["rider_register", "Rider registration form"],
+          ["rider_app", "Rider app store page"],
+          ["custom", "Custom app path…"],
+        ]
+          .map(([v, l]) => `<option value="${v}" ${bannerTargetKind === v ? "selected" : ""}>${l}</option>`)
+          .join("")}
+      </select></div>
+      <div class="form-group"><label>Website link (only for “Website link”, e.g. https://example.com/promo)</label><input type="url" id="f-b-url" value="${escapeHtml(bannerTargetKind === "url" ? existingRoute : "")}" placeholder="https://"></div>
+      <div class="form-group"><label>Custom app path (only for “Custom”, e.g. /customer/food)</label><input type="text" id="f-b-route" value="${escapeHtml(bannerTargetKind === "custom" ? existingRoute : "")}" placeholder="/customer/food"></div>
+      <div class="form-group"><label>Open shop (optional shop ID — overrides the above)</label><input type="text" id="f-b-store" value="${escapeHtml(b?.targetStoreId || b?.storeId || "")}"></div>
+      <div class="form-group"><label>Background image (optional, wide landscape, JPG/PNG/WebP, under 10MB)${b?.imageUrl ? ` — <a href="${escapeHtml(b.imageUrl)}" target="_blank" rel="noopener">current image</a>` : ""}</label><input type="file" id="f-b-img" accept="image/png,image/jpeg,image/webp">${b?.imageUrl ? `<label style="display:block;margin-top:6px"><input type="checkbox" id="f-b-rmimg"> Remove current image</label>` : ""}</div>
+      <div class="form-group"><label><input type="checkbox" id="f-b-hide" ${b?.hideText === true ? "checked" : ""}> Image only (hide title, subtitle, badge and button — the whole banner is still tappable)</label></div>
+      <div class="form-group"><label>Background gradient — start / end</label>
+        <div style="display:flex;gap:10px"><input type="color" id="f-b-sc" value="#${escapeHtml(sc)}"><input type="color" id="f-b-ec" value="#${escapeHtml(ec)}"></div></div>
+      <div class="form-group"><label>Text colour</label><input type="color" id="f-b-tc" value="#${escapeHtml(tc)}"></div>
+      <div class="form-group"><label>Button colour</label>
+        <div style="display:flex;gap:10px;align-items:center"><input type="color" id="f-b-cc" value="#${escapeHtml(cc)}"><label style="margin:0"><input type="checkbox" id="f-b-ctadef" ${b?.ctaColor == null ? "checked" : ""}> Use app default</label></div></div>
+      <div class="form-group"><label>Text alignment</label><select id="f-b-al">${["left", "center", "right"]
+        .map((a) => `<option value="${a}" ${align === a ? "selected" : ""}>${a[0].toUpperCase() + a.slice(1)}</option>`)
+        .join("")}</select></div>
+      <div class="form-group"><label>Image darkening (0–80%, helps text stay readable)</label><input type="range" id="f-b-ov" min="0" max="80" step="5" value="${overlayPct}"></div>
+      <div class="form-group"><label>Hide after (optional)</label><input type="date" id="f-b-end" value="${bannerEndsVal}"></div>
+      <input type="hidden" id="f-b-ik" value="${escapeHtml(b?.iconKey || "delivery")}">
+      <div class="form-group"><label>Sort order (lower = first)</label><input type="number" id="f-b-o" value="${Number(b?.order) || 0}"></div>
       <div class="form-group"><label>Active</label><select id="f-b-a"><option value="true">Yes</option><option value="false" ${b && b.active === false ? "selected" : ""}>No</option></select></div>`,
       "banner",
       id || null
     );
+    modalBody.oninput = updateBannerPreview;
+    modalBody.onchange = updateBannerPreview;
+    updateBannerPreview();
     modalSave.style.display = "inline-flex";
+  }
+
+  /** Admin-created home banner = an already-approved `offers` doc (what the customer carousel reads). */
+  function openOfferModal() {
+    const shops = [...cache.vendors]
+      .filter((v) => v.id)
+      .sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
+    if (shops.length === 0) {
+      alert("No shops loaded yet. Open the Shops page once, then try again.");
+      return;
+    }
+    const shopOpts = shops
+      .map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name || v.shopName || v.id)}</option>`)
+      .join("");
+    const defaultEnd = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+    openModal(
+      "New home banner",
+      `<p style="color:var(--muted);margin-top:0">Shows in the customer app home carousel right away. Customers tap “Order now” to open this shop.</p>
+      <div class="form-group"><label>Shop</label><select id="f-o-shop">${shopOpts}</select></div>
+      <div class="form-group"><label>Title</label><input type="text" id="f-o-t" maxlength="120" placeholder="e.g. Family Pizza Deal"></div>
+      <div class="form-group"><label>Description (optional)</label><input type="text" id="f-o-d" maxlength="200"></div>
+      <div class="form-group"><label>Price (LKR)</label><input type="number" id="f-o-p" min="0" step="1" value="0"></div>
+      <div class="form-group"><label>Banner image (wide landscape, JPG/PNG/WebP, under 10MB)</label><input type="file" id="f-o-img" accept="image/png,image/jpeg,image/webp"></div>
+      <div class="form-group"><label>Ends on</label><input type="date" id="f-o-end" value="${defaultEnd}"></div>
+      <div class="form-group"><label>Sort order (lower = first)</label><input type="number" id="f-o-o" value="0"></div>`,
+      "offer-new",
+      null
+    );
+    modalSave.style.display = "inline-flex";
+  }
+
+  async function saveNewOfferFromModal() {
+    const storeId = document.getElementById("f-o-shop").value;
+    const vendor = cache.vendors.find((v) => v.id === storeId);
+    const title = document.getElementById("f-o-t").value.trim();
+    const description = document.getElementById("f-o-d").value.trim();
+    const priceLkr = Math.max(0, Math.round(Number(document.getElementById("f-o-p").value) || 0));
+    const file = document.getElementById("f-o-img").files[0];
+    const endStr = document.getElementById("f-o-end").value;
+    const order = Number(document.getElementById("f-o-o").value) || 0;
+    if (!storeId || !vendor) throw new Error("Pick a shop.");
+    if (!title) throw new Error("Title is required.");
+    if (!file) throw new Error("Choose a banner image.");
+    if (!endStr) throw new Error("Choose an end date.");
+    const endsAt = new Date(`${endStr}T23:59:59`);
+    if (endsAt.getTime() <= Date.now()) throw new Error("End date must be in the future.");
+    const ref = db.collection(COL.offers).doc();
+    const ext = storageExtFromFile(file);
+    const contentType = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+    const imgRef = firebaseStorage().ref(`vendor_offers/${storeId}/${ref.id}.${ext}`);
+    await imgRef.put(file, { contentType });
+    const imageUrl = await imgRef.getDownloadURL();
+    const ts = firebase.firestore.FieldValue.serverTimestamp();
+    await ref.set({
+      storeId,
+      storeName: vendor.name || vendor.shopName || storeId,
+      title,
+      description,
+      imageUrl,
+      priceLkr,
+      endsAt: firebase.firestore.Timestamp.fromDate(endsAt),
+      status: "approved",
+      order,
+      createdBy: auth.currentUser.uid,
+      approvedBy: auth.currentUser.uid,
+      approvedAt: ts,
+      createdAt: ts,
+      updatedAt: ts,
+    });
+    toast("Home banner published", "success");
   }
 
   function openCouponModal(id) {
@@ -5173,7 +5358,7 @@
 
             <section class="customer-profile-section">
               <h5>Operations note</h5>
-              <p class="customer-profile-note">Riders register through the MND Rider app. Approve to allow deliveries; profile edits from the app stay owner-only in Firestore rules.</p>
+              <p class="customer-profile-note">Riders register through the BRUM Rider app. Approve to allow deliveries; profile edits from the app stay owner-only in Firestore rules.</p>
             </section>
           </aside>
         </div>
@@ -5349,6 +5534,9 @@
     if (modalMode === "product") {
       await saveProductFromModal();
     }
+    if (modalMode === "offer-new") {
+      await saveNewOfferFromModal();
+    }
     if (modalMode === "banner") {
       const title = document.getElementById("f-b-t").value.trim() || "Banner";
       const subtitle = document.getElementById("f-b-s").value.trim() || "";
@@ -5361,17 +5549,56 @@
         const n = parseInt(h.length === 6 ? h : "000000", 16);
         return Number.isNaN(n) ? 0xff2563eb : 0xff000000 | n;
       };
+      const badge = document.getElementById("f-b-badge").value.trim();
+      const ctaLabel = document.getElementById("f-b-cta").value.trim();
+      const targetKind = document.getElementById("f-b-target").value;
+      const customRoute = document.getElementById("f-b-route").value.trim();
+      const urlRoute = document.getElementById("f-b-url").value.trim();
+      const storeId = document.getElementById("f-b-store").value.trim();
+      const endStr = document.getElementById("f-b-end").value;
+      const file = document.getElementById("f-b-img").files[0];
+      const removeImg = document.getElementById("f-b-rmimg")?.checked === true;
+      if (targetKind === "custom" && !customRoute.startsWith("/")) {
+        throw new Error("Custom app path must start with “/”.");
+      }
+      if (targetKind === "url" && !/^https?:\/\/\S+$/i.test(urlRoute)) {
+        throw new Error("Website link must start with http:// or https://");
+      }
+      const tc = document.getElementById("f-b-tc").value.replace(/#/g, "").trim();
+      const cc = document.getElementById("f-b-cc").value.replace(/#/g, "").trim();
+      const ctaDefault = document.getElementById("f-b-ctadef").checked;
+      const del = firebase.firestore.FieldValue.delete();
+      const ref = modalEditId ? db.collection(COL.banners).doc(modalEditId) : db.collection(COL.banners).doc();
       const data = {
         title,
         subtitle,
+        badge: badge || del,
+        ctaLabel: ctaLabel || del,
+        targetRoute: targetKind === "custom" ? customRoute : targetKind === "url" ? urlRoute : targetKind || del,
+        targetStoreId: storeId || del,
+        endsAt: endStr ? firebase.firestore.Timestamp.fromDate(new Date(`${endStr}T23:59:59`)) : del,
         startColor: parseHex(sc || "2563eb"),
         endColor: parseHex(ec || "1d4ed8"),
+        textColor: parseHex(tc || "ffffff"),
+        ctaColor: ctaDefault ? del : parseHex(cc || "ff8a00"),
+        overlay: Math.min(80, Math.max(0, Number(document.getElementById("f-b-ov").value) || 0)) / 100,
+        align: document.getElementById("f-b-al").value,
+        hideText: document.getElementById("f-b-hide").checked,
         iconKey,
         order,
         active,
       };
-      if (modalEditId) await db.collection(COL.banners).doc(modalEditId).set(data, { merge: true });
-      else await db.collection(COL.banners).doc().set(data);
+      if (file) {
+        if (file.size > 10 * 1024 * 1024) throw new Error("Banner image must be under 10MB.");
+        const ext = storageExtFromFile(file);
+        const contentType = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+        const imgRef = firebaseStorage().ref(`banners/${ref.id}.${ext}`);
+        await imgRef.put(file, { contentType });
+        data.imageUrl = await imgRef.getDownloadURL();
+      } else if (removeImg) {
+        data.imageUrl = del;
+      }
+      await ref.set(data, { merge: true });
     }
     if (modalMode === "coupon") {
       const del = firebase.firestore.FieldValue.delete();
@@ -8836,6 +9063,7 @@
   document.getElementById("btn-new-product")?.addEventListener("click", () => openProductModal(null));
   document.getElementById("btn-new-banner")?.addEventListener("click", () => openBannerModal(null));
   document.getElementById("btn-new-coupon")?.addEventListener("click", () => openCouponModal(null));
+  document.getElementById("btn-new-offer")?.addEventListener("click", () => openOfferModal());
   document.getElementById("offers-status-filter")?.addEventListener("change", () => renderOffers());
   document.getElementById("btn-refresh-job-reports")?.addEventListener("click", () => {
     loadJobReports()

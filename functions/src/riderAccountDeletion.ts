@@ -39,7 +39,7 @@ async function queueAdminDeletionMail(params: {
   await db.collection("mail").add({
     to: [SUPPORT_EMAIL],
     message: {
-      subject: `MND Rider — account deletion (${params.riderName})`,
+      subject: `BRUM Rider — account deletion (${params.riderName})`,
       text:
         `A rider completed self-service account deletion.\n\n` +
         `Rider: ${params.riderName}\n` +
@@ -130,7 +130,7 @@ export const requestRiderAccountDeletion = onCall(
     const riderName =
       typeof data.fullName === "string" && data.fullName.trim().length > 0 ?
         data.fullName.trim() :
-        "MND Rider";
+        "BRUM Rider";
     const phone = typeof data.phone === "string" ? data.phone.trim() : "";
 
     if (existingStatus !== "pending") {

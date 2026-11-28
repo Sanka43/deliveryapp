@@ -21,7 +21,7 @@ const TRIP_STATUS_COPY: Record<string, {title: string; body: string}> = {
   },
   completed: {
     title: "Trip completed",
-    body: "Thanks for riding with MND.",
+    body: "Thanks for riding with BRUM.",
   },
   cancelled: {
     title: "Trip cancelled",

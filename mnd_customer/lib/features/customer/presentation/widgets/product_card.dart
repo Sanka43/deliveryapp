@@ -120,7 +120,7 @@ class ProductCard extends ConsumerWidget {
             color: AppColors.surfaceElevated,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: const Color(0xFFE8EEF6),
+              color: const Color(0xFFFFF6D6),
               width: 1,
             ),
             boxShadow: <BoxShadow>[

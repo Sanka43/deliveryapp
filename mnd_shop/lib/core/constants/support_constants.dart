@@ -5,14 +5,14 @@ abstract final class SupportConstants {
   static const String supportWhatsAppDigits = '94776376869';
   static const String supportEmail = 'masterndelivery111@gmail.com';
   static const String supportWhatsAppMessage =
-      'Hi, I need help with my MND Shop account.';
+      'Hi, I need help with my BRUM Shop account.';
 
   static Uri get supportTelUri => Uri.parse('tel:$supportPhoneE164');
 
   static Uri get supportEmailUri => Uri(
     scheme: 'mailto',
     path: supportEmail,
-    query: 'subject=${Uri.encodeComponent('MND Shop support')}',
+    query: 'subject=${Uri.encodeComponent('BRUM Shop support')}',
   );
 
   static Uri get supportWhatsAppUri => Uri.parse(

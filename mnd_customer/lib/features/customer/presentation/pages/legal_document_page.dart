@@ -116,8 +116,8 @@ class _LegalSection {
 const List<_LegalSection> _privacySections = <_LegalSection>[
   _LegalSection(
     'Who we are',
-    'MND Delivery (“MND”, “we”) provides food, grocery, ride, and local jobs '
-        'services through the MND customer app. Contact: ${LegalUrls.supportEmail}.',
+    'BRUM Delivery (“BRUM”, “we”) provides food, grocery, ride, and local jobs '
+        'services through the BRUM customer app. Contact: ${LegalUrls.supportEmail}.',
   ),
   _LegalSection(
     'Data we collect',
@@ -165,12 +165,12 @@ const List<_LegalSection> _privacySections = <_LegalSection>[
 const List<_LegalSection> _termsSections = <_LegalSection>[
   _LegalSection(
     'Agreement',
-    'By using the MND Delivery customer app you agree to these Terms and our '
+    'By using the BRUM Delivery customer app you agree to these Terms and our '
         'Privacy Policy. If you do not agree, do not use the app.',
   ),
   _LegalSection(
     'Service',
-    'MND connects customers with local vendors, riders, and job listings. '
+    'BRUM connects customers with local vendors, riders, and job listings. '
         'Availability, prices, delivery fees, and ETAs may change. Cash on '
         'delivery is the current payment method unless otherwise stated in-app.',
   ),
@@ -193,7 +193,7 @@ const List<_LegalSection> _termsSections = <_LegalSection>[
   ),
   _LegalSection(
     'Liability',
-    'To the fullest extent permitted by law, MND is not liable for indirect or '
+    'To the fullest extent permitted by law, BRUM is not liable for indirect or '
         'consequential losses arising from third-party vendors, riders, or '
         'network outages. Nothing in these Terms limits rights you have under '
         'mandatory consumer law in your country.',
@@ -207,7 +207,7 @@ const List<_LegalSection> _termsSections = <_LegalSection>[
 const List<_LegalSection> _refundSections = <_LegalSection>[
   _LegalSection(
     'Overview',
-    'At MND Delivery (“MND”, “we”, “us”), we connect customers with local vendors, merchants, '
+    'At BRUM Delivery (“BRUM”, “we”, “us”), we connect customers with local vendors, merchants, '
         'and riders for food, grocery, and on-demand delivery services. We are committed to '
         'ensuring customer satisfaction with every order.',
   ),
@@ -230,7 +230,7 @@ const List<_LegalSection> _refundSections = <_LegalSection>[
   ),
   _LegalSection(
     'How to Request a Refund',
-    'Open the MND Customer App, navigate to My Orders, select the relevant order, and tap '
+    'Open the BRUM Customer App, navigate to My Orders, select the relevant order, and tap '
         '“Request Refund”. Provide a clear description of the issue and attach photos if applicable. '
         'Refund requests must be submitted within 24 hours of scheduled delivery.',
   ),
@@ -238,7 +238,7 @@ const List<_LegalSection> _refundSections = <_LegalSection>[
     'Processing & Refund Timelines',
     'Our support team reviews claims promptly within 12–24 hours. Once approved, refunds to online '
         'payment methods (cards/PayHere) are credited within 3–7 business days depending on your bank. '
-        'Refunds may also be issued as MND wallet balance / app credits.',
+        'Refunds may also be issued as BRUM wallet balance / app credits.',
   ),
   _LegalSection(
     'Contact',

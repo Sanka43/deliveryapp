@@ -1,5 +1,5 @@
 /**
- * MND Admin — shared UI utilities (toasts, loading, debounce).
+ * BRUM Admin — shared UI utilities (toasts, loading, debounce).
  */
 (function (global) {
   const TOAST_DURATION = 4200;

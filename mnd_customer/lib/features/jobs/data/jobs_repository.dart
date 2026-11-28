@@ -18,7 +18,8 @@ class JobsRepository {
   })  : _firestore = firestore,
         _auth = auth,
         _storage = storage ?? FirebaseStorage.instance,
-        _functions = functions ?? FirebaseFunctions.instanceFor(region: 'asia-south1');
+        _functions =
+            functions ?? FirebaseFunctions.instanceFor(region: 'asia-south1');
 
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
@@ -95,10 +96,7 @@ class JobsRepository {
     if (userId.isEmpty) {
       return Stream<Set<String>>.value(<String>{});
     }
-    return _savedJobs
-        .where('userId', isEqualTo: userId)
-        .snapshots()
-        .map(
+    return _savedJobs.where('userId', isEqualTo: userId).snapshots().map(
           (QuerySnapshot<Map<String, dynamic>> snap) => snap.docs
               .map((QueryDocumentSnapshot<Map<String, dynamic>> d) =>
                   (d.data()['jobId'] as String?) ?? d.id)
@@ -113,7 +111,8 @@ class JobsRepository {
     return _savedJobs.where('userId', isEqualTo: userId).snapshots().asyncMap(
       (QuerySnapshot<Map<String, dynamic>> snap) async {
         final List<JobListing> jobs = <JobListing>[];
-        for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in snap.docs) {
+        for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+            in snap.docs) {
           final String jobId =
               (doc.data()['jobId'] as String?)?.trim() ?? doc.id;
           final DocumentSnapshot<Map<String, dynamic>> jobDoc =
@@ -155,6 +154,7 @@ class JobsRepository {
     required JobListing draft,
     File? imageFile,
     File? logoFile,
+    void Function()? onImageUploadFailed,
   }) async {
     final String? uid = _uid;
     if (uid == null) {
@@ -194,8 +194,7 @@ class JobsRepository {
         if (draft.longitude != null) 'longitude': draft.longitude,
         'availableLaborCount': draft.availableLaborCount,
       });
-      final Map<dynamic, dynamic> data =
-          result.data as Map<dynamic, dynamic>;
+      final Map<dynamic, dynamic> data = result.data as Map<dynamic, dynamic>;
       jobId = (data['jobId'] as String?)?.trim() ?? '';
       if (jobId.isEmpty) {
         throw StateError('Could not post job. Try again.');
@@ -225,7 +224,9 @@ class JobsRepository {
         });
       }
     } on FirebaseException {
-      // Listing saved; images optional if Storage rules lag behind deploy.
+      // Listing is saved; tell the caller so it can warn instead of failing
+      // silently (previously the photo just vanished).
+      onImageUploadFailed?.call();
     }
 
     return jobId;
@@ -297,7 +298,15 @@ class JobsRepository {
 
   Future<String> _uploadJobAsset(String jobId, File file, String kind) async {
     final Reference ref = _storage.ref().child('jobs/$jobId/$kind.jpg');
-    await ref.putFile(file);
+    // Explicit type: without it some picker cache files upload as
+    // application/octet-stream, which the Storage rules reject (images only).
+    final String lower = file.path.toLowerCase();
+    final String contentType = lower.endsWith('.png')
+        ? 'image/png'
+        : lower.endsWith('.webp')
+            ? 'image/webp'
+            : 'image/jpeg';
+    await ref.putFile(file, SettableMetadata(contentType: contentType));
     return ref.getDownloadURL();
   }
 
@@ -313,17 +322,17 @@ class JobsRepository {
         .where('userId', isEqualTo: userId)
         .snapshots()
         .map((QuerySnapshot<Map<String, dynamic>> snap) {
-          final List<JobListing> list = snap.docs
-              .map(
-                (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
-                    JobListing.fromFirestore(d.id, d.data()),
-              )
-              .toList();
-          list.sort(
-            (JobListing a, JobListing b) => b.createdAt.compareTo(a.createdAt),
-          );
-          return list.take(limit).toList();
-        });
+      final List<JobListing> list = snap.docs
+          .map(
+            (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
+                JobListing.fromFirestore(d.id, d.data()),
+          )
+          .toList();
+      list.sort(
+        (JobListing a, JobListing b) => b.createdAt.compareTo(a.createdAt),
+      );
+      return list.take(limit).toList();
+    });
   }
 
   Stream<List<JobApplication>> watchApplicationsForJob(String jobId) {
@@ -337,7 +346,8 @@ class JobsRepository {
   Stream<int> watchApplicationCountForJob(String jobId) {
     return watchApplicationsForJob(jobId).map((List<JobApplication> list) {
       return list
-          .where((JobApplication a) => a.status != JobApplicationStatus.rejected)
+          .where(
+              (JobApplication a) => a.status != JobApplicationStatus.rejected)
           .length;
     });
   }
@@ -399,7 +409,8 @@ class JobsRepository {
     if (!jobSnap.exists || jobSnap.data() == null) {
       throw StateError('Job not found.');
     }
-    final JobListing job = JobListing.fromFirestore(jobSnap.id, jobSnap.data()!);
+    final JobListing job =
+        JobListing.fromFirestore(jobSnap.id, jobSnap.data()!);
     if (job.userId == uid) {
       throw StateError('You cannot apply to your own job post.');
     }
@@ -446,8 +457,8 @@ class JobsRepository {
     }
     final Map<String, dynamic> appData = appSnap.data()!;
     final String jobId = (appData['jobId'] as String?)?.trim() ?? '';
-    final String currentStatus =
-        (appData['status'] as String?)?.trim() ?? JobApplicationStatus.submitted;
+    final String currentStatus = (appData['status'] as String?)?.trim() ??
+        JobApplicationStatus.submitted;
 
     if (status == JobApplicationStatus.booked &&
         currentStatus != JobApplicationStatus.booked) {
@@ -572,15 +583,14 @@ class JobsRepository {
   List<JobListing> _mapJobs(QuerySnapshot<Map<String, dynamic>> snap) {
     return snap.docs
         .map(
-          (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
-              JobListing.fromFirestore(d.id, d.data()),
-        )
+      (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
+          JobListing.fromFirestore(d.id, d.data()),
+    )
         .where((JobListing j) {
-          if (j.status == JobConstants.statusActive && j.isExpired) {
-            return false;
-          }
-          return true;
-        })
-        .toList();
+      if (j.status == JobConstants.statusActive && j.isExpired) {
+        return false;
+      }
+      return true;
+    }).toList();
   }
 }

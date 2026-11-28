@@ -648,7 +648,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                           const Icon(Icons.bolt_rounded, size: 14, color: AppColors.primaryBlue),
                           const SizedBox(width: 5),
                           Text(
-                            'MND RIDER PASS',
+                            'BRUM RIDER PASS',
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: AppColors.primaryBlue,
                               fontWeight: FontWeight.w800,

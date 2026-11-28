@@ -34,7 +34,7 @@ class RidesMapControls extends StatelessWidget {
                 onTap: onZoomIn,
                 tooltip: 'Zoom in',
               ),
-              const Divider(height: 1, thickness: 1, color: Color(0xFFE2E8F0)),
+              const Divider(height: 1, thickness: 1, color: RidesColors.hairline),
               _MapRoundButton(
                 icon: Icons.remove,
                 onTap: onZoomOut,
@@ -67,7 +67,7 @@ class _MapControlStack extends StatelessWidget {
       color: Colors.white,
       elevation: 3,
       shadowColor: Colors.black26,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
         width: 44,
@@ -111,12 +111,12 @@ class _MapRoundButton extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: accent ? Colors.white : const Color(0xFF334155),
+                    color: accent ? RidesColors.onAccent : RidesColors.ink,
                   ),
                 )
               : Icon(
                   icon,
-                  color: accent ? Colors.white : const Color(0xFF334155),
+                  color: accent ? RidesColors.onAccent : RidesColors.ink,
                 ),
         ),
       ),

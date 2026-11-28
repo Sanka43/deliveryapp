@@ -1,5 +1,5 @@
 /**
- * MND Admin — Approvals view (merged shop / job / rider approval queues).
+ * BRUM Admin — Approvals view (merged shop / job / rider approval queues).
  *
  * Replaces the three separate shop-approvals / job-approvals /
  * rider-approvals routes with one page and a client-side tab bar. All

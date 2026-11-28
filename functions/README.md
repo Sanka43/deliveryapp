@@ -1,6 +1,6 @@
-# MND Cloud Functions
+# BRUM Cloud Functions
 
-Firebase Functions for **MND Delivery** (`mnd-masterndelivery`).
+Firebase Functions for **BRUM Delivery** (`mnd-masterndelivery`).
 
 ## Features
 
@@ -39,7 +39,7 @@ npm install
 npm run build
 ```
 
-Seed default coupons (SAVE100, MND10, WELCOME15) into `coupons/{code}`:
+Seed default coupons (SAVE100, BRUM10, WELCOME15) into `coupons/{code}`:
 
 ```bash
 node scripts/seed-coupons.mjs

@@ -159,10 +159,6 @@ class _ServiceTile extends StatelessWidget {
                 children: <Widget>[
                   Positioned.fill(
                     child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.homeMutedFill,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
                       padding: const EdgeInsets.all(8),
                       child: Image.asset(
                         item.assetPath,

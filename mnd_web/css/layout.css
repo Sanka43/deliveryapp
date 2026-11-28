@@ -1,4 +1,4 @@
-/* MND Admin — app shell layout (sidebar/topbar). Relocated from styles.css,
+/* BRUM Admin — app shell layout (sidebar/topbar). Relocated from styles.css,
    plus new a11y-driven additions (focus ring, aria-current) noted below. */
 @layer layout {
   .app {

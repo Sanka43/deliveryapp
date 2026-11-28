@@ -1,5 +1,5 @@
 /**
- * Seeds default MND coupons into Firestore.
+ * Seeds default BRUM coupons into Firestore.
  *
  * Prerequisites:
  *   firebase login

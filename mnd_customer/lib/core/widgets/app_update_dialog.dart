@@ -67,8 +67,8 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     final String body = (widget.message != null && widget.message!.isNotEmpty)
         ? widget.message!
         : (widget.forced
-            ? 'A required update is available. Please update to keep using MND Delivery.'
-            : 'A new version of MND Delivery is available with improvements and fixes.');
+            ? 'A required update is available. Please update to keep using BRUM Delivery.'
+            : 'A new version of BRUM Delivery is available with improvements and fixes.');
 
     return Dialog(
       backgroundColor: Colors.transparent,

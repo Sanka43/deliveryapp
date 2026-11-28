@@ -21,7 +21,8 @@ class JobApplicationsPage extends ConsumerStatefulWidget {
 }
 
 class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
-  int _selectedFilterIndex = 0; // 0: All, 1: Selected, 2: Shortlisted, 3: Pending
+  int _selectedFilterIndex =
+      0; // 0: All, 1: Selected, 2: Shortlisted, 3: Pending
 
   Future<void> _refresh() async {
     ref.invalidate(jobApplicationsStreamProvider(widget.jobId));
@@ -51,7 +52,7 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
           ),
           content: Text(
             'Mark ${applicant.applicantName} as Selected for this job? They will receive an instant notification.',
-            style: const TextStyle(fontSize: 14, color: Color(0xFF43474D)),
+            style: const TextStyle(fontSize: 14, color: Color(0xFF4A3A33)),
           ),
           actions: <Widget>[
             TextButton(
@@ -60,8 +61,8 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF0B6EFF),
-                foregroundColor: Colors.white,
+                backgroundColor: const Color(0xFFFF8A00),
+                foregroundColor: const Color(0xFFFFCE04),
               ),
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('Confirm Selection'),
@@ -105,7 +106,7 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
         ref.watch(jobApplicationsStreamProvider(widget.jobId));
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FF),
+      backgroundColor: const Color(0xFFFFFBF0),
       appBar: mndPageAppBar(title: 'Applicants'),
       body: jobAsync.when(
         loading: () => const JobsLoadingState(),
@@ -152,7 +153,8 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
                   job.hasBookingSlotsOpen(selectedApps.length);
 
               // Filtered list based on selected tab
-              final List<JobApplication> displayApps = switch (_selectedFilterIndex) {
+              final List<JobApplication> displayApps =
+                  switch (_selectedFilterIndex) {
                 1 => selectedApps,
                 2 => shortlistedApps,
                 3 => pendingApps,
@@ -161,7 +163,7 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
 
               return RefreshIndicator(
                 onRefresh: _refresh,
-                color: const Color(0xFF0B6EFF),
+                color: const Color(0xFFFF8A00),
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(
                     parent: BouncingScrollPhysics(),
@@ -188,7 +190,7 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
                                         fontFamily: 'Plus Jakarta Sans',
                                         fontSize: 18,
                                         fontWeight: FontWeight.w800,
-                                        color: Color(0xFF0B1C30),
+                                        color: Color(0xFF2E0A00),
                                         letterSpacing: -0.3,
                                       ),
                                     ),
@@ -198,7 +200,7 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
                                       style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w500,
-                                        color: Color(0xFF64748B),
+                                        color: Color(0xFF7A6A63),
                                       ),
                                     ),
                                   ],
@@ -212,12 +214,12 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: canBookMore
-                                      ? const Color(0xFFEFF4FF)
+                                      ? const Color(0xFFFFF6D6)
                                       : const Color(0xFFDCFCE7),
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
                                     color: canBookMore
-                                        ? const Color(0xFFD3E4FE)
+                                        ? const Color(0xFFFFF6D6)
                                         : const Color(0xFF86EFAC),
                                     width: 1,
                                   ),
@@ -231,7 +233,7 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
                                           : Icons.check_circle_rounded,
                                       size: 14,
                                       color: canBookMore
-                                          ? const Color(0xFF0B6EFF)
+                                          ? const Color(0xFFFF8A00)
                                           : const Color(0xFF15803D),
                                     ),
                                     const SizedBox(width: 4),
@@ -241,7 +243,7 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         color: canBookMore
-                                            ? const Color(0xFF0B6EFF)
+                                            ? const Color(0xFFFF8A00)
                                             : const Color(0xFF15803D),
                                       ),
                                     ),
@@ -261,10 +263,10 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
                                       .clamp(0.0, 1.0)
                                   : 0.0,
                               minHeight: 6,
-                              backgroundColor: const Color(0xFFEFF4FF),
+                              backgroundColor: const Color(0xFFFFF6D6),
                               valueColor: AlwaysStoppedAnimation<Color>(
                                 canBookMore
-                                    ? const Color(0xFF0B6EFF)
+                                    ? const Color(0xFFFF8A00)
                                     : const Color(0xFF16A34A),
                               ),
                             ),
@@ -276,7 +278,7 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
                                 : 'All ${job.availableLaborCount} vacancy slots filled.',
                             style: const TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF64748B),
+                              color: Color(0xFF7A6A63),
                             ),
                           ),
                         ],
@@ -335,12 +337,12 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
                               width: 56,
                               height: 56,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFEFF4FF),
+                                color: const Color(0xFFFFF6D6),
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: const Icon(
                                 Icons.people_outline_rounded,
-                                color: Color(0xFF0B6EFF),
+                                color: Color(0xFFFF8A00),
                                 size: 28,
                               ),
                             ),
@@ -353,7 +355,7 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
                                 fontFamily: 'Plus Jakarta Sans',
                                 fontWeight: FontWeight.w700,
                                 fontSize: 15,
-                                color: Color(0xFF0B1C30),
+                                color: Color(0xFF2E0A00),
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -363,7 +365,7 @@ class _JobApplicationsPageState extends ConsumerState<JobApplicationsPage> {
                                   : 'Switch tabs to see all applications.',
                               style: const TextStyle(
                                 fontSize: 13,
-                                color: Color(0xFF64748B),
+                                color: Color(0xFF7A6A63),
                               ),
                               textAlign: TextAlign.center,
                             ),
@@ -425,12 +427,11 @@ class _FilterTabChip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF001D39) : Colors.white,
+          color: isSelected ? const Color(0xFF2E0A00) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected
-                ? const Color(0xFF001D39)
-                : const Color(0xFFE2E8F0),
+            color:
+                isSelected ? const Color(0xFF2E0A00) : const Color(0xFFEADFC8),
             width: 1,
           ),
           boxShadow: isSelected
@@ -448,7 +449,7 @@ class _FilterTabChip extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-            color: isSelected ? Colors.white : const Color(0xFF475569),
+            color: isSelected ? Colors.white : const Color(0xFF4A3A33),
           ),
         ),
       ),

@@ -100,8 +100,12 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
   }
 
   String _companyInitials(String name) {
-    final List<String> parts =
-        name.trim().split(RegExp(r'\s+')).where((String p) => p.isNotEmpty).take(2).toList();
+    final List<String> parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((String p) => p.isNotEmpty)
+        .take(2)
+        .toList();
     if (parts.isEmpty) {
       return '?';
     }
@@ -318,7 +322,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                   child: Icon(
                     Icons.business_center_outlined,
                     size: 20,
-                    color: Color(0xFF001D39),
+                    color: Color(0xFF2E0A00),
                   ),
                 ),
                 Expanded(
@@ -331,7 +335,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                           fontFamily: 'Plus Jakarta Sans',
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF0B1C30),
+                          color: Color(0xFF2E0A00),
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -340,7 +344,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                         'Complete the details below to submit your application.',
                         style: TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF64748B),
+                          color: Color(0xFF7A6A63),
                           height: 1.3,
                         ),
                       ),
@@ -354,13 +358,13 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                     width: 30,
                     height: 30,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFF1F5F9),
+                      color: Color(0xFFF7F0DC),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.close_rounded,
                       size: 18,
-                      color: Color(0xFF64748B),
+                      color: Color(0xFF7A6A63),
                     ),
                   ),
                 ),
@@ -372,9 +376,9 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF0F6FF),
+                color: const Color(0xFFFFF6D6),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFD6E4FE)),
+                border: Border.all(color: const Color(0xFFFFF6D6)),
               ),
               child: Row(
                 children: <Widget>[
@@ -383,12 +387,13 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF001D39),
+                      color: const Color(0xFF2E0A00),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: companyLogo != null
-                        ? MndNetworkImage(imageUrl: companyLogo, fit: BoxFit.cover)
+                        ? MndNetworkImage(
+                            imageUrl: companyLogo, fit: BoxFit.cover)
                         : Center(
                             child: Text(
                               _companyInitials(widget.job.companyName),
@@ -417,7 +422,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                                   fontFamily: 'Plus Jakarta Sans',
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0B1C30),
+                                  color: Color(0xFF2E0A00),
                                   letterSpacing: -0.2,
                                 ),
                               ),
@@ -452,7 +457,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF64748B),
+                            color: Color(0xFF7A6A63),
                             fontWeight: FontWeight.w400,
                           ),
                         ),
@@ -468,18 +473,20 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                         'Salary',
                         style: TextStyle(
                           fontSize: 10.5,
-                          color: Color(0xFF64748B),
+                          color: Color(0xFF7A6A63),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        widget.job.salary.isNotEmpty ? widget.job.salary : 'Negotiable',
+                        widget.job.salary.isNotEmpty
+                            ? widget.job.salary
+                            : 'Negotiable',
                         style: const TextStyle(
                           fontFamily: 'Plus Jakarta Sans',
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF001D39),
+                          color: Color(0xFF2E0A00),
                         ),
                       ),
                     ],
@@ -497,7 +504,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                   TextSpan(
                     text: 'Full Name ',
                     style: TextStyle(
-                      color: Color(0xFF0F172A),
+                      color: Color(0xFF2E0A00),
                       fontWeight: FontWeight.w700,
                       fontSize: 13.5,
                     ),
@@ -512,7 +519,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                 Text(
                   'Required',
                   style: TextStyle(
-                    color: Color(0xFF64748B),
+                    color: Color(0xFF7A6A63),
                     fontWeight: FontWeight.w500,
                     fontSize: 12,
                   ),
@@ -524,39 +531,42 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
               controller: _name,
               textCapitalization: TextCapitalization.words,
               style: const TextStyle(
-                color: Color(0xFF0F172A),
+                color: Color(0xFF2E0A00),
                 fontWeight: FontWeight.w500,
                 fontSize: 14,
               ),
               decoration: InputDecoration(
                 filled: true,
                 fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                 prefixIcon: const Icon(
                   Icons.person_outline_rounded,
-                  color: Color(0xFF64748B),
+                  color: Color(0xFF7A6A63),
                   size: 20,
                 ),
                 hintText: 'Kasun Perera',
                 hintStyle: const TextStyle(
-                  color: Color(0xFF94A3B8),
+                  color: Color(0xFFA89A93),
                   fontSize: 13.5,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  borderSide: const BorderSide(color: Color(0xFFEADFC8)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  borderSide: const BorderSide(color: Color(0xFFEADFC8)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.brandPrimary, width: 1.5),
+                  borderSide: const BorderSide(
+                      color: AppColors.brandPrimary, width: 1.5),
                 ),
                 errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.error, width: 1.2),
+                  borderSide:
+                      const BorderSide(color: AppColors.error, width: 1.2),
                 ),
               ),
               validator: (String? v) =>
@@ -573,7 +583,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                   TextSpan(
                     text: 'Phone Number ',
                     style: TextStyle(
-                      color: Color(0xFF0F172A),
+                      color: Color(0xFF2E0A00),
                       fontWeight: FontWeight.w700,
                       fontSize: 13.5,
                     ),
@@ -588,7 +598,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                 Text(
                   'Required',
                   style: TextStyle(
-                    color: Color(0xFF64748B),
+                    color: Color(0xFF7A6A63),
                     fontWeight: FontWeight.w500,
                     fontSize: 12,
                   ),
@@ -600,16 +610,18 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFEADFC8)),
               ),
               child: Row(
                 children: <Widget>[
                   // LK +94 prefix tag
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 14),
                     decoration: const BoxDecoration(
-                      color: Color(0xFFF0F6FF),
-                      borderRadius: BorderRadius.horizontal(left: Radius.circular(11)),
+                      color: Color(0xFFFFF6D6),
+                      borderRadius:
+                          BorderRadius.horizontal(left: Radius.circular(11)),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
@@ -619,7 +631,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF0B1C30),
+                            color: Color(0xFF2E0A00),
                           ),
                         ),
                       ],
@@ -628,13 +640,13 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                   Container(
                     width: 1,
                     height: 24,
-                    color: const Color(0xFFE2E8F0),
+                    color: const Color(0xFFEADFC8),
                   ),
                   const SizedBox(width: 8),
                   const Icon(
                     Icons.phone_outlined,
                     size: 18,
-                    color: Color(0xFF64748B),
+                    color: Color(0xFF7A6A63),
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -642,7 +654,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                       controller: _phone,
                       keyboardType: TextInputType.phone,
                       style: const TextStyle(
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF2E0A00),
                         fontWeight: FontWeight.w500,
                         fontSize: 14,
                         letterSpacing: 0.3,
@@ -653,14 +665,15 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                         focusedBorder: InputBorder.none,
                         hintText: '77 452 8910',
                         hintStyle: TextStyle(
-                          color: Color(0xFF94A3B8),
+                          color: Color(0xFFA89A93),
                           fontSize: 13.5,
                         ),
                         contentPadding: EdgeInsets.symmetric(vertical: 14),
                       ),
-                      validator: (String? v) => (v == null || v.trim().length < 8)
-                          ? 'Enter a valid phone number'
-                          : null,
+                      validator: (String? v) =>
+                          (v == null || v.trim().length < 8)
+                              ? 'Enter a valid phone number'
+                              : null,
                       textInputAction: TextInputAction.next,
                     ),
                   ),
@@ -677,7 +690,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                   TextSpan(
                     text: 'Short Bio ',
                     style: TextStyle(
-                      color: Color(0xFF0F172A),
+                      color: Color(0xFF2E0A00),
                       fontWeight: FontWeight.w700,
                       fontSize: 13.5,
                     ),
@@ -685,7 +698,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                       TextSpan(
                         text: '(Optional)',
                         style: TextStyle(
-                          color: Color(0xFF64748B),
+                          color: Color(0xFF7A6A63),
                           fontWeight: FontWeight.w400,
                           fontSize: 12,
                         ),
@@ -696,7 +709,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                 Text(
                   '${_bio.text.length} / 250',
                   style: const TextStyle(
-                    color: Color(0xFF64748B),
+                    color: Color(0xFF7A6A63),
                     fontWeight: FontWeight.w500,
                     fontSize: 11.5,
                   ),
@@ -708,10 +721,13 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
               controller: _bio,
               maxLines: 3,
               maxLength: 250,
-              buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
+              buildCounter: (_,
+                      {required currentLength,
+                      required isFocused,
+                      maxLength}) =>
                   null, // Custom counter above
               style: const TextStyle(
-                color: Color(0xFF0F172A),
+                color: Color(0xFF2E0A00),
                 fontWeight: FontWeight.w400,
                 fontSize: 13.5,
                 height: 1.4,
@@ -723,21 +739,22 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                 hintText:
                     'Over 3 years of courier experience in Colombo and suburbs. Valid bike license.',
                 hintStyle: const TextStyle(
-                  color: Color(0xFF94A3B8),
+                  color: Color(0xFFA89A93),
                   fontSize: 13,
                   height: 1.35,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  borderSide: const BorderSide(color: Color(0xFFEADFC8)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  borderSide: const BorderSide(color: Color(0xFFEADFC8)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.brandPrimary, width: 1.5),
+                  borderSide: const BorderSide(
+                      color: AppColors.brandPrimary, width: 1.5),
                 ),
               ),
             ),
@@ -751,7 +768,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                   TextSpan(
                     text: 'Attach CV ',
                     style: TextStyle(
-                      color: Color(0xFF0F172A),
+                      color: Color(0xFF2E0A00),
                       fontWeight: FontWeight.w700,
                       fontSize: 13.5,
                     ),
@@ -759,7 +776,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                       TextSpan(
                         text: '(Optional)',
                         style: TextStyle(
-                          color: Color(0xFF64748B),
+                          color: Color(0xFF7A6A63),
                           fontWeight: FontWeight.w400,
                           fontSize: 12,
                         ),
@@ -770,7 +787,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                 Text(
                   'PDF or DOCX (Max 5MB)',
                   style: TextStyle(
-                    color: Color(0xFF2563EB),
+                    color: Color(0xFFFF8A00),
                     fontWeight: FontWeight.w600,
                     fontSize: 11.5,
                   ),
@@ -785,12 +802,13 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                 onTap: _pickCv,
                 borderRadius: BorderRadius.circular(14),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
+                    color: const Color(0xFFF7F0DC),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0xFFD6E4FE),
+                      color: const Color(0xFFFFF6D6),
                       width: 1.2,
                     ),
                   ),
@@ -800,13 +818,13 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFDCEBFE),
+                          color: const Color(0xFFFFF6D6),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Icon(
                           Icons.upload_file_outlined,
                           size: 22,
-                          color: Color(0xFF2563EB),
+                          color: Color(0xFFFF8A00),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -819,7 +837,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF0B1C30),
+                                color: Color(0xFF2E0A00),
                               ),
                             ),
                             SizedBox(height: 2),
@@ -827,7 +845,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                               'Supports PDF, DOC, DOCX up to 5MB',
                               style: TextStyle(
                                 fontSize: 11.5,
-                                color: Color(0xFF64748B),
+                                color: Color(0xFF7A6A63),
                               ),
                             ),
                           ],
@@ -835,7 +853,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                       ),
                       const Icon(
                         Icons.add_circle_outline_rounded,
-                        color: Color(0xFF2563EB),
+                        color: Color(0xFFFF8A00),
                         size: 20,
                       ),
                     ],
@@ -846,9 +864,9 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0F6FF),
+                  color: const Color(0xFFFFF6D6),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFD6E4FE)),
+                  border: Border.all(color: const Color(0xFFFFF6D6)),
                 ),
                 child: Row(
                   children: <Widget>[
@@ -856,13 +874,13 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFDCEBFE),
+                        color: const Color(0xFFFFF6D6),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.description_outlined,
                         size: 22,
-                        color: Color(0xFF2563EB),
+                        color: Color(0xFFFF8A00),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -880,7 +898,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                                   style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF0B1C30),
+                                    color: Color(0xFF2E0A00),
                                   ),
                                 ),
                               ),
@@ -897,7 +915,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                             '${_cvFileSize != null ? _formatFileSize(_cvFileSize!) : "1.2 MB"} • Uploaded',
                             style: const TextStyle(
                               fontSize: 11.5,
-                              color: Color(0xFF64748B),
+                              color: Color(0xFF7A6A63),
                             ),
                           ),
                         ],
@@ -909,18 +927,19 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                       onTap: _pickCv,
                       borderRadius: BorderRadius.circular(8),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFD6E4FE)),
+                          border: Border.all(color: const Color(0xFFFFF6D6)),
                         ),
                         child: const Text(
                           'Replace',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF2563EB),
+                            color: Color(0xFFFF8A00),
                           ),
                         ),
                       ),
@@ -941,7 +960,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                         child: Icon(
                           Icons.delete_outline_rounded,
                           size: 19,
-                          color: Color(0xFF64748B),
+                          color: Color(0xFF7A6A63),
                         ),
                       ),
                     ),
@@ -956,15 +975,15 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                 Icon(
                   Icons.gpp_good_outlined,
                   size: 16,
-                  color: Color(0xFF64748B),
+                  color: Color(0xFF7A6A63),
                 ),
                 SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'MND guarantees profile privacy & direct employer dispatch',
+                    'BRUM guarantees profile privacy & direct employer dispatch',
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: Color(0xFF64748B),
+                      color: Color(0xFF7A6A63),
                     ),
                   ),
                 ),
@@ -978,7 +997,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
               child: ElevatedButton(
                 onPressed: _submitting ? null : _submit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF001D39),
+                  backgroundColor: const Color(0xFF2E0A00),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -1027,7 +1046,7 @@ class _QuickApplyFormState extends ConsumerState<_QuickApplyForm> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF64748B),
+                    color: Color(0xFF7A6A63),
                   ),
                 ),
               ),

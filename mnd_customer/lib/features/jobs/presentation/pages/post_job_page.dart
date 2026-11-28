@@ -162,12 +162,13 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF001D39),
+                  color: Color(0xFF2E0A00),
                 ),
               ),
               const SizedBox(height: 12),
               ListTile(
-                leading: const Icon(Icons.photo_library_outlined, color: Color(0xFF215084)),
+                leading: const Icon(Icons.photo_library_outlined,
+                    color: Color(0xFF2E0A00)),
                 title: const Text('Choose from Gallery'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -175,7 +176,8 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.camera_alt_outlined, color: Color(0xFF215084)),
+                leading: const Icon(Icons.camera_alt_outlined,
+                    color: Color(0xFF2E0A00)),
                 title: const Text('Take Photo with Camera'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -184,8 +186,10 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
               ),
               if (_logoFile != null)
                 ListTile(
-                  leading: const Icon(Icons.delete_outline_rounded, color: Color(0xFFBA1A1A)),
-                  title: const Text('Remove Custom Logo', style: TextStyle(color: Color(0xFFBA1A1A))),
+                  leading: const Icon(Icons.delete_outline_rounded,
+                      color: Color(0xFFBA1A1A)),
+                  title: const Text('Remove Custom Logo',
+                      style: TextStyle(color: Color(0xFFBA1A1A))),
                   onTap: () {
                     Navigator.pop(ctx);
                     setState(() => _logoFile = null);
@@ -225,10 +229,10 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
         return Theme(
           data: Theme.of(ctx).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF001D39),
+              primary: Color(0xFF2E0A00),
               onPrimary: Colors.white,
               surface: Colors.white,
-              onSurface: Color(0xFF0B1C30),
+              onSurface: Color(0xFF2E0A00),
             ),
           ),
           child: child!,
@@ -251,10 +255,10 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
         return Theme(
           data: Theme.of(ctx).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF001D39),
+              primary: Color(0xFF2E0A00),
               onPrimary: Colors.white,
               surface: Colors.white,
-              onSurface: Color(0xFF0B1C30),
+              onSurface: Color(0xFF2E0A00),
             ),
           ),
           child: child!,
@@ -277,10 +281,10 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
         return Theme(
           data: Theme.of(ctx).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF001D39),
+              primary: Color(0xFF2E0A00),
               onPrimary: Colors.white,
               surface: Colors.white,
-              onSurface: Color(0xFF0B1C30),
+              onSurface: Color(0xFF2E0A00),
             ),
           ),
           child: child!,
@@ -324,11 +328,12 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
               ? user.displayName!.trim()
               : (profile?.name ?? 'Employer'));
 
-      final String? defaultLogo = (profile?.employerLogoUrl?.isNotEmpty ?? false)
-          ? profile!.employerLogoUrl
-          : (profile?.photoUrl?.isNotEmpty ?? false)
-              ? profile!.photoUrl
-              : null;
+      final String? defaultLogo =
+          (profile?.employerLogoUrl?.isNotEmpty ?? false)
+              ? profile!.employerLogoUrl
+              : (profile?.photoUrl?.isNotEmpty ?? false)
+                  ? profile!.photoUrl
+                  : null;
 
       if (widget.jobToEdit != null) {
         final JobListing updated = widget.jobToEdit!.copyWith(
@@ -395,17 +400,23 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
         logoUrl: defaultLogo,
       );
 
+      bool imageFailed = false;
       await ref.read(jobsRepositoryProvider).submitJob(
             draft: draft,
             imageFile: _imageFile,
             logoFile: _logoFile,
+            onImageUploadFailed: () => imageFailed = true,
           );
 
       if (mounted) {
         showMndSnackBar(
           context,
-          'Job submitted for approval! An admin will review it soon.',
-          variant: MndSnackBarVariant.success,
+          imageFailed
+              ? 'Job submitted, but the photo could not be uploaded. Open the post and tap Edit to add it again.'
+              : 'Job submitted for approval! An admin will review it soon.',
+          variant: imageFailed
+              ? MndSnackBarVariant.warning
+              : MndSnackBarVariant.success,
         );
         context.pushReplacement(AppRoutes.customerMyJobPosts);
       }
@@ -443,10 +454,10 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+        border: Border.all(color: const Color(0xFFEADFC8), width: 0.8),
         boxShadow: const <BoxShadow>[
           BoxShadow(
-            color: Color(0x06001D39),
+            color: Color(0x062E0A00),
             blurRadius: 10,
             offset: Offset(0, 2),
           ),
@@ -461,10 +472,10 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF4FF),
+                  color: const Color(0xFFFFF6D6),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(icon, size: 18, color: const Color(0xFF001D39)),
+                child: Icon(icon, size: 18, color: const Color(0xFF2E0A00)),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -474,7 +485,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                     fontFamily: 'Plus Jakarta Sans',
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF001D39),
+                    color: Color(0xFF2E0A00),
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -501,7 +512,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
         width: 32,
         height: 32,
         decoration: BoxDecoration(
-          color: disabled ? const Color(0xFFE2E8F0) : Colors.white,
+          color: disabled ? const Color(0xFFEADFC8) : Colors.white,
           borderRadius: BorderRadius.circular(8),
           boxShadow: disabled
               ? null
@@ -516,7 +527,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
         child: Icon(
           icon,
           size: 18,
-          color: disabled ? const Color(0xFF94A3B8) : const Color(0xFF001D39),
+          color: disabled ? const Color(0xFFA89A93) : const Color(0xFF2E0A00),
         ),
       ),
     );
@@ -536,7 +547,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
     final profile = ref.watch(customerProfileStreamProvider).valueOrNull;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FF),
+      backgroundColor: const Color(0xFFFFFBF0),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -547,14 +558,14 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
             fontFamily: 'Plus Jakarta Sans',
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF001D39),
+            color: Color(0xFF2E0A00),
             letterSpacing: -0.3,
           ),
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(
-            color: const Color(0xFFE2E8F0),
+            color: const Color(0xFFEADFC8),
             height: 0.8,
           ),
         ),
@@ -600,10 +611,10 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                   width: 66,
                                   height: 66,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFEFF4FF),
+                                    color: const Color(0xFFFFF6D6),
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: const Color(0xFFD3E4FE),
+                                      color: const Color(0xFFFFF6D6),
                                       width: 1.5,
                                     ),
                                   ),
@@ -615,10 +626,15 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                             height: 66,
                                             fit: BoxFit.cover,
                                           )
-                                        : ((profile?.employerLogoUrl ?? profile?.photoUrl) != null &&
-                                                (profile?.employerLogoUrl ?? profile?.photoUrl)!.isNotEmpty
+                                        : ((profile?.employerLogoUrl ??
+                                                        profile?.photoUrl) !=
+                                                    null &&
+                                                (profile?.employerLogoUrl ??
+                                                        profile?.photoUrl)!
+                                                    .isNotEmpty
                                             ? Image.network(
-                                                (profile?.employerLogoUrl ?? profile?.photoUrl)!,
+                                                (profile?.employerLogoUrl ??
+                                                    profile?.photoUrl)!,
                                                 width: 66,
                                                 height: 66,
                                                 fit: BoxFit.cover,
@@ -626,13 +642,13 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                                     const Icon(
                                                   Icons.business_rounded,
                                                   size: 28,
-                                                  color: Color(0xFF215084),
+                                                  color: Color(0xFF2E0A00),
                                                 ),
                                               )
                                             : const Icon(
                                                 Icons.business_rounded,
                                                 size: 28,
-                                                color: Color(0xFF215084),
+                                                color: Color(0xFF2E0A00),
                                               )),
                                   ),
                                 ),
@@ -646,7 +662,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                   child: Container(
                                     padding: const EdgeInsets.all(5),
                                     decoration: const BoxDecoration(
-                                      color: Color(0xFF001D39),
+                                      color: Color(0xFF2E0A00),
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(
@@ -669,7 +685,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF001D39),
+                                    color: Color(0xFF2E0A00),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -679,7 +695,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                       : 'Tap icon to upload logo or company photo',
                                   style: const TextStyle(
                                     fontSize: 11.5,
-                                    color: Color(0xFF64748B),
+                                    color: Color(0xFF7A6A63),
                                   ),
                                 ),
                                 if (_logoFile != null)
@@ -709,7 +725,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF001D39),
+                          color: Color(0xFF2E0A00),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -740,7 +756,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                       'Optional',
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: Color(0xFF64748B),
+                        color: Color(0xFF7A6A63),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -826,10 +842,10 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                 child: Container(
                                   height: 100,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF8F9FF),
+                                    color: const Color(0xFFFFFBF0),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: const Color(0xFFD3E4FE),
+                                      color: const Color(0xFFFFF6D6),
                                       width: 1,
                                     ),
                                   ),
@@ -839,7 +855,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                       Icon(
                                         Icons.add_photo_alternate_rounded,
                                         size: 28,
-                                        color: Color(0xFF215084),
+                                        color: Color(0xFF2E0A00),
                                       ),
                                       SizedBox(height: 6),
                                       Text(
@@ -847,7 +863,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                         style: TextStyle(
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w600,
-                                          color: Color(0xFF001D39),
+                                          color: Color(0xFF2E0A00),
                                         ),
                                       ),
                                       SizedBox(height: 2),
@@ -855,7 +871,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                         'JPG, PNG up to 5MB',
                                         style: TextStyle(
                                           fontSize: 10.5,
-                                          color: Color(0xFF64748B),
+                                          color: Color(0xFF7A6A63),
                                         ),
                                       ),
                                     ],
@@ -871,10 +887,10 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                 width: 95,
                                 height: 100,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF8F9FF),
+                                  color: const Color(0xFFFFFBF0),
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                    color: const Color(0xFFD3E4FE),
+                                    color: const Color(0xFFFFF6D6),
                                     width: 1,
                                   ),
                                 ),
@@ -884,7 +900,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                     Icon(
                                       Icons.camera_alt_outlined,
                                       size: 26,
-                                      color: Color(0xFF215084),
+                                      color: Color(0xFF2E0A00),
                                     ),
                                     SizedBox(height: 6),
                                     Text(
@@ -892,7 +908,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                       style: TextStyle(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w600,
-                                        color: Color(0xFF001D39),
+                                        color: Color(0xFF2E0A00),
                                       ),
                                     ),
                                   ],
@@ -916,7 +932,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF001D39),
+                          color: Color(0xFF2E0A00),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -943,7 +959,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF001D39),
+                          color: Color(0xFF2E0A00),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -963,8 +979,8 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                               ),
                               decoration: BoxDecoration(
                                 color: sel
-                                    ? const Color(0xFF001D39)
-                                    : const Color(0xFFEFF4FF),
+                                    ? const Color(0xFF2E0A00)
+                                    : const Color(0xFFFFF6D6),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -975,7 +991,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                       sel ? FontWeight.w700 : FontWeight.w600,
                                   color: sel
                                       ? Colors.white
-                                      : const Color(0xFF43474D),
+                                      : const Color(0xFF4A3A33),
                                 ),
                               ),
                             ),
@@ -991,7 +1007,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                           vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0F5FF),
+                          color: const Color(0xFFFFF6D6),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -1005,7 +1021,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF001D39),
+                                    color: Color(0xFF2E0A00),
                                   ),
                                 ),
                                 SizedBox(height: 2),
@@ -1013,7 +1029,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                   'Number of open vacancies',
                                   style: TextStyle(
                                     fontSize: 11.5,
-                                    color: Color(0xFF64748B),
+                                    color: Color(0xFF7A6A63),
                                   ),
                                 ),
                               ],
@@ -1035,7 +1051,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                                     style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w800,
-                                      color: Color(0xFF001D39),
+                                      color: Color(0xFF2E0A00),
                                     ),
                                   ),
                                 ),
@@ -1058,7 +1074,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF001D39),
+                          color: Color(0xFF2E0A00),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -1089,7 +1105,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                       'Optional',
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: Color(0xFF64748B),
+                        color: Color(0xFF7A6A63),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -1110,7 +1126,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                               setState(() => _startDate = dt),
                         ),
                       ),
-                      const Divider(height: 16, color: Color(0xFFEFF4FF)),
+                      const Divider(height: 16, color: Color(0xFFFFF6D6)),
 
                       // End Date Tile
                       _buildDateTile(
@@ -1130,7 +1146,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                               setState(() => _endDate = dt),
                         ),
                       ),
-                      const Divider(height: 16, color: Color(0xFFEFF4FF)),
+                      const Divider(height: 16, color: Color(0xFFFFF6D6)),
 
                       // Apply Deadline Tile
                       _buildDateTile(
@@ -1206,7 +1222,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                   ElevatedButton(
                     onPressed: _submitting ? null : _submit,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF001D39),
+                      backgroundColor: const Color(0xFF2E0A00),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       minimumSize: const Size.fromHeight(52),
@@ -1273,16 +1289,16 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
               height: 34,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFFEFF4FF)
-                    : const Color(0xFFF1F5F9),
+                    ? const Color(0xFFFFF6D6)
+                    : const Color(0xFFF7F0DC),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
                 icon,
                 size: 18,
                 color: isSelected
-                    ? const Color(0xFF215084)
-                    : const Color(0xFF64748B),
+                    ? const Color(0xFF2E0A00)
+                    : const Color(0xFF7A6A63),
               ),
             ),
             const SizedBox(width: 12),
@@ -1295,7 +1311,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF001D39),
+                      color: Color(0xFF2E0A00),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -1306,8 +1322,8 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                       fontWeight:
                           isSelected ? FontWeight.w600 : FontWeight.w400,
                       color: isSelected
-                          ? const Color(0xFF215084)
-                          : const Color(0xFF64748B),
+                          ? const Color(0xFF2E0A00)
+                          : const Color(0xFF7A6A63),
                     ),
                   ),
                 ],
@@ -1318,7 +1334,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
                 icon: const Icon(
                   Icons.close_rounded,
                   size: 18,
-                  color: Color(0xFF64748B),
+                  color: Color(0xFF7A6A63),
                 ),
                 splashRadius: 18,
                 padding: EdgeInsets.zero,
@@ -1329,7 +1345,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
               const Icon(
                 Icons.chevron_right_rounded,
                 size: 20,
-                color: Color(0xFF94A3B8),
+                color: Color(0xFFA89A93),
               ),
           ],
         ),

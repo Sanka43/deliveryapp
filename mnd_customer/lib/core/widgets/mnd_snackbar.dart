@@ -156,7 +156,7 @@ class MndSnackBar {
       MndSnackBarVariant.info => const _VariantStyle(
           icon: Icons.info_outline_rounded,
           iconColor: AppColors.brandPrimary,
-          iconBackground: Color(0x1A0B6EFF),
+          iconBackground: Color(0x1A2E0A00),
         ),
     };
   }

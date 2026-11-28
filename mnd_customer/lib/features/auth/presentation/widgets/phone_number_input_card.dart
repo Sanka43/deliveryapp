@@ -87,7 +87,7 @@ class _PhoneNumberInputCardState extends State<PhoneNumberInputCard> {
         } else if (_hasFocus) {
           borderColor = AppColors.brandPrimary;
         } else {
-          borderColor = const Color(0xFFE2E8F0);
+          borderColor = const Color(0xFFEADFC8);
         }
 
         return Column(
@@ -140,7 +140,7 @@ class _PhoneNumberInputCardState extends State<PhoneNumberInputCard> {
                   Container(
                     width: 1,
                     height: 28,
-                    color: const Color(0xFFE2E8F0),
+                    color: const Color(0xFFEADFC8),
                   ),
 
                   // ── Phone Input Field ──
@@ -178,7 +178,7 @@ class _PhoneNumberInputCardState extends State<PhoneNumberInputCard> {
                         decoration: InputDecoration(
                           hintText: widget.hintText,
                           hintStyle: const TextStyle(
-                            color: Color(0xFF94A3B8),
+                            color: Color(0xFFA89A93),
                             fontWeight: FontWeight.w400,
                             fontSize: 13.5,
                           ),
@@ -196,7 +196,7 @@ class _PhoneNumberInputCardState extends State<PhoneNumberInputCard> {
                                   icon: const Icon(
                                     Icons.cancel_rounded,
                                     size: 18,
-                                    color: Color(0xFF94A3B8),
+                                    color: Color(0xFFA89A93),
                                   ),
                                   onPressed: widget.enabled
                                       ? () {

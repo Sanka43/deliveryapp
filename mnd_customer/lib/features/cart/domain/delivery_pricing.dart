@@ -91,7 +91,7 @@ class ServiceChargePricing {
 }
 
 /// Client-side mirror of the backend's IPG (payment-gateway) processing fee
-/// — added to the total only when paying online, since PayHere charges MND
+/// — added to the total only when paying online, since PayHere charges BRUM
 /// a percentage of every card transaction. Preview only; the server
 /// recomputes the authoritative value when the order is actually placed.
 class IpgFeePricing {

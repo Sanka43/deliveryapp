@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Branded MND Vendor logo used on auth screens (login, registration).
+/// Branded BRUM Vendor logo used on auth screens (login, registration).
 class ShopAppLogo extends StatelessWidget {
   const ShopAppLogo({
     super.key,

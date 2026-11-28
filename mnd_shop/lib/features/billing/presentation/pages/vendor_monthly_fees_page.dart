@@ -141,9 +141,9 @@ class VendorMonthlyFeesPage extends ConsumerWidget {
                             _vTxt(
                               context,
                               en:
-                                  'When MND generates your monthly platform fee invoice, it will show up here.',
+                                  'When BRUM generates your monthly platform fee invoice, it will show up here.',
                               si:
-                                  'MND මාසික වේදිකා ගාස්තු ඉන්වොයිස් එකක් සාදන විට එය මෙහි පෙනේ.',
+                                  'BRUM මාසික වේදිකා ගාස්තු ඉන්වොයිස් එකක් සාදන විට එය මෙහි පෙනේ.',
                             ),
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
@@ -203,9 +203,9 @@ class VendorMonthlyFeesPage extends ConsumerWidget {
                             _vTxt(
                               context,
                               en:
-                                  'Pay via MND support after you receive an invoice. Status is updated by admin.',
+                                  'Pay via BRUM support after you receive an invoice. Status is updated by admin.',
                               si:
-                                  'ඉන්වොයිස් ලැබුණු පසු MND support හරහා ගෙවන්න. තත්ත්වය admin විසින් යාවත්කාලීන කෙරේ.',
+                                  'ඉන්වොයිස් ලැබුණු පසු BRUM support හරහා ගෙවන්න. තත්ත්වය admin විසින් යාවත්කාලීන කෙරේ.',
                             ),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: AppColors.textMuted,

@@ -1,4 +1,4 @@
-/* MND Admin — design tokens. Single source of truth for colors, radii, shadows.
+/* BRUM Admin — design tokens. Single source of truth for colors, radii, shadows.
    Values are unchanged from the original styles.css :root block — this file
    only relocates them so new component/layout/utility CSS has one place to
    read from. Loaded first; @layer order below controls override priority

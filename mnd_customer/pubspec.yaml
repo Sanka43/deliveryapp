@@ -1,5 +1,5 @@
 name: mnd_delivery_app
-description: MND Delivery App built with Clean Architecture.
+description: BRUM Delivery App built with Clean Architecture.
 publish_to: "none"
 version: 1.0.7+13
 
@@ -100,4 +100,4 @@ flutter_launcher_icons:
     generate: true
   image_path: assets/app_icon.png
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: assets/app_icon.png
+  adaptive_icon_foreground: assets/app_icon_foreground.png

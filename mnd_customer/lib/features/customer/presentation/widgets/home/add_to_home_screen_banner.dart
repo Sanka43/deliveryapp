@@ -133,7 +133,7 @@ class _AddToHomeScreenBannerState extends State<AddToHomeScreenBanner> {
                   child: Text(
                     AppLocalizations.of(context).actionAdd,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.white,
+                          color: AppColors.onBrand,
                           fontWeight: FontWeight.w700,
                         ),
                   ),                ),

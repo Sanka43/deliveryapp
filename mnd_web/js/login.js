@@ -1,5 +1,5 @@
 /**
- * MND Admin sign-in page (index.html).
+ * BRUM Admin sign-in page (index.html).
  */
 (function () {
   const elForm = document.getElementById("login-form");

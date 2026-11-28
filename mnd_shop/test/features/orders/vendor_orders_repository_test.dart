@@ -21,7 +21,7 @@ void main() {
       await firestore.collection(FirebaseCollections.orders).doc('order-1').set(<String, dynamic>{
         'vendorId': 'store-other',
         'status': 'placed',
-        'trackingNumber': 'MND2600001',
+        'trackingNumber': 'BRUM2600001',
       });
       await firestore.collection(FirebaseCollections.vendors).doc('store-other').set(<String, dynamic>{
         'uid': 'different-user',
@@ -55,7 +55,7 @@ void main() {
       await firestore.collection(FirebaseCollections.orders).doc('order-2').set(<String, dynamic>{
         'vendorId': 'linked-store',
         'status': 'placed',
-        'trackingNumber': 'MND2600002',
+        'trackingNumber': 'BRUM2600002',
       });
 
       final String? message = await repo.updateOrderStatus(

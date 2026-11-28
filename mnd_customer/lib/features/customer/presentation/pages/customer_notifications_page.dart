@@ -20,7 +20,7 @@ class CustomerNotificationsPage extends ConsumerWidget {
       return '';
     }
     final String mm = d.minute.toString().padLeft(2, '0');
-    return '${d.day}/${d.month}/${d.year} · ${d.hour}:$mm';
+    return '${d.day}/${d.month} · ${d.hour}:$mm';
   }
 
   static IconData _iconForType(String type) {
@@ -108,7 +108,8 @@ class CustomerNotificationsPage extends ConsumerWidget {
         ],
       ),
       body: list.when(
-        loading: () => const Center(child: CircularProgressIndicator.adaptive()),
+        loading: () =>
+            const Center(child: CircularProgressIndicator.adaptive()),
         error: (Object e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -179,9 +180,13 @@ class CustomerNotificationsPage extends ConsumerWidget {
             },
             child: ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              padding: const EdgeInsets.only(bottom: 32),
               itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              separatorBuilder: (_, __) => Divider(
+                height: 1,
+                thickness: 1,
+                color: Colors.black.withValues(alpha: 0.07),
+              ),
               itemBuilder: (BuildContext context, int i) {
                 final CustomerNotification n = items[i];
                 return _NotificationTile(
@@ -216,87 +221,68 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final bool unread = !notification.read;
+    final String body = notification.body.trim();
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Ink(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: unread
-                ? AppColors.brandPrimary.withValues(alpha: 0.06)
-                : Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: unread
-                  ? AppColors.brandPrimary.withValues(alpha: 0.22)
-                  : Colors.black.withValues(alpha: 0.08),
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SizedBox(
+              width: 8,
+              height: 20,
+              child: unread
+                  ? Align(
+                      alignment: Alignment.center,
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          color: AppColors.brandPrimary,
+                          shape: BoxShape.circle,
+                        ),
+                      ))
+                  : null,
             ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.brandPrimary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(icon, color: AppColors.brandPrimary, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            notification.title,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight:
-                                  unread ? FontWeight.w800 : FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        if (unread)
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: AppColors.brandPrimary,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                      ],
+            const SizedBox(width: 10),
+            Icon(
+              icon,
+              size: 20,
+              color: unread ? AppColors.brandPrimary : AppColors.textSecondary,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: <InlineSpan>[
+                    TextSpan(
+                      text: notification.title,
+                      style: TextStyle(
+                        fontWeight: unread ? FontWeight.w800 : FontWeight.w600,
+                      ),
                     ),
-                    if (notification.body.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 6),
-                      Text(
-                        notification.body,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                          height: 1.35,
-                        ),
+                    if (body.isNotEmpty)
+                      TextSpan(
+                        text: '  $body',
+                        style: const TextStyle(color: AppColors.textSecondary),
                       ),
-                    ],
-                    if (timeLabel.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 8),
-                      Text(
-                        timeLabel,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
                   ],
+                ),
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+            if (timeLabel.isNotEmpty) ...<Widget>[
+              const SizedBox(width: 10),
+              Text(
+                timeLabel,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
-          ),
+          ],
         ),
       ),
     );

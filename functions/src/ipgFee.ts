@@ -1,6 +1,6 @@
 /**
  * IPG (payment gateway) processing fee — added to the order total only when
- * paying online via PayHere, since PayHere charges MND a percentage of every
+ * paying online via PayHere, since PayHere charges BRUM a percentage of every
  * card transaction and that cost is passed on to the customer. Never applied
  * to Cash on Delivery orders.
  */

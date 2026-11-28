@@ -10,6 +10,7 @@ import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
 import 'package:mnd_delivery_app/core/utils/user_facing_error.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_snackbar.dart';
 import 'package:mnd_delivery_app/core/widgets/sign_in_required_prompt.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/rides_theme.dart';
 import 'package:mnd_delivery_app/features/auth/presentation/providers/guest_browsing_provider.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_profile_provider.dart';
 
@@ -98,14 +99,14 @@ class _EmployerProfilePageState extends ConsumerState<EmployerProfilePage> {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF001D39),
+                  color: Color(0xFF2E0A00),
                 ),
               ),
               const SizedBox(height: 12),
               ListTile(
                 leading: const Icon(
                   Icons.photo_library_outlined,
-                  color: Color(0xFF215084),
+                  color: Color(0xFF2E0A00),
                 ),
                 title: const Text('Choose from Gallery'),
                 onTap: () {
@@ -116,7 +117,7 @@ class _EmployerProfilePageState extends ConsumerState<EmployerProfilePage> {
               ListTile(
                 leading: const Icon(
                   Icons.camera_alt_outlined,
-                  color: Color(0xFF215084),
+                  color: Color(0xFF2E0A00),
                 ),
                 title: const Text('Take Photo with Camera'),
                 onTap: () {
@@ -186,59 +187,169 @@ class _EmployerProfilePageState extends ConsumerState<EmployerProfilePage> {
     }
   }
 
-  Widget _buildCard({
-    required String title,
-    required IconData icon,
-    required List<Widget> children,
-    Widget? trailing,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x06001D39),
-            blurRadius: 10,
-            offset: Offset(0, 2),
-          ),
-        ],
+  static const Color _ink = Color(0xFF2E0A00);
+  static const Color _muted = Color(0xFF7A6A63);
+  static const Color _line = Color(0xFFEADFC8);
+  static const Color _orange = Color(0xFFFF8A00);
+
+  InputDecoration _field(String label, IconData icon, {String? hint}) {
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixIcon: Icon(icon, size: 20),
+      filled: true,
+      fillColor: const Color(0xFFFFFBF0),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _line),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEFF4FF),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, size: 18, color: const Color(0xFF001D39)),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _line),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _orange, width: 1.5),
+      ),
+    );
+  }
+
+  /// Big primary call-to-action (gradient, icon, subtitle, arrow).
+  Widget _primaryAction({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Ink(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[Color(0xFFFFA726), Color(0xFFFF8A00)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: _orange.withValues(alpha: 0.32),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF001D39),
-                    letterSpacing: -0.2,
-                  ),
-                ),
-              ),
-              if (trailing != null) trailing,
             ],
           ),
-          const SizedBox(height: 14),
-          ...children,
-        ],
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.22),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 24, color: Colors.white),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 20,
+                  color: _orange,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Secondary shortcut: soft icon chip + label + chevron.
+  Widget _secondaryAction({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(10, 12, 6, 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: _line),
+            ),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: _orange.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, size: 20, color: const Color(0xFFE06F00)),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      height: 1.15,
+                      color: _ink,
+                    ),
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: _muted),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -252,36 +363,102 @@ class _EmployerProfilePageState extends ConsumerState<EmployerProfilePage> {
     _initFields();
 
     final profile = ref.watch(customerProfileStreamProvider).valueOrNull;
-    final double bottomClearance =
-        MediaQuery.paddingOf(context).bottom + AppSpacing.xl;
-
+    final double bottomInset = MediaQuery.paddingOf(context).bottom;
     final String? currentLogoUrl =
         profile?.employerLogoUrl ?? profile?.photoUrl;
+    final String displayName = _businessName.text.trim().isEmpty
+        ? 'Your business'
+        : _businessName.text.trim();
+
+    final Widget avatarFallback = const Icon(
+      Icons.business_rounded,
+      size: 42,
+      color: _ink,
+    );
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FF),
+      backgroundColor: const Color(0xFFFFFBF0),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFFFFBF0),
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        centerTitle: false,
+        automaticallyImplyLeading: false,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: RidesRoundButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: 'Back',
+              onTap: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.customerJobs),
+            ),
+          ),
+        ),
+        titleSpacing: 8,
         title: const Text(
-          'Employer Profile',
+          'Employer profile',
           style: TextStyle(
             fontFamily: 'Plus Jakarta Sans',
             fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF001D39),
+            fontWeight: FontWeight.w800,
+            color: _ink,
             letterSpacing: -0.3,
           ),
         ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(
-            color: const Color(0xFFE2E8F0),
-            height: 0.8,
-          ),
-        ),
       ),
+      bottomNavigationBar: authLocked
+          ? null
+          : Container(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                10,
+                AppSpacing.md,
+                10 + bottomInset,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 12,
+                    offset: const Offset(0, -3),
+                  ),
+                ],
+              ),
+              child: SizedBox(
+                height: 52,
+                child: FilledButton(
+                  onPressed: _saving ? null : _saveProfile,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _orange,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Save changes',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                ),
+              ),
+            ),
       body: authLocked
           ? ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -297,346 +474,234 @@ class _EmployerProfilePageState extends ConsumerState<EmployerProfilePage> {
               key: _formKey,
               child: ListView(
                 physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(
+                padding: const EdgeInsets.fromLTRB(
                   AppSpacing.md,
+                  AppSpacing.xs,
                   AppSpacing.md,
-                  AppSpacing.md,
-                  bottomClearance,
+                  AppSpacing.xl,
                 ),
                 children: <Widget>[
-                  // 1. Branding & Business Identity
-                  _buildCard(
-                    title: 'Business & Hiring Identity',
-                    icon: Icons.business_rounded,
-                    children: <Widget>[
-                      // Circular Avatar Picker (Centered)
-                      Center(
-                        child: Column(
+                  // ── Identity ──
+                  Center(
+                    child: Column(
+                      children: <Widget>[
+                        Stack(
+                          clipBehavior: Clip.none,
                           children: <Widget>[
-                            Stack(
-                              clipBehavior: Clip.none,
-                              children: <Widget>[
-                                InkWell(
-                                  onTap: _showLogoPickerSheet,
-                                  borderRadius: BorderRadius.circular(42),
-                                  child: Container(
-                                    width: 84,
-                                    height: 84,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFEFF4FF),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: const Color(0xFFD3E4FE),
-                                        width: 2,
-                                      ),
+                            InkWell(
+                              onTap: _showLogoPickerSheet,
+                              customBorder: const CircleBorder(),
+                              child: Container(
+                                width: 96,
+                                height: 96,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFF6D6),
+                                  shape: BoxShape.circle,
+                                  boxShadow: <BoxShadow>[
+                                    BoxShadow(
+                                      color: _ink.withValues(alpha: 0.12),
+                                      blurRadius: 16,
+                                      offset: const Offset(0, 6),
                                     ),
-                                    child: ClipOval(
-                                      child: _logoFile != null
-                                          ? Image.file(
-                                              _logoFile!,
-                                              width: 84,
-                                              height: 84,
+                                  ],
+                                ),
+                                child: ClipOval(
+                                  child: _logoFile != null
+                                      ? Image.file(
+                                          _logoFile!,
+                                          width: 96,
+                                          height: 96,
+                                          fit: BoxFit.cover,
+                                        )
+                                      : (currentLogoUrl != null &&
+                                              currentLogoUrl.isNotEmpty
+                                          ? Image.network(
+                                              currentLogoUrl,
+                                              width: 96,
+                                              height: 96,
                                               fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) =>
+                                                  avatarFallback,
                                             )
-                                          : (currentLogoUrl != null &&
-                                                  currentLogoUrl.isNotEmpty
-                                              ? Image.network(
-                                                  currentLogoUrl,
-                                                  width: 84,
-                                                  height: 84,
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder:
-                                                      (_, __, ___) =>
-                                                          const Icon(
-                                                    Icons.business_rounded,
-                                                    size: 38,
-                                                    color: Color(0xFF215084),
-                                                  ),
-                                                )
-                                              : const Icon(
-                                                  Icons.business_rounded,
-                                                  size: 38,
-                                                  color: Color(0xFF215084),
-                                                )),
-                                    ),
-                                  ),
+                                          : avatarFallback),
                                 ),
-                                Positioned(
-                                  bottom: 0,
-                                  right: 0,
-                                  child: InkWell(
-                                    onTap: _showLogoPickerSheet,
-                                    borderRadius: BorderRadius.circular(14),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(6),
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFF001D39),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.camera_alt_rounded,
-                                        size: 15,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Business Logo / Avatar',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF001D39),
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              _logoFile != null
-                                  ? 'New logo selected (tap Save below)'
-                                  : 'Tap to upload company logo or photo',
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                color: Color(0xFF64748B),
-                              ),
-                            ),
-                            if (_logoFile != null)
-                              GestureDetector(
-                                onTap: () => setState(() => _logoFile = null),
-                                child: const Padding(
-                                  padding: EdgeInsets.only(top: 4),
-                                  child: Text(
-                                    'Cancel logo change',
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFFBA1A1A),
+                            Positioned(
+                              bottom: -2,
+                              right: -2,
+                              child: InkWell(
+                                onTap: _showLogoPickerSheet,
+                                customBorder: const CircleBorder(),
+                                child: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: _orange,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: const Color(0xFFFFFBF0),
+                                      width: 2.5,
                                     ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.camera_alt_rounded,
+                                    size: 16,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),
+                            ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 18),
-
-                      // Business / Employer Name
-                      const Text(
-                        'Business / Employer Name *',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF001D39),
+                        const SizedBox(height: 12),
+                        Text(
+                          displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Plus Jakarta Sans',
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: _ink,
+                            letterSpacing: -0.4,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _businessName,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          hintText:
-                              'e.g. Royal Bakers, Swift Logistics, Kasun Perera',
-                          prefixIcon: Icon(Icons.domain_rounded),
+                        const SizedBox(height: 2),
+                        Text(
+                          _logoFile != null
+                              ? 'New photo selected — tap Save changes'
+                              : 'Employer account',
+                          style: const TextStyle(fontSize: 12.5, color: _muted),
                         ),
-                        validator: (String? v) {
-                          if (v == null || v.trim().length < 2) {
-                            return 'Enter your company or employer name';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Contact Phone
-                      const Text(
-                        'Default Contact Phone *',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF001D39),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _phone,
-                        keyboardType: TextInputType.phone,
-                        decoration: const InputDecoration(
-                          hintText: 'e.g. 0771234567',
-                          prefixIcon: Icon(Icons.phone_outlined),
-                        ),
-                        validator: (String? v) {
-                          if (v == null || v.trim().length < 7) {
-                            return 'Enter a valid phone number';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-
-                      // WhatsApp
-                      const Text(
-                        'WhatsApp Number (Optional)',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF001D39),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _whatsapp,
-                        keyboardType: TextInputType.phone,
-                        decoration: const InputDecoration(
-                          hintText: 'e.g. 0771234567',
-                          prefixIcon: Icon(Icons.chat_outlined),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Default Location
-                      const Text(
-                        'Default Work / Store Location (Optional)',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF001D39),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _location,
-                        decoration: const InputDecoration(
-                          hintText: 'e.g. Colombo 03, Kandy, Galle',
-                          prefixIcon: Icon(Icons.location_on_outlined),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Save Profile CTA Button
-                  ElevatedButton(
-                    onPressed: _saving ? null : _saveProfile,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF001D39),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      minimumSize: const Size.fromHeight(52),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: _saving
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Icon(Icons.check_circle_outline_rounded,
-                                  size: 20),
-                              SizedBox(width: 8),
-                              Text(
-                                'Save Employer Profile',
+                        if (_logoFile != null)
+                          GestureDetector(
+                            onTap: () => setState(() => _logoFile = null),
+                            child: const Padding(
+                              padding: EdgeInsets.only(top: 4),
+                              child: Text(
+                                'Cancel photo change',
                                 style: TextStyle(
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  fontSize: 15,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.2,
+                                  color: Color(0xFFBA1A1A),
                                 ),
                               ),
-                            ],
+                            ),
                           ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 18),
 
-                  // 2. Quick Action Shortcuts
-                  _buildCard(
-                    title: 'Hiring Actions',
-                    icon: Icons.rocket_launch_outlined,
+                  // ── Hiring shortcuts ──
+                  _primaryAction(
+                    icon: Icons.post_add_rounded,
+                    title: 'Post a new job',
+                    subtitle: 'Publish a vacancy with your employer details',
+                    onTap: () => context.push(AppRoutes.customerPostJob),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
                     children: <Widget>[
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEFF4FF),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.post_add_rounded,
-                            color: Color(0xFF215084),
-                            size: 20,
-                          ),
-                        ),
-                        title: const Text(
-                          'Post a New Job',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF001D39),
-                          ),
-                        ),
-                        subtitle: const Text(
-                          'Publish a new vacancy with your employer profile',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                        trailing: const Icon(
-                          Icons.chevron_right_rounded,
-                          color: Color(0xFF94A3B8),
-                        ),
-                        onTap: () => context.push(AppRoutes.customerPostJob),
+                      _secondaryAction(
+                        icon: Icons.assignment_outlined,
+                        label: 'My job posts',
+                        onTap: () => context.push(AppRoutes.customerMyJobPosts),
                       ),
-                      const Divider(height: 16, color: Color(0xFFEFF4FF)),
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEFF4FF),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.assignment_outlined,
-                            color: Color(0xFF215084),
-                            size: 20,
-                          ),
-                        ),
-                        title: const Text(
-                          'My Job Posts',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF001D39),
-                          ),
-                        ),
-                        subtitle: const Text(
-                          'Manage live, pending, or filled vacancies',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                        trailing: const Icon(
-                          Icons.chevron_right_rounded,
-                          color: Color(0xFF94A3B8),
-                        ),
+                      const SizedBox(width: 10),
+                      _secondaryAction(
+                        icon: Icons.send_outlined,
+                        label: 'My applications',
                         onTap: () =>
-                            context.push(AppRoutes.customerMyJobPosts),
+                            context.push(AppRoutes.customerMyJobApplications),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 22),
+
+                  // ── Details form ──
+                  const Padding(
+                    padding: EdgeInsets.only(left: 2, bottom: 10),
+                    child: Text(
+                      'Business details',
+                      style: TextStyle(
+                        fontFamily: 'Plus Jakarta Sans',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: _ink,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _line, width: 0.8),
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        TextFormField(
+                          controller: _businessName,
+                          textCapitalization: TextCapitalization.words,
+                          onChanged: (_) => setState(() {}),
+                          decoration: _field(
+                            'Business / employer name *',
+                            Icons.domain_rounded,
+                          ),
+                          validator: (String? v) {
+                            if (v == null || v.trim().length < 2) {
+                              return 'Enter your company or employer name';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _phone,
+                          keyboardType: TextInputType.phone,
+                          decoration: _field(
+                            'Contact phone *',
+                            Icons.phone_outlined,
+                            hint: 'e.g. 0771234567',
+                          ),
+                          validator: (String? v) {
+                            if (v == null || v.trim().length < 7) {
+                              return 'Enter a valid phone number';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _whatsapp,
+                          keyboardType: TextInputType.phone,
+                          decoration: _field(
+                            'WhatsApp number (optional)',
+                            Icons.chat_outlined,
+                            hint: 'e.g. 0771234567',
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _location,
+                          decoration: _field(
+                            'Work / store location (optional)',
+                            Icons.location_on_outlined,
+                            hint: 'e.g. Colombo 03, Kandy, Galle',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      'These details prefill every new job post you create.',
+                      style: TextStyle(fontSize: 12, color: _muted),
+                    ),
                   ),
                 ],
               ),

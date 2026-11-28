@@ -31,7 +31,7 @@ class MndShopApp extends ConsumerWidget {
 
     return MaterialApp(
       navigatorKey: rootNavigatorKey,
-      title: 'MND Vendor',
+      title: 'BRUM Vendor',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

@@ -26,7 +26,7 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
   static const List<_OnboardingSlide> _slides = <_OnboardingSlide>[
     _OnboardingSlide(
       imageAsset: 'assets/images/onboarding/deliver.jpg',
-      title: 'Deliver with MND',
+      title: 'Deliver with BRUM',
       body:
           'Accept nearby jobs, navigate pickups and dropoffs, and earn on every trip.',
     ),
@@ -173,7 +173,7 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'MND RIDER',
+                              'BRUM RIDER',
                               style: GoogleFonts.plusJakartaSans(
                                 color: AppColors.primaryBlue,
                                 fontWeight: FontWeight.w700,

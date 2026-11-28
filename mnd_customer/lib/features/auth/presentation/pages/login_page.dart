@@ -500,7 +500,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
             children: <Widget>[
               const SizedBox(height: AppSpacing.xxl),
               Text(
-                'Welcome to MND',
+                'Welcome to BRUM',
                 textAlign: TextAlign.left,
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
                       color: Colors.white,
@@ -567,7 +567,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
                     backgroundColor: AppColors.brandPrimary,
                     disabledBackgroundColor:
                         AppColors.brandPrimary.withValues(alpha: 0.45),
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.onBrand,
                     elevation: 0,
                     shadowColor: AppColors.brandPrimary.withValues(alpha: 0.35),
                     shape: RoundedRectangleBorder(
@@ -623,7 +623,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                   child: Text.rich(
                     TextSpan(
-                      text: 'By continuing, you agree to MND ',
+                      text: 'By continuing, you agree to BRUM ',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.65),
                         fontSize: 12,
@@ -801,7 +801,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
                         backgroundColor: AppColors.brandPrimary,
                         disabledBackgroundColor:
                             AppColors.brandPrimary.withValues(alpha: 0.45),
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.onBrand,
                         elevation: 0,
                         shadowColor:
                             AppColors.brandPrimary.withValues(alpha: 0.35),

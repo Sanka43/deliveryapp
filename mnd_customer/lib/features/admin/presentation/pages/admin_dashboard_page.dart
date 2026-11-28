@@ -48,7 +48,7 @@ class AdminDashboardPage extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Approve listings, manage orders, and support the MND platform.',
+                'Approve listings, manage orders, and support the BRUM platform.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.textSecondary,
                     ),

@@ -75,7 +75,7 @@ class ShopPushMessage {
       ShopPushType.orderCancelled => 'Order cancelled',
       ShopPushType.approval => 'Shop approval update',
       ShopPushType.supportReply => 'Support replied',
-      ShopPushType.unknown => 'MND Shop',
+      ShopPushType.unknown => 'BRUM Shop',
     };
   }
 
@@ -102,7 +102,7 @@ class ShopPushMessage {
     if (payload == null || payload.trim().isEmpty) {
       return const ShopPushMessage(
         type: ShopPushType.unknown,
-        title: 'MND Shop',
+        title: 'BRUM Shop',
         body: 'You have a new notification.',
       );
     }

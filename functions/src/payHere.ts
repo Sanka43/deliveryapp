@@ -103,8 +103,8 @@ export const payHereCheckoutPage = onRequest(
     );
     const lastName = String(
       type === "rider_plan"
-        ? (String(data.riderName ?? "").split(" ").slice(1).join(" ") || "MND")
-        : (data.customerLastName ?? "MND"),
+        ? (String(data.riderName ?? "").split(" ").slice(1).join(" ") || "BRUM")
+        : (data.customerLastName ?? "BRUM"),
     );
     const email = String(
       type === "rider_plan"
@@ -121,7 +121,7 @@ export const payHereCheckoutPage = onRequest(
         cancel_url: cfg.cancelUrl,
         notify_url: cfg.notifyUrl,
         order_id: id,
-        items: `MND Rider Subscription - ${String(data.planTitle ?? "Plan")}`,
+        items: `BRUM Rider Subscription - ${String(data.planTitle ?? "Plan")}`,
         currency,
         amount,
         first_name: firstName,
@@ -140,7 +140,7 @@ export const payHereCheckoutPage = onRequest(
         cancel_url: cfg.cancelUrl,
         notify_url: cfg.notifyUrl,
         order_id: id,
-        items: `MND Order ${String(data.trackingNumber ?? id)} (${String(data.storeName ?? "")})`,
+        items: `BRUM Order ${String(data.trackingNumber ?? id)} (${String(data.storeName ?? "")})`,
         currency,
         amount,
         first_name: firstName,
@@ -159,7 +159,7 @@ export const payHereCheckoutPage = onRequest(
         cancel_url: cfg.cancelUrl,
         notify_url: cfg.notifyUrl,
         order_id: id,
-        items: `MND Ride (${String(data.vehicleType ?? "")})`,
+        items: `BRUM Ride (${String(data.vehicleType ?? "")})`,
         currency,
         amount,
         first_name: firstName,
@@ -436,10 +436,10 @@ export const payHereReturnPage = onRequest(
     const type = String(req.query.type ?? "").trim();
     const isRiderPlan = type === "rider_plan";
 
-    const title = isRiderPlan ? "MND Rider Subscription" : "Payment Received";
+    const title = isRiderPlan ? "BRUM Rider Subscription" : "Payment Received";
     const message = isRiderPlan
-      ? "Your subscription plan is active! You can now close this tab and return to the MND Rider App to go online."
-      : "Your payment has been received! You can now return to the MND App.";
+      ? "Your subscription plan is active! You can now close this tab and return to the BRUM Rider App to go online."
+      : "Your payment has been received! You can now return to the BRUM App.";
 
     const html = `<!DOCTYPE html>
 <html lang="en">

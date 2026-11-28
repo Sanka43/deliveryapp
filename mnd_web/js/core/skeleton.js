@@ -1,5 +1,5 @@
 /**
- * MND Admin — generic per-section skeleton / error-state overlay.
+ * BRUM Admin — generic per-section skeleton / error-state overlay.
  *
  * Used by the router integration in app.js: on view entry, a skeleton is
  * injected into the target <section data-view> immediately (replacing the

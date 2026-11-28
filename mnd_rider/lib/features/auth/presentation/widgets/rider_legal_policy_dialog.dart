@@ -163,7 +163,7 @@ const List<_PolicySection> _privacySections = <_PolicySection>[
   _PolicySection(
     heading: '1. Introduction',
     body:
-        'MND Delivery ("MND", "we", "us") operates the MND Rider app. '
+        'BRUM Delivery ("BRUM", "we", "us") operates the BRUM Rider app. '
         'This Privacy Policy explains how we collect, use, store, and protect '
         'information when you register and use the rider platform.',
   ),
@@ -204,12 +204,12 @@ const List<_PolicySection> _privacySections = <_PolicySection>[
     body:
         'You may request access to, correction of, or deletion of your account '
         'information, subject to legal and operational retention needs. Contact '
-        'MND Rider support to submit a request.',
+        'BRUM Rider support to submit a request.',
   ),
   _PolicySection(
     heading: '7. Contact',
     body:
-        'For privacy questions about the MND Rider app, contact MND Delivery '
+        'For privacy questions about the BRUM Rider app, contact BRUM Delivery '
         'support through the in-app support option.',
   ),
 ];
@@ -218,7 +218,7 @@ const List<_PolicySection> _termsSections = <_PolicySection>[
   _PolicySection(
     heading: '1. Acceptance',
     body:
-        'By creating a rider account or signing in to MND Rider, you agree to '
+        'By creating a rider account or signing in to BRUM Rider, you agree to '
         'these Terms of Service and all related platform policies, including the '
         'Privacy Policy. If you do not agree, do not use the app.',
   ),
@@ -227,7 +227,7 @@ const List<_PolicySection> _termsSections = <_PolicySection>[
     body:
         'You must hold a valid driving license, meet vehicle and insurance '
         'requirements, and provide true, complete registration details. You are '
-        'responsible for all activity under your login. Notify MND immediately '
+        'responsible for all activity under your login. Notify BRUM immediately '
         'if you suspect unauthorised access.',
   ),
   _PolicySection(
@@ -247,7 +247,7 @@ const List<_PolicySection> _termsSections = <_PolicySection>[
   _PolicySection(
     heading: '5. Earnings and payouts',
     body:
-        'Delivery fees, commissions, and settlement timelines are set by MND and '
+        'Delivery fees, commissions, and settlement timelines are set by BRUM and '
         'may be updated with notice. You remain responsible for any taxes or '
         'regulatory filings related to your earnings.',
   ),
@@ -255,26 +255,26 @@ const List<_PolicySection> _termsSections = <_PolicySection>[
     heading: '6. Prohibited use',
     body:
         'You may not misuse the app to commit fraud, manipulate ratings, harass '
-        'users, scrape data, bypass security, or interfere with MND systems or '
+        'users, scrape data, bypass security, or interfere with BRUM systems or '
         'other riders.',
   ),
   _PolicySection(
     heading: '7. Account suspension',
     body:
-        'MND may suspend or terminate access for policy violations, fraud, '
+        'BRUM may suspend or terminate access for policy violations, fraud, '
         'safety concerns, or expired documents. You may also request account '
         'closure through support, subject to outstanding jobs and settlements.',
   ),
   _PolicySection(
     heading: '8. Changes',
     body:
-        'We may update these terms from time to time. Continued use of MND Rider '
+        'We may update these terms from time to time. Continued use of BRUM Rider '
         'after changes means you accept the updated terms.',
   ),
   _PolicySection(
     heading: '9. Contact',
     body:
-        'For questions about these Terms of Service, contact MND Delivery support '
+        'For questions about these Terms of Service, contact BRUM Delivery support '
         'through the in-app support option.',
   ),
 ];

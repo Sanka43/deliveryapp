@@ -1,6 +1,6 @@
-# MND Delivery — Customer App
+# BRUM Delivery — Customer App
 
-Flutter customer app for **MND Delivery** (`mnd_delivery_app`). Browse vendors, build a cart, checkout (cash on delivery), track orders, book rides, and browse jobs.
+Flutter customer app for **BRUM Delivery** (`mnd_delivery_app`). Browse vendors, build a cart, checkout (cash on delivery), track orders, book rides, and browse jobs.
 
 ## Stack
 
@@ -76,7 +76,7 @@ Debug / staging:
 flutter run --dart-define=APP_ENV=staging
 ```
 
-`APP_ENV` controls the in-app title suffix (`Dev`, `Staging`, or plain `MND Delivery` for prod).
+`APP_ENV` controls the in-app title suffix (`Dev`, `Staging`, or plain `BRUM Delivery` for prod).
 
 ### Push notifications
 

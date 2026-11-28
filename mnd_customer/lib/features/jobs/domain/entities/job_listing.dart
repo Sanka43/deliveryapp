@@ -81,8 +81,9 @@ class JobListing {
 
   DateTime? get effectiveDeadline => applyDeadline ?? deadline;
 
-  String get laborCountLabel =>
-      isFilled ? 'Positions filled' : '$availableLaborCount worker${availableLaborCount == 1 ? '' : 's'} needed';
+  String get laborCountLabel => isFilled
+      ? 'Positions filled'
+      : '$availableLaborCount worker${availableLaborCount == 1 ? '' : 's'} needed';
 
   bool hasBookingSlotsOpen(int bookedCount) =>
       bookedCount < availableLaborCount;
@@ -287,7 +288,8 @@ class JobListing {
       'responsibilities': responsibilities,
       'schedule': schedule,
       'skills': skills,
-      if (applyDeadline != null) 'applyDeadline': Timestamp.fromDate(applyDeadline!),
+      if (applyDeadline != null)
+        'applyDeadline': Timestamp.fromDate(applyDeadline!),
       if (deadline != null) 'deadline': Timestamp.fromDate(deadline!),
       if (startDate != null) 'startDate': Timestamp.fromDate(startDate!),
       if (endDate != null) 'endDate': Timestamp.fromDate(endDate!),

@@ -54,10 +54,10 @@ class AppRoutes {
   static String customerOrderLiveTracking(String orderId) =>
       '$customerOrders/$orderId/tracking';
 
-  /// Rider accounts must use the MND Rider app — customer build shows this gate.
+  /// Rider accounts must use the BRUM Rider app — customer build shows this gate.
   static const String wrongAppRider = '/wrong-app/rider';
 
-  /// Vendor accounts must use the MND Vendor app — customer build shows this gate.
+  /// Vendor accounts must use the BRUM Vendor app — customer build shows this gate.
   static const String wrongAppVendor = '/wrong-app/vendor';
 
   /// Admin accounts are blocked on Play Store customer builds (unless INCLUDE_ADMIN).

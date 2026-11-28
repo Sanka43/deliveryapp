@@ -1,5 +1,5 @@
 /**
- * Shared Firebase init and admin role check for MND web admin pages.
+ * Shared Firebase init and admin role check for BRUM web admin pages.
  */
 (function () {
   const COL_CUSTOMERS = "customers";

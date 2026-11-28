@@ -1,6 +1,6 @@
-# MND Delivery
+# BRUM Delivery
 
-> Master N Delivery — food, groceries, rides, and jobs in Badulla, Sri Lanka.
+> BRUM Delivery — food, groceries, rides, and jobs in Badulla, Sri Lanka.
 
 ## Links
 

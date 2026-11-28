@@ -112,7 +112,7 @@ abstract final class VendorSettingsActions {
           children: <Widget>[
             Icon(Icons.storefront_rounded, color: AppColors.primaryBlue, size: 28),
             const SizedBox(width: 10),
-            const Expanded(child: Text('MND Shop')),
+            const Expanded(child: Text('BRUM Shop')),
           ],
         ),
         content: SizedBox(
@@ -122,7 +122,7 @@ abstract final class VendorSettingsActions {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'The official vendor app for MND Delivery. Run your shop, '
+                  'The official vendor app for BRUM Delivery. Run your shop, '
                   'fulfil customer orders, and track performance from one place.',
                   style: Theme.of(ctx).textTheme.bodyMedium,
                 ),
@@ -160,7 +160,7 @@ abstract final class VendorSettingsActions {
                   value: '${info.version} (${info.buildNumber})',
                 ),
                 const SizedBox(height: 6),
-                const _AboutMetaRow(label: 'Platform', value: 'MND Delivery — Vendor'),
+                const _AboutMetaRow(label: 'Platform', value: 'BRUM Delivery — Vendor'),
                 const SizedBox(height: 16),
                 Text(
                   'Support',
@@ -188,14 +188,14 @@ abstract final class VendorSettingsActions {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '© ${DateTime.now().year} MND Delivery. All rights reserved.',
+                  '© ${DateTime.now().year} BRUM Delivery. All rights reserved.',
                   style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                     color: Theme.of(ctx).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Built for registered shop partners on the MND marketplace.',
+                  'Built for registered shop partners on the BRUM marketplace.',
                   style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                     color: Theme.of(ctx).colorScheme.onSurfaceVariant,
                   ),

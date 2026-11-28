@@ -1,4 +1,4 @@
-# Release Notes — MND Rider App
+# Release Notes — BRUM Rider App
 
 ## 2026-11-23 — 1.0.7 (8)
 

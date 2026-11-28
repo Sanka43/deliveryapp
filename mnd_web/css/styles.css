@@ -1,4 +1,4 @@
-/* MND Admin — operations dashboard (aligned with mnd_customer AppColors).
+/* BRUM Admin — operations dashboard (aligned with mnd_customer AppColors).
    Design tokens moved to tokens.css, base reset/typography to base.css,
    app-shell (sidebar/topbar) to layout.css — loaded before this file.
    This file is the "legacy" layer: view-specific and not-yet-migrated

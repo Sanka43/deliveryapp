@@ -10,7 +10,6 @@ import 'package:mnd_delivery_app/core/utils/money_format.dart';
 import 'package:mnd_delivery_app/core/utils/user_facing_error.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_snackbar.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_gradient_badge.dart';
-import 'package:mnd_delivery_app/core/widgets/home/mnd_premium_card.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_section_header.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_empty_state.dart';
 import 'package:mnd_delivery_app/features/auth/presentation/providers/guest_browsing_provider.dart';
@@ -18,6 +17,7 @@ import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
 import 'package:mnd_delivery_app/features/rides/domain/ride_constants.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/rides_providers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/ride_status_style.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/rides_theme.dart';
 
 class RidesHistoryPage extends ConsumerWidget {
   const RidesHistoryPage({super.key});
@@ -30,27 +30,17 @@ class RidesHistoryPage extends ConsumerWidget {
     return '${d.year}-${two(d.month)}-${two(d.day)} · ${two(d.hour)}:${two(d.minute)}';
   }
 
-  static String _truncateRoute(String pickup, String dropoff) {
-    String clip(String s) {
-      final String t = s.trim();
-      if (t.length <= 42) {
-        return t;
-      }
-      return '${t.substring(0, 40)}…';
-    }
-
-    return '${clip(pickup)} → ${clip(dropoff)}';
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<User?> auth = ref.watch(authStateUserProvider);
     final AsyncValue<List<RideTrip>> trips = ref.watch(myRideTripsProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: RidesColors.canvas,
       appBar: AppBar(
         title: const Text('Ride history'),
+        backgroundColor: RidesColors.canvas,
+        surfaceTintColor: Colors.transparent,
       ),
       body: auth.when(
         data: (User? user) {
@@ -122,7 +112,6 @@ class RidesHistoryPage extends ConsumerWidget {
                         child: _RideCard(
                           trip: t,
                           formatDate: _formatDate,
-                          truncateRoute: _truncateRoute,
                         ),
                       ),
                     ),
@@ -140,7 +129,6 @@ class RidesHistoryPage extends ConsumerWidget {
                         child: _RideCard(
                           trip: t,
                           formatDate: _formatDate,
-                          truncateRoute: _truncateRoute,
                         ),
                       ),
                     ),
@@ -187,12 +175,10 @@ class _RideCard extends StatelessWidget {
   const _RideCard({
     required this.trip,
     required this.formatDate,
-    required this.truncateRoute,
   });
 
   final RideTrip trip;
   final String? Function(DateTime?) formatDate;
-  final String Function(String, String) truncateRoute;
 
   void _onTap(BuildContext context) {
     if (trip.status == RideConstants.statusSearching ||
@@ -210,87 +196,140 @@ class _RideCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String vehicleLabel =
-        trip.vehicle?.label ?? trip.vehicleType;
+    final TextTheme t = Theme.of(context).textTheme;
+    final String vehicleLabel = trip.vehicle?.label ?? trip.vehicleType;
     final String? dateLabel = formatDate(trip.createdAt);
+    final bool hasAction = trip.isTrackable ||
+        trip.needsOnlinePayment ||
+        trip.status == RideConstants.statusSearching ||
+        trip.status == RideConstants.statusDraftPayment;
 
-    return MndPremiumCard(
-      borderRadius: AppColors.cardRadiusSm,
-      onTap: () => _onTap(context),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(RidesSheet.cardRadius - 6),
+      elevation: 0,
+      child: InkWell(
+        onTap: () => _onTap(context),
+        borderRadius: BorderRadius.circular(RidesSheet.cardRadius - 6),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(RidesSheet.cardRadius - 6),
+            border: Border.all(color: RidesColors.hairline),
+            boxShadow: AppColors.cardShadow,
+          ),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Expanded(
-                child: Text(
-                  vehicleLabel,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                      color: RidesColors.accentSoft,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.local_taxi_rounded,
+                      size: 20,
+                      color: RidesColors.accentDark,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          vehicleLabel,
+                          style: t.titleSmall?.copyWith(
+                            color: RidesColors.ink,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        if (dateLabel != null)
+                          Text(
+                            dateLabel,
+                            style: t.labelSmall?.copyWith(
+                              color: RidesColors.muted,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
+                      Text(
+                        MoneyFormat.lkr(
+                          trip.estimatedFareLkr,
+                          showDecimals: false,
+                        ),
+                        style: t.titleSmall?.copyWith(
+                          color: RidesColors.ink,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
+                      const SizedBox(height: 4),
+                      MndGradientBadge(
+                        label: RideStatusStyle.labelFor(trip.status),
+                        style: RideStatusStyle.badgeStyleFor(trip.status),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              RidesTile(
+                padding: const EdgeInsets.all(12),
+                child: RidesRouteTimeline(
+                  pickup: trip.pickup.label,
+                  dropoff: trip.dropoff.label,
+                  stops: <String>[
+                    for (final stop in trip.stops) stop.label,
+                  ],
                 ),
               ),
-              MndGradientBadge(
-                label: RideStatusStyle.labelFor(trip.status),
-                style: RideStatusStyle.badgeStyleFor(trip.status),
-              ),
+              if (hasAction) ...<Widget>[
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    onPressed: () => _onTap(context),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: RidesColors.accent,
+                      foregroundColor: RidesColors.onAccent,
+                      elevation: 0,
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(RidesSheet.buttonRadius),
+                      ),
+                    ),
+                    icon: Icon(
+                      trip.needsOnlinePayment
+                          ? Icons.payment_rounded
+                          : trip.isTrackable
+                              ? Icons.map_outlined
+                              : Icons.search_rounded,
+                      size: 18,
+                    ),
+                    label: Text(
+                      trip.needsOnlinePayment
+                          ? 'Pay now'
+                          : trip.isTrackable
+                              ? 'Track'
+                              : 'Continue',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            MoneyFormat.lkr(trip.estimatedFareLkr, showDecimals: false),
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-          ),
-          if (dateLabel != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              dateLabel,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            truncateRoute(trip.pickup.label, trip.dropoff.label),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (trip.isTrackable ||
-              trip.needsOnlinePayment ||
-              trip.status == RideConstants.statusSearching ||
-              trip.status == RideConstants.statusDraftPayment) ...<Widget>[
-            const SizedBox(height: AppSpacing.sm),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () => _onTap(context),
-                icon: Icon(
-                  trip.needsOnlinePayment
-                      ? Icons.payment_rounded
-                      : trip.isTrackable
-                          ? Icons.map_outlined
-                          : Icons.search_rounded,
-                  size: 18,
-                ),
-                label: Text(
-                  trip.needsOnlinePayment
-                      ? 'Pay now'
-                      : trip.isTrackable
-                          ? 'Track'
-                          : 'Continue',
-                ),
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

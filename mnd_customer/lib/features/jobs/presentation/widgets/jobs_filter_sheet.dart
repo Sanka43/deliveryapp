@@ -94,7 +94,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
                 Icon(
                   Icons.tune_rounded,
                   size: 20,
-                  color: Color(0xFF001D39),
+                  color: Color(0xFF2E0A00),
                 ),
                 SizedBox(width: 8),
                 Text(
@@ -103,7 +103,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
                     fontFamily: 'Plus Jakarta Sans',
                     fontSize: 16.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF001D39),
+                    color: Color(0xFF2E0A00),
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -113,7 +113,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
               icon: const Icon(
                 Icons.close_rounded,
                 size: 20,
-                color: Color(0xFF43474D),
+                color: Color(0xFF4A3A33),
               ),
               splashRadius: 20,
               padding: EdgeInsets.zero,
@@ -131,7 +131,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
             fontFamily: 'Plus Jakarta Sans',
             fontSize: 14,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF001D39),
+            color: Color(0xFF2E0A00),
           ),
         ),
         const SizedBox(height: 12),
@@ -154,9 +154,8 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
-                  color: sel
-                      ? const Color(0xFF001D39)
-                      : const Color(0xFFEFF4FF),
+                  color:
+                      sel ? const Color(0xFF2E0A00) : const Color(0xFFFFF6D6),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -164,7 +163,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: sel ? FontWeight.w700 : FontWeight.w600,
-                    color: sel ? Colors.white : const Color(0xFF43474D),
+                    color: sel ? Colors.white : const Color(0xFF4A3A33),
                   ),
                 ),
               ),
@@ -177,7 +176,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: const Color(0xFFF0F5FF),
+            color: const Color(0xFFFFF6D6),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
@@ -191,7 +190,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF001D39),
+                        color: Color(0xFF2E0A00),
                       ),
                     ),
                     SizedBox(height: 3),
@@ -200,7 +199,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w400,
-                        color: Color(0xFF64748B),
+                        color: Color(0xFF7A6A63),
                       ),
                     ),
                   ],
@@ -208,7 +207,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
               ),
               Switch(
                 value: local.remoteOnly,
-                activeTrackColor: const Color(0xFF001D39),
+                activeTrackColor: const Color(0xFF2E0A00),
                 activeThumbColor: Colors.white,
                 inactiveTrackColor: const Color(0xFFD6E2F7),
                 inactiveThumbColor: Colors.white,
@@ -230,7 +229,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF001D39),
+                color: Color(0xFF2E0A00),
               ),
             ),
             Text(
@@ -238,7 +237,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF215084),
+                color: Color(0xFF2E0A00),
               ),
             ),
           ],
@@ -246,10 +245,10 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
         const SizedBox(height: 6),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
-            activeTrackColor: const Color(0xFF001D39),
-            inactiveTrackColor: const Color(0xFFE2E8F0),
-            thumbColor: const Color(0xFF001D39),
-            overlayColor: const Color(0xFF001D39).withValues(alpha: 0.12),
+            activeTrackColor: const Color(0xFF2E0A00),
+            inactiveTrackColor: const Color(0xFFEADFC8),
+            thumbColor: const Color(0xFF2E0A00),
+            overlayColor: const Color(0xFF2E0A00).withValues(alpha: 0.12),
             trackHeight: 3,
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
           ),
@@ -275,7 +274,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF64748B),
+                  color: Color(0xFF7A6A63),
                 ),
               ),
               Text(
@@ -283,7 +282,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF64748B),
+                  color: Color(0xFF7A6A63),
                 ),
               ),
               Text(
@@ -291,7 +290,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF64748B),
+                  color: Color(0xFF7A6A63),
                 ),
               ),
             ],
@@ -314,8 +313,8 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEFF4FF),
-                  foregroundColor: const Color(0xFF001D39),
+                  backgroundColor: const Color(0xFFFFF6D6),
+                  foregroundColor: const Color(0xFF2E0A00),
                   elevation: 0,
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
@@ -343,7 +342,7 @@ class _JobsFilterSheetBodyState extends ConsumerState<_JobsFilterSheetBody> {
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF001D39),
+                  backgroundColor: const Color(0xFF2E0A00),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   minimumSize: const Size.fromHeight(48),

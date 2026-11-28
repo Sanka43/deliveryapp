@@ -1,4 +1,4 @@
-# MND Shop — Play Console submit pack
+# BRUM Shop — Play Console submit pack
 
 Use this file while filling Google Play Console. Code/packaging work is done;
 these steps are Console-side or one-time ops.
@@ -24,16 +24,16 @@ flutter build appbundle --release
 
 ## 1. Store listing copy
 
-**App name:** MND Vendor
+**App name:** BRUM Vendor
 
 **Short description (≤80 chars):**
 ```
-Vendor app for MND Delivery — manage orders, products, and shop sales.
+Vendor app for BRUM Delivery — manage orders, products, and shop sales.
 ```
 
 **Full description:**
 ```
-MND Vendor is the official shop-owner app for MND Delivery.
+BRUM Vendor is the official shop-owner app for BRUM Delivery.
 
 Register your storefront, keep your catalogue up to date, accept incoming
 customer orders, and track daily sales — all in one place.
@@ -125,7 +125,7 @@ Upload:
 
 ## 5. Upload path
 
-1. Play Console → Create app (or open existing) → **MND Vendor** / `com.mnd.mnd_shop`
+1. Play Console → Create app (or open existing) → **BRUM Vendor** / `com.mnd.mnd_shop`
 2. Paste privacy URL
 3. Complete Data safety, rating, ads, audience, app access
 4. Upload AAB to **Internal testing** first

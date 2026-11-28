@@ -4,10 +4,10 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:mnd_shop/features/reports/domain/vendor_report_snapshot.dart';
 
-/// Platform (MND) details printed on the PDF letterhead left side.
+/// Platform (BRUM) details printed on the PDF letterhead left side.
 class MndReportParty {
   const MndReportParty({
-    this.name = 'MND Delivery',
+    this.name = 'BRUM Delivery',
     this.tagline = 'Vendor platform',
     this.phone = '',
     this.email = '',

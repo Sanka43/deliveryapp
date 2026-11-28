@@ -44,10 +44,10 @@ class JobApplicationCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF4FF),
+                    color: const Color(0xFFFFF6D6),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: const Color(0xFFD3E4FE),
+                      color: const Color(0xFFFFF6D6),
                       width: 1,
                     ),
                   ),
@@ -58,7 +58,7 @@ class JobApplicationCard extends StatelessWidget {
                       fontFamily: 'Plus Jakarta Sans',
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
-                      color: Color(0xFF0B6EFF),
+                      color: Color(0xFFFF8A00),
                     ),
                   ),
                 ),
@@ -73,7 +73,7 @@ class JobApplicationCard extends StatelessWidget {
                           fontFamily: 'Plus Jakarta Sans',
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
-                          color: Color(0xFF0B1C30),
+                          color: Color(0xFF2E0A00),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -81,7 +81,7 @@ class JobApplicationCard extends StatelessWidget {
                         application.applicantPhone,
                         style: const TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF64748B),
+                          color: Color(0xFF7A6A63),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -98,18 +98,19 @@ class JobApplicationCard extends StatelessWidget {
                     application.companyName.isNotEmpty)) ...<Widget>[
               const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8F9FF),
+                  color: const Color(0xFFFFFBF0),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFEFF4FF)),
+                  border: Border.all(color: const Color(0xFFFFF6D6)),
                 ),
                 child: Row(
                   children: <Widget>[
                     const Icon(
                       Icons.work_outline_rounded,
                       size: 15,
-                      color: Color(0xFF64748B),
+                      color: Color(0xFF7A6A63),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -122,7 +123,7 @@ class JobApplicationCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF0B1C30),
+                          color: Color(0xFF2E0A00),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -141,9 +142,10 @@ class JobApplicationCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: const Color(0xFFF7F0DC),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+                  border:
+                      Border.all(color: const Color(0xFFEADFC8), width: 0.8),
                 ),
                 child: Text(
                   application.bio!.trim(),
@@ -151,7 +153,7 @@ class JobApplicationCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF334155),
+                    color: Color(0xFF4A3A33),
                     height: 1.4,
                   ),
                 ),
@@ -173,7 +175,7 @@ class JobApplicationCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF4FF),
+                      color: const Color(0xFFFFF6D6),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Row(
@@ -182,7 +184,7 @@ class JobApplicationCard extends StatelessWidget {
                         Icon(
                           Icons.phone_rounded,
                           size: 15,
-                          color: Color(0xFF0B6EFF),
+                          color: Color(0xFFFF8A00),
                         ),
                         SizedBox(width: 4),
                         Text(
@@ -190,7 +192,7 @@ class JobApplicationCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0B6EFF),
+                            color: Color(0xFFFF8A00),
                           ),
                         ),
                       ],
@@ -248,7 +250,7 @@ class JobApplicationCard extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
+                        color: const Color(0xFFF7F0DC),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Row(
@@ -257,7 +259,7 @@ class JobApplicationCard extends StatelessWidget {
                           Icon(
                             Icons.description_outlined,
                             size: 15,
-                            color: Color(0xFF475569),
+                            color: Color(0xFF4A3A33),
                           ),
                           SizedBox(width: 4),
                           Text(
@@ -265,7 +267,7 @@ class JobApplicationCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF475569),
+                              color: Color(0xFF4A3A33),
                             ),
                           ),
                         ],
@@ -279,9 +281,8 @@ class JobApplicationCard extends StatelessWidget {
             // ── Employer Action Buttons (Select / Shortlist / Reject) ──
             if (showEmployerActions) ...<Widget>[
               const SizedBox(height: 12),
-              const Divider(height: 1, color: Color(0xFFF1F5F9)),
+              const Divider(height: 1, color: Color(0xFFF7F0DC)),
               const SizedBox(height: 10),
-
               if (isSelected) ...<Widget>[
                 // Already Selected confirmation banner
                 Container(
@@ -331,10 +332,10 @@ class JobApplicationCard extends StatelessWidget {
                         ),
                         label: Text(canBook ? 'Select' : 'Slots Full'),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF0B6EFF),
-                          foregroundColor: Colors.white,
-                          disabledBackgroundColor: const Color(0xFFCBD5E1),
-                          disabledForegroundColor: const Color(0xFF64748B),
+                          backgroundColor: const Color(0xFFFF8A00),
+                          foregroundColor: const Color(0xFFFFCE04),
+                          disabledBackgroundColor: const Color(0xFFEADFC8),
+                          disabledForegroundColor: const Color(0xFF7A6A63),
                           padding: const EdgeInsets.symmetric(vertical: 9),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -356,9 +357,9 @@ class JobApplicationCard extends StatelessWidget {
                         child: OutlinedButton(
                           onPressed: onShortlist,
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF0B6EFF),
+                            foregroundColor: const Color(0xFFFF8A00),
                             side: const BorderSide(
-                              color: Color(0xFFB0C8EC),
+                              color: Color(0xFFE8D9B8),
                               width: 1,
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 9),
@@ -447,8 +448,8 @@ class _StatusChip extends StatelessWidget {
           icon: Icons.check_circle_rounded,
         ),
       JobApplicationStatus.shortlisted => (
-          bg: const Color(0xFFEFF4FF),
-          fg: const Color(0xFF0B6EFF),
+          bg: const Color(0xFFFFF6D6),
+          fg: const Color(0xFFFF8A00),
           label: 'Shortlisted',
           icon: Icons.star_rounded,
         ),
@@ -459,8 +460,8 @@ class _StatusChip extends StatelessWidget {
           icon: Icons.cancel_rounded,
         ),
       _ => (
-          bg: const Color(0xFFF1F5F9),
-          fg: const Color(0xFF475569),
+          bg: const Color(0xFFF7F0DC),
+          fg: const Color(0xFF4A3A33),
           label: 'Applied',
           icon: Icons.schedule_rounded,
         ),

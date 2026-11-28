@@ -299,15 +299,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
           StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(
-                path: AppRoutes.customerFavorites,
-                builder: (BuildContext context, GoRouterState state) =>
-                    const CustomerFavoritesPage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: <RouteBase>[
-              GoRoute(
                 path: AppRoutes.customerProfile,
                 builder: (BuildContext context, GoRouterState state) =>
                     const CustomerProfilePage(),
@@ -315,6 +306,13 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        // Favorites moved out of the bottom bar — reached from Account.
+        path: AppRoutes.customerFavorites,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (BuildContext context, GoRouterState state) =>
+            const CustomerFavoritesPage(),
       ),
       GoRoute(
         path: AppRoutes.customerSearch,

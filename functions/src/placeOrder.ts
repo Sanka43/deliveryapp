@@ -39,7 +39,7 @@ import {payHereCheckoutHash, payHereConfig} from "./rideFare";
 import {sendSmslenzSms} from "./smslenz";
 
 // Guest-order delivery confirmation (fraud prevention): a vendor-manual order
-// whose phone doesn't match an MND account gets a 4-digit code by SMS. The
+// whose phone doesn't match an BRUM account gets a 4-digit code by SMS. The
 // rider must collect it from the customer to complete delivery, proving a
 // real recipient exists at the address. Same SMSlenz gateway as phoneOtp.ts.
 const GUEST_CODE_MAX_ATTEMPTS = 5;
@@ -592,7 +592,7 @@ async function prepareCustomerOrder(
 async function reserveTrackingNumber(
   tx: FirebaseFirestore.Transaction,
 ): Promise<string> {
-  return reserveSharedTrackingNumber(tx, "order", "MND");
+  return reserveSharedTrackingNumber(tx, "order", "BRUM");
 }
 
 async function loadAndPriceCoupon(
@@ -827,7 +827,7 @@ export const createPayHereCheckoutForOrder = onCall(
       String(request.data?.firstName ?? "Customer").trim().slice(0, 80) ||
       "Customer";
     const lastName =
-      String(request.data?.lastName ?? "MND").trim().slice(0, 80) || "MND";
+      String(request.data?.lastName ?? "BRUM").trim().slice(0, 80) || "BRUM";
     const email = String(request.data?.email ?? "").trim();
 
     const cfg = payHereConfig();
@@ -863,7 +863,7 @@ export const createPayHereCheckoutForOrder = onCall(
         subtotal,
         prepared.serviceChargePercent,
       );
-      // Only orders paid via PayHere carry this — PayHere charges MND a
+      // Only orders paid via PayHere carry this — PayHere charges BRUM a
       // percentage of the card transaction, so it's passed on to the
       // customer here rather than absorbed. Computed on everything else in
       // the total (including the emergency fee, which the card also
@@ -962,7 +962,7 @@ export const createPayHereCheckoutForOrder = onCall(
         cancel_url: cfg.cancelUrl,
         notify_url: cfg.notifyUrl,
         order_id: orderId,
-        items: `MND Order ${result.trackingNumber} (${prepared.storeName})`,
+        items: `BRUM Order ${result.trackingNumber} (${prepared.storeName})`,
         currency,
         amount,
         first_name: firstName,
@@ -1010,7 +1010,7 @@ export const createPayHereCheckoutForExistingOrder = onCall(
       String(request.data?.firstName ?? "Customer").trim().slice(0, 80) ||
       "Customer";
     const lastName =
-      String(request.data?.lastName ?? "MND").trim().slice(0, 80) || "MND";
+      String(request.data?.lastName ?? "BRUM").trim().slice(0, 80) || "BRUM";
     const email = String(request.data?.email ?? "").trim();
 
     const db = getFirestore();
@@ -1077,7 +1077,7 @@ export const createPayHereCheckoutForExistingOrder = onCall(
         cancel_url: cfg.cancelUrl,
         notify_url: cfg.notifyUrl,
         order_id: orderId,
-        items: `MND Order ${trackingNumber} (${storeName})`,
+        items: `BRUM Order ${trackingNumber} (${storeName})`,
         currency,
         amount,
         first_name: firstName,
@@ -1683,7 +1683,7 @@ export const placeVendorManualOrder = onCall(
       };
     });
 
-    // Guest phone (no MND account): send the delivery confirmation code by
+    // Guest phone (no BRUM account): send the delivery confirmation code by
     // SMS. Done after the order commits — a network call has no place inside
     // a transaction that may retry. A send failure doesn't fail order
     // creation; the vendor sees `guestSmsSent: false` and can follow up.
@@ -1708,7 +1708,7 @@ export const placeVendorManualOrder = onCall(
         guestSmsSent = false;
       } else {
         const message =
-          `MND Delivery: Order ${result.trackingNumber} confirmed from ${storeName}. ` +
+          `BRUM Delivery: Order ${result.trackingNumber} confirmed from ${storeName}. ` +
           `Give code ${code} to the rider when your order arrives.`;
         const sent = await sendSmslenzSms(config, resolvedCustomer.phoneE164, message);
         guestSmsSent = sent.ok;
@@ -1751,7 +1751,7 @@ export const completeDeliveryOrder = onCall(
     const db = getFirestore();
     const orderRef = db.collection("orders").doc(orderId);
 
-    // Guest orders (no MND account) need the SMS'd 4-digit code from the
+    // Guest orders (no BRUM account) need the SMS'd 4-digit code from the
     // customer before delivery can be marked complete. Runs as its own
     // transaction: a wrong-code attempt must persist (attempt count) even
     // though the overall check fails, and a thrown error inside

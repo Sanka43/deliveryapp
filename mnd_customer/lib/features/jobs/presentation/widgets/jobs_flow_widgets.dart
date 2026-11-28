@@ -28,7 +28,8 @@ class JobsAsyncBody<T> extends StatelessWidget {
         message: errorMessage ?? 'Unable to load jobs',
         detail: userFacingError(
           e,
-          fallback: errorMessage ?? 'Please check your connection and try again.',
+          fallback:
+              errorMessage ?? 'Please check your connection and try again.',
         ),
         onRetry: onRetry,
       ),
@@ -52,10 +53,10 @@ class JobsLoadingState extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFEFF4FF)),
+            border: Border.all(color: const Color(0xFFFFF6D6)),
             boxShadow: const <BoxShadow>[
               BoxShadow(
-                color: Color(0x0A001D39),
+                color: Color(0x0A2E0A00),
                 blurRadius: 10,
                 offset: Offset(0, 2),
               ),
@@ -78,7 +79,7 @@ class JobsLoadingState extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF43474D),
+                  color: Color(0xFF4A3A33),
                 ),
               ),
             ],
@@ -111,10 +112,10 @@ class JobsErrorState extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFEFF4FF)),
+            border: Border.all(color: const Color(0xFFFFF6D6)),
             boxShadow: const <BoxShadow>[
               BoxShadow(
-                color: Color(0x0A001D39),
+                color: Color(0x0A2E0A00),
                 blurRadius: 12,
                 offset: Offset(0, 2),
               ),
@@ -144,7 +145,7 @@ class JobsErrorState extends StatelessWidget {
                   fontFamily: 'Plus Jakarta Sans',
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B1C30),
+                  color: Color(0xFF2E0A00),
                 ),
               ),
               if (detail != null && detail!.isNotEmpty) ...<Widget>[
@@ -169,9 +170,10 @@ class JobsErrorState extends StatelessWidget {
                   label: const Text('Retry Connection'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.brandPrimary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.onBrand,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -210,10 +212,10 @@ class JobsEmptyState extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFEFF4FF)),
+            border: Border.all(color: const Color(0xFFFFF6D6)),
             boxShadow: const <BoxShadow>[
               BoxShadow(
-                color: Color(0x0A001D39),
+                color: Color(0x0A2E0A00),
                 blurRadius: 10,
                 offset: Offset(0, 2),
               ),
@@ -226,7 +228,7 @@ class JobsEmptyState extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF4FF),
+                  color: const Color(0xFFFFF6D6),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(
@@ -243,7 +245,7 @@ class JobsEmptyState extends StatelessWidget {
                   fontFamily: 'Plus Jakarta Sans',
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B1C30),
+                  color: Color(0xFF2E0A00),
                 ),
               ),
               const SizedBox(height: 6),
@@ -262,9 +264,10 @@ class JobsEmptyState extends StatelessWidget {
                   onPressed: onAction,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.brandPrimary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.onBrand,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),

@@ -47,6 +47,8 @@ class AppTheme {
     final ColorScheme scheme = ColorScheme.fromSeed(
       seedColor: AppColors.brandPrimary,
       brightness: Brightness.light,
+      primary: AppColors.brandPrimary,
+      onPrimary: AppColors.onBrand,
       surface: AppColors.backgroundCanvas,
     );
 
@@ -68,12 +70,12 @@ class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surfaceElevated,
-        indicatorColor: AppColors.brandPrimary.withValues(alpha: 0.14),
+        indicatorColor: AppColors.brandPrimary.withValues(alpha: 0.2),
         labelTextStyle: WidgetStateProperty.resolveWith<TextStyle?>(
           (Set<WidgetState> states) {
             if (states.contains(WidgetState.selected)) {
               return text.labelMedium?.copyWith(
-                color: AppColors.brandPrimary,
+                color: AppColors.brandPrimaryDark,
                 fontWeight: FontWeight.w700,
               );
             }
@@ -83,7 +85,7 @@ class AppTheme {
         iconTheme: WidgetStateProperty.resolveWith<IconThemeData?>(
           (Set<WidgetState> states) {
             if (states.contains(WidgetState.selected)) {
-              return const IconThemeData(color: AppColors.brandPrimary);
+              return const IconThemeData(color: AppColors.brandPrimaryDark);
             }
             return const IconThemeData(color: AppColors.textSecondary);
           },
@@ -92,14 +94,14 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.brandPrimary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onBrand,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           textStyle: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: AppColors.brandPrimary),
+        style: TextButton.styleFrom(foregroundColor: AppColors.brandPrimaryDark),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -142,6 +144,9 @@ class AppTheme {
     final ColorScheme scheme = ColorScheme.fromSeed(
       seedColor: AppColors.brandPrimary,
       brightness: Brightness.dark,
+      primary: AppColors.brandPrimary,
+      onPrimary: AppColors.onBrand,
+      surface: AppColors.neutralDark,
     );
     final TextTheme text = _textTheme(Brightness.dark);
 
@@ -159,7 +164,7 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.brandPrimary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onBrand,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),

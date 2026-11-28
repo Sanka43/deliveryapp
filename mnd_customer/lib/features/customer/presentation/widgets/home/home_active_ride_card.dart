@@ -52,7 +52,7 @@ class HomeActiveRideCard extends ConsumerWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: <Color>[Color(0xFF0F172A), Color(0xFF1E293B)],
+              colors: <Color>[Color(0xFF2E0A00), Color(0xFF2E0A00)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),

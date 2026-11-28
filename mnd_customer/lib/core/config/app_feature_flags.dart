@@ -1,4 +1,4 @@
-/// Centralized feature flags for MND Customer App.
+/// Centralized feature flags for BRUM Customer App.
 ///
 /// Controls service availability across UI, routes, and home feeds.
 class AppFeatureFlags {

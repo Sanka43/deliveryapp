@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Mnd Rider</string>
+	<string>BRUM Rider</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -54,9 +54,9 @@
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>MND Rider uses your location to navigate deliveries and share live tracking with customers.</string>
+	<string>BRUM Rider uses your location to navigate deliveries and share live tracking with customers.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>MND Rider uses your location during active deliveries so customers can track your trip.</string>
+	<string>BRUM Rider uses your location during active deliveries so customers can track your trip.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

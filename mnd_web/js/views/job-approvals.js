@@ -1,5 +1,5 @@
 /**
- * MND Admin — Job post approvals (pending-approval queue only).
+ * BRUM Admin — Job post approvals (pending-approval queue only).
  *
  * Cut out of js/app.js verbatim (Phase 2 file-split). The other two
  * panels in the Job approvals view — Published jobs, Reported jobs —

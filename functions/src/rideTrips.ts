@@ -257,7 +257,7 @@ export const createPayHereCheckout = onCall(
     const contactPhone = requirePhone(request.data?.contactPhone);
     const driverNote = String(request.data?.driverNote ?? "").trim().slice(0, 500);
     const firstName = String(request.data?.firstName ?? "Customer").trim().slice(0, 80) || "Customer";
-    const lastName = String(request.data?.lastName ?? "MND").trim().slice(0, 80) || "MND";
+    const lastName = String(request.data?.lastName ?? "BRUM").trim().slice(0, 80) || "BRUM";
     const email = String(request.data?.email ?? "").trim();
 
     const quote = await loadValidQuote(quoteId, request.auth.uid);
@@ -342,7 +342,7 @@ export const createPayHereCheckout = onCall(
         cancel_url: cfg.cancelUrl,
         notify_url: cfg.notifyUrl,
         order_id: tripId,
-        items: `MND Ride ${tripNumber} (${quote.vehicleType})`,
+        items: `BRUM Ride ${tripNumber} (${quote.vehicleType})`,
         currency,
         amount,
         first_name: firstName,
@@ -781,7 +781,7 @@ export const createPayHereCheckoutForTrip = onCall(
       ? "https://sandbox.payhere.lk/pay/checkout"
       : "https://www.payhere.lk/pay/checkout";
     const firstName = String(data.customerFirstName ?? "Customer");
-    const lastName = String(data.customerLastName ?? "MND");
+    const lastName = String(data.customerLastName ?? "BRUM");
     const email = String(data.customerEmail ?? `${uid}@mnd.local`);
 
     return {
@@ -794,7 +794,7 @@ export const createPayHereCheckoutForTrip = onCall(
         cancel_url: cfg.cancelUrl,
         notify_url: cfg.notifyUrl,
         order_id: tripId,
-        items: `MND Ride (${String(data.vehicleType ?? "")})`,
+        items: `BRUM Ride (${String(data.vehicleType ?? "")})`,
         currency,
         amount,
         first_name: firstName,

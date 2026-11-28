@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
 import 'package:mnd_delivery_app/core/widgets/home/home_section_entrance.dart';
@@ -22,19 +23,9 @@ class HomePostJobBanner extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: <Color>[Color(0xFF2563EB), Color(0xFF1D4ED8)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            color: Colors.white,
+            border: Border.all(color: AppColors.brandPrimary, width: 1.4),
             borderRadius: BorderRadius.circular(20),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: const Color(0xFF2563EB).withValues(alpha: 0.3),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,12 +35,12 @@ class HomePostJobBanner extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
+                      color: AppColors.brandPrimary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.post_add_rounded,
-                      color: Colors.white,
+                      color: AppColors.brandPrimary,
                       size: 22,
                     ),
                   ),
@@ -58,7 +49,7 @@ class HomePostJobBanner extends StatelessWidget {
                     child: Text(
                       l10n.homePostJobBannerTitle,
                       style: theme.titleMedium?.copyWith(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
                       ),
@@ -70,7 +61,7 @@ class HomePostJobBanner extends StatelessWidget {
               Text(
                 l10n.homePostJobBannerSubtitle,
                 style: theme.bodySmall?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.88),
+                  color: AppColors.textSecondary,
                   height: 1.35,
                 ),
               ),
@@ -81,7 +72,7 @@ class HomePostJobBanner extends StatelessWidget {
                   height: 40,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.brandPrimary,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
@@ -91,7 +82,7 @@ class HomePostJobBanner extends StatelessWidget {
                       Text(
                         l10n.homePostJobBannerBtn,
                         style: const TextStyle(
-                          color: Color(0xFF1D4ED8),
+                          color: Colors.white,
                           fontWeight: FontWeight.w800,
                           fontSize: 13,
                         ),
@@ -100,7 +91,7 @@ class HomePostJobBanner extends StatelessWidget {
                       const Icon(
                         Icons.arrow_forward_rounded,
                         size: 16,
-                        color: Color(0xFF1D4ED8),
+                        color: Colors.white,
                       ),
                     ],
                   ),

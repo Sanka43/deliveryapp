@@ -8,7 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 /// Banner when the signed-in customer has no job-post credits left.
 ///
 /// Play-safe: no in-app purchase / WhatsApp payment CTA. Credits are granted
-/// by MND admins (web dashboard) after offline arrangement.
+/// by BRUM admins (web dashboard) after offline arrangement.
 class JobMembershipRequiredBanner extends StatelessWidget {
   const JobMembershipRequiredBanner({super.key});
 
@@ -17,7 +17,7 @@ class JobMembershipRequiredBanner extends StatelessWidget {
       scheme: 'mailto',
       path: LegalUrls.supportEmail,
       queryParameters: <String, String>{
-        'subject': 'MND job posting credits',
+        'subject': 'BRUM job posting credits',
       },
     );
     if (await canLaunchUrl(email)) {
@@ -64,7 +64,7 @@ class JobMembershipRequiredBanner extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'You need posting credits to publish a vacancy. '
-            'Credits are assigned by MND — contact support if you need access.',
+            'Credits are assigned by BRUM — contact support if you need access.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: AppColors.textSecondary,
               height: 1.35,

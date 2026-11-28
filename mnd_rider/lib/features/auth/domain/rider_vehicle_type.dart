@@ -1,4 +1,4 @@
-/// Vehicle types for MND riders.
+/// Vehicle types for BRUM riders.
 enum RiderVehicleType {
   bike('bike', 'Bike'),
   threeWheeler('three_wheeler', 'Three Wheeler'),

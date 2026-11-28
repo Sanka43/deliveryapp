@@ -37,7 +37,7 @@ void main() {
       final pdf = VendorReportPdfBuilder.build(
         data: snapshot,
         mnd: const MndReportParty(
-          name: 'MND Delivery',
+          name: 'BRUM Delivery',
           phone: '+94 77 637 6869',
         ),
         shop: const ShopReportParty(

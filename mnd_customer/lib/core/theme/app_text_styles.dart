@@ -6,7 +6,7 @@ import 'package:mnd_delivery_app/core/constants/app_fonts.dart';
 class AppTextStyles {
   AppTextStyles._();
 
-  /// Bebas Neue "MND" brand mark — only exception to Plus Jakarta Sans UI text.
+  /// Bebas Neue "BRUM" brand mark — only exception to Plus Jakarta Sans UI text.
   static TextStyle brandMark({
     double fontSize = AppFonts.brandMark,
     Color? color,

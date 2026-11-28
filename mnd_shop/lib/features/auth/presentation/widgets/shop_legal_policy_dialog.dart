@@ -168,11 +168,11 @@ List<_PolicySection> _privacySections(BuildContext context) {
       body: _vTxt(
         context,
         en:
-            'MND Delivery ("MND", "we", "us") operates the MND Shop vendor app. '
+            'BRUM Delivery ("BRUM", "we", "us") operates the BRUM Shop vendor app. '
             'This Privacy Policy explains how we collect, use, store, and protect '
             'information when you register and use the vendor platform.',
         si:
-            'MND Delivery ("MND", "අපි") MND Shop vendor යෙදුම පවත්වාගෙන යයි. '
+            'BRUM Delivery ("BRUM", "අපි") BRUM Shop vendor යෙදුම පවත්වාගෙන යයි. '
             'මෙම රහස්‍යතා ප්‍රතිපත්තියෙන් ඔබ vendor වේදිකාවේ ලියාපදිංචි වී භාවිතා කරන විට '
             'අපි තොරතුරු එකතු කරන, භාවිතා කරන, ගබඩා කරන සහ ආරක්ෂා කරන ආකාරය පැහැදිලි කරයි.',
       ),
@@ -260,13 +260,13 @@ List<_PolicySection> _privacySections(BuildContext context) {
         en:
             'You may request access to, correction of, or deletion of your account '
             'information, subject to legal and operational retention needs. Contact '
-            'MND Shop support from the app settings or your onboarding channel to '
+            'BRUM Shop support from the app settings or your onboarding channel to '
             'submit a request.',
         si:
             'නීතිමය සහ මෙහෙයුම් රඳවා තබා ගැනීමේ අවශ්‍යතාවලට යටත්ව, ඔබේ ගිණුම් '
             'තොරතුරු වෙත ප්‍රවේශ වීමට, නිවැරදි කිරීමට හෝ මකා දැමීමට ඉල්ලීමක් කළ හැක. '
             'ඉල්ලීමක් ඉදිරිපත් කිරීමට යෙදුම් සැකසුම්වලින් හෝ ඔබේ ලියාපදිංචි නාලිකාවෙන් '
-            'MND Shop සහාය අමතන්න.',
+            'BRUM Shop සහාය අමතන්න.',
       ),
     ),
     _PolicySection(
@@ -274,12 +274,12 @@ List<_PolicySection> _privacySections(BuildContext context) {
       body: _vTxt(
         context,
         en:
-            'For privacy questions about the MND Shop vendor app, contact MND '
+            'For privacy questions about the BRUM Shop vendor app, contact BRUM '
             'Delivery support through the in-app support option or your vendor '
             'onboarding representative.',
         si:
-            'MND Shop vendor යෙදුම පිළිබඳ රහස්‍යතා ප්‍රශ්න සඳහා, යෙදුම තුළ සහාය '
-            'විකල්පය හරහා හෝ ඔබේ vendor ලියාපදිංචි නියෝජිතයා හරහා MND Delivery '
+            'BRUM Shop vendor යෙදුම පිළිබඳ රහස්‍යතා ප්‍රශ්න සඳහා, යෙදුම තුළ සහාය '
+            'විකල්පය හරහා හෝ ඔබේ vendor ලියාපදිංචි නියෝජිතයා හරහා BRUM Delivery '
             'සහාය අමතන්න.',
       ),
     ),
@@ -293,11 +293,11 @@ List<_PolicySection> _termsSections(BuildContext context) {
       body: _vTxt(
         context,
         en:
-            'By creating a vendor account or signing in to MND Shop, you agree to '
+            'By creating a vendor account or signing in to BRUM Shop, you agree to '
             'these Terms of Service and all related platform policies, including the '
             'Privacy Policy. If you do not agree, do not use the app.',
         si:
-            'Vendor ගිණුමක් සෑදීමෙන් හෝ MND Shop වෙත පිවිසීමෙන්, ඔබ මෙම සේවා නියම '
+            'Vendor ගිණුමක් සෑදීමෙන් හෝ BRUM Shop වෙත පිවිසීමෙන්, ඔබ මෙම සේවා නියම '
             'සහ රහස්‍යතා ප්‍රතිපත්තිය ඇතුළු අදාළ වේදිකා ප්‍රතිපත්තිවලට එකඟ වේ. එකඟ '
             'නොවන්නේ නම් යෙදුම භාවිතා නොකරන්න.',
       ),
@@ -313,12 +313,12 @@ List<_PolicySection> _termsSections(BuildContext context) {
         en:
             'You must be authorised to operate the registered shop and provide true, '
             'complete business details. You are responsible for all activity under '
-            'your login. Notify MND immediately if you suspect unauthorised access.',
+            'your login. Notify BRUM immediately if you suspect unauthorised access.',
         si:
             'ඔබ ලියාපදිංචි කඩය ක්‍රියාත්මක කිරීමට අවසර ලත් අයෙකු විය යුතු අතර සත්‍ය, '
             'සම්පූර්ණ ව්‍යාපාර විස්තර ලබා දිය යුතුය. ඔබේ පිවිසුම යටතේ සිදුවන සියලු '
             'ක්‍රියාකාරකම් සඳහා ඔබ වගකිව යුතුය. අනවසර ප්‍රවේශයක් සැක කරන්නේ නම් වහාම '
-            'MND දැනුවත් කරන්න.',
+            'BRUM දැනුවත් කරන්න.',
       ),
     ),
     _PolicySection(
@@ -371,10 +371,10 @@ List<_PolicySection> _termsSections(BuildContext context) {
         context,
         en:
             'Platform commission, delivery fees, and settlement timelines are set by '
-            'MND and may be updated with notice. You remain responsible for any '
+            'BRUM and may be updated with notice. You remain responsible for any '
             'taxes or regulatory filings related to your shop sales.',
         si:
-            'වේදිකා කොමිසම්, බෙදාහැරීම් ගාස්තු සහ බේරුම්කරණ කාලසීමා MND විසින් '
+            'වේදිකා කොමිසම්, බෙදාහැරීම් ගාස්තු සහ බේරුම්කරණ කාලසීමා BRUM විසින් '
             'නියම කරන අතර දැනුම්දීමක් සමඟ යාවත්කාලීන කළ හැක. ඔබේ කඩ අලෙවියට අදාළ '
             'බදු හෝ නියාමන ලිපිගොනු සඳහා වගකීම ඔබ සතුව පවතී.',
       ),
@@ -390,10 +390,10 @@ List<_PolicySection> _termsSections(BuildContext context) {
         en:
             'You may not misuse the app to commit fraud, manipulate ratings, harass '
             'users, scrape data, bypass security, sell illegal items, or interfere '
-            'with MND systems or other vendors.',
+            'with BRUM systems or other vendors.',
         si:
             'වංචා කිරීමට, ශ්‍රේණිගත කිරීම් හැසිරවීමට, පරිශීලකයන්ට හිරිහැර කිරීමට, '
-            'දත්ත ඉවත් කිරීමට, ආරක්ෂාව මඟහැරීමට, නීති විරෝධී භාණ්ඩ විකිණීමට හෝ MND '
+            'දත්ත ඉවත් කිරීමට, ආරක්ෂාව මඟහැරීමට, නීති විරෝධී භාණ්ඩ විකිණීමට හෝ BRUM '
             'පද්ධති සහ අනෙකුත් vendorවරුන්ට බාධා කිරීමට යෙදුම අනිසි ලෙස භාවිතා '
             'නොකළ යුතුය.',
       ),
@@ -407,12 +407,12 @@ List<_PolicySection> _termsSections(BuildContext context) {
       body: _vTxt(
         context,
         en:
-            'MND may suspend or terminate access for policy violations, fraud, '
+            'BRUM may suspend or terminate access for policy violations, fraud, '
             'safety concerns, or prolonged inactivity. You may also request account '
             'closure through support, subject to outstanding orders and settlements.',
         si:
             'ප්‍රතිපත්ති උල්ලංඝනය, වංචා, ආරක්ෂක ගැටළු හෝ දිගු කාලීන අක්‍රියතාව නිසා '
-            'MND ප්‍රවේශය අත්හිටුවිය හෝ අවසන් කළ හැක. පොරොත්තු ඇණවුම් සහ බේරුම්කරණවලට '
+            'BRUM ප්‍රවේශය අත්හිටුවිය හෝ අවසන් කළ හැක. පොරොත්තු ඇණවුම් සහ බේරුම්කරණවලට '
             'යටත්ව, සහාය හරහා ගිණුම වසා දැමීමටද ඔබට ඉල්ලිය හැක.',
       ),
     ),
@@ -425,13 +425,13 @@ List<_PolicySection> _termsSections(BuildContext context) {
       body: _vTxt(
         context,
         en:
-            'MND branding, software, and platform content remain MND property. You '
-            'keep rights to your shop logos and product content, and grant MND a '
+            'BRUM branding, software, and platform content remain BRUM property. You '
+            'keep rights to your shop logos and product content, and grant BRUM a '
             'licence to display them for marketplace and marketing use.',
         si:
-            'MND සන්නාමකරණය, මෘදුකාංග සහ වේදිකා අන්තර්ගතය MND සතුව පවතී. ඔබේ කඩ '
+            'BRUM සන්නාමකරණය, මෘදුකාංග සහ වේදිකා අන්තර්ගතය BRUM සතුව පවතී. ඔබේ කඩ '
             'ලාංඡන සහ නිෂ්පාදන අන්තර්ගතයට අයිතිය ඔබ සතුව පවතින අතර, වෙළඳපොළ සහ '
-            'අලෙවිකරණ භාවිතය සඳහා ඒවා ප්‍රදර්ශනය කිරීමට MND හට බලපත්‍රයක් ලබා දෙයි.',
+            'අලෙවිකරණ භාවිතය සඳහා ඒවා ප්‍රදර්ශනය කිරීමට BRUM හට බලපත්‍රයක් ලබා දෙයි.',
       ),
     ),
     _PolicySection(
@@ -443,13 +443,13 @@ List<_PolicySection> _termsSections(BuildContext context) {
       body: _vTxt(
         context,
         en:
-            'To the fullest extent permitted by law, MND is not liable for indirect '
+            'To the fullest extent permitted by law, BRUM is not liable for indirect '
             'or consequential losses from use of the vendor app, including missed '
             'orders caused by device, network, or third-party failures.',
         si:
             'නීතියෙන් අනුමත කරන උපරිම ප්‍රමාණයට, උපාංග, ජාල හෝ තෙවන පාර්ශ්ව '
             'අසාර්ථකත්වය නිසා මඟහැරුණු ඇණවුම් ඇතුළුව vendor යෙදුම භාවිතයෙන් ඇතිවන '
-            'වක්‍ර හෝ ප්‍රතිවිපාක අලාභ සඳහා MND වගකිව යුතු නොවේ.',
+            'වක්‍ර හෝ ප්‍රතිවිපාක අලාභ සඳහා BRUM වගකිව යුතු නොවේ.',
       ),
     ),
     _PolicySection(
@@ -457,11 +457,11 @@ List<_PolicySection> _termsSections(BuildContext context) {
       body: _vTxt(
         context,
         en:
-            'We may update these terms from time to time. Continued use of MND Shop '
+            'We may update these terms from time to time. Continued use of BRUM Shop '
             'after changes means you accept the updated terms. Material changes may '
             'also be communicated in-app or by email.',
         si:
-            'අපි කලින් කලට මෙම නියම යාවත්කාලීන කළ හැක. වෙනස්කම්වලට පසුවත් MND Shop '
+            'අපි කලින් කලට මෙම නියම යාවත්කාලීන කළ හැක. වෙනස්කම්වලට පසුවත් BRUM Shop '
             'භාවිතා කිරීමෙන් යාවත්කාලීන නියම පිළිගන්නා බව අදහස් වේ. වැදගත් වෙනස්කම් '
             'යෙදුම තුළ හෝ email මගින්ද දැනුම් දිය හැක.',
       ),
@@ -471,12 +471,12 @@ List<_PolicySection> _termsSections(BuildContext context) {
       body: _vTxt(
         context,
         en:
-            'For questions about these Terms of Service, contact MND Delivery '
+            'For questions about these Terms of Service, contact BRUM Delivery '
             'support through the in-app support option or your vendor onboarding '
             'representative.',
         si:
             'මෙම සේවා නියම පිළිබඳ ප්‍රශ්න සඳහා, යෙදුම තුළ සහාය විකල්පය හරහා හෝ '
-            'ඔබේ vendor ලියාපදිංචි නියෝජිතයා හරහා MND Delivery සහාය අමතන්න.',
+            'ඔබේ vendor ලියාපදිංචි නියෝජිතයා හරහා BRUM Delivery සහාය අමතන්න.',
       ),
     ),
   ];

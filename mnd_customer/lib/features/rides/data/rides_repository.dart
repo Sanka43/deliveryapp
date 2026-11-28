@@ -151,7 +151,7 @@ class RidesRepository {
   Future<PayHereCheckout> createPayHereCheckoutForTrip({
     required String tripId,
     String firstName = 'Customer',
-    String lastName = 'MND',
+    String lastName = 'BRUM',
     String email = '',
   }) async {
     final HttpsCallableResult<dynamic> result = await _functions
@@ -172,7 +172,7 @@ class RidesRepository {
     required String contactPhone,
     String driverNote = '',
     String firstName = 'Customer',
-    String lastName = 'MND',
+    String lastName = 'BRUM',
     String email = '',
   }) async {
     final HttpsCallableResult<dynamic> result = await _functions

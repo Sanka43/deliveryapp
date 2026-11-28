@@ -49,14 +49,14 @@ class JobsHorizontalSection extends StatelessWidget {
                   else
                     const Icon(
                       Icons.new_releases_rounded,
-                      color: Color(0xFF346095),
+                      color: Color(0xFF2E0A00),
                       size: 20,
                     ),
                   const SizedBox(width: 6),
                   Text(
                     title,
                     style: const TextStyle(
-                      color: Color(0xFF0B1C30),
+                      color: Color(0xFF2E0A00),
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.2,
@@ -75,7 +75,7 @@ class JobsHorizontalSection extends StatelessWidget {
                       Text(
                         effectiveAction,
                         style: const TextStyle(
-                          color: Color(0xFF346095),
+                          color: Color(0xFF2E0A00),
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -83,7 +83,7 @@ class JobsHorizontalSection extends StatelessWidget {
                       const SizedBox(width: 2),
                       const Icon(
                         Icons.chevron_right_rounded,
-                        color: Color(0xFF346095),
+                        color: Color(0xFF2E0A00),
                         size: 16,
                       ),
                     ],
@@ -97,7 +97,7 @@ class JobsHorizontalSection extends StatelessWidget {
 
         // ── Horizontal Cards Carousel ──
         SizedBox(
-          height: _isUrgent ? 175 : 145,
+          height: _isUrgent ? 175 : 156,
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             scrollDirection: Axis.horizontal,

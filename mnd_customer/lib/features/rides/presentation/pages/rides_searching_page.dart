@@ -226,10 +226,10 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
     });
 
     return Scaffold(
-      backgroundColor: const Color(RidesColors.sheetNavyDeep),
+      backgroundColor: RidesColors.canvas,
       body: tripAsync.when(
         loading: () => const Center(
-          child: CircularProgressIndicator(color: Colors.white),
+          child: CircularProgressIndicator(color: RidesColors.accent),
         ),
         error: (Object e, StackTrace _) => _ErrorBody(
           message: userFacingError(
@@ -284,7 +284,7 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
             if (routePoints.length >= 2)
               Polyline(
                 polylineId: const PolylineId('route'),
-                color: Colors.black,
+                color: RidesColors.route,
                 width: 5,
                 points: routePoints,
               ),
@@ -311,17 +311,10 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                   child: Align(
                     alignment: Alignment.topLeft,
-                    child: Material(
-                      color: Colors.white,
-                      shape: const CircleBorder(),
-                      elevation: 2,
-                      child: IconButton(
-                        onPressed: _onClose,
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          color: Color(0xFF334155),
-                        ),
-                      ),
+                    child: RidesRoundButton(
+                      icon: Icons.close_rounded,
+                      tooltip: 'Close',
+                      onTap: _onClose,
                     ),
                   ),
                 ),
@@ -364,7 +357,7 @@ class _SearchingMap extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!isRidesMapSupported()) {
       return Container(
-        color: const Color(0xFFE8EEF6),
+        color: RidesColors.mapFallback,
         alignment: Alignment.center,
         padding: const EdgeInsets.all(24),
         child: const Text(
@@ -485,178 +478,139 @@ class _SearchingSheetState extends State<_SearchingSheet> {
           RidesSheet.outerMargin,
           RidesSheet.outerMargin,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(
-                RidesSheet.cardPaddingH,
-                RidesSheet.cardPaddingTop,
-                RidesSheet.cardPaddingH,
-                RidesSheet.cardPaddingBottom,
-              ),
-              decoration: BoxDecoration(
-                color: const Color(RidesColors.sheetNavy),
-                borderRadius: BorderRadius.circular(RidesSheet.cardRadius),
-                boxShadow: const <BoxShadow>[
-                  BoxShadow(
-                    color: Color(0x66000000),
-                    blurRadius: 14,
-                    offset: Offset(0, 4),
+        child: RidesCard(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: const BoxDecoration(
+                      color: RidesColors.accentSoft,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: exhausted
+                          ? const Icon(
+                              Icons.search_off_rounded,
+                              color: RidesColors.accentDark,
+                              size: 26,
+                            )
+                          : const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 3,
+                                color: RidesColors.accent,
+                              ),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          phase.title(waitingPay: waitingPay),
+                          style: textTheme.titleMedium?.copyWith(
+                            color: RidesColors.ink,
+                            fontWeight: FontWeight.w800,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          phase.subtitle(waitingPay: waitingPay),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: RidesColors.muted,
+                            height: 1.25,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(
-                    phase.title(waitingPay: waitingPay),
-                    textAlign: TextAlign.center,
-                    style: textTheme.titleSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      height: 1.15,
-                      letterSpacing: -0.2,
+              if (searching) ...<Widget>[
+                const SizedBox(height: 14),
+                _SearchStepProgress(
+                  activeIndex: phase.progressIndex,
+                  exhausted: exhausted,
+                ),
+              ],
+              const SizedBox(height: 14),
+              RidesTile(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: RidesVehicleIcon(
+                        type: widget.vehicle,
+                        size: RidesSheet.actionIconSize,
+                        color: RidesColors.accentDark,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    phase.subtitle(waitingPay: waitingPay),
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: const Color(RidesColors.mutedOnNavy),
-                      height: 1.25,
-                      fontWeight: FontWeight.w500,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        vehicleLabel,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: RidesColors.ink,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
-                  ),
-                  if (searching) ...<Widget>[
-                    const SizedBox(height: 8),
-                    _SearchStepProgress(
-                      activeIndex: phase.progressIndex,
-                      exhausted: exhausted,
+                    Text(
+                      'LKR ${trip.estimatedFareLkr}',
+                      style: textTheme.titleSmall?.copyWith(
+                        color: RidesColors.ink,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ],
-                  const SizedBox(height: 8),
-                  Center(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.14),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          RidesVehicleIcon(
-                            type: widget.vehicle,
-                            size: RidesSheet.actionIconSize,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            '$vehicleLabel · LKR ${trip.estimatedFareLkr}',
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  _RouteCard(
-                    pickup: trip.pickup.label,
-                    dropoff: trip.dropoff.label,
-                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              RidesRouteTimeline(
+                pickup: trip.pickup.label,
+                dropoff: trip.dropoff.label,
+                stops: <String>[
+                  for (final RidePlace s in trip.stops) s.label,
                 ],
               ),
-            ),
-            if (searching || waitingPay) ...<Widget>[
-              const SizedBox(height: RidesSheet.cardGap),
-              if (searching && exhausted) ...<Widget>[
-                SizedBox(
-                  width: double.infinity,
-                  height: RidesSheet.primaryButtonHeight,
-                  child: FilledButton(
+              if (searching || waitingPay) ...<Widget>[
+                const SizedBox(height: 16),
+                if (searching && exhausted) ...<Widget>[
+                  RidesPrimaryButton(
+                    label: 'Refind',
+                    icon: Icons.refresh_rounded,
+                    loading: widget.refinding,
                     onPressed: busy ? null : widget.onRefind,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: RidesColors.accentBlue,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor:
-                          RidesColors.accentBlue.withValues(alpha: 0.45),
-                      disabledForegroundColor: Colors.white70,
-                      shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(RidesSheet.buttonRadius),
-                      ),
-                    ),
-                    child: widget.refinding
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: Colors.white70,
-                            ),
-                          )
-                        : Text(
-                            'Refind',
-                            style: textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
                   ),
-                ),
-                const SizedBox(height: RidesSheet.cardGap),
-              ],
-              SizedBox(
-                width: double.infinity,
-                height: RidesSheet.primaryButtonHeight,
-                child: FilledButton(
+                  const SizedBox(height: RidesSheet.cardGap),
+                ],
+                RidesSecondaryButton(
+                  label: 'Cancel ride',
+                  destructive: true,
+                  loading: widget.cancelling,
                   onPressed: busy ? null : widget.onCancel,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(RidesColors.sheetNavyDeep),
-                    disabledBackgroundColor:
-                        const Color(RidesColors.sheetNavyDeep)
-                            .withValues(alpha: 0.55),
-                    foregroundColor: Colors.white,
-                    disabledForegroundColor: Colors.white54,
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(RidesSheet.buttonRadius),
-                    ),
-                  ),
-                  child: widget.cancelling
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Colors.white70,
-                          ),
-                        )
-                      : Text(
-                          'Cancel ride',
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -773,17 +727,14 @@ class _SearchStepProgressState extends State<_SearchStepProgress>
 
   @override
   Widget build(BuildContext context) {
-    const Color accent = RidesColors.accentBlue;
-    const Color dim = Color(0x2EFFFFFF);
-    const double barW = 22;
-    const double barH = 3;
+    final Color fillColor =
+        widget.exhausted ? RidesColors.muted : RidesColors.accent;
 
     return AnimatedBuilder(
       animation: _fill,
       builder: (BuildContext context, Widget? child) {
         final double t = Curves.easeInOut.transform(_fill.value);
         return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: List<Widget>.generate(RideConstants.searchStepCount, (
             int i,
           ) {
@@ -791,134 +742,29 @@ class _SearchStepProgressState extends State<_SearchStepProgress>
             final bool isActive = !widget.exhausted && i == widget.activeIndex;
             final double fillAmount = completed ? 1.0 : (isActive ? t : 0.0);
 
-            return Container(
-              width: barW,
-              height: barH,
-              margin: EdgeInsets.only(
-                right: i < RideConstants.searchStepCount - 1 ? 5 : 0,
-              ),
-              decoration: BoxDecoration(
-                color: dim,
-                borderRadius: BorderRadius.circular(3),
-              ),
-              clipBehavior: Clip.antiAlias,
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: fillAmount.clamp(0.0, 1.0),
-                heightFactor: 1,
+            return Expanded(
+              child: Container(
+                height: 5,
+                margin: EdgeInsets.only(
+                  right: i < RideConstants.searchStepCount - 1 ? 6 : 0,
+                ),
+                decoration: BoxDecoration(
+                  color: RidesColors.hairline,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                clipBehavior: Clip.antiAlias,
                 alignment: Alignment.centerLeft,
-                child: const ColoredBox(color: accent),
+                child: FractionallySizedBox(
+                  widthFactor: fillAmount.clamp(0.0, 1.0),
+                  heightFactor: 1,
+                  alignment: Alignment.centerLeft,
+                  child: ColoredBox(color: fillColor),
+                ),
               ),
             );
           }),
         );
       },
-    );
-  }
-}
-
-class _RouteCard extends StatelessWidget {
-  const _RouteCard({
-    required this.pickup,
-    required this.dropoff,
-  });
-
-  final String pickup;
-  final String dropoff;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
-      child: Column(
-        children: <Widget>[
-          _RouteRow(
-            pill: 'Pick-up',
-            pillColor: const Color(RidesColors.pickupGreen),
-            text: pickup,
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 14),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                width: 1.5,
-                height: 8,
-                margin: const EdgeInsets.symmetric(vertical: 2),
-                color: Colors.white24,
-              ),
-            ),
-          ),
-          _RouteRow(
-            pill: 'Drop-off',
-            pillColor: const Color(RidesColors.dropoffRed),
-            text: dropoff,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RouteRow extends StatelessWidget {
-  const _RouteRow({
-    required this.pill,
-    required this.pillColor,
-    required this.text,
-  });
-
-  final String pill;
-  final Color pillColor;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Container(
-          width: 8,
-          height: 8,
-          margin: const EdgeInsets.only(top: 4),
-          decoration: BoxDecoration(
-            color: pillColor,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                pill,
-                style: textTheme.labelSmall?.copyWith(
-                  color: pillColor,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.15,
-                ),
-              ),
-              Text(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.titleSmall?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  height: 1.2,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
@@ -937,7 +783,8 @@ class _ErrorBody extends StatelessWidget {
           message,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.white70,
+                color: RidesColors.muted,
+                fontWeight: FontWeight.w600,
               ),
         ),
       ),

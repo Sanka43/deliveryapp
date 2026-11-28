@@ -75,9 +75,9 @@ class _JobsSearchHeaderState extends ConsumerState<JobsSearchHeader> {
         Container(
           height: 48,
           decoration: BoxDecoration(
-            color: const Color(0xFFEFF4FF),
+            color: const Color(0xFFFFF6D6),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+            border: Border.all(color: const Color(0xFFEADFC8), width: 0.8),
           ),
           child: Row(
             children: <Widget>[
@@ -85,7 +85,7 @@ class _JobsSearchHeaderState extends ConsumerState<JobsSearchHeader> {
                 padding: EdgeInsets.symmetric(horizontal: 12),
                 child: Icon(
                   Icons.search_rounded,
-                  color: Color(0xFF64748B),
+                  color: Color(0xFF7A6A63),
                   size: 20,
                 ),
               ),
@@ -97,14 +97,14 @@ class _JobsSearchHeaderState extends ConsumerState<JobsSearchHeader> {
                         filter.copyWith(query: v);
                   },
                   style: const TextStyle(
-                    color: Color(0xFF0B1C30),
+                    color: Color(0xFF2E0A00),
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
                   decoration: const InputDecoration(
                     hintText: 'Search title, company, skill...',
                     hintStyle: TextStyle(
-                      color: Color(0xFF64748B),
+                      color: Color(0xFF7A6A63),
                       fontSize: 14,
                       fontWeight: FontWeight.w400,
                     ),
@@ -124,7 +124,7 @@ class _JobsSearchHeaderState extends ConsumerState<JobsSearchHeader> {
               if (_controller.text.isNotEmpty)
                 IconButton(
                   icon: const Icon(Icons.close_rounded, size: 18),
-                  color: const Color(0xFF64748B),
+                  color: const Color(0xFF7A6A63),
                   onPressed: () {
                     _controller.clear();
                     ref.read(jobsFilterProvider.notifier).state =
@@ -156,13 +156,13 @@ class _JobsSearchHeaderState extends ConsumerState<JobsSearchHeader> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE5EEFF),
+                    color: const Color(0xFFFFF6D6),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
                     word,
                     style: const TextStyle(
-                      color: Color(0xFF43474D),
+                      color: Color(0xFF4A3A33),
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -189,7 +189,7 @@ class _JobsSearchHeaderState extends ConsumerState<JobsSearchHeader> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
                     border:
-                        Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+                        Border.all(color: const Color(0xFFEADFC8), width: 0.8),
                     boxShadow: const <BoxShadow>[
                       BoxShadow(
                         color: Color(0x06000000),
@@ -203,7 +203,7 @@ class _JobsSearchHeaderState extends ConsumerState<JobsSearchHeader> {
                       const Icon(
                         Icons.place_rounded,
                         size: 17,
-                        color: Color(0xFF346095),
+                        color: Color(0xFF2E0A00),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -214,7 +214,7 @@ class _JobsSearchHeaderState extends ConsumerState<JobsSearchHeader> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Color(0xFF0B1C30),
+                            color: Color(0xFF2E0A00),
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -223,7 +223,7 @@ class _JobsSearchHeaderState extends ConsumerState<JobsSearchHeader> {
                       const Icon(
                         Icons.expand_more_rounded,
                         size: 18,
-                        color: Color(0xFF64748B),
+                        color: Color(0xFF7A6A63),
                       ),
                     ],
                   ),
@@ -243,7 +243,7 @@ class _JobsSearchHeaderState extends ConsumerState<JobsSearchHeader> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(10),
                   border:
-                      Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+                      Border.all(color: const Color(0xFFEADFC8), width: 0.8),
                   boxShadow: const <BoxShadow>[
                     BoxShadow(
                       color: Color(0x06000000),
@@ -257,13 +257,13 @@ class _JobsSearchHeaderState extends ConsumerState<JobsSearchHeader> {
                     const Icon(
                       Icons.tune_rounded,
                       size: 17,
-                      color: Color(0xFF001D39),
+                      color: Color(0xFF2E0A00),
                     ),
                     const SizedBox(width: 6),
                     const Text(
                       'Filters',
                       style: TextStyle(
-                        color: Color(0xFF001D39),
+                        color: Color(0xFF2E0A00),
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -323,14 +323,14 @@ class _JobsSearchHeaderState extends ConsumerState<JobsSearchHeader> {
                 (String o) => ListTile(
                   leading: const Icon(
                     Icons.location_on_outlined,
-                    color: Color(0xFF346095),
+                    color: Color(0xFF2E0A00),
                   ),
                   title: Text(
                     o,
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
-                      color: Color(0xFF0B1C30),
+                      color: Color(0xFF2E0A00),
                     ),
                   ),
                   onTap: () => Navigator.pop(ctx, o),

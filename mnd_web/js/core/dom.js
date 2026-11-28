@@ -1,5 +1,5 @@
 /**
- * MND Admin — DOM helpers shared by legacy app.js and new view modules.
+ * BRUM Admin — DOM helpers shared by legacy app.js and new view modules.
  * Not a virtual DOM: just escaping plus a cheap re-render skip/preserve
  * helper for listener-driven views (Support chat, Ongoing riders) that
  * currently re-render on every Firestore snapshot tick.

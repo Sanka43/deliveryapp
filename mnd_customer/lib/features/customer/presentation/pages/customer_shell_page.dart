@@ -35,6 +35,38 @@ class _CustomerShellPageState extends ConsumerState<CustomerShellPage> {
     });
   }
 
+  /// Shell branches: 0 = home, 1 = orders, 2 = account.
+  static CustomerNavDestination _destinationForBranch(int branch) {
+    switch (branch) {
+      case 1:
+        return CustomerNavDestination.orders;
+      case 2:
+        return CustomerNavDestination.account;
+      default:
+        return CustomerNavDestination.home;
+    }
+  }
+
+  void _onSelected(CustomerNavDestination d) {
+    switch (d) {
+      case CustomerNavDestination.home:
+        _goBranch(0);
+      case CustomerNavDestination.orders:
+        _goBranch(1);
+      case CustomerNavDestination.account:
+        _goBranch(2);
+      case CustomerNavDestination.jobs:
+        context.push(AppRoutes.customerJobs);
+      case CustomerNavDestination.rides:
+        context.push(AppRoutes.customerRides);
+    }
+  }
+
+  void _goBranch(int index) {
+    final StatefulNavigationShell shell = widget.navigationShell;
+    shell.goBranch(index, initialLocation: index == shell.currentIndex);
+  }
+
   @override
   Widget build(BuildContext context) {
     final CartState cart = ref.watch(cartProvider);
@@ -63,8 +95,8 @@ class _CustomerShellPageState extends ConsumerState<CustomerShellPage> {
             right: 0,
             bottom: 0,
             child: FloatingGlassNavBar(
-              selectedIndex: navigationShell.currentIndex,
-              onDestinationSelected: navigationShell.goBranch,
+              selected: _destinationForBranch(navigationShell.currentIndex),
+              onSelected: _onSelected,
             ),
           ),
         ],

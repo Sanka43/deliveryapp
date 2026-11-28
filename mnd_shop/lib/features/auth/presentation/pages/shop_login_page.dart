@@ -182,8 +182,8 @@ class _ShopLoginPageState extends ConsumerState<ShopLoginPage> {
             _showTopErrorSnackBar(
               _vTxt(
                 context,
-                en: 'This is a customer account. Use the MND Customer app to sign in.',
-                si: 'මෙය customer ගිණුමකි. MND Customer app එක භාවිතා කරන්න.',
+                en: 'This is a customer account. Use the BRUM Customer app to sign in.',
+                si: 'මෙය customer ගිණුමකි. BRUM Customer app එක භාවිතා කරන්න.',
               ),
             );
           }
@@ -193,8 +193,8 @@ class _ShopLoginPageState extends ConsumerState<ShopLoginPage> {
             _showTopErrorSnackBar(
               _vTxt(
                 context,
-                en: 'This is a rider account. Use the MND Rider app to sign in.',
-                si: 'මෙය rider ගිණුමකි. MND Rider app එක භාවිතා කරන්න.',
+                en: 'This is a rider account. Use the BRUM Rider app to sign in.',
+                si: 'මෙය rider ගිණුමකි. BRUM Rider app එක භාවිතා කරන්න.',
               ),
             );
           }

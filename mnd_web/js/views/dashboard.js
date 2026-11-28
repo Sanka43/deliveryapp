@@ -1,5 +1,5 @@
 /**
- * MND Admin — Dashboard view (wireframe redesign).
+ * BRUM Admin — Dashboard view (wireframe redesign).
  *
  * Depends on globals exposed by app.js: cache, escapeHtml, fmtMoney, fmtTs,
  * badgeClass, statusLabel, missedByShopBadge, orderMissedByShop,

@@ -46,7 +46,8 @@ class JobApplication {
       applicantId: (data['applicantId'] as String?)?.trim() ?? '',
       applicantName: (data['applicantName'] as String?)?.trim() ?? '',
       applicantPhone: (data['applicantPhone'] as String?)?.trim() ?? '',
-      status: (data['status'] as String?)?.trim() ?? JobApplicationStatus.submitted,
+      status:
+          (data['status'] as String?)?.trim() ?? JobApplicationStatus.submitted,
       bio: (data['bio'] as String?)?.trim(),
       cvUrl: (data['cvUrl'] as String?)?.trim(),
       jobTitle: (data['jobTitle'] as String?)?.trim() ?? '',

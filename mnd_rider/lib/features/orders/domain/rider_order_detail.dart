@@ -41,7 +41,7 @@ class RiderOrderDetail {
   final String vendorId;
   final String? customerId;
 
-  /// Phone didn't match an MND account — delivery needs the SMS'd code.
+  /// Phone didn't match an BRUM account — delivery needs the SMS'd code.
   final bool isGuestCustomer;
   final int totalLkr;
   final int deliveryFeeLkr;

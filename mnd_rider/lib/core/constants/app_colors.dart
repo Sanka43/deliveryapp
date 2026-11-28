@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Brand, semantic, and surface tokens for MND Rider.
+/// Brand, semantic, and surface tokens for BRUM Rider.
 ///
 /// Prefer [ThemeData.colorScheme] / [TextTheme] in widgets. Use these constants
 /// for brand/semantic accents and for building [AppTheme] schemes.

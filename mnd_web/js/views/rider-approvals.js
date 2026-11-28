@@ -1,5 +1,5 @@
 /**
- * MND Admin — Rider approvals view.
+ * BRUM Admin — Rider approvals view.
  *
  * Cut out of js/app.js verbatim (Phase 2 file-split). Depends on globals
  * exposed by app.js: cache, escapeHtml, fmtTs, riderRegistrationStatus,

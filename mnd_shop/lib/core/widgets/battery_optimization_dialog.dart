@@ -63,7 +63,7 @@ class BatteryOptimizationDialog extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'On some phones, order alerts stop arriving once MND Vendor is '
+              'On some phones, order alerts stop arriving once BRUM Vendor is '
               'closed. Allow unrestricted battery use for this app so you '
               'keep getting the sound and popup even when it\'s in the '
               'background.',

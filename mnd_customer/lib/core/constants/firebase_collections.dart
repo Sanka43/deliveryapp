@@ -39,7 +39,7 @@ class FirebaseCollections {
   /// Subcollection under [customers] / `{uid}` / saved_addresses / `{addressId}`.
   static const String savedAddresses = 'saved_addresses';
 
-  /// Local employment listings (MND Jobs module).
+  /// Local employment listings (BRUM Jobs module).
   static const String jobs = 'jobs';
   static const String jobApplications = 'job_applications';
   static const String savedJobs = 'saved_jobs';

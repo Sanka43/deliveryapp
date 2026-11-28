@@ -1,11 +1,11 @@
 {
-    "name": "MND Delivery",
-    "short_name": "MND",
+    "name": "BRUM Delivery",
+    "short_name": "BRUM",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#1463FF",
-    "theme_color": "#1463FF",
-    "description": "Master N Delivery — food, groceries, rides, and jobs in Badulla.",
+    "background_color": "#FF8A00",
+    "theme_color": "#FF8A00",
+    "description": "BRUM Delivery — food, groceries, rides, and jobs in Badulla.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

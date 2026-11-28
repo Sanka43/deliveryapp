@@ -3,15 +3,15 @@ import 'package:mnd_delivery_app/features/orders/domain/order_tracking_number.da
 
 void main() {
   group('OrderTrackingNumber.build', () {
-    test('formats MND + YY + 5-digit sequence', () {
+    test('formats BRUM + YY + 5-digit sequence', () {
       final DateTime d = DateTime(2026, 5, 14);
       expect(
-          OrderTrackingNumber.build(placedAt: d, sequence: 12), 'MND2600012');
+          OrderTrackingNumber.build(placedAt: d, sequence: 12), 'BRUM2600012');
     });
 
     test('pads single-digit year and sequence', () {
       final DateTime d = DateTime(2007, 1, 1);
-      expect(OrderTrackingNumber.build(placedAt: d, sequence: 1), 'MND0700001');
+      expect(OrderTrackingNumber.build(placedAt: d, sequence: 1), 'BRUM0700001');
     });
 
     test('rejects non-positive sequence', () {

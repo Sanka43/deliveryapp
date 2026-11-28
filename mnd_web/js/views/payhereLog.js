@@ -1,5 +1,5 @@
 /**
- * MND Admin — PayHere Payments view (lightweight payment log).
+ * BRUM Admin — PayHere Payments view (lightweight payment log).
  *
  * Depends on globals exposed by app.js: db, COL, cache, fmtMoney, fmtTs,
  * escapeHtml, toast.

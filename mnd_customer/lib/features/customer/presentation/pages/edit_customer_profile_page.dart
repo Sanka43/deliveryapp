@@ -324,7 +324,7 @@ class _EditProfileFormScaffoldState
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_rounded,
-            color: Color(0xFF0F172A),
+            color: Color(0xFF2E0A00),
             size: 24,
           ),
           onPressed: busy ? null : () => context.pop(),
@@ -334,7 +334,7 @@ class _EditProfileFormScaffoldState
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0F172A),
+            color: Color(0xFF2E0A00),
           ),
         ),
       ),
@@ -356,7 +356,7 @@ class _EditProfileFormScaffoldState
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: const Color(0xFF0F172A),
+                            color: const Color(0xFF2E0A00),
                             width: 2.2,
                           ),
                         ),
@@ -377,7 +377,7 @@ class _EditProfileFormScaffoldState
                             width: 32,
                             height: 32,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF2563EB),
+                              color: const Color(0xFFFF8A00),
                               shape: BoxShape.circle,
                               border: Border.all(color: Colors.white, width: 2),
                               boxShadow: <BoxShadow>[
@@ -410,7 +410,7 @@ class _EditProfileFormScaffoldState
                           Icon(
                             Icons.photo_library_outlined,
                             size: 16,
-                            color: Color(0xFF2563EB),
+                            color: Color(0xFFFF8A00),
                           ),
                           SizedBox(width: 6),
                           Text(
@@ -418,7 +418,7 @@ class _EditProfileFormScaffoldState
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF2563EB),
+                              color: Color(0xFFFF8A00),
                             ),
                           ),
                         ],
@@ -430,7 +430,7 @@ class _EditProfileFormScaffoldState
                     'Take photo or choose from gallery',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF64748B),
+                      color: Color(0xFF7A6A63),
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -449,7 +449,7 @@ class _EditProfileFormScaffoldState
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.6,
-                    color: Color(0xFF475569),
+                    color: Color(0xFF4A3A33),
                   ),
                 ),
                 Row(
@@ -458,7 +458,7 @@ class _EditProfileFormScaffoldState
                     Icon(
                       Icons.shield_outlined,
                       size: 14,
-                      color: Color(0xFF2563EB),
+                      color: Color(0xFFFF8A00),
                     ),
                     SizedBox(width: 4),
                     Text(
@@ -466,7 +466,7 @@ class _EditProfileFormScaffoldState
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2563EB),
+                        color: Color(0xFFFF8A00),
                       ),
                     ),
                   ],
@@ -481,7 +481,7 @@ class _EditProfileFormScaffoldState
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF0F172A),
+                color: Color(0xFF2E0A00),
               ),
             ),
             const SizedBox(height: 6),
@@ -489,7 +489,7 @@ class _EditProfileFormScaffoldState
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFEADFC8)),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
@@ -497,7 +497,7 @@ class _EditProfileFormScaffoldState
                   const Icon(
                     Icons.person_outline_rounded,
                     size: 20,
-                    color: Color(0xFF64748B),
+                    color: Color(0xFF7A6A63),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -507,7 +507,7 @@ class _EditProfileFormScaffoldState
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF2E0A00),
                       ),
                       decoration: const InputDecoration(
                         border: InputBorder.none,
@@ -521,7 +521,7 @@ class _EditProfileFormScaffoldState
                         hintText: 'Enter your name',
                         hintStyle: TextStyle(
                           fontSize: 14,
-                          color: Color(0xFF94A3B8),
+                          color: Color(0xFFA89A93),
                           fontWeight: FontWeight.w400,
                         ),
                         contentPadding: EdgeInsets.symmetric(vertical: 14),
@@ -545,14 +545,14 @@ class _EditProfileFormScaffoldState
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF0F172A),
+                    color: Color(0xFF2E0A00),
                   ),
                 ),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: const Color(0xFFFFF6D6),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Row(
@@ -561,7 +561,7 @@ class _EditProfileFormScaffoldState
                       Icon(
                         Icons.check_circle_outline_rounded,
                         size: 13,
-                        color: Color(0xFF2563EB),
+                        color: Color(0xFFFF8A00),
                       ),
                       SizedBox(width: 4),
                       Text(
@@ -569,7 +569,7 @@ class _EditProfileFormScaffoldState
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF2563EB),
+                          color: Color(0xFFFF8A00),
                         ),
                       ),
                     ],
@@ -580,9 +580,9 @@ class _EditProfileFormScaffoldState
             const SizedBox(height: 6),
             Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: const Color(0xFFF7F0DC),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFEADFC8)),
               ),
               padding:
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -593,13 +593,13 @@ class _EditProfileFormScaffoldState
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0F172A),
+                      color: Color(0xFF2E0A00),
                     ),
                   ),
                   Container(
                     height: 18,
                     width: 1,
-                    color: const Color(0xFFCBD5E1),
+                    color: const Color(0xFFEADFC8),
                     margin: const EdgeInsets.symmetric(horizontal: 12),
                   ),
                   Expanded(
@@ -610,14 +610,14 @@ class _EditProfileFormScaffoldState
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF2E0A00),
                       ),
                     ),
                   ),
                   const Icon(
                     Icons.history_rounded,
                     size: 18,
-                    color: Color(0xFF64748B),
+                    color: Color(0xFF7A6A63),
                   ),
                 ],
               ),
@@ -633,7 +633,7 @@ class _EditProfileFormScaffoldState
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF0F172A),
+                    color: Color(0xFF2E0A00),
                   ),
                 ),
                 if (p.email != null && p.email!.isNotEmpty)
@@ -641,7 +641,7 @@ class _EditProfileFormScaffoldState
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
+                      color: const Color(0xFFFFF6D6),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Row(
@@ -650,7 +650,7 @@ class _EditProfileFormScaffoldState
                         Icon(
                           Icons.check_circle_outline_rounded,
                           size: 13,
-                          color: Color(0xFF2563EB),
+                          color: Color(0xFFFF8A00),
                         ),
                         SizedBox(width: 4),
                         Text(
@@ -658,7 +658,7 @@ class _EditProfileFormScaffoldState
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF2563EB),
+                            color: Color(0xFFFF8A00),
                           ),
                         ),
                       ],
@@ -671,7 +671,7 @@ class _EditProfileFormScaffoldState
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFEADFC8)),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
@@ -679,7 +679,7 @@ class _EditProfileFormScaffoldState
                   const Icon(
                     Icons.mail_outline_rounded,
                     size: 20,
-                    color: Color(0xFF64748B),
+                    color: Color(0xFF7A6A63),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -690,7 +690,7 @@ class _EditProfileFormScaffoldState
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF2E0A00),
                       ),
                       decoration: const InputDecoration(
                         border: InputBorder.none,
@@ -704,7 +704,7 @@ class _EditProfileFormScaffoldState
                         hintText: 'name@example.com',
                         hintStyle: TextStyle(
                           fontSize: 14,
-                          color: Color(0xFF94A3B8),
+                          color: Color(0xFFA89A93),
                           fontWeight: FontWeight.w400,
                         ),
                         contentPadding: EdgeInsets.symmetric(vertical: 14),
@@ -722,7 +722,7 @@ class _EditProfileFormScaffoldState
               'Used for trip receipts, delivery confirmation, and order summaries.',
               style: TextStyle(
                 fontSize: 11.5,
-                color: Color(0xFF64748B),
+                color: Color(0xFF7A6A63),
                 fontWeight: FontWeight.w400,
               ),
             ),
@@ -735,7 +735,7 @@ class _EditProfileFormScaffoldState
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.6,
-                color: Color(0xFF475569),
+                color: Color(0xFF4A3A33),
               ),
             ),
             const SizedBox(height: 12),
@@ -746,7 +746,7 @@ class _EditProfileFormScaffoldState
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF0F172A),
+                color: Color(0xFF2E0A00),
               ),
             ),
             const SizedBox(height: 6),
@@ -754,7 +754,7 @@ class _EditProfileFormScaffoldState
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFEADFC8)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -776,7 +776,7 @@ class _EditProfileFormScaffoldState
                         fontSize: 14,
                         height: 1.45,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF2E0A00),
                       ),
                       decoration: const InputDecoration(
                         border: InputBorder.none,
@@ -792,7 +792,7 @@ class _EditProfileFormScaffoldState
                             'Tell drivers & couriers about delivery preferences or instructions...',
                         hintStyle: TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF94A3B8),
+                          color: Color(0xFFA89A93),
                           fontWeight: FontWeight.w400,
                         ),
                         contentPadding: EdgeInsets.zero,
@@ -804,7 +804,7 @@ class _EditProfileFormScaffoldState
                   const Divider(
                     height: 1,
                     thickness: 1,
-                    color: Color(0xFFF1F5F9),
+                    color: Color(0xFFF7F0DC),
                   ),
                   Padding(
                     padding:
@@ -816,7 +816,7 @@ class _EditProfileFormScaffoldState
                           'Courier & delivery driver preview note',
                           style: TextStyle(
                             fontSize: 11,
-                            color: Color(0xFF94A3B8),
+                            color: Color(0xFFA89A93),
                           ),
                         ),
                         Text(
@@ -824,7 +824,7 @@ class _EditProfileFormScaffoldState
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF94A3B8),
+                            color: Color(0xFFA89A93),
                           ),
                         ),
                       ],
@@ -842,14 +842,14 @@ class _EditProfileFormScaffoldState
               child: ElevatedButton(
                 onPressed: busy ? null : _onSave,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF071B34),
+                  backgroundColor: const Color(0xFF2E0A00),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                   disabledBackgroundColor:
-                      const Color(0xFF071B34).withValues(alpha: 0.6),
+                      const Color(0xFF2E0A00).withValues(alpha: 0.6),
                 ),
                 child: _saving
                     ? const SizedBox(
@@ -888,14 +888,14 @@ class _EditProfileFormScaffoldState
                 Icon(
                   Icons.cloud_outlined,
                   size: 14,
-                  color: Color(0xFF64748B),
+                  color: Color(0xFF7A6A63),
                 ),
                 SizedBox(width: 6),
                 Text(
-                  'All changes are saved to your MND cloud account.',
+                  'All changes are saved to your BRUM cloud account.',
                   style: TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF64748B),
+                    color: Color(0xFF7A6A63),
                     fontWeight: FontWeight.w400,
                   ),
                 ),

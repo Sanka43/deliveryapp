@@ -1,39 +1,47 @@
 import 'package:flutter/material.dart';
 
-/// MND Customer — web-beta premium delivery palette.
+/// BRUM Customer — web-beta premium delivery palette.
 class AppColors {
   AppColors._();
 
-  static const Color brandPrimary = Color(0xFF0B6EFF);
-  static const Color brandPrimaryDark = Color(0xFF0047B3);
-  static const Color brandPrimaryLight = Color(0xFF3D9BFF);
+  static const Color brandPrimary = Color(0xFFFF8A00);
+  static const Color brandPrimaryDark = Color(0xFFE06F00);
+  static const Color brandPrimaryLight = Color(0xFFFFB04D);
 
-  static const Color brandSecondary = Color(0xFF00C2FF);
+  static const Color brandSecondary = Color(0xFFFFCE04);
   static const Color accentPurple = Color(0xFF7C3AED);
+
+  /// Logo yellow — accent only (add buttons, badges, highlights).
+  static const Color accentYellow = Color(0xFFFFCE04);
+  static const Color accentYellowSoft = Color(0xFFFFE066);
+
+  /// Text/icon colour ON top of brandPrimary (brown).
+  static const Color onBrand = Color(0xFF2E0A00);
+  static const Color neutralDark = Color(0xFF262626);
 
   static const Color primaryBlue = brandPrimary;
   static const Color secondaryBlue = brandPrimaryDark;
 
   /// Page canvas — clean off-white (web beta).
-  static const Color backgroundCanvas = Color(0xFFF5F7FB);
-  static const Color homeBlueTop = Color(0xFFE8F0FE);
-  static const Color homeBlueMid = Color(0xFFF5F7FB);
-  static const Color homeBlueBottom = Color(0xFFF5F7FB);
+  static const Color backgroundCanvas = Color(0xFFFFFBF0);
+  static const Color homeBlueTop = Color(0xFFFFF3C2);
+  static const Color homeBlueMid = Color(0xFFFFFBF0);
+  static const Color homeBlueBottom = Color(0xFFFFFBF0);
   static const Color surface = Color(0xFFFAFAFA);
   static const Color surfaceElevated = Color(0xFFFFFFFF);
-  static const Color homeMutedFill = Color(0xFFF1F5F9);
-  static const Color textPrimary = Color(0xFF0F172A);
-  static const Color textSecondary = Color(0xFF64748B);
+  static const Color homeMutedFill = Color(0xFFF7F0DC);
+  static const Color textPrimary = Color(0xFF2E0A00);
+  static const Color textSecondary = Color(0xFF7A6A63);
 
   /// Auth / hero brand panel (web beta left pane).
-  static const Color authBrandBlue = Color(0xFF1557E0);
-  static const Color heroNavy = Color(0xFF0B2F8A);
-  static const Color heroNavyDeep = Color(0xFF071E5C);
+  static const Color authBrandBlue = Color(0xFFFF8A00);
+  static const Color heroNavy = Color(0xFF2E0A00);
+  static const Color heroNavyDeep = Color(0xFF1A0600);
 
   /// Explore Services pastel cards.
   static const Color serviceFood = Color(0xFFFFE4D6);
   static const Color serviceGroceries = Color(0xFFD8F5E8);
-  static const Color serviceRides = Color(0xFFD6EBFF);
+  static const Color serviceRides = Color(0xFFFFF6D6);
   static const Color serviceJobs = Color(0xFFE8DFFB);
 
   /// Section accent bars.
@@ -41,9 +49,9 @@ class AppColors {
   static const Color accentNearby = brandPrimary;
 
   static const Color lightBackground = surface;
-  static const Color darkBackground = Color(0xFF0B1220);
+  static const Color darkBackground = Color(0xFF262626);
 
-  static const Color cartBarBackground = Color(0xFF0B1220);
+  static const Color cartBarBackground = Color(0xFF262626);
 
   static const Color success = Color(0xFF16A34A);
   static const Color warning = Color(0xFFF59E0B);
@@ -94,7 +102,7 @@ class AppColors {
     end: Alignment.bottomRight,
     colors: <Color>[
       heroNavy,
-      Color(0xFF0E3FA8),
+      Color(0xFF3D1200),
       heroNavyDeep,
     ],
   );
@@ -103,9 +111,9 @@ class AppColors {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: <Color>[
-      Color(0xFF1A6BFF),
+      Color(0xFFFFB04D),
       authBrandBlue,
-      Color(0xFF0B4FD6),
+      Color(0xFFE06F00),
     ],
   );
 

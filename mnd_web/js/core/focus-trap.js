@@ -1,5 +1,5 @@
 /**
- * MND Admin — modal focus trap. Wired into app.js openModal/closeModal.
+ * BRUM Admin — modal focus trap. Wired into app.js openModal/closeModal.
  * On activate: remembers the element that had focus, moves focus into the
  * dialog, and keeps Tab/Shift+Tab cycling within it. On deactivate:
  * restores focus to the element that opened the dialog.

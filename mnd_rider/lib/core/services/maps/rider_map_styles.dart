@@ -1,4 +1,4 @@
-/// Google Maps JSON styles for MND Rider.
+/// Google Maps JSON styles for BRUM Rider.
 class RiderMapStyles {
   RiderMapStyles._();
 

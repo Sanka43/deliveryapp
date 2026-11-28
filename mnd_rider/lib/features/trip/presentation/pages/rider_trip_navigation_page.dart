@@ -294,7 +294,7 @@ class _RiderTripNavigationPageState
     final int collect = _order.collectAmountLkr(estimatedDeliveryFeeLkr: fee);
     final bool isGuest = _order.isGuestCustomer;
 
-    // Guest order (no MND account): the customer got a 4-digit code by SMS
+    // Guest order (no BRUM account): the customer got a 4-digit code by SMS
     // when the order was placed. Collecting it here proves a real recipient
     // is at the address — the server rejects delivery completion without it.
     final TextEditingController codeController = TextEditingController();

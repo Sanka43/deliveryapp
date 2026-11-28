@@ -1,4 +1,4 @@
-# MND Rider App — Firestore Database Schema
+# BRUM Rider App — Firestore Database Schema
 
 **Project:** `mnd-masterndelivery` (shared with Customer, Vendor/Shop, Admin)  
 **SDK:** Flutter `mnd_rider` + `cloud_firestore`  
@@ -13,7 +13,7 @@ This schema is optimized for **realtime rider operations**: job pool, active tri
 ```mermaid
 flowchart TB
   subgraph clients [Clients]
-    R[MND Rider App]
+    R[BRUM Rider App]
     C[Customer App]
     V[Vendor Shop]
     A[Admin Web]
@@ -228,7 +228,7 @@ flowchart TB
   "amountLkr": 450,
   "orderId": "ord_9f2a",
   "title": "Pizza Hut Bambalapitiya",
-  "subtitle": "MND260512345",
+  "subtitle": "BRUM260512345",
   "createdAt": "2026-05-17T14:30:00Z"
 }
 ```
@@ -271,7 +271,7 @@ Shared collection — rider queries drive index design.
 | `pickupAddress` | string | Optional |
 | `dropoffLatitude` | number | Customer |
 | `dropoffLongitude` | number | Customer |
-| `trackingNumber` | string | `MND...` |
+| `trackingNumber` | string | `BRUM...` |
 | `riderAcceptedAt` | timestamp | Claim time |
 | `pickedUpAt` | timestamp | |
 | `onTheWayAt` | timestamp | |
@@ -314,7 +314,7 @@ Shared collection — rider queries drive index design.
     "city": "Colombo",
     "phone": "+94771112233"
   },
-  "trackingNumber": "MND260500123",
+  "trackingNumber": "BRUM260500123",
   "createdAt": "2026-05-17T12:00:00Z",
   "updatedAt": "2026-05-17T12:00:00Z"
 }
@@ -448,7 +448,7 @@ erDiagram
 
 ---
 
-## Query catalog (MND Rider app)
+## Query catalog (BRUM Rider app)
 
 | Screen / feature | Query | Index required |
 |------------------|-------|----------------|
@@ -589,4 +589,4 @@ match /riders/{riderId}/notifications/{notificationId} {
 
 ---
 
-*Generated for MND Rider — aligns with `mnd_rider` implementation as of 2026-05.*
+*Generated for BRUM Rider — aligns with `mnd_rider` implementation as of 2026-05.*

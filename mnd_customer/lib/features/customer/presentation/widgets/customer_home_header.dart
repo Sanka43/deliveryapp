@@ -4,14 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
-import 'package:mnd_delivery_app/core/widgets/mnd_network_image.dart';
 import 'package:mnd_delivery_app/features/customer/data/saved_address.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_notifications_provider.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_profile_provider.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/saved_addresses_provider.dart';
 
 /// Content below status bar (avatar + deliver-to + bell).
-const double kCustomerHomeHeaderContentHeight = 56;
+const double kCustomerHomeHeaderContentHeight = 60;
 
 double customerHomeHeaderTotalHeight(BuildContext context) {
   return MediaQuery.paddingOf(context).top + kCustomerHomeHeaderContentHeight;
@@ -75,7 +74,10 @@ class CustomerHomeHeaderSection extends ConsumerWidget {
         ? (address.label.trim().isNotEmpty
             ? address.label.trim()
             : address.line1.trim())
-        : (displayName ?? 'Add address');
+        : 'Add delivery address';
+    final String greeting = _greeting(DateTime.now().hour);
+    final String? firstName = displayName?.split(' ').first;
+    final TextTheme text = Theme.of(context).textTheme;
 
     return SafeArea(
       bottom: false,
@@ -89,79 +91,71 @@ class CustomerHomeHeaderSection extends ConsumerWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            _ProfileAvatar(
-              photoUrl: profile?.photoUrl,
-              name: displayName,
-              onTap: () => context.push(AppRoutes.customerProfile),
-            ),
-            const SizedBox(width: 10),
             Expanded(
-              child: Semantics(
-                button: true,
-                label: 'Change delivery address, currently $deliverLabel',
-                child: InkWell(
-                  onTap: () => context.push(AppRoutes.customerSavedAddresses),
-                  borderRadius: BorderRadius.circular(10),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    firstName == null ? greeting : '$greeting, $firstName',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                      height: 1.15,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Semantics(
+                    button: true,
+                    label: 'Change delivery address, currently $deliverLabel',
+                    child: InkWell(
+                      onTap: () =>
+                          context.push(AppRoutes.customerSavedAddresses),
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(6, 3, 4, 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.brandPrimary.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             const Icon(
                               Icons.location_on_rounded,
                               size: 14,
                               color: AppColors.brandPrimary,
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Deliver to',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelMedium
-                                  ?.copyWith(
-                                    color: AppColors.textSecondary,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1.1,
-                                  ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Row(
-                          children: <Widget>[
-                            Expanded(
+                            const SizedBox(width: 3),
+                            Flexible(
                               child: Text(
                                 deliverLabel,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.3,
-                                      height: 1.15,
-                                      color: AppColors.textPrimary,
-                                    ),
+                                style: text.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.1,
+                                  color: AppColors.textPrimary,
+                                ),
                               ),
                             ),
                             const Icon(
                               Icons.keyboard_arrow_down_rounded,
-                              size: 20,
+                              size: 16,
                               color: AppColors.textPrimary,
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             _NotificationBellButton(
               tooltip: 'Notifications',
               hasUnread: (ref
@@ -179,86 +173,14 @@ class CustomerHomeHeaderSection extends ConsumerWidget {
   }
 }
 
-class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({
-    required this.onTap,
-    this.photoUrl,
-    this.name,
-  });
-
-  final String? photoUrl;
-  final String? name;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final String initials = name != null && name!.isNotEmpty
-        ? name!.substring(0, 1).toUpperCase()
-        : '?';
-
-    return Semantics(
-      button: true,
-      label: name != null && name!.isNotEmpty
-          ? 'Open profile, $name'
-          : 'Open profile',
-      excludeSemantics: true,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: Container(
-            width: 44,
-            height: 44,
-            padding: const EdgeInsets.all(2),
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: AppColors.brandGradient,
-            ),
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-              ),
-              child: ClipOval(
-                child: photoUrl != null && photoUrl!.isNotEmpty
-                    ? MndNetworkImage(
-                        imageUrl: photoUrl!,
-                        width: 40,
-                        height: 40,
-                        fit: BoxFit.cover,
-                        showWatermarkOnError: false,
-                        errorChild: _InitialsAvatar(initials: initials),
-                      )
-                    : _InitialsAvatar(initials: initials),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+String _greeting(int hour) {
+  if (hour < 12) {
+    return 'Good morning';
   }
-}
-
-class _InitialsAvatar extends StatelessWidget {
-  const _InitialsAvatar({required this.initials});
-
-  final String initials;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.center,
-      color: AppColors.homeMutedFill,
-      child: Text(
-        initials,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: AppColors.brandPrimary,
-            ),
-      ),
-    );
+  if (hour < 17) {
+    return 'Good afternoon';
   }
+  return 'Good evening';
 }
 
 class _NotificationBellButton extends StatelessWidget {
@@ -279,14 +201,14 @@ class _NotificationBellButton extends StatelessWidget {
       child: Tooltip(
         message: tooltip,
         child: Material(
-          color: Colors.transparent,
+          color: Colors.white,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onTap,
             child: SizedBox(
-              width: 40,
-              height: 40,
+              width: 42,
+              height: 42,
               child: Stack(
                 alignment: Alignment.center,
                 children: <Widget>[

@@ -8,7 +8,9 @@ import 'package:mnd_delivery_app/features/cart/presentation/providers/cart_provi
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_banners_provider.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_search_provider.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/home_recent_searches_provider.dart';
+import 'package:mnd_delivery_app/features/customer/presentation/widgets/home/rider_registration_sheet.dart';
 import 'package:mnd_delivery_app/l10n/generated/app_localizations.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 void openCustomerSearch(
   BuildContext context, {
@@ -150,7 +152,16 @@ void openCustomerBannerTarget(
     );
     return;
   }
-  final String raw = (banner.targetRoute ?? '').trim().toLowerCase();
+  final String original = (banner.targetRoute ?? '').trim();
+  if (original.toLowerCase().startsWith('https://') ||
+      original.toLowerCase().startsWith('http://')) {
+    final Uri? uri = Uri.tryParse(original);
+    if (uri != null) {
+      launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+    return;
+  }
+  final String raw = original.toLowerCase();
   if (raw.isEmpty) {
     openCustomerSearch(context);
     return;
@@ -170,6 +181,10 @@ void openCustomerBannerTarget(
       context.go(AppRoutes.customerJobs);
     case 'shops':
       context.go(AppRoutes.customerShops);
+    case 'rider_register':
+      showRiderRegistrationModal(context);
+    case 'rider_app':
+      launchRiderAppStore();
     default:
       openCustomerSearch(context);
   }

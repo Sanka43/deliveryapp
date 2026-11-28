@@ -1,5 +1,5 @@
 /**
- * MND Admin — hash router.
+ * BRUM Admin — hash router.
  *
  * Every view gets a real, deep-linkable, shareable URL (#/orders,
  * #/approvals, ...) with working browser back/forward, without any

@@ -14,6 +14,8 @@ void showComingSoonBottomSheet(
 }) {
   showModalBottomSheet<void>(
     context: context,
+    // Root navigator so the sheet paints above the shell's bottom nav bar.
+    useRootNavigator: true,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     builder: (BuildContext ctx) => _ComingSoonSheet(service: service),

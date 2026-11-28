@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#1463FF" />
-    <meta name="description" content="MND operations admin — orders, vendors, jobs, riders" />
-    <title>MND Admin — Dashboard</title>
+    <meta name="description" content="BRUM operations admin — orders, vendors, jobs, riders" />
+    <title>BRUM Admin — Dashboard</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon.png" type="image/png" sizes="32x32" />
     <link rel="shortcut icon" href="favicon.ico" />
@@ -35,9 +35,9 @@
       <aside class="sidebar" aria-label="Main navigation">
         <div class="sidebar-brand">
           <div class="sidebar-brand__row">
-            <div class="sidebar-logo" aria-hidden="true">MND</div>
+            <div class="sidebar-logo" aria-hidden="true">BRUM</div>
             <div>
-              <strong id="brand-name">MND Admin</strong>
+              <strong id="brand-name">BRUM Admin</strong>
               <span>Operations</span>
             </div>
           </div>
@@ -340,7 +340,7 @@
             <div class="panel">
               <p class="panel-desc" style="margin: 0">
                 Collections match <code>mnd_customer/lib/core/constants/firebase_collections.dart</code>.
-                Approve <strong>MND Shop</strong> stores under <strong>Shop approvals</strong>,
+                Approve <strong>BRUM Shop</strong> stores under <strong>Shop approvals</strong>,
                 <strong>Jobs</strong> under <strong>Job approvals</strong>, riders under <strong>Rider approvals</strong>.
                 Deploy <code>mnd_customer/firestore.rules</code> after changes.
               </p>
@@ -704,6 +704,7 @@
               <div class="panel-header">
                 <h3>Sale details (all offers)</h3>
                 <div class="toolbar" style="gap: 8px; margin: 0">
+                  <button type="button" id="btn-new-offer" class="btn btn-primary btn-sm" style="width: auto">+ New home banner</button>
                   <select id="offers-status-filter" style="padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border)">
                     <option value="all">All statuses</option>
                     <option value="pending">Pending</option>
@@ -865,10 +866,10 @@
             <div data-approvals-panel="shop" role="tabpanel">
               <div class="panel">
                 <div class="panel-header">
-                  <h3>Shop approvals (MND Shop)</h3>
+                  <h3>Shop approvals (BRUM Shop)</h3>
                 </div>
                 <p style="color: var(--muted); margin-top: 0">
-                  New vendor stores register in the <strong>MND Shop</strong> app. Approve to set <code>approvalStatus: approved</code> and <code>active: true</code> so they appear in the customer app.
+                  New vendor stores register in the <strong>BRUM Shop</strong> app. Approve to set <code>approvalStatus: approved</code> and <code>active: true</code> so they appear in the customer app.
                 </p>
                 <div id="shop-approvals-list" class="card-list"></div>
               </div>
@@ -893,7 +894,7 @@
                   <h3>Rider approvals</h3>
                 </div>
                 <p style="color: var(--muted); margin-top: 0">
-                  Registrations from the <strong>MND Rider</strong> app use <code>riders/{uid}</code> with <code>status: pending</code>. Approve to set <code>status: approved</code> and <code>online: false</code>.
+                  Registrations from the <strong>BRUM Rider</strong> app use <code>riders/{uid}</code> with <code>status: pending</code>. Approve to set <code>status: approved</code> and <code>online: false</code>.
                 </p>
                 <div id="rider-approvals-list" class="card-list"></div>
               </div>
@@ -1705,7 +1706,7 @@
                   (<code>shop_categories</code>, <code>shop_types</code> with <code>categoryId</code>).
                 </li>
                 <li>
-                  <strong>Shop approvals:</strong> approve MND Shop vendor registrations (<code>vendors/{uid}</code>).
+                  <strong>Shop approvals:</strong> approve BRUM Shop vendor registrations (<code>vendors/{uid}</code>).
                 </li>
                 <li>
                   <strong>Job approvals:</strong> approve customer app job posts (<code>jobs</code> collection).
@@ -1718,7 +1719,7 @@
                   Vendor <code>rating</code> / <code>ratingCount</code> are recomputed by Cloud Functions.
                 </li>
                 <li>
-                  <strong>Rider approvals:</strong> approve MND Rider registrations (<code>riders/{uid}</code>).
+                  <strong>Rider approvals:</strong> approve BRUM Rider registrations (<code>riders/{uid}</code>).
                 </li>
               </ol>
               <p style="color: var(--muted)">Project: <code>mnd-masterndelivery</code> · Config: <code>mnd_web/js/firebase-config.js</code></p>

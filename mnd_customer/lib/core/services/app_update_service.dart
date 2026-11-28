@@ -123,7 +123,7 @@ Future<bool> _checkGooglePlayInAppUpdate() async {
       await AppUpdateDialog.show(
         context,
         forced: isForced,
-        message: 'A new version of MND Delivery is available on the Google Play Store.',
+        message: 'A new version of BRUM Delivery is available on the Google Play Store.',
         onUpdate: () async {
           if (info.immediateUpdateAllowed && isForced) {
             final AppUpdateResult result =

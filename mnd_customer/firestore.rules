@@ -683,7 +683,7 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // Riders (MND Rider app) — profile, earnings subcollections, inbox
+    // Riders (BRUM Rider app) — profile, earnings subcollections, inbox
     // -------------------------------------------------------------------------
     match /riders/{riderId} {
       // PII (NIC, phone, doc URLs). Live map uses `rider_locations/{id}` instead.
@@ -1163,7 +1163,7 @@ service cloud.firestore {
             || (o.dropoffLatitude is number && o.dropoffLongitude is number))
           && (!('trackingNumber' in o)
             || (o.trackingNumber is string
-              && o.trackingNumber.matches('^MND[0-9]{2}[0-9]{5,12}$')));
+              && o.trackingNumber.matches('^(BRUM|MND)[0-9]{2}[0-9]{5,12}$')));
       }
 
       function validOrderCreate() {
@@ -1226,7 +1226,7 @@ service cloud.firestore {
             || (o.dropoffLatitude is number && o.dropoffLongitude is number))
           && 'trackingNumber' in o
           && o.trackingNumber is string
-          && o.trackingNumber.matches('^MND[0-9]{2}[0-9]{5,12}$');
+          && o.trackingNumber.matches('^(BRUM|MND)[0-9]{2}[0-9]{5,12}$');
       }
 
       /// Vendor board actions (accept / progress / reject). Money and item fields
@@ -1372,7 +1372,7 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // Jobs module (local employment listings — MND customer app)
+    // Jobs module (local employment listings — BRUM customer app)
     // -------------------------------------------------------------------------
     match /jobs/{jobId} {
       function canReadJob() {

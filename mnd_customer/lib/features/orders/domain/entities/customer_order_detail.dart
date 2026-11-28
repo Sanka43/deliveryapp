@@ -207,7 +207,7 @@ class CustomerOrderDetail {
   /// Assigned delivery rider (Auth UID; profile may live under `customers/{uid}`), when set.
   final String? riderId;
 
-  /// Public tracking code (e.g. `MND2600012`); absent on legacy orders.
+  /// Public tracking code (e.g. `BRUM2600012`); absent on legacy orders.
   final String? trackingNumber;
 
   /// True after the customer submitted a shop rating for this order.

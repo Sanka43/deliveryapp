@@ -69,7 +69,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
         context,
         title: 'Photo access needed',
         message:
-            'MND Rider needs permission to read photos for registration. '
+            'BRUM Rider needs permission to read photos for registration. '
             'Open Settings, tap Permissions, then allow Photos (or Files and media).',
       );
       return false;
@@ -93,7 +93,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
           context,
           title: 'Photo access needed',
           message:
-              'MND Rider needs permission to read photos for registration. '
+              'BRUM Rider needs permission to read photos for registration. '
               'Open Settings, tap Permissions, then allow Photos (or Files and media).',
         );
         return false;
@@ -108,7 +108,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
         context,
         title: 'Photo access needed',
         message:
-            'MND Rider needs permission to read photos for registration. '
+            'BRUM Rider needs permission to read photos for registration. '
             'Open Settings, tap Permissions, then allow Photos (or Files and media).',
       );
       return false;
@@ -135,7 +135,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
         context,
         title: 'Camera access needed',
         message:
-            'MND Rider needs camera access to capture registration documents. '
+            'BRUM Rider needs camera access to capture registration documents. '
             'Open Settings, tap Permissions, then allow Camera.',
       );
       return false;
@@ -154,7 +154,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
         context,
         title: 'Camera access needed',
         message:
-            'MND Rider needs camera access to capture registration documents. '
+            'BRUM Rider needs camera access to capture registration documents. '
             'Open Settings, tap Permissions, then allow Camera.',
       );
       return false;

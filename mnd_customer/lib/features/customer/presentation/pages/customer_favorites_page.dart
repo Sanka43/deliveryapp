@@ -6,7 +6,6 @@ import 'package:mnd_delivery_app/core/widgets/mnd_empty_state.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_page_app_bar.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_search_provider.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/home_recent_searches_provider.dart';
-import 'package:mnd_delivery_app/features/customer/presentation/widgets/floating_glass_nav_bar.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/widgets/home/home_navigation_helpers.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/widgets/product_card.dart';
 import 'package:mnd_delivery_app/features/store/presentation/widgets/product_details_bottom_sheet.dart';
@@ -22,7 +21,7 @@ class CustomerFavoritesPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundCanvas,
-      appBar: mndPageAppBar(title: 'Favorites', implyLeading: false),
+      appBar: mndPageAppBar(title: 'Favorites'),
       body: favKeys.isEmpty
           ? const MndEmptyState(
               icon: Icons.favorite_border_rounded,
@@ -55,7 +54,7 @@ class CustomerFavoritesPage extends ConsumerWidget {
                     AppSpacing.md,
                     AppSpacing.sm,
                     AppSpacing.md,
-                    floatingNavTotalHeight(context),
+                    MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
                   ),
                   child: Wrap(
                     spacing: AppSpacing.sm,

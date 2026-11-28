@@ -157,7 +157,7 @@ const banners = [
   {
     id: 'banner_welcome',
     data: {
-      title: 'Welcome to MND',
+      title: 'Welcome to BRUM',
       subtitle: 'Live data from Firestore — order in a few taps',
       startColor: 0xff2563eb,
       endColor: 0xff1d4ed8,

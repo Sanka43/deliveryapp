@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
 import 'package:mnd_delivery_app/core/utils/user_facing_error.dart';
-import 'package:mnd_delivery_app/core/widgets/home/mnd_gradient_badge.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_premium_card.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_network_image.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_page_app_bar.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_snackbar.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/rides_theme.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_profile_provider.dart';
 import 'package:mnd_delivery_app/features/jobs/domain/entities/job_application.dart';
 import 'package:mnd_delivery_app/features/jobs/domain/entities/job_listing.dart';
@@ -49,12 +50,12 @@ class _JobDetailPageState extends ConsumerState<JobDetailPage> {
 
     return jobAsync.when(
       loading: () => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: _kPageBg,
         appBar: mndPageAppBar(title: 'Job'),
         body: const JobsLoadingState(message: 'Loading job…'),
       ),
       error: (Object e, _) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: _kPageBg,
         appBar: mndPageAppBar(title: 'Job'),
         body: JobsErrorState(
           message: 'Could not load job',
@@ -67,7 +68,7 @@ class _JobDetailPageState extends ConsumerState<JobDetailPage> {
       data: (JobListing? job) {
         if (job == null) {
           return Scaffold(
-            backgroundColor: Colors.white,
+            backgroundColor: _kPageBg,
             appBar: mndPageAppBar(title: 'Job'),
             body: const JobsEmptyState(
               message: 'Job not found',
@@ -75,323 +76,578 @@ class _JobDetailPageState extends ConsumerState<JobDetailPage> {
             ),
           );
         }
-        final AsyncValue<Set<String>> saved = ref.watch(savedJobIdsProvider);
-        final bool isSaved = saved.valueOrNull?.contains(job.id) ?? false;
         final bool isOwner = ref.watch(isJobOwnerProvider(job));
-        return Scaffold(
-          backgroundColor: Colors.white,
-          appBar: mndPageAppBar(
-            title: job.title,
-            actions: <Widget>[
-              if (isOwner) ...<Widget>[
-                IconButton(
-                  icon: const Icon(Icons.edit_outlined),
-                  tooltip: 'Edit job',
-                  onPressed: () {
-                    context.push(AppRoutes.customerPostJob, extra: job);
-                  },
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFBA1A1A)),
-                  tooltip: 'Delete job',
-                  onPressed: () => _JobDetailBody.deleteJob(context, ref, job),
-                ),
-              ] else ...<Widget>[
-                IconButton(
-                  icon: Icon(
-                    isSaved
-                        ? Icons.bookmark_rounded
-                        : Icons.bookmark_outline_rounded,
-                  ),
-                  onPressed: () async {
-                    try {
-                      await ref
-                          .read(jobsRepositoryProvider)
-                          .toggleSaveJob(job.id);
-                    } catch (e) {
-                      if (context.mounted) {
-                        showMndSnackBar(
-                          context,
-                          userFacingError(
-                            e,
-                            fallback: 'Could not update saved jobs.',
-                          ),
-                          variant: MndSnackBarVariant.error,
-                        );
-                      }
-                    }
-                  },
-                ),
-                PopupMenuButton<String>(
-                  onSelected: (String v) async {
-                    if (v == 'report') {
-                      await _JobDetailBody.reportJob(context, ref, job.id);
-                    }
-                  },
-                  itemBuilder: (_) => <PopupMenuEntry<String>>[
-                    const PopupMenuItem<String>(
-                      value: 'report',
-                      child: Text('Report job'),
-                    ),
-                  ],
+
+        final List<Widget> actions = <Widget>[
+          if (isOwner) ...<Widget>[
+            _CircleAction(
+              icon: Icons.edit_outlined,
+              tooltip: 'Edit job',
+              onTap: () => context.push(AppRoutes.customerPostJob, extra: job),
+            ),
+            _CircleAction(
+              icon: Icons.delete_outline_rounded,
+              color: const Color(0xFFFF8A80),
+              tooltip: 'Delete job',
+              onTap: () => _JobDetailBody.deleteJob(context, ref, job),
+            ),
+          ] else ...<Widget>[
+            _SaveAction(jobId: job.id),
+            PopupMenuButton<String>(
+              tooltip: 'More',
+              onSelected: (String v) async {
+                if (v == 'report') {
+                  await _JobDetailBody.reportJob(context, ref, job.id);
+                }
+              },
+              itemBuilder: (_) => const <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'report',
+                  child: Text('Report job'),
                 ),
               ],
-            ],
-          ),
+              child: const _CircleShell(
+                child: Icon(
+                  Icons.more_horiz_rounded,
+                  size: 20,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ];
+
+        return Scaffold(
+          backgroundColor: Colors.white,
           bottomNavigationBar: JobDetailActionBar(job: job),
-          body: _JobDetailBody(job: job),
+          body: _JobDetailBody(job: job, actions: actions),
         );
       },
     );
   }
 }
 
+const Color _kPageBg = Color(0xFFFFFBF0);
+const Color _kInk = Color(0xFF2E0A00);
+const Color _kMuted = Color(0xFF7A6A63);
+const Color _kLine = Color(0xFFEADFC8);
+
+class _CircleShell extends StatelessWidget {
+  const _CircleShell({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.16),
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Bookmark button — watches only "is this job saved", so toggling it
+/// rebuilds this button instead of the whole page.
+class _SaveAction extends ConsumerWidget {
+  const _SaveAction({required this.jobId});
+
+  final String jobId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool isSaved = ref.watch(
+      savedJobIdsProvider.select(
+        (AsyncValue<Set<String>> v) => v.valueOrNull?.contains(jobId) ?? false,
+      ),
+    );
+    return _CircleAction(
+      icon: isSaved ? Icons.bookmark_rounded : Icons.bookmark_outline_rounded,
+      color: isSaved ? AppColors.brandPrimary : null,
+      tooltip: isSaved ? 'Remove bookmark' : 'Bookmark job',
+      onTap: () async {
+        try {
+          await ref.read(jobsRepositoryProvider).toggleSaveJob(jobId);
+        } catch (e) {
+          if (context.mounted) {
+            showMndSnackBar(
+              context,
+              userFacingError(e, fallback: 'Could not update saved jobs.'),
+              variant: MndSnackBarVariant.error,
+            );
+          }
+        }
+      },
+    );
+  }
+}
+
+class _CircleAction extends StatelessWidget {
+  const _CircleAction({
+    required this.icon,
+    required this.onTap,
+    this.tooltip,
+    this.color,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final String? tooltip;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip ?? '',
+      child: InkResponse(
+        onTap: onTap,
+        radius: 22,
+        child: _CircleShell(
+          child: Icon(icon, size: 20, color: color ?? Colors.white),
+        ),
+      ),
+    );
+  }
+}
+
 class _JobDetailBody extends ConsumerWidget {
-  const _JobDetailBody({required this.job});
+  const _JobDetailBody({required this.job, required this.actions});
 
   final JobListing job;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final double bottomClearance =
-        MediaQuery.paddingOf(context).bottom + 88;
+    final double bottomClearance = MediaQuery.paddingOf(context).bottom + 24;
     final bool isOwner = ref.watch(isJobOwnerProvider(job));
+    // Only the owner needs their own logo as a fallback; select the single
+    // string so unrelated profile updates don't rebuild the page.
     final String? userPhoto = isOwner
-        ? (ref.watch(customerProfileStreamProvider).valueOrNull?.employerLogoUrl ??
-            ref.watch(customerProfileStreamProvider).valueOrNull?.photoUrl)
+        ? ref.watch(
+            customerProfileStreamProvider.select((v) {
+              final p = v.valueOrNull;
+              return p?.employerLogoUrl ?? p?.photoUrl;
+            }),
+          )
         : null;
-    final String? displayLogo = (job.logoUrl != null && job.logoUrl!.trim().isNotEmpty)
-        ? job.logoUrl!.trim()
-        : (job.imageUrl != null && job.imageUrl!.trim().isNotEmpty)
-            ? job.imageUrl!.trim()
-            : userPhoto;
+    final String? banner = (job.imageUrl != null && job.imageUrl!.isNotEmpty)
+        ? job.imageUrl
+        : null;
+    final String? displayLogo =
+        (job.logoUrl != null && job.logoUrl!.trim().isNotEmpty)
+            ? job.logoUrl!.trim()
+            : (banner ?? userPhoto);
+    final String salary = job.salary.isNotEmpty ? job.salary : 'Negotiable';
+    final String where =
+        job.location.isEmpty ? (job.remote ? 'Remote' : '—') : job.location;
 
-    return ListView(
-      physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.md,
-        bottomClearance,
-      ),
-      children: <Widget>[
-        // Status notice for owner
-        if (isOwner && job.isPending) ...<Widget>[
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: AppColors.warning.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppColors.cardRadiusMd),
-              border: Border.all(
-                color: AppColors.warning.withValues(alpha: 0.3),
-              ),
-            ),
-            child: Row(
-              children: <Widget>[
-                const Icon(
-                  Icons.hourglass_top_rounded,
-                  color: AppColors.warning,
-                  size: 22,
+    final double top = MediaQuery.paddingOf(context).top;
+    final DateTime? deadline = job.effectiveDeadline;
+    final int? daysLeft = deadline?.difference(DateTime.now()).inDays;
+    final bool closingSoon = daysLeft != null && daysLeft <= 3;
+    final String deadlineText = deadline == null
+        ? 'Open until filled'
+        : (daysLeft != null && daysLeft <= 0
+            ? 'Closes today'
+            : _formatDate(deadline));
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: CustomScrollView(
+        physics: const ClampingScrollPhysics(),
+        slivers: <Widget>[
+          // ── Hero header ──
+          SliverToBoxAdapter(
+            child: Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[Color(0xFF2E0A00), _kHeaderEnd],
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    'Pending Admin Approval — this job is not yet visible to other users.',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
-
-        if (isOwner) ...<Widget>[
-          JobOwnerApplicantsBanner(job: job),
-          const SizedBox(height: AppSpacing.sm),
-          _OwnerLaborCountCard(job: job),
-          const SizedBox(height: AppSpacing.md),
-        ],
-
-        if (job.imageUrl != null && job.imageUrl!.isNotEmpty) ...<Widget>[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppColors.cardRadiusLg),
-            child: SizedBox(
-              height: 200,
-              width: double.infinity,
-              child: MndNetworkImage(
-                imageUrl: job.imageUrl!,
-                fit: BoxFit.cover,
               ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
-
-        MndPremiumCard(
-          borderRadius: AppColors.cardRadiusLg,
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Stack(
                 children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      job.title,
-                      style: textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                        color: AppColors.textPrimary,
+                  // Soft decorative glows.
+                  Positioned(
+                    right: -60,
+                    top: -40,
+                    child: Container(
+                      width: 200,
+                      height: 200,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.brandPrimary.withValues(alpha: 0.22),
                       ),
                     ),
                   ),
-                  if (job.verified) ...<Widget>[
-                    const SizedBox(width: 8),
-                    const Icon(
-                      Icons.verified_rounded,
-                      color: AppColors.brandPrimary,
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: <Widget>[
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEFF4FF),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: const Color(0xFFD3E4FE),
-                        width: 1,
+                  Positioned(
+                    left: -40,
+                    bottom: -70,
+                    child: Container(
+                      width: 160,
+                      height: 160,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: 0.05),
                       ),
                     ),
-                    child: ClipOval(
-                      child: displayLogo != null && displayLogo.isNotEmpty
-                          ? MndNetworkImage(
-                              imageUrl: displayLogo,
-                              fit: BoxFit.cover,
-                            )
-                          : Center(
-                              child: Text(
-                                _companyInitials(job.companyName),
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF215084),
-                                ),
-                              ),
-                            ),
-                    ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      top + 10,
+                      AppSpacing.md,
+                      26,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            RidesRoundButton(
+                              icon: Icons.arrow_back_rounded,
+                              tooltip: 'Back',
+                              onTap: () => context.canPop()
+                                  ? context.pop()
+                                  : context.go(AppRoutes.customerJobs),
+                            ),
+                            const Spacer(),
+                            ...actions,
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: <Widget>[
+                            Container(
+                              width: 64,
+                              height: 64,
+                              padding: const EdgeInsets.all(2),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                gradient: AppColors.brandGradient,
+                              ),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: displayLogo != null &&
+                                        displayLogo.isNotEmpty
+                                    ? MndNetworkImage(
+                                        imageUrl: displayLogo,
+                                        width: 60,
+                                        height: 60,
+                                        fit: BoxFit.cover,
+                                      )
+                                    : Center(
+                                        child: Text(
+                                          _companyInitials(job.companyName),
+                                          style: const TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w800,
+                                            color: _kInk,
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    'HIRING',
+                                    style: TextStyle(
+                                      color: AppColors.brandPrimary
+                                          .withValues(alpha: 0.95),
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.2,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Row(
+                                    children: <Widget>[
+                                      Flexible(
+                                        child: Text(
+                                          job.companyName,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style:
+                                              textTheme.titleMedium?.copyWith(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                      if (job.verified) ...<Widget>[
+                                        const SizedBox(width: 6),
+                                        const Icon(
+                                          Icons.verified_rounded,
+                                          size: 18,
+                                          color: Color(0xFF4FC3F7),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
                         Text(
-                          job.companyName,
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w700,
+                          job.title,
+                          style: textTheme.headlineSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.6,
+                            height: 1.12,
                           ),
                         ),
-                        Text(
-                          job.posterType.toLowerCase() == 'shop'
-                              ? 'Verified Shop Employer'
-                              : 'Employer',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
-                            fontSize: 11.5,
-                          ),
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: <Widget>[
+                            _Pill(
+                              label: job.type,
+                              bg: Colors.white.withValues(alpha: 0.16),
+                              fg: Colors.white,
+                            ),
+                            if (job.urgent)
+                              const _Pill(
+                                label: 'Urgent hiring',
+                                icon: Icons.bolt_rounded,
+                                bg: Color(0xFFFFDAD6),
+                                fg: Color(0xFFBA1A1A),
+                              ),
+                          ],
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                job.salary.isNotEmpty ? job.salary : 'Salary negotiable',
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.brandPrimary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: <Widget>[
-                  MndGradientBadge(label: job.type),
-                  MndGradientBadge(
-                    label: job.laborCountLabel,
-                    style: job.isFilled
-                        ? MndBadgeStyle.neutral
-                        : MndBadgeStyle.brand,
-                  ),
-                  if (job.urgent)
-                    const MndGradientBadge(
-                      label: 'Urgent',
-                      style: MndBadgeStyle.offer,
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-
-        _DetailSection(title: 'Description', body: job.description),
-
-        if (job.startDate != null)
-          _DetailSection(
-            title: 'Start date',
-            body: _formatDate(job.startDate!),
-          ),
-
-        if (job.endDate != null)
-          _DetailSection(
-            title: 'End date',
-            body: _formatDate(job.endDate!),
-          ),
-
-        if (job.effectiveDeadline != null)
-          _DetailSection(
-            title: 'Application deadline',
-            body: _formatDateTime(job.effectiveDeadline!),
-          ),
-
-        if (job.location.isNotEmpty)
-          _DetailSection(
-            title: 'Location',
-            body: job.remote ? 'Remote · ${job.location}' : job.location,
-          ),
-
-        if (job.contactPhone.isNotEmpty)
-          _DetailSection(title: 'Contact Phone', body: job.contactPhone),
-
-        if (job.whatsapp != null && job.whatsapp!.isNotEmpty)
-          _DetailSection(title: 'WhatsApp', body: job.whatsapp!),
-
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.sm),
-          child: Text(
-            'Posted ${job.postedAgo}',
-            style: textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
             ),
           ),
-        ),
-      ],
+
+          // ── White sheet (rounded top over the header colour) ──
+          SliverToBoxAdapter(
+            child: ColoredBox(
+              color: _kHeaderEnd,
+              child: Container(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  bottomClearance,
+                ),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(28),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (isOwner && job.isPending) ...<Widget>[
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: AppColors.warning.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: AppColors.warning.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            const Icon(
+                              Icons.hourglass_top_rounded,
+                              color: AppColors.warning,
+                              size: 22,
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                'Pending Admin Approval — this job is not yet visible to other users.',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+
+                    if (isOwner) ...<Widget>[
+                      JobOwnerApplicantsBanner(job: job),
+                      const SizedBox(height: AppSpacing.sm),
+                      _OwnerLaborCountCard(job: job),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+
+                    // Salary hero card.
+                    _SalaryCard(
+                      salary: salary,
+                      vacancies: job.laborCountLabel,
+                      filled: job.isFilled,
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Quick facts.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: _InfoTile(
+                            icon: Icons.schedule_rounded,
+                            tint: const Color(0xFF2563EB),
+                            label: 'Posted',
+                            value: job.postedAgo,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _InfoTile(
+                            icon: Icons.event_available_rounded,
+                            tint: closingSoon
+                                ? const Color(0xFFBA1A1A)
+                                : const Color(0xFF16A34A),
+                            label:
+                                closingSoon ? 'Closing soon' : 'Apply before',
+                            value: deadlineText,
+                            emphasize: closingSoon,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (job.location.isNotEmpty || job.remote) ...<Widget>[
+                      const SizedBox(height: 10),
+                      _InfoTile(
+                        icon: Icons.location_on_rounded,
+                        tint: const Color(0xFFEA580C),
+                        label: 'Location',
+                        value: where,
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.lg),
+
+                    _Heading('About this job'),
+                    Text(
+                      job.description.isEmpty
+                          ? 'No description provided.'
+                          : job.description,
+                      style: textTheme.bodyMedium?.copyWith(
+                        height: 1.55,
+                        color: const Color(0xFF4A3A33),
+                      ),
+                    ),
+
+                    if (banner != null) ...<Widget>[
+                      const SizedBox(height: AppSpacing.md),
+                      RepaintBoundary(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: MndNetworkImage(
+                            imageUrl: banner,
+                            // Decode at display size, not full resolution.
+                            width: MediaQuery.sizeOf(context).width -
+                                AppSpacing.md * 2,
+                            height: 190,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                    ],
+
+                    if (job.startDate != null ||
+                        job.endDate != null) ...<Widget>[
+                      const SizedBox(height: AppSpacing.lg),
+                      _Heading('Schedule'),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          if (job.startDate != null)
+                            Expanded(
+                              child: _InfoTile(
+                                icon: Icons.play_circle_rounded,
+                                tint: const Color(0xFF16A34A),
+                                label: 'Starts',
+                                value: _formatDate(job.startDate!),
+                              ),
+                            ),
+                          if (job.startDate != null && job.endDate != null)
+                            const SizedBox(width: 10),
+                          if (job.endDate != null)
+                            Expanded(
+                              child: _InfoTile(
+                                icon: Icons.flag_rounded,
+                                tint: const Color(0xFF7C3AED),
+                                label: 'Ends',
+                                value: _formatDate(job.endDate!),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+
+                    if (job.contactPhone.isNotEmpty ||
+                        (job.whatsapp != null &&
+                            job.whatsapp!.isNotEmpty)) ...<Widget>[
+                      const SizedBox(height: AppSpacing.lg),
+                      _Heading('Contact the employer'),
+                      if (job.contactPhone.isNotEmpty)
+                        _ContactTile(
+                          icon: Icons.call_rounded,
+                          tint: AppColors.brandPrimaryDark,
+                          label: 'Call',
+                          value: job.contactPhone,
+                          onTap: () =>
+                              _openUri(Uri.parse('tel:${job.contactPhone}')),
+                        ),
+                      if (job.whatsapp != null &&
+                          job.whatsapp!.isNotEmpty) ...<Widget>[
+                        if (job.contactPhone.isNotEmpty)
+                          const SizedBox(height: 8),
+                        _ContactTile(
+                          icon: Icons.chat_rounded,
+                          tint: const Color(0xFF128C7E),
+                          label: 'WhatsApp',
+                          value: job.whatsapp!,
+                          onTap: () => _openUri(
+                            Uri.parse(
+                                'https://wa.me/${_waDigits(job.whatsapp!)}'),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -410,12 +666,6 @@ class _JobDetailBody extends ConsumerWidget {
 
   static String _formatDate(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
-
-  static String _formatDateTime(DateTime d) {
-    final String time =
-        '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-    return '${_formatDate(d)} at $time';
-  }
 
   static Future<void> deleteJob(
     BuildContext context,
@@ -438,7 +688,7 @@ class _JobDetailBody extends ConsumerWidget {
         ),
         content: Text(
           'Are you sure you want to permanently delete "${job.title}"? This cannot be undone.',
-          style: const TextStyle(fontSize: 14, color: Color(0xFF43474D)),
+          style: const TextStyle(fontSize: 14, color: Color(0xFF4A3A33)),
         ),
         actions: <Widget>[
           TextButton(
@@ -682,9 +932,10 @@ class _OwnerLaborCountCardState extends ConsumerState<_OwnerLaborCountCard> {
                     IconButton(
                       icon: const Icon(Icons.add_circle_outline),
                       color: AppColors.brandPrimary,
-                      onPressed: count < JobConstants.maxLaborCount && !_updating
-                          ? () => _setCount(count + 1)
-                          : null,
+                      onPressed:
+                          count < JobConstants.maxLaborCount && !_updating
+                              ? () => _setCount(count + 1)
+                              : null,
                       tooltip: 'Increase openings',
                     ),
                   ],
@@ -698,41 +949,307 @@ class _OwnerLaborCountCardState extends ConsumerState<_OwnerLaborCountCard> {
   }
 }
 
-class _DetailSection extends StatelessWidget {
-  const _DetailSection({required this.title, required this.body});
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
 
-  final String title;
-  final String body;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: MndPremiumCard(
-        borderRadius: AppColors.cardRadiusMd,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              title,
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.15,
-                color: AppColors.textPrimary,
-              ),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+              color: _kInk,
             ),
-            const SizedBox(height: 8),
-            Text(
-              body,
-              style: textTheme.bodyMedium?.copyWith(
-                height: 1.45,
-                color: AppColors.textSecondary,
-              ),
-            ),
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.label,
+    required this.bg,
+    required this.fg,
+    this.icon,
+  });
+
+  final String label;
+  final Color bg;
+  final Color fg;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (icon != null) ...<Widget>[
+            Icon(icon, size: 14, color: fg),
+            const SizedBox(width: 3),
           ],
+          Text(
+            label,
+            style: TextStyle(
+              color: fg,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const Color _kHeaderEnd = Color(0xFF5A1E00);
+
+Future<void> _openUri(Uri uri) async {
+  try {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    // Nothing to handle: no app can open this link.
+  }
+}
+
+/// wa.me needs a country code; local Sri Lankan numbers are normalised to 94.
+String _waDigits(String raw) {
+  final String d = raw.replaceAll(RegExp(r'\D'), '');
+  if (d.startsWith('0')) {
+    return '94${d.substring(1)}';
+  }
+  if (d.length == 9) {
+    return '94$d';
+  }
+  return d;
+}
+
+class _SalaryCard extends StatelessWidget {
+  const _SalaryCard({
+    required this.salary,
+    required this.vacancies,
+    required this.filled,
+  });
+
+  final String salary;
+  final String vacancies;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        gradient: AppColors.brandGradient,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.brandPrimary.withValues(alpha: 0.3),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Salary',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  salary,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                    height: 1.1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  Icons.groups_rounded,
+                  size: 16,
+                  color: filled ? _kMuted : AppColors.brandPrimaryDark,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  vacancies,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: filled ? _kMuted : _kInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoTile extends StatelessWidget {
+  const _InfoTile({
+    required this.icon,
+    required this.tint,
+    required this.label,
+    required this.value,
+    this.emphasize = false,
+  });
+
+  final IconData icon;
+  final Color tint;
+  final String label;
+  final String value;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: emphasize ? 0.1 : 0.06),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: tint.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 19, color: tint),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  label,
+                  style: const TextStyle(fontSize: 11, color: _kMuted),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  value,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    height: 1.2,
+                    color: emphasize ? tint : _kInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ContactTile extends StatelessWidget {
+  const _ContactTile({
+    required this.icon,
+    required this.tint,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color tint;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: _kLine),
+          ),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: tint.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 20, color: tint),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      label,
+                      style: const TextStyle(fontSize: 11, color: _kMuted),
+                    ),
+                    Text(
+                      value,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: _kInk,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: _kMuted),
+            ],
+          ),
         ),
       ),
     );
@@ -754,8 +1271,8 @@ class JobDetailActionBar extends ConsumerWidget {
   Widget _barShell({required Widget child}) {
     return Material(
       color: Colors.white,
-      elevation: 8,
-      shadowColor: Colors.black.withValues(alpha: 0.08),
+      elevation: 12,
+      shadowColor: Colors.black.withValues(alpha: 0.12),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -844,6 +1361,18 @@ class JobDetailActionBar extends ConsumerWidget {
         children: <Widget>[
           Expanded(
             child: FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
+                backgroundColor: AppColors.brandPrimary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               onPressed: alreadyApplied
                   ? null
                   : () => showJobQuickApplySheet(context, ref, job),
@@ -856,22 +1385,36 @@ class JobDetailActionBar extends ConsumerWidget {
           ),
           if (job.whatsapp != null && job.whatsapp!.isNotEmpty) ...<Widget>[
             const SizedBox(width: 8),
-            IconButton.filledTonal(
+            IconButton.outlined(
+              style: IconButton.styleFrom(
+                minimumSize: const Size(50, 50),
+                foregroundColor: const Color(0xFF128C7E),
+                side: const BorderSide(color: _kLine),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
               tooltip: 'WhatsApp',
               onPressed: () {
-                final String digits =
-                    job.whatsapp!.replaceAll(RegExp(r'\D'), '');
-                _launchUri(Uri.parse('https://wa.me/$digits'));
+                _launchUri(
+                    Uri.parse('https://wa.me/${_waDigits(job.whatsapp!)}'));
               },
               icon: const Icon(Icons.chat_rounded),
             ),
           ],
           if (job.contactPhone.isNotEmpty) ...<Widget>[
             const SizedBox(width: 8),
-            IconButton.filledTonal(
+            IconButton.outlined(
+              style: IconButton.styleFrom(
+                minimumSize: const Size(50, 50),
+                foregroundColor: AppColors.brandPrimaryDark,
+                side: const BorderSide(color: _kLine),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
               tooltip: 'Call',
-              onPressed: () =>
-                  _launchUri(Uri.parse('tel:${job.contactPhone}')),
+              onPressed: () => _launchUri(Uri.parse('tel:${job.contactPhone}')),
               icon: const Icon(Icons.phone_rounded),
             ),
           ],

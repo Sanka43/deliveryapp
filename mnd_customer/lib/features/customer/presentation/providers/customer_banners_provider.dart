@@ -17,7 +17,35 @@ class CustomerBanner {
     this.targetRoute,
     this.targetStoreId,
     this.targetQuery,
+    this.badge,
+    this.ctaLabel,
+    this.textColor = Colors.white,
+    this.ctaColor,
+    this.overlay = 0.45,
+    this.align = 'left',
+    this.hideText = false,
   });
+
+  /// Title/subtitle/badge colour (dashboard "Text colour").
+  final Color textColor;
+
+  /// Button fill colour; null = brand colour.
+  final Color? ctaColor;
+
+  /// Dark scrim strength over the image, 0–0.8.
+  final double overlay;
+
+  /// `left` | `center` | `right`.
+  final String align;
+
+  /// Image-only banner: hide title/subtitle/badge/button.
+  final bool hideText;
+
+  /// Small pill text shown top-left on the hero card (optional).
+  final String? badge;
+
+  /// Label of the tap-through button (optional; no button when empty).
+  final String? ctaLabel;
 
   final String title;
   final String subtitle;
@@ -48,8 +76,8 @@ class CustomerBanner {
       subtitle: (map['subtitle'] as String?)?.trim().isNotEmpty == true
           ? map['subtitle'] as String
           : 'Limited-time deals',
-      startColor: _parseColor(map['startColor']) ?? const Color(0xFF2563EB),
-      endColor: _parseColor(map['endColor']) ?? const Color(0xFF1D4ED8),
+      startColor: _parseColor(map['startColor']) ?? const Color(0xFFFF8A00),
+      endColor: _parseColor(map['endColor']) ?? const Color(0xFFFF8A00),
       iconKey: (map['iconKey'] as String?)?.trim().isNotEmpty == true
           ? map['iconKey'] as String
           : 'delivery',
@@ -71,6 +99,19 @@ class CustomerBanner {
       targetQuery: (map['targetQuery'] as String?)?.trim().isNotEmpty == true
           ? (map['targetQuery'] as String).trim()
           : null,
+      badge: (map['badge'] as String?)?.trim().isNotEmpty == true
+          ? (map['badge'] as String).trim()
+          : null,
+      ctaLabel: (map['ctaLabel'] as String?)?.trim().isNotEmpty == true
+          ? (map['ctaLabel'] as String).trim()
+          : null,
+      textColor: _parseColor(map['textColor']) ?? Colors.white,
+      ctaColor: _parseColor(map['ctaColor']),
+      overlay: ((map['overlay'] as num?)?.toDouble() ?? 0.45).clamp(0.0, 0.8),
+      align: const <String>['left', 'center', 'right'].contains(map['align'])
+          ? map['align'] as String
+          : 'left',
+      hideText: map['hideText'] == true,
     );
   }
 
@@ -101,8 +142,10 @@ final StreamProvider<List<CustomerBanner>> customerBannersProvider =
       .where('active', isEqualTo: true)
       .snapshots()
       .map((snapshot) {
+    final DateTime now = DateTime.now();
     final List<CustomerBanner> banners = snapshot.docs
         .map((doc) => CustomerBanner.fromMap(doc.data()))
+        .where((b) => b.endsAt == null || b.endsAt!.isAfter(now))
         .toList()
       ..sort((a, b) => a.order.compareTo(b.order));
     return banners;

@@ -55,7 +55,7 @@ const STATUS_COPY: Record<string, {title: string; body: string}> = {
   },
   completed: {
     title: "Order completed",
-    body: "Thank you for ordering with MND.",
+    body: "Thank you for ordering with BRUM.",
   },
   cancelled: {
     title: "Order cancelled",

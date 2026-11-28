@@ -58,7 +58,7 @@ const MAX_SHARD_ATTEMPTS = 5;
  * Reserves the next tracking-number sequence value inside an in-flight
  * transaction. `counterPrefix` scopes the daily counter docs (e.g. "order",
  * "trip") so orders and rides don't share a sequence pool; `numberPrefix` is
- * the human-visible prefix on the formatted number (e.g. "MND", "Trip").
+ * the human-visible prefix on the formatted number (e.g. "BRUM", "Trip").
  */
 export async function reserveTrackingNumber(
   tx: FirebaseFirestore.Transaction,

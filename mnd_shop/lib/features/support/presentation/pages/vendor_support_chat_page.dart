@@ -8,7 +8,7 @@ import 'package:mnd_shop/features/support/data/vendor_support_repository.dart';
 import 'package:mnd_shop/features/support/domain/vendor_support_message.dart';
 import 'package:mnd_shop/features/support/presentation/providers/vendor_support_providers.dart';
 
-/// One-on-one chat between the signed-in vendor and MND support, backed by
+/// One-on-one chat between the signed-in vendor and BRUM support, backed by
 /// `vendor_support_threads/{uid}/messages`. Staff reply from the Firebase
 /// console (no admin app yet) — see `functions/src/supportChat.ts`.
 class VendorSupportChatPage extends ConsumerStatefulWidget {

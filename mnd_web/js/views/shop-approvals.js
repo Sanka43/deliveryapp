@@ -1,5 +1,5 @@
 /**
- * MND Admin — Shop (MND Shop vendor) approvals view.
+ * BRUM Admin — Shop (BRUM Shop vendor) approvals view.
  *
  * Cut out of js/app.js verbatim (Phase 2 file-split). Depends on globals
  * exposed by app.js: cache, escapeHtml, fmtTs, vendorIsPending,
@@ -13,7 +13,7 @@
     const pending = cache.vendors.filter((v) => vendorIsPending(v));
     list.innerHTML =
       pending.length === 0
-        ? `<div class="empty-state">No MND Shop stores waiting for approval. New registrations appear here automatically.</div>`
+        ? `<div class="empty-state">No BRUM Shop stores waiting for approval. New registrations appear here automatically.</div>`
         : pending
             .map((v) => {
               const phone = v.phone || v.phoneNumber || "—";

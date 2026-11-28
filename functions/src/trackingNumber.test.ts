@@ -32,22 +32,22 @@ describe("trackingDateKey", () => {
 
 describe("formatTrackingNumber", () => {
   it("builds prefix + date + 4-digit zero-padded shard-partitioned sequence", () => {
-    assert.equal(formatTrackingNumber("MND", "250915", 0, 1), "MND2509150000");
+    assert.equal(formatTrackingNumber("BRUM", "250915", 0, 1), "BRUM2509150000");
     assert.equal(formatTrackingNumber("Trip", "250915", 0, 1), "Trip2509150000");
   });
 
   it("partitions the 0000-9999 space evenly across shards with no overlap", () => {
     assert.equal(TRACKING_SEQUENCE_SHARD_RANGE * TRACKING_SEQUENCE_SHARDS, 10000);
-    const first = formatTrackingNumber("MND", "250915", 1, 1);
+    const first = formatTrackingNumber("BRUM", "250915", 1, 1);
     const last = formatTrackingNumber(
-      "MND",
+      "BRUM",
       "250915",
       1,
       TRACKING_SEQUENCE_SHARD_RANGE,
     );
-    assert.equal(first, "MND2509150200");
-    assert.equal(last, "MND2509150399");
+    assert.equal(first, "BRUM2509150200");
+    assert.equal(last, "BRUM2509150399");
     // Next shard picks up immediately after the previous shard's range ends.
-    assert.equal(formatTrackingNumber("MND", "250915", 2, 1), "MND2509150400");
+    assert.equal(formatTrackingNumber("BRUM", "250915", 2, 1), "BRUM2509150400");
   });
 });

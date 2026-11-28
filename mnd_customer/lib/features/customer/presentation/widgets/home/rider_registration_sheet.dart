@@ -10,7 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 const String kMndRiderPlayStoreUrl =
     'https://play.google.com/store/apps/details?id=com.mnd.mnd_rider';
 
-/// Directly launches the Google Play Store page for MND Rider app.
+/// Directly launches the Google Play Store page for BRUM Rider app.
 Future<void> launchRiderAppStore() async {
   final Uri marketUri = Uri.parse('market://details?id=com.mnd.mnd_rider');
   final Uri webUri = Uri.parse(kMndRiderPlayStoreUrl);
@@ -147,7 +147,7 @@ class _RiderRegistrationSheet extends StatelessWidget {
               textAlign: TextAlign.center,
               style: textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w800,
-                color: const Color(0xFF0A1931),
+                color: const Color(0xFF2E0A00),
                 letterSpacing: -0.4,
               ),
             ),
@@ -174,7 +174,7 @@ class _RiderRegistrationSheet extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             _BenefitTile(
               icon: Icons.access_time_filled_rounded,
-              iconColor: const Color(0xFF3B82F6),
+              iconColor: const Color(0xFFFF8A00),
               title: l10n.homeRiderBenefit2Title,
               description: l10n.homeRiderBenefit2Desc,
             ),
@@ -191,10 +191,10 @@ class _RiderRegistrationSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: const Color(0xFFF7F0DC),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: const Color(0xFFE2E8F0),
+                  color: const Color(0xFFEADFC8),
                   width: 1,
                 ),
               ),
@@ -205,7 +205,7 @@ class _RiderRegistrationSheet extends StatelessWidget {
                     l10n.homeRiderRequirementsTitle,
                     style: textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF2E0A00),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
@@ -322,7 +322,7 @@ class _BenefitTile extends StatelessWidget {
                 title,
                 style: textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF2E0A00),
                 ),
               ),
               const SizedBox(height: 2),
@@ -362,7 +362,7 @@ class _RequirementItem extends StatelessWidget {
             child: Text(
               text,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF334155),
+                    color: const Color(0xFF4A3A33),
                     fontWeight: FontWeight.w500,
                   ),
             ),

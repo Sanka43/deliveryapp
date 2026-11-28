@@ -8,6 +8,14 @@
   "@navOrders": {
     "description": "Bottom nav tab label"
   },
+  "navRides": "Rides",
+  "@navRides": {
+    "description": "Bottom nav centre action label"
+  },
+  "navJobs": "Jobs",
+  "@navJobs": {
+    "description": "Bottom nav tab label"
+  },
   "navFavorites": "Favorites",
   "@navFavorites": {
     "description": "Bottom nav tab label"
@@ -76,15 +84,15 @@
   "cartDifferentStoreWarning": "Cart has items from another store. Open cart and clear it first, or add from the same store.",
   "productSizeStandard": "Standard",
   "a2hsTitle": "Add to Home Screen",
-  "a2hsSubtitle": "Open MND faster, like an app.",
-  "a2hsSheetTitle": "Add MND to your Home Screen",
-  "a2hsSheetSubtitle": "Install from your browser menu so you can open MND in one tap.",
+  "a2hsSubtitle": "Open BRUM faster, like an app.",
+  "a2hsSheetTitle": "Add BRUM to your Home Screen",
+  "a2hsSheetSubtitle": "Install from your browser menu so you can open BRUM in one tap.",
   "a2hsStep1Title": "Open the Share menu",
   "a2hsStep1Detail": "Tap the Share icon in Safari (or your browser menu).",
   "a2hsStep2Title": "Choose Add to Home Screen",
   "a2hsStep2Detail": "Scroll the share sheet and select Add to Home Screen.",
   "a2hsStep3Title": "Confirm",
-  "a2hsStep3Detail": "Tap Add. MND will appear on your home screen.",
+  "a2hsStep3Detail": "Tap Add. BRUM will appear on your home screen.",
   "loginTagline": "Everything You Need, One App",
   "loginSubtitle": "Sign in to order food, shop for groceries, book a ride, or find your next job.",
   "loginPhoneHint": "Phone number",
@@ -523,7 +531,7 @@
   "settingsSignOutTitle": "Sign out",
   "settingsSignOutMessage": "Do you want to sign out from this account?",
   "settingsDeleteAccountTitle": "Delete account",
-  "settingsDeleteAccountMessage": "This permanently deletes your sign-in and profile data from MND (addresses, photo, account). Order history may be kept in anonymised form for records. This cannot be undone.",
+  "settingsDeleteAccountMessage": "This permanently deletes your sign-in and profile data from BRUM (addresses, photo, account). Order history may be kept in anonymised form for records. This cannot be undone.",
   "settingsAccountDeletedMessage": "Your account has been deleted.",
   "settingsDeleteAccountButton": "Delete account",
   "settingsInviteFriends": "Invite friends",
@@ -531,7 +539,7 @@
   "referralPageTitle": "Invite friends",
   "referralYourCodeLabel": "Your referral code",
   "referralShareButton": "Share invite",
-  "referralShareMessage": "Use my MND referral code {code} to get a discount on your first order! Download MND: https://mnd.lk",
+  "referralShareMessage": "Use my BRUM referral code {code} to get a discount on your first order! Download BRUM: https://mnd.lk",
   "@referralShareMessage": {
     "placeholders": {
       "code": {
@@ -586,11 +594,11 @@
   "homeActiveRideTitle": "Ride in Progress",
   "homeActiveRideTrackBtn": "Track on Map",
   "homeRiderBannerBadge": "Drive & Earn",
-  "homeRiderBannerTitle": "Earn with MND,\nRide on your schedule.",
+  "homeRiderBannerTitle": "Earn with BRUM,\nRide on your schedule.",
   "homeRiderBannerSubtitle": "Deliver parcels, food & rides with great daily income and flexible hours.",
   "homeRiderBannerRegisterBtn": "Register as Rider",
   "homeRiderBannerDownloadBtn": "Rider App",
-  "homeRiderModalTitle": "Become an MND Rider",
+  "homeRiderModalTitle": "Become an BRUM Rider",
   "homeRiderModalSubtitle": "Join our delivery & ride partner fleet across Sri Lanka and start earning today.",
   "homeRiderBenefit1Title": "Daily & Weekly Payouts",
   "homeRiderBenefit1Desc": "Earn transparent rates and cash out your income on time.",
@@ -601,7 +609,7 @@
   "homeRiderRequirementsTitle": "What you will need:",
   "homeRiderRequirement1": "Valid Sri Lankan Driving License",
   "homeRiderRequirement2": "Vehicle Revenue License & Insurance",
-  "homeRiderRequirement3": "Android smartphone with MND Rider app",
-  "homeRiderActionDownload": "Download MND Rider App",
+  "homeRiderRequirement3": "Android smartphone with BRUM Rider app",
+  "homeRiderActionDownload": "Download BRUM Rider App",
   "homeRiderActionSupport": "Contact Support"
 }

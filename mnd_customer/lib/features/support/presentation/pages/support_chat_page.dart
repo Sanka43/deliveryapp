@@ -11,7 +11,7 @@ import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/features/support/data/support_repository.dart';
 import 'package:mnd_delivery_app/features/support/domain/entities/support_message.dart';
 
-/// One-on-one chat between the signed-in customer and MND support, backed by
+/// One-on-one chat between the signed-in customer and BRUM support, backed by
 /// `support_threads/{uid}/messages`. Staff currently reply from the Firebase
 /// console (no admin app yet) — see `functions/src/supportChat.ts`.
 class SupportChatPage extends ConsumerStatefulWidget {

@@ -1,5 +1,5 @@
 /**
- * MND Admin — vendored, zero-dependency SVG charts.
+ * BRUM Admin — vendored, zero-dependency SVG charts.
  *
  * Not a charting library: a handful of small inline-SVG builders, themed
  * entirely off the existing CSS custom properties (brand tokens), with a

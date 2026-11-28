@@ -15,7 +15,7 @@ String vendorTamilFallback(String en) {
     'Notifications': 'அறிவிப்புகள்',
     'Change password': 'கடவுச்சொல்லை மாற்று',
     'Help & support': 'உதவி மற்றும் ஆதரவு',
-    'About MND Shop': 'MND Shop பற்றி',
+    'About BRUM Shop': 'BRUM Shop பற்றி',
     'Edit profile': 'சுயவிவரத்தை திருத்து',
     'Reports': 'அறிக்கைகள்',
     'Monthly platform fees': 'மாதாந்திர தளக் கட்டணம்',

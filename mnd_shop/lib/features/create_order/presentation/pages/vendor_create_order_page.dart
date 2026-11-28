@@ -271,9 +271,9 @@ class _CustomerStepState extends ConsumerState<_CustomerStep> {
         Text(
           _vTxt(
             context,
-            en: 'We look up MND accounts by phone. If none, create as guest.',
+            en: 'We look up BRUM accounts by phone. If none, create as guest.',
             si:
-                'දුරකථනයෙන් MND ගිණුම් සොයයි. නැත්නම් guest ලෙස සාදයි.',
+                'දුරකථනයෙන් BRUM ගිණුම් සොයයි. නැත්නම් guest ලෙස සාදයි.',
           ),
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.textMuted,
@@ -341,9 +341,9 @@ class _CustomerStepState extends ConsumerState<_CustomerStep> {
                   ? _vTxt(
                       context,
                       en:
-                          'No MND account for ${draft.phoneE164}. Continue as guest — SMS verification will confirm this order at delivery.',
+                          'No BRUM account for ${draft.phoneE164}. Continue as guest — SMS verification will confirm this order at delivery.',
                       si:
-                          '${draft.phoneE164} සඳහා MND ගිණුමක් නැත. Guest ලෙස ඉදිරියට — delivery එකේදී SMS verification එකෙන් confirm වේ.',
+                          '${draft.phoneE164} සඳහා BRUM ගිණුමක් නැත. Guest ලෙස ඉදිරියට — delivery එකේදී SMS verification එකෙන් confirm වේ.',
                     )
                   : _vTxt(
                       context,
@@ -906,7 +906,7 @@ class _ReviewStep extends ConsumerWidget {
           body:
               '${draft.customerName.isNotEmpty ? draft.customerName : 'Guest'}\n'
               '${draft.phoneE164}\n'
-              '${draft.isGuest ? 'Guest order — SMS code verifies delivery' : 'Linked MND account'}',
+              '${draft.isGuest ? 'Guest order — SMS code verifies delivery' : 'Linked BRUM account'}',
         ),
         const SizedBox(height: 10),
         _ReviewCard(

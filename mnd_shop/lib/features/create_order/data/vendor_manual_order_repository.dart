@@ -43,7 +43,7 @@ class VendorManualOrderResult {
   final int subtotal;
   final int deliveryFee;
 
-  /// True when the phone didn't match an MND account.
+  /// True when the phone didn't match an BRUM account.
   final bool isGuestCustomer;
 
   /// For guest orders: whether the delivery-confirmation SMS actually sent.

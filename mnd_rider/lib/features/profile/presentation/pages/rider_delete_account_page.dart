@@ -37,7 +37,7 @@ class _RiderDeleteAccountPageState
       context,
       title: 'Delete account?',
       message:
-          'This permanently removes your MND Rider sign-in and compliance '
+          'This permanently removes your BRUM Rider sign-in and compliance '
           'photos. Earnings, cash-ledger, and payout records are kept for '
           'audit purposes. This cannot be undone.',
       confirmLabel: 'Delete',

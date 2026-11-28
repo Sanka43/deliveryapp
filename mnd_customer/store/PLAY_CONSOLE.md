@@ -1,4 +1,4 @@
-# Play Console — MND Customer (`com.mnd.mnd_customer`)
+# Play Console — BRUM Customer (`com.mnd.mnd_customer`)
 
 ## Before first upload
 
@@ -45,7 +45,7 @@
 
 ## Store listing
 
-- App name: MND Delivery  
+- App name: BRUM Delivery  
 - Package: `com.mnd.mnd_customer`  
 - Icon: `assets/app_icon.png`  
 - Screenshots: capture from release build on a phone

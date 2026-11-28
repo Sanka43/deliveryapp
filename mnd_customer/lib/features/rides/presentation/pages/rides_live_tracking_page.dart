@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/services/maps/live_vehicle_markers.dart';
 import 'package:mnd_delivery_app/core/utils/payhere_launcher.dart';
@@ -268,7 +269,7 @@ class _RidesLiveTrackingPageState extends ConsumerState<RidesLiveTrackingPage> {
               Polyline(
                 polylineId: const PolylineId('route'),
                 width: 5,
-                color: Colors.black,
+                color: RidesColors.route,
                 points: roadPoints,
               ),
           };
@@ -316,7 +317,7 @@ class _RidesLiveTrackingPageState extends ConsumerState<RidesLiveTrackingPage> {
                 )
               else
                 Container(
-                  color: const Color(0xFFE8EEF6),
+                  color: RidesColors.mapFallback,
                   alignment: Alignment.center,
                   child: Text(_statusLabel(trip.status)),
                 ),
@@ -325,23 +326,45 @@ class _RidesLiveTrackingPageState extends ConsumerState<RidesLiveTrackingPage> {
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     children: <Widget>[
-                      Material(
-                        color: Colors.white,
-                        shape: const CircleBorder(),
-                        child: IconButton(
-                          icon: const Icon(Icons.arrow_back),
-                          onPressed: () => context.go(AppRoutes.customerRides),
-                        ),
+                      RidesRoundButton(
+                        icon: Icons.arrow_back_rounded,
+                        tooltip: 'Back',
+                        onTap: () => context.go(AppRoutes.customerRides),
                       ),
                       const Spacer(),
                       if (!_followRider)
                         Material(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          child: TextButton(
-                            onPressed: () =>
-                                setState(() => _followRider = true),
-                            child: const Text('Follow'),
+                          color: RidesColors.accent,
+                          elevation: 3,
+                          shadowColor: const Color(0x332E0A00),
+                          borderRadius: BorderRadius.circular(24),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(24),
+                            onTap: () => setState(() => _followRider = true),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 11,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.my_location_rounded,
+                                    size: 18,
+                                    color: RidesColors.onAccent,
+                                  ),
+                                  SizedBox(width: 6),
+                                  Text(
+                                    'Follow',
+                                    style: TextStyle(
+                                      color: RidesColors.onAccent,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -393,80 +416,60 @@ class _RideCancelledCard extends StatelessWidget {
         ? 'No drivers were available to accept your ride. Please try again.'
         : 'This ride was cancelled. You have not been charged.';
 
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.all(RidesSheet.outerMargin),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: const Color(RidesColors.sheetNavy),
-        borderRadius: BorderRadius.circular(RidesSheet.cardRadius + 4),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.24),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: Colors.redAccent.withValues(alpha: 0.18),
-                  shape: BoxShape.circle,
+    return Padding(
+      padding: const EdgeInsets.all(RidesSheet.outerMargin),
+      child: RidesCard(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.error,
+                    size: 28,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.cancel_rounded,
-                  color: Colors.redAccent,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'Ride Cancelled',
-                      style: textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Ride Cancelled',
+                        style: textTheme.titleMedium?.copyWith(
+                          color: RidesColors.ink,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      explanation,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: Colors.white70,
+                      const SizedBox(height: 2),
+                      Text(
+                        explanation,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: RidesColors.muted,
+                          height: 1.3,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: RidesColors.accentBlue,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+              ],
             ),
-            onPressed: () => context.go(AppRoutes.customerRides),
-            child: const Text(
-              'Back to Rides',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            const SizedBox(height: 16),
+            RidesPrimaryButton(
+              label: 'Back to Rides',
+              onPressed: () => context.go(AppRoutes.customerRides),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

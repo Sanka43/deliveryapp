@@ -215,7 +215,6 @@ class _RidesPlacePickerPageState extends State<RidesPlacePickerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
     final bool mapOk = isRidesMapSupported();
 
     return Scaffold(
@@ -248,14 +247,14 @@ class _RidesPlacePickerPageState extends State<RidesPlacePickerPage> {
               mapToolbarEnabled: false,
             )
           else
-            Container(color: const Color(0xFFE8EEF6)),
+            Container(color: RidesColors.mapFallback),
           if (mapOk)
             RidesMapCenterPin(mode: _pinMode),
           if (_confirming)
             const ColoredBox(
               color: Color(0x33000000),
               child: Center(
-                child: CircularProgressIndicator(color: Colors.white),
+                child: CircularProgressIndicator(color: RidesColors.accent),
               ),
             ),
           SafeArea(
@@ -265,14 +264,10 @@ class _RidesPlacePickerPageState extends State<RidesPlacePickerPage> {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      Material(
-                        color: Colors.white,
-                        shape: const CircleBorder(),
-                        elevation: 2,
-                        child: IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: const Icon(Icons.arrow_back),
-                        ),
+                      RidesRoundButton(
+                        icon: Icons.arrow_back_rounded,
+                        tooltip: 'Back',
+                        onTap: () => Navigator.pop(context),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -303,20 +298,29 @@ class _RidesPlacePickerPageState extends State<RidesPlacePickerPage> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
-                        boxShadow: const <BoxShadow>[
-                          BoxShadow(
-                            color: Color(0x22000000),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
+                        boxShadow: RidesSheet.shadow,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: _accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            _title,
+                            style:
+                                Theme.of(context).textTheme.titleSmall?.copyWith(
+                                      color: RidesColors.ink,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                           ),
                         ],
-                      ),
-                      child: Text(
-                        _title,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: _accent,
-                          fontWeight: FontWeight.w800,
-                        ),
                       ),
                     ),
                   ),
@@ -337,30 +341,15 @@ class _RidesPlacePickerPageState extends State<RidesPlacePickerPage> {
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: FilledButton.icon(
-                    onPressed: _confirming ? null : _confirm,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: RidesColors.accentBlue,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    icon: const Icon(Icons.check_rounded),
-                    label: Text(
-                      _isPickup
-                          ? 'Confirm pick-up'
-                          : _isStop
-                              ? 'Confirm stop'
-                              : 'Confirm drop-off',
-                      style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+                child: RidesPrimaryButton(
+                  label: _isPickup
+                      ? 'Confirm pick-up'
+                      : _isStop
+                          ? 'Confirm stop'
+                          : 'Confirm drop-off',
+                  icon: Icons.check_rounded,
+                  loading: _confirming,
+                  onPressed: _confirm,
                 ),
               ),
             ),

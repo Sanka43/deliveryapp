@@ -1,4 +1,4 @@
-/* MND Admin — new design-system component primitives (Phase 1).
+/* BRUM Admin — new design-system component primitives (Phase 1).
    Existing .btn/.form-group/.panel/.stat-card/.modal/.toast/.empty-state
    definitions stay in styles.css (legacy layer) unchanged for now — they
    already work and get formally migrated here view-by-view in Phase 2/3.

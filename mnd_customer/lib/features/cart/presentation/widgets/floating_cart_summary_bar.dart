@@ -80,7 +80,7 @@ class FloatingCartSummaryBar extends ConsumerWidget {
               key: const ValueKey<String>('viewCartButton'),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.brandPrimary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.onBrand,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppColors.buttonRadius),

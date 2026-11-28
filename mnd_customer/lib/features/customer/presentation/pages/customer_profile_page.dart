@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mnd_delivery_app/app/providers/locale_provider.dart';
 import 'package:mnd_delivery_app/core/config/env_config.dart';
 import 'package:mnd_delivery_app/core/constants/app_colors.dart';
+import 'package:mnd_delivery_app/core/config/app_feature_flags.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
 import 'package:mnd_delivery_app/core/constants/legal_urls.dart';
@@ -48,7 +49,7 @@ class CustomerProfilePage extends ConsumerWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: const Color(0xFFEADFC8)),
               boxShadow: <BoxShadow>[
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.03),
@@ -61,7 +62,7 @@ class CustomerProfilePage extends ConsumerWidget {
               padding: EdgeInsets.zero,
               icon: const Icon(
                 Icons.chevron_left_rounded,
-                color: Color(0xFF0F172A),
+                color: Color(0xFF2E0A00),
                 size: 24,
               ),
               onPressed: () {
@@ -79,24 +80,9 @@ class CustomerProfilePage extends ConsumerWidget {
           style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0F172A),
+            color: Color(0xFF2E0A00),
           ),
         ),
-        actions: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(right: 20),
-            child: Center(
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF60A5FA),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
       body: async.when(
         data: (CustomerProfile? profile) {
@@ -174,7 +160,7 @@ class _SettingsScrollContent extends ConsumerWidget {
       context: context,
       applicationName: EnvConfig.appTitle,
       applicationVersion: '${info.version} (${info.buildNumber})',
-      applicationLegalese: '© MND Delivery\n${LegalUrls.supportEmail}',
+      applicationLegalese: '© BRUM Delivery\n${LegalUrls.supportEmail}',
       children: <Widget>[
         const SizedBox(height: AppSpacing.sm),
         Text(
@@ -270,251 +256,324 @@ class _SettingsScrollContent extends ConsumerWidget {
         bottomClearance,
       ),
       children: <Widget>[
-        _SettingsProfileCard(profile: profile),
-        const _SettingsSectionHeader(title: 'PREFERENCES'),
-        _SettingsGroupCard(
+        _SettingsHero(profile: profile),
+        const SizedBox(height: 14),
+        Row(
           children: <Widget>[
-            _SettingsRowTile(
-              icon: Icons.location_on_outlined,
-              title: 'Saved Addresses',
-              subtitle: 'Manage home, office and saved spots',
-              onTap: () => context.push(AppRoutes.customerSavedAddresses),
+            Expanded(
+              child: _QuickTile(
+                icon: Icons.location_on_rounded,
+                label: 'Addresses',
+                onTap: () => context.push(AppRoutes.customerSavedAddresses),
+              ),
             ),
-            const _SettingsDivider(),
-            _SettingsRowTile(
-              icon: Icons.notifications_none_rounded,
-              title: 'Notifications',
-              subtitle: 'Manage alerts and dispatch pings',
-              onTap: () => context.push(AppRoutes.customerNotificationSettings),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _QuickTile(
+                icon: Icons.notifications_rounded,
+                label: 'Alerts',
+                onTap: () =>
+                    context.push(AppRoutes.customerNotificationSettings),
+              ),
             ),
-            const _SettingsDivider(),
-            _SettingsRowTile(
-              icon: Icons.translate_rounded,
-              title: 'Language',
-              subtitle: 'App language interface',
-              badgeText: currentLocaleName,
-              onTap: () => context.push(AppRoutes.customerLanguage),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _QuickTile(
+                icon: Icons.translate_rounded,
+                label: currentLocaleName,
+                onTap: () => context.push(AppRoutes.customerLanguage),
+              ),
             ),
-            const _SettingsDivider(),
-            _SettingsRowTile(
-              icon: Icons.card_giftcard_rounded,
-              title: 'Invite & Earn',
-              subtitle: 'Invite friends and earn rewards',
-              onTap: () => context.push(AppRoutes.customerReferral),
-            ),
+            if (AppFeatureFlags.enableFoodAndGrocery) ...<Widget>[
+              const SizedBox(width: 10),
+              Expanded(
+                child: _QuickTile(
+                  icon: Icons.favorite_rounded,
+                  label: 'Favorites',
+                  onTap: () => context.push(AppRoutes.customerFavorites),
+                ),
+              ),
+            ],
           ],
         ),
-        const _SettingsSectionHeader(title: 'SUPPORT & SECURITY'),
+        const SizedBox(height: 14),
+        _InviteBanner(onTap: () => context.push(AppRoutes.customerReferral)),
+        const _SettingsSectionHeader(title: 'Help & legal'),
         _SettingsGroupCard(
           children: <Widget>[
             _SettingsRowTile(
-              icon: Icons.headset_mic_outlined,
+              icon: Icons.headset_mic_rounded,
               title: 'Help & Live Support',
-              subtitle: '24/7 customer concierge and live chat',
               onTap: () => context.push(AppRoutes.customerSupport),
             ),
             const _SettingsDivider(),
             _SettingsRowTile(
-              icon: Icons.shield_outlined,
+              icon: Icons.shield_rounded,
               title: 'Privacy Policy',
-              subtitle: 'Data protection & privacy terms',
               onTap: () => context.push(AppRoutes.customerPrivacy),
             ),
             const _SettingsDivider(),
             _SettingsRowTile(
-              icon: Icons.description_outlined,
+              icon: Icons.description_rounded,
               title: 'Terms of Service',
-              subtitle: 'Platform usage terms & conditions',
               onTap: () => context.push(AppRoutes.customerTerms),
             ),
             const _SettingsDivider(),
             _SettingsRowTile(
-              icon: Icons.receipt_long_outlined,
+              icon: Icons.receipt_long_rounded,
               title: 'Refund & Cancellation Policy',
-              subtitle: 'Cancellation rules and order refunds',
               onTap: () => context.push(AppRoutes.customerRefund),
             ),
             const _SettingsDivider(),
             _SettingsRowTile(
-              icon: Icons.info_outline_rounded,
-              title: 'About MND App',
-              subtitle: 'Version details and legal info',
+              icon: Icons.info_rounded,
+              title: 'About BRUM App',
               onTap: () => _showAbout(context),
             ),
           ],
         ),
-        const _SettingsSectionHeader(title: 'ACCOUNT'),
-        _SettingsCardItem(
-          child: _SettingsRowTile(
-            icon: Icons.logout_rounded,
-            title: 'Sign Out',
-            subtitle: profile.name.isNotEmpty
-                ? "Log out of ${profile.name}'s account"
-                : 'Log out of your account',
-            onTap: () => _handleSignOut(context, ref),
-          ),
-        ),
-        const SizedBox(height: 10),
-        _SettingsCardItem(
-          borderColor: const Color(0xFFFEE2E2),
-          child: _SettingsRowTile(
-            icon: Icons.delete_outline_rounded,
-            iconBgColor: const Color(0xFFFEE2E2),
-            iconColor: const Color(0xFFDC2626),
-            title: 'Delete Account',
-            titleColor: const Color(0xFFDC2626),
-            subtitle: 'Permanently delete account and all data',
-            chevronColor: const Color(0xFFDC2626),
-            onTap: () => _handleDeleteAccount(context, ref),
-          ),
+        const _SettingsSectionHeader(title: 'Account'),
+        _SettingsGroupCard(
+          children: <Widget>[
+            _SettingsRowTile(
+              icon: Icons.logout_rounded,
+              title: 'Sign Out',
+              onTap: () => _handleSignOut(context, ref),
+            ),
+            const _SettingsDivider(),
+            _SettingsRowTile(
+              icon: Icons.delete_outline_rounded,
+              iconBgColor: const Color(0xFFFEE2E2),
+              iconColor: AppColors.error,
+              title: 'Delete Account',
+              titleColor: AppColors.error,
+              chevronColor: AppColors.error,
+              onTap: () => _handleDeleteAccount(context, ref),
+            ),
+          ],
         ),
         const SizedBox(height: 24),
-        Center(
-          child: Column(
-            children: const <Widget>[
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(
-                    Icons.local_shipping_outlined,
-                    size: 14,
-                    color: Color(0xFF64748B),
-                  ),
-                  SizedBox(width: 6),
-                  Text(
-                    'MND Delivery App',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF334155),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 3),
-              Text(
-                'Version 1.0.7 (Build 13)',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Color(0xFF94A3B8),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              SizedBox(height: 2),
-              Text(
-                'Secured with end-to-end encryption • MND Concierge Ltd.',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  color: Color(0xFF94A3B8),
-                ),
-              ),
-            ],
-          ),
-        ),
+        const _VersionFooter(),
       ],
     );
   }
 }
 
-class _SettingsProfileCard extends StatelessWidget {
-  const _SettingsProfileCard({required this.profile});
+class _SettingsHero extends StatelessWidget {
+  const _SettingsHero({required this.profile});
 
   final CustomerProfile profile;
 
   @override
   Widget build(BuildContext context) {
     final String displayName =
-        profile.name.isNotEmpty ? profile.name : 'MND Customer';
+        profile.name.isNotEmpty ? profile.name : 'BRUM Customer';
     final String displayPhone = profile.phone.isNotEmpty
         ? profile.phone
         : (profile.email ?? 'No contact info');
 
     return Container(
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[
+            AppColors.brandPrimaryLight,
+            AppColors.brandPrimary,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(28),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.025),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: AppColors.brandPrimary.withValues(alpha: 0.30),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          onTap: () => context.push(AppRoutes.customerEditProfile),
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: <Widget>[
-                Stack(
-                  clipBehavior: Clip.none,
+      child: Column(
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: CustomerProfileAvatar(profile: profile, size: 62),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    CustomerProfileAvatar(
-                      profile: profile,
-                      size: 52,
-                    ),
-                    if (profile.isProfileComplete)
-                      Positioned(
-                        right: -1,
-                        bottom: -1,
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          padding: const EdgeInsets.all(1.5),
-                          child: const Icon(
-                            Icons.check_circle_rounded,
-                            size: 16,
-                            color: AppColors.brandPrimary,
-                          ),
-                        ),
+                    Text(
+                      displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.onBrand,
                       ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      displayPhone,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.onBrand.withValues(alpha: 0.75),
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => context.push(AppRoutes.customerEditProfile),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 11),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
-                      Text(
-                        displayName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
+                      Icon(
+                        Icons.edit_rounded,
+                        size: 16,
+                        color: AppColors.brandPrimaryDark,
                       ),
-                      const SizedBox(height: 3),
+                      SizedBox(width: 8),
                       Text(
-                        displayPhone,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
+                        'Edit profile',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.brandPrimaryDark,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: Color(0xFF94A3B8),
-                  size: 22,
-                ),
-              ],
+              ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickTile extends StatelessWidget {
+  const _QuickTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFEADFC8)),
+          ),
+          child: Column(
+            children: <Widget>[
+              Icon(icon, size: 26, color: AppColors.brandPrimary),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InviteBanner extends StatelessWidget {
+  const _InviteBanner({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFFFF1CC),
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: <Widget>[
+              Icon(
+                Icons.card_giftcard_rounded,
+                color: AppColors.brandPrimaryDark,
+                size: 26,
+              ),
+              SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Invite & Earn',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Invite friends and earn rewards',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: AppColors.brandPrimaryDark,
+                size: 20,
+              ),
+            ],
           ),
         ),
       ),
@@ -530,14 +589,13 @@ class _SettingsSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8, top: 20),
+      padding: const EdgeInsets.only(left: 4, bottom: 8, top: 22),
       child: Text(
         title,
         style: const TextStyle(
-          fontSize: 11,
+          fontSize: 14,
           fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
-          color: Color(0xFF64748B),
+          color: AppColors.textPrimary,
         ),
       ),
     );
@@ -555,50 +613,10 @@ class _SettingsGroupCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.025),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: const Color(0xFFEADFC8)),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: children,
-      ),
-    );
-  }
-}
-
-class _SettingsCardItem extends StatelessWidget {
-  const _SettingsCardItem({
-    required this.child,
-    this.borderColor,
-  });
-
-  final Widget child;
-  final Color? borderColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor ?? const Color(0xFFE2E8F0)),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.025),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: child,
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
     );
   }
 }
@@ -607,9 +625,7 @@ class _SettingsRowTile extends StatelessWidget {
   const _SettingsRowTile({
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.onTap,
-    this.badgeText,
     this.iconColor,
     this.iconBgColor,
     this.titleColor,
@@ -618,9 +634,7 @@ class _SettingsRowTile extends StatelessWidget {
 
   final IconData icon;
   final String title;
-  final String subtitle;
   final VoidCallback onTap;
-  final String? badgeText;
   final Color? iconColor;
   final Color? iconBgColor;
   final Color? titleColor;
@@ -628,81 +642,42 @@ class _SettingsRowTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: iconBgColor ?? const Color(0xFFEFF6FF),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: iconColor ?? const Color(0xFF2563EB),
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: iconBgColor ?? const Color(0xFFFFF6D6),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(
+                icon,
+                size: 19,
+                color: iconColor ?? AppColors.brandPrimary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: titleColor ?? AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: titleColor ?? AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (badgeText != null) ...<Widget>[
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    badgeText!,
-                    style: const TextStyle(
-                      color: Color(0xFF2563EB),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-              ],
-              Icon(
-                Icons.chevron_right_rounded,
-                color: chevronColor ?? const Color(0xFF94A3B8),
-                size: 20,
-              ),
-            ],
-          ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: chevronColor ?? const Color(0xFFA89A93),
+              size: 20,
+            ),
+          ],
         ),
       ),
     );
@@ -717,8 +692,47 @@ class _SettingsDivider extends StatelessWidget {
     return const Divider(
       height: 1,
       thickness: 1,
-      color: Color(0xFFF1F5F9),
-      indent: 70,
+      color: Color(0xFFF7F0DC),
+      indent: 62,
+    );
+  }
+}
+
+class _VersionFooter extends StatelessWidget {
+  const _VersionFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: FutureBuilder<PackageInfo>(
+        future: PackageInfo.fromPlatform(),
+        builder: (BuildContext context, AsyncSnapshot<PackageInfo> snap) {
+          final PackageInfo? info = snap.data;
+          return Column(
+            children: <Widget>[
+              const Text(
+                'BRUM Delivery App',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF4A3A33),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                info == null
+                    ? ''
+                    : 'Version ${info.version} (Build ${info.buildNumber})',
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Color(0xFFA89A93),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -754,7 +768,7 @@ class _SignedOutBody extends StatelessWidget {
                   width: 80,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: const Color(0xFFFFF6D6),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -765,7 +779,7 @@ class _SignedOutBody extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(
-                  'MND Settings',
+                  'BRUM Settings',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,

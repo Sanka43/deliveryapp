@@ -11,7 +11,7 @@ void main() {
         'type': 'Full Time',
         'category': 'Full Time',
         'description': 'Deliver orders around Colombo safely and on time.',
-        'companyName': 'MND Logistics',
+        'companyName': 'BRUM Logistics',
         'contactPhone': '0771234567',
         'whatsapp': '0771234567',
         'availableLaborCount': 3,

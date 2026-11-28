@@ -70,7 +70,7 @@ class RiderPendingApprovalPanel extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   rejected
-                      ? 'Contact MND support if you think this is a mistake.'
+                      ? 'Contact BRUM support if you think this is a mistake.'
                       : 'Hi $name — you can go online after an admin approves your profile.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(

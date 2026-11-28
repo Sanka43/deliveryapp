@@ -1,6 +1,6 @@
-# MND — Database & Data Layer Overview
+# BRUM — Database & Data Layer Overview
 
-This document describes the **current** data storage used by the MND workspace (`mnd_customer` Flutter app, `mnd_web` static site) and **likely future** extensions. Primary online database: **Google Cloud Firestore** (Firebase project referenced from app config, e.g. `mnd-masterndelivery`).
+This document describes the **current** data storage used by the BRUM workspace (`mnd_customer` Flutter app, `mnd_web` static site) and **likely future** extensions. Primary online database: **Google Cloud Firestore** (Firebase project referenced from app config, e.g. `mnd-masterndelivery`).
 
 ---
 
@@ -150,7 +150,7 @@ Admin grants credits from `mnd_web` Customers (amounts 1 / 5 / 10 / 20). Custome
 
 1. In Firestore, create at least one `shop_categories` document (e.g. label `Food`, `order: 0`, `active: true`) and note its **document id**.
 2. For each `shop_types` document, set `categoryId` to that id (or split by label as needed).
-3. Re-save or delete unusable rows; then use **MND Admin → Shop types** to add new types.
+3. Re-save or delete unusable rows; then use **BRUM Admin → Shop types** to add new types.
 
 ---
 
@@ -166,7 +166,7 @@ Admin grants credits from `mnd_web` Customers (amounts 1 / 5 / 10 / 20). Custome
 
 **Rules:** Public read; admin write (`mnd_customer/firestore.rules`).
 
-**Admin:** MND Admin → Shop types view → **Grocery aisles** panel (add / edit / active / delete; seed defaults when empty).
+**Admin:** BRUM Admin → Shop types view → **Grocery aisles** panel (add / edit / active / delete; seed defaults when empty).
 
 **Defaults (seed):** Fresh Produce, Dairy, Bakery, Beverages, Snacks, Household, Personal Care, Other.
 
@@ -222,8 +222,20 @@ Admin grants credits from `mnd_web` Customers (amounts 1 / 5 / 10 / 20). Custome
 | `endColor` | int or hex `string` |
 | `iconKey` | string |
 | `order` | number | Sort ascending in app |
+| `badge` | string? | Small pill on the hero slide |
+| `ctaLabel` | string? | Button label; no button when empty |
+| `targetRoute` | string? | `food`/`grocery`/`rides`/`jobs`/`shops`/`rider_register`/`rider_app`, a `/customer/...` path, or an `https://` link (opens in browser) |
+| `textColor`, `ctaColor` | int (ARGB)? | Text / button colours (defaults: white / brand) |
+| `overlay` | number? | Image darkening 0–0.8 (default 0.45) |
+| `align` | string? | `left` / `center` / `right` |
+| `hideText` | bool? | Image-only banner |
+| `targetStoreId` | string? | Opens that shop (overrides `targetRoute`) |
+| `imageUrl` | string? | Background image (Storage `banners/{id}.ext`) |
+| `endsAt` | timestamp? | Hidden after this time |
 
-**Rules:** Signed-in read; admin write.
+**Customer app:** these are the only top-of-home hero slides besides live `offers` (no hard-coded slides). Managed from dashboard → Banners.
+
+**Rules:** Public read; admin write.
 
 ---
 
@@ -409,7 +421,7 @@ All of the below are written only by Cloud Functions (`riderEarnings.ts`) or rea
 | `vendorId` | string — **store id**; same value as `vendors/{id}` document id (see below). |
 | `vendorStoreId` | string (optional duplicate) — app writes **same value as `vendorId`** so order docs align with the `vendorStoreId` field name used on `vendors` / profile docs. Rules accept either field when resolving store access. |
 | `storeName` | string |
-| `trackingNumber` | string — human-readable ref, e.g. `MND2509150142`: `MND` + `YYMMDD` (Colombo wall-clock) + 4-digit sequence. Reserved via a sharded daily counter (`functions/src/trackingNumber.ts`, `reserveTrackingNumber`) so concurrent orders don't serialize on one hot document; each shard owns a slice of the 0000-9999 range for the day. Shared logic also backs `trips.tripNumber`, under separate `order_sequence_*` / `trip_sequence_*` counter docs in `system/`. |
+| `trackingNumber` | string — human-readable ref, e.g. `BRUM2509150142`: `BRUM` + `YYMMDD` (Colombo wall-clock) + 4-digit sequence. Reserved via a sharded daily counter (`functions/src/trackingNumber.ts`, `reserveTrackingNumber`) so concurrent orders don't serialize on one hot document; each shard owns a slice of the 0000-9999 range for the day. Shared logic also backs `trips.tripNumber`, under separate `order_sequence_*` / `trip_sequence_*` counter docs in `system/`. |
 | `status` | `'placed'` |
 | `paymentMethod` | `'cashOnDelivery'` |
 | `items` | list of maps (see below) |

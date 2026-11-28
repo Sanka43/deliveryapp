@@ -4,7 +4,7 @@ class AppFonts {
   /// App-wide UI (theme).
   static const String primaryFamily = 'Plus Jakarta Sans';
 
-  /// Brand watermark title ("MND").
+  /// Brand watermark title ("BRUM").
   static const String brandMarkFamily = 'Bebas Neue';
 
   /// Caption / meta — maps to labelSmall, labelMedium, bodySmall.
@@ -22,7 +22,7 @@ class AppFonts {
   /// Hero / marketing headline only — maps to headline* / display*.
   static const double heading = 24;
 
-  /// Brand mark "MND" display size (Bebas Neue only).
+  /// Brand mark "BRUM" display size (Bebas Neue only).
   static const double brandMark = 52;
 
   /// Brand mark on compact surfaces (onboarding, watermark).

@@ -1,5 +1,5 @@
 /**
- * MND Admin — Firestore cursor pager.
+ * BRUM Admin — Firestore cursor pager.
  *
  * Replaces a fixed `.limit(200)` (which silently caps a list and can hide
  * older rows entirely) with real forward/backward paging through the full

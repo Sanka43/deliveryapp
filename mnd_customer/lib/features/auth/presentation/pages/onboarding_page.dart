@@ -44,7 +44,7 @@ class _OnboardingPageState extends State<OnboardingPage>
       image: 'assets/images/onboarding/more.jpg',
       title: 'One App. Everyday Convenience.',
       subtitle:
-          'From your daily meals and groceries to getting around, MND Delivery is here to make life easier.',
+          'From your daily meals and groceries to getting around, BRUM Delivery is here to make life easier.',
     ),
   ];
 
@@ -222,7 +222,7 @@ class _OnboardingPageState extends State<OnboardingPage>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'MND',
+                              'BRUM',
                               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: AppColors.brandPrimaryLight,
                                     fontWeight: FontWeight.w700,
@@ -339,7 +339,7 @@ class _OnboardingCtaState extends State<_OnboardingCta> {
                   widget.label,
                   key: ValueKey<String>(widget.label),
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: Colors.white,
+                        color: AppColors.onBrand,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.3,
                       ),

@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/constants/app_routes.dart';
 import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/rides_theme.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_profile_provider.dart';
+import 'package:mnd_delivery_app/features/customer/presentation/widgets/floating_glass_nav_bar.dart';
 import 'package:mnd_delivery_app/features/jobs/domain/entities/job_listing.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/providers/jobs_providers.dart';
 import 'package:mnd_delivery_app/features/jobs/presentation/widgets/job_card.dart';
@@ -46,111 +48,134 @@ class _JobsHomePageState extends ConsumerState<JobsHomePage> {
     final List<JobListing> filtered = ref.watch(filteredJobsProvider);
     final JobsFilterState filter = ref.watch(jobsFilterProvider);
     final bool filteredMode = _isFiltered(filter);
-    final String resultsTitle = filteredMode ? 'Filtered Results' : 'Explore Openings';
-    final double bottomPad =
-        MediaQuery.paddingOf(context).bottom + AppSpacing.xl;
+    final String resultsTitle =
+        filteredMode ? 'Filtered Results' : 'Explore Openings';
+    // Bottom nav bar already clears the safe area.
+    const double bottomPad = AppSpacing.xl;
     final int savedCount =
         ref.watch(savedJobIdsProvider).valueOrNull?.length ?? 0;
     final profile = ref.watch(customerProfileStreamProvider).valueOrNull;
     final String? userPhoto = profile?.employerLogoUrl ?? profile?.photoUrl;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FF),
+      backgroundColor: const Color(0xFFFFFBF0),
+      bottomNavigationBar: FloatingGlassNavBar(
+        selected: CustomerNavDestination.jobs,
+        onSelected: (CustomerNavDestination d) {
+          switch (d) {
+            case CustomerNavDestination.home:
+              context.go(AppRoutes.customer);
+            case CustomerNavDestination.orders:
+              context.go(AppRoutes.customerOrders);
+            case CustomerNavDestination.account:
+              context.go(AppRoutes.customerProfile);
+            case CustomerNavDestination.rides:
+              context.push(AppRoutes.customerRides);
+            case CustomerNavDestination.jobs:
+              break;
+          }
+        },
+      ),
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(60),
         child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.95),
-            border: const Border(
-              bottom: BorderSide(color: Color(0xFFEFF4FF), width: 1),
-            ),
-            boxShadow: const <BoxShadow>[
-              BoxShadow(
-                color: Color(0x0A001D39),
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
+          color: const Color(0xFFFFFBF0),
           child: SafeArea(
             bottom: false,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: <Widget>[
-                  // [M] Logo Box
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF001D39),
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Text(
-                      'M',
-                      style: TextStyle(
-                        fontFamily: 'Plus Jakarta Sans',
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
+                  RidesRoundButton(
+                    icon: Icons.arrow_back_rounded,
+                    tooltip: 'Back',
+                    onTap: () => context.canPop()
+                        ? context.pop()
+                        : context.go(AppRoutes.customer),
+                  ),
+                  const Spacer(),
+                  // Saved jobs (with count badge)
+                  Material(
+                    color: Colors.transparent,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => context.push(AppRoutes.customerSavedJobs),
+                      child: Tooltip(
+                        message: 'Saved jobs',
+                        child: SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            clipBehavior: Clip.none,
+                            children: <Widget>[
+                              const Icon(
+                                Icons.bookmark_outline_rounded,
+                                size: 22,
+                                color: Color(0xFF2E0A00),
+                              ),
+                              if (savedCount > 0)
+                                Positioned(
+                                  top: -2,
+                                  right: -2,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(3),
+                                    constraints: const BoxConstraints(
+                                      minWidth: 16,
+                                      minHeight: 16,
+                                    ),
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFBA1A1A),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      '$savedCount',
+                                      style: const TextStyle(
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                        height: 1,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Text(
-                    'Active Jobs',
-                    style: TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B1C30),
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  const Spacer(),
-                  // Notifications button
-                  IconButton(
-                    icon: const Icon(Icons.notifications_none_rounded, size: 22),
-                    color: const Color(0xFF43474D),
-                    splashRadius: 20,
-                    tooltip: 'Notifications',
-                    onPressed: () {
-                      context.push(AppRoutes.customerNotifications);
-                    },
-                  ),
                   // Employer Profile button
                   InkWell(
                     onTap: () =>
                         context.push(AppRoutes.customerEmployerProfile),
-                    borderRadius: BorderRadius.circular(17),
+                    customBorder: const CircleBorder(),
                     child: Container(
-                      width: 34,
-                      height: 34,
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEFF4FF),
+                        color: const Color(0xFFFFF6D6),
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: const Color(0xFFD3E4FE),
-                          width: 1.2,
-                        ),
                       ),
                       child: ClipOval(
                         child: userPhoto != null && userPhoto.isNotEmpty
                             ? Image.network(
                                 userPhoto,
-                                width: 34,
-                                height: 34,
+                                width: 40,
+                                height: 40,
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => const Icon(
                                   Icons.business_rounded,
-                                  color: Color(0xFF001D39),
+                                  color: Color(0xFF2E0A00),
                                   size: 18,
                                 ),
                               )
                             : const Icon(
                                 Icons.business_rounded,
-                                color: Color(0xFF001D39),
+                                color: Color(0xFF2E0A00),
                                 size: 18,
                               ),
                       ),
@@ -170,163 +195,6 @@ class _JobsHomePageState extends ConsumerState<JobsHomePage> {
             parent: BouncingScrollPhysics(),
           ),
           slivers: <Widget>[
-            // Sub-App Bar (Jobs [Colombo] | Post Job | Saved)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        const Text(
-                          'Jobs',
-                          style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF001D39),
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFD3E4FE).withValues(alpha: 0.6),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            filter.locationLabel == 'Near you' ? 'Sri Lanka' : filter.locationLabel,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF215084),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: <Widget>[
-                        // Post Job Button
-                        InkWell(
-                          onTap: () => context.push(AppRoutes.customerPostJob),
-                          borderRadius: BorderRadius.circular(10),
-                          child: Container(
-                            height: 36,
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFF4FF),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0xFFD3E4FE)),
-                            ),
-                            child: const Row(
-                              children: <Widget>[
-                                Icon(
-                                  Icons.post_add_rounded,
-                                  size: 18,
-                                  color: Color(0xFF001D39),
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  'Post Job',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF001D39),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        // My Job Posts Button
-                        Tooltip(
-                          message: 'My Job Posts',
-                          child: InkWell(
-                            onTap: () =>
-                                context.push(AppRoutes.customerMyJobPosts),
-                            borderRadius: BorderRadius.circular(10),
-                            child: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEFF4FF),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: const Color(0xFFD3E4FE),
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                Icons.business_center_outlined,
-                                size: 19,
-                                color: Color(0xFF001D39),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        // Saved Jobs Button with Badge
-                        InkWell(
-                          onTap: () => context.push(AppRoutes.customerSavedJobs),
-                          borderRadius: BorderRadius.circular(10),
-                          child: Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFF4FF),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0xFFD3E4FE)),
-                            ),
-                            child: Stack(
-                              alignment: Alignment.center,
-                              clipBehavior: Clip.none,
-                              children: <Widget>[
-                                const Icon(
-                                  Icons.bookmark_outline_rounded,
-                                  size: 20,
-                                  color: Color(0xFF001D39),
-                                ),
-                                if (savedCount > 0)
-                                  Positioned(
-                                    top: -3,
-                                    right: -3,
-                                    child: Container(
-                                      padding: const EdgeInsets.all(3),
-                                      constraints: const BoxConstraints(
-                                        minWidth: 16,
-                                        minHeight: 16,
-                                      ),
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFFBA1A1A),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      alignment: Alignment.center,
-                                      child: Text(
-                                        '$savedCount',
-                                        style: const TextStyle(
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
-                                          height: 1,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
             if (jobsAsync.isLoading && all.isEmpty)
               const SliverFillRemaining(
                 hasScrollBody: false,
@@ -371,7 +239,8 @@ class _JobsHomePageState extends ConsumerState<JobsHomePage> {
                 )
               else if (filteredMode) ...<Widget>[
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   sliver: SliverToBoxAdapter(
                     child: _JobsCountHeader(
                       title: resultsTitle,
@@ -478,16 +347,16 @@ class _JobsCountHeader extends StatelessWidget {
             fontFamily: 'Plus Jakarta Sans',
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0B1C30),
+            color: Color(0xFF2E0A00),
             letterSpacing: -0.2,
           ),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
           decoration: BoxDecoration(
-            color: const Color(0xFFEFF4FF),
+            color: const Color(0xFFFFF6D6),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFD3E4FE)),
+            border: Border.all(color: const Color(0xFFFFF6D6)),
           ),
           child: Text(
             '$count available',

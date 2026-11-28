@@ -62,11 +62,11 @@ class EnvConfig {
   static String get appTitle {
     switch (current) {
       case AppEnvironment.prod:
-        return 'MND Delivery';
+        return 'BRUM Delivery';
       case AppEnvironment.staging:
-        return 'MND Delivery (Staging)';
+        return 'BRUM Delivery (Staging)';
       case AppEnvironment.dev:
-        return 'MND Delivery (Dev)';
+        return 'BRUM Delivery (Dev)';
     }
   }
 }

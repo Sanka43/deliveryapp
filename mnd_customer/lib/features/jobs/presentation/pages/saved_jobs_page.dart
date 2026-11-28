@@ -29,8 +29,7 @@ class _SavedJobsPageState extends ConsumerState<SavedJobsPage> {
   @override
   Widget build(BuildContext context) {
     final bool guest = ref.watch(guestBrowsingProvider);
-    final bool signedOut =
-        ref.watch(firebaseAuthProvider).currentUser == null;
+    final bool signedOut = ref.watch(firebaseAuthProvider).currentUser == null;
     if (guest || signedOut) {
       return Scaffold(
         backgroundColor: Colors.white,

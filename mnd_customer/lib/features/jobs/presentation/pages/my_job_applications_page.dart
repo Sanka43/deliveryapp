@@ -28,11 +28,11 @@ class _MyJobApplicationsPageState extends ConsumerState<MyJobApplicationsPage> {
         ref.watch(myJobApplicationsStreamProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FF),
+      backgroundColor: const Color(0xFFFFFBF0),
       appBar: mndPageAppBar(title: 'My applications'),
       body: RefreshIndicator(
         onRefresh: _refresh,
-        color: const Color(0xFF0B6EFF),
+        color: const Color(0xFFFF8A00),
         child: JobsAsyncBody<List<JobApplication>>(
           async: apps,
           onRetry: _refresh,

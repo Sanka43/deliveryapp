@@ -1,4 +1,4 @@
-/* MND Admin — small utility classes replacing the most common inline
+/* BRUM Admin — small utility classes replacing the most common inline
    style="..." patterns found in dashboard.html (width:auto on buttons,
    muted intro paragraphs, flex/gap toolbars). Applied incrementally —
    not every inline style needs to move on day one. */

@@ -33,7 +33,7 @@ async function queueAdminDeletionMail(params: {
   await db.collection("mail").add({
     to: [SUPPORT_EMAIL],
     message: {
-      subject: `MND Shop — account deletion (${params.shopName})`,
+      subject: `BRUM Shop — account deletion (${params.shopName})`,
       text:
         `A vendor completed self-service account deletion.\n\n` +
         `Shop: ${params.shopName}\n` +
@@ -100,7 +100,7 @@ export const requestVendorAccountDeletion = onCall(
     const shopName =
       typeof data.name === "string" && data.name.trim().length > 0 ?
         data.name.trim() :
-        "MND Shop";
+        "BRUM Shop";
     const email =
       typeof data.email === "string" ? data.email.trim() : "";
 

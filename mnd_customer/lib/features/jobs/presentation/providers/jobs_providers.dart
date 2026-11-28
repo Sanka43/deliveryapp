@@ -27,7 +27,8 @@ bool _isAdminRole(Ref ref) {
 /// Remaining job-post credits on `customers/{uid}.jobPostCredits` (0 if missing).
 ///
 /// Watches auth so the stream rebinds after sign-in / sign-out.
-final StreamProvider<int> jobPostCreditsProvider = StreamProvider<int>((Ref ref) {
+final StreamProvider<int> jobPostCreditsProvider =
+    StreamProvider<int>((Ref ref) {
   final User? user = resolveAuthUser(ref);
   if (user == null) {
     return Stream<int>.value(0);
@@ -49,7 +50,8 @@ final StreamProvider<int> jobPostCreditsProvider = StreamProvider<int>((Ref ref)
 /// How many active jobs to fetch — bumped by 80 each time the user taps
 /// "Load more" on the jobs home page, so listings beyond the old hard cap
 /// of 80 are reachable instead of permanently invisible.
-final StateProvider<int> activeJobsLimitProvider = StateProvider<int>((Ref ref) => 80);
+final StateProvider<int> activeJobsLimitProvider =
+    StateProvider<int>((Ref ref) => 80);
 
 final StreamProvider<List<JobListing>> activeJobsStreamProvider =
     StreamProvider<List<JobListing>>((Ref ref) {
@@ -102,9 +104,7 @@ final myPostedJobsStreamProvider = StreamProvider<List<JobListing>>((Ref ref) {
   if (user == null) {
     return Stream<List<JobListing>>.value(const <JobListing>[]);
   }
-  return ref
-      .watch(jobsRepositoryProvider)
-      .watchMyPostedJobs(userId: user.uid);
+  return ref.watch(jobsRepositoryProvider).watchMyPostedJobs(userId: user.uid);
 });
 
 final myJobApplicationsStreamProvider =
@@ -119,7 +119,8 @@ final myJobApplicationsStreamProvider =
 });
 
 final jobApplicationsStreamProvider =
-    StreamProvider.family<List<JobApplication>, String>((Ref ref, String jobId) {
+    StreamProvider.family<List<JobApplication>, String>(
+        (Ref ref, String jobId) {
   return ref.watch(jobsRepositoryProvider).watchApplicationsForJob(jobId);
 });
 
@@ -147,12 +148,14 @@ final myApplicationStatusForJobProvider =
 });
 
 /// Whether the user already applied — synced with [myJobApplicationsStreamProvider].
-final hasAppliedToJobLiveProvider = Provider.family<bool, String>((Ref ref, String jobId) {
+final hasAppliedToJobLiveProvider =
+    Provider.family<bool, String>((Ref ref, String jobId) {
   return ref.watch(myApplicationStatusForJobProvider(jobId)) != null;
 });
 
 /// Applicant status per job id from [myJobApplicationsStreamProvider].
-final myApplicationStatusByJobIdProvider = Provider<Map<String, String>>((Ref ref) {
+final myApplicationStatusByJobIdProvider =
+    Provider<Map<String, String>>((Ref ref) {
   final AsyncValue<List<JobApplication>> apps =
       ref.watch(myJobApplicationsStreamProvider);
   return apps.maybeWhen(
@@ -163,12 +166,15 @@ final myApplicationStatusByJobIdProvider = Provider<Map<String, String>>((Ref re
   );
 });
 
-final isJobBookedForMeProvider = Provider.family<bool, String>((Ref ref, String jobId) {
-  final Map<String, String> statuses = ref.watch(myApplicationStatusByJobIdProvider);
+final isJobBookedForMeProvider =
+    Provider.family<bool, String>((Ref ref, String jobId) {
+  final Map<String, String> statuses =
+      ref.watch(myApplicationStatusByJobIdProvider);
   return statuses[jobId] == JobApplicationStatus.booked;
 });
 
-final isJobOwnerProvider = Provider.family<bool, JobListing>((Ref ref, JobListing job) {
+final isJobOwnerProvider =
+    Provider.family<bool, JobListing>((Ref ref, JobListing job) {
   final User? user = resolveAuthUser(ref);
   return user != null && user.uid == job.userId;
 });
@@ -276,7 +282,8 @@ List<JobListing> filterJobs(List<JobListing> jobs, JobsFilterState filter) {
 
   final List<JobListing> list = result.toList();
   if (filter.sortNewest) {
-    list.sort((JobListing a, JobListing b) => b.createdAt.compareTo(a.createdAt));
+    list.sort(
+        (JobListing a, JobListing b) => b.createdAt.compareTo(a.createdAt));
   }
   return list;
 }
@@ -308,7 +315,8 @@ List<JobListing> latestJobs(List<JobListing> jobs, {int limit = 10}) {
   return sorted.take(limit).toList();
 }
 
-List<JobListing> recommendedJobs(List<JobListing> jobs, JobsFilterState filter) {
+List<JobListing> recommendedJobs(
+    List<JobListing> jobs, JobsFilterState filter) {
   if (filter.category != null) {
     final List<JobListing> match = jobs
         .where(

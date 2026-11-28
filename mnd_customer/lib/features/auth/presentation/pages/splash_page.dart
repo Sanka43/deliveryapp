@@ -17,9 +17,9 @@ class SplashPage extends ConsumerStatefulWidget {
 
 class _SplashPageState extends ConsumerState<SplashPage> {
   /// Match HTML `#mnd-splash` so the handoff from web boot never flashes dark.
-  static const Color _ink = Color(0xFF101828);
-  static const Color _bgTop = Color(0xFFE5F0FF);
-  static const Color _bgMid = Color(0xFFF8FBFF);
+  static const Color _ink = Color(0xFF2E0A00);
+  static const Color _bgTop = Color(0xFFFFF6D6);
+  static const Color _bgMid = Color(0xFFFFF6D6);
 
   @override
   void initState() {
@@ -108,7 +108,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  'MND Delivery',
+                  'BRUM Delivery',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         color: _ink,
                         fontWeight: FontWeight.w800,
@@ -121,7 +121,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                   height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Color(0xFF1463FF),
+                    color: Color(0xFFFF8A00),
                   ),
                 ),
               ],

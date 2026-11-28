@@ -1,6 +1,6 @@
-# MND Rider
+# BRUM Rider
 
-Production Flutter app for MND delivery drivers — accept jobs, navigate trips, track earnings.
+Production Flutter app for BRUM delivery drivers — accept jobs, navigate trips, track earnings.
 
 ## Tech stack
 

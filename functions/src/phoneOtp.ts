@@ -347,7 +347,7 @@ export const requestPhoneOtp = onCall(
       }
 
       const message =
-        `Your MND verification code is ${otp}. ` +
+        `Your BRUM verification code is ${otp}. ` +
         "Valid for 10 minutes. Do not share this code.";
 
       const sent = await sendSmslenzSms(config, e164, message);

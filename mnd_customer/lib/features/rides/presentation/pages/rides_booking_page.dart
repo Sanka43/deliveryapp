@@ -344,7 +344,7 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
       ref.watch(draftRideFareQuotesProvider);
     }
     final double bottomSafe = MediaQuery.paddingOf(context).bottom;
-    const double sheetBlock = 250;
+    const double sheetBlock = 330;
     final double controlsBottom = sheetBlock + bottomSafe + 12;
 
     ref.listen<AsyncValue<RideTrip?>>(activeRideTripProvider, (
@@ -420,7 +420,7 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
       if (previewPoints.length >= 2)
         Polyline(
           polylineId: const PolylineId('preview'),
-          color: const Color(RidesColors.sheetNavy),
+          color: RidesColors.route,
           width: 5,
           points: previewPoints,
         ),
@@ -479,8 +479,9 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      _RoundIconButton(
-                        icon: Icons.arrow_back,
+                      RidesRoundButton(
+                        icon: Icons.arrow_back_rounded,
+                        tooltip: 'Back',
                         onTap: () {
                           if (context.canPop()) {
                             context.pop();
@@ -490,8 +491,9 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
                         },
                       ),
                       const Spacer(),
-                      _RoundIconButton(
-                        icon: Icons.history,
+                      RidesRoundButton(
+                        icon: Icons.history_rounded,
+                        tooltip: 'Ride history',
                         onTap: () =>
                             context.push(AppRoutes.customerRidesHistory),
                       ),
@@ -575,128 +577,84 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
                   RidesSheet.outerMargin,
                   RidesSheet.outerMargin,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(
-                        RidesSheet.cardPaddingH,
-                        RidesSheet.cardPaddingTop,
-                        RidesSheet.cardPaddingH,
-                        RidesSheet.cardPaddingBottom,
+                child: RidesCard(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Text(
+                        'Where are you going?',
+                        style: textTheme.titleMedium?.copyWith(
+                          color: RidesColors.ink,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                      decoration: BoxDecoration(
-                        color: const Color(RidesColors.sheetNavy),
-                        borderRadius:
-                            BorderRadius.circular(RidesSheet.cardRadius),
+                      const SizedBox(height: 12),
+                      _LocationRow(
+                        pill: 'Pick-up',
+                        pillColor: const Color(RidesColors.pickupGreen),
+                        title: draft.pickup?.label ?? 'Set pickup',
+                        hint: 'Tap to choose on map',
+                        onTap: _openPickupPicker,
                       ),
-                      child: Column(
-                        children: <Widget>[
-                          _LocationRow(
-                            pill: 'Pick-up',
-                            pillColor: const Color(RidesColors.pickupGreen),
-                            title: draft.pickup?.label ?? 'Set pickup',
-                            hint: 'tap to choose on map',
-                            onTap: _openPickupPicker,
-                          ),
-                          for (int i = 0;
-                              i < draft.stops.length;
-                              i++) ...<Widget>[
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              child:
-                                  Divider(color: Color(0xFF1E3A6E), height: 1),
+                      for (int i = 0; i < draft.stops.length; i++) ...<Widget>[
+                        const SizedBox(height: 8),
+                        _LocationRow(
+                          pill: 'Stop ${i + 1}',
+                          pillColor: const Color(RidesColors.stopAmber),
+                          title: draft.stops[i].label,
+                          hint: 'Tap to change or remove',
+                          onTap: () => _openStopPicker(index: i),
+                          onRemove: () => _removeStop(i),
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      _LocationRow(
+                        pill: 'Drop-off',
+                        pillColor: const Color(RidesColors.dropoffRed),
+                        title: draft.dropoff?.label ?? 'Where to?',
+                        hint: 'Tap to choose on map',
+                        onTap: _openDropoffPicker,
+                      ),
+                      if (draft.stops.length < kMaxRideStops)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () => _openStopPicker(),
+                            icon: const Icon(
+                              Icons.add_circle_rounded,
+                              size: 18,
+                              color: RidesColors.accentDark,
                             ),
-                            _LocationRow(
-                              pill: 'Stop ${i + 1}',
-                              pillColor: const Color(RidesColors.stopAmber),
-                              title: draft.stops[i].label,
-                              hint: 'tap to change · or remove',
-                              onTap: () => _openStopPicker(index: i),
-                              onRemove: () => _removeStop(i),
-                            ),
-                          ],
-                          if (draft.stops.length < kMaxRideStops) ...<Widget>[
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 8),
-                              child:
-                                  Divider(color: Color(0xFF1E3A6E), height: 1),
-                            ),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: TextButton.icon(
-                                onPressed: () => _openStopPicker(),
-                                icon: const Icon(
-                                  Icons.add_circle_outline,
-                                  size: 18,
-                                  color: Color(RidesColors.stopAmber),
-                                ),
-                                label: Text(
-                                  draft.stops.isEmpty
-                                      ? 'Add a stop'
-                                      : 'Add another stop',
-                                  style: const TextStyle(
-                                    color: Color(RidesColors.stopAmber),
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                    vertical: 2,
-                                  ),
-                                  minimumSize: const Size(0, 32),
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  alignment: Alignment.centerLeft,
-                                ),
+                            label: Text(
+                              draft.stops.isEmpty
+                                  ? 'Add a stop'
+                                  : 'Add another stop',
+                              style: const TextStyle(
+                                color: RidesColors.accentDark,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
-                          ],
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 10),
-                            child: Divider(color: Color(0xFF1E3A6E), height: 1),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 2,
+                              ),
+                              minimumSize: const Size(0, 36),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
                           ),
-                          _LocationRow(
-                            pill: 'Drop-off',
-                            pillColor: const Color(RidesColors.dropoffRed),
-                            title: draft.dropoff?.label ?? 'Where to?',
-                            hint: 'tap to choose on map',
-                            onTap: _openDropoffPicker,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: RidesSheet.cardGap),
-                    SizedBox(
-                      width: double.infinity,
-                      height: RidesSheet.primaryButtonHeight,
-                      child: FilledButton(
+                        ),
+                      const SizedBox(height: 10),
+                      RidesPrimaryButton(
+                        label: 'View vehicles',
+                        icon: Icons.arrow_forward_rounded,
+                        iconAtEnd: true,
                         onPressed:
                             draft.canViewVehicles ? _onViewVehicle : null,
-                        style: FilledButton.styleFrom(
-                          backgroundColor:
-                              const Color(RidesColors.sheetNavyDeep),
-                          disabledBackgroundColor:
-                              const Color(RidesColors.sheetNavyDeep),
-                          foregroundColor: Colors.white,
-                          disabledForegroundColor: Colors.white54,
-                          shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(RidesSheet.buttonRadius),
-                          ),
-                        ),
-                        child: Text(
-                          'View Vehicle',
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -727,88 +685,82 @@ class _LocationRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    return InkWell(
-      onTap: onTap,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              pill,
-              style: textTheme.bodyMedium?.copyWith(
-                color: pillColor,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleSmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  hint,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: const Color(RidesColors.mutedOnNavy),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (onRemove != null)
-            IconButton(
-              onPressed: onRemove,
-              icon: const Icon(
-                Icons.close_rounded,
-                color: Color(RidesColors.mutedOnNavy),
-              ),
-              tooltip: 'Remove stop',
-            )
-          else
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: Color(RidesColors.mutedOnNavy),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
-      shape: const CircleBorder(),
-      elevation: 2,
+      color: RidesColors.tile,
+      borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
       child: InkWell(
-        customBorder: const CircleBorder(),
         onTap: onTap,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(icon, color: const Color(0xFF334155)),
+        borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: pillColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: pillColor.withValues(alpha: 0.35),
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      pill,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: pillColor,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: RidesColors.ink,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                      ),
+                    ),
+                    Text(
+                      hint,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: RidesColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (onRemove != null)
+                IconButton(
+                  onPressed: onRemove,
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: RidesColors.muted,
+                  ),
+                  tooltip: 'Remove stop',
+                )
+              else
+                const Padding(
+                  padding: EdgeInsets.only(right: 6),
+                  child: Icon(
+                    Icons.chevron_right_rounded,
+                    color: RidesColors.muted,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

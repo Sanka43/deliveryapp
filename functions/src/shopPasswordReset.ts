@@ -87,12 +87,12 @@ async function queueOtpEmail(email: string, otp: string): Promise<void> {
   await db.collection("mail").add({
     to: [email],
     message: {
-      subject: "MND Shop — password reset code",
+      subject: "BRUM Shop — password reset code",
       text:
-        `Your MND Shop password reset code is ${otp}.\n\n` +
+        `Your BRUM Shop password reset code is ${otp}.\n\n` +
         "This code expires in 10 minutes. If you did not request a reset, ignore this email.",
       html:
-        `<p>Your MND Shop password reset code is:</p>` +
+        `<p>Your BRUM Shop password reset code is:</p>` +
         `<p style="font-size:28px;font-weight:700;letter-spacing:6px;">${otp}</p>` +
         `<p>This code expires in 10 minutes. If you did not request a reset, ignore this email.</p>`,
     },

@@ -31,7 +31,7 @@ Future<FakeFirebaseFirestore> _seedOrder(String orderId) async {
     'vendorId': 'linked-store',
     'status': 'placed',
     'fulfillmentMode': 'delivery',
-    'trackingNumber': 'MND2600091',
+    'trackingNumber': 'BRUM2600091',
   });
   return firestore;
 }
@@ -57,7 +57,7 @@ VendorPendingOrder _order(String id) => VendorPendingOrder(
       placedAtLabel: '15:39',
       itemCount: 1,
       statusKey: 'placed',
-      trackingNumber: 'MND2600091',
+      trackingNumber: 'BRUM2600091',
       deliveryAddressLabel: 'X2GR+2XF, Badulla',
     );
 
@@ -127,7 +127,7 @@ void main() {
     // Header shows product sales only — delivery fee and commission excluded.
     expect(find.text('Rs. 2400'), findsOneWidget);
     expect(find.text('Rs. 2787'), findsNothing);
-    expect(find.text('MND2600091'), findsOneWidget);
+    expect(find.text('BRUM2600091'), findsOneWidget);
     expect(find.text('Cheese Koththu'), findsOneWidget);
     expect(find.text('Chicken · Full'), findsOneWidget);
     expect(find.text('Extra cheese'), findsOneWidget);

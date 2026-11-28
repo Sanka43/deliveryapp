@@ -3,7 +3,7 @@ import 'package:mnd_delivery_app/core/constants/app_colors.dart';
 import 'package:mnd_delivery_app/core/theme/app_text_styles.dart';
 
 /// Light watermark when network images fail or are missing.
-/// Display "MND" title + "Master N Delivery" subtitle, width-aligned.
+/// Display "BRUM" title + "BRUM Delivery" subtitle, width-aligned.
 class MndBrandWatermark extends StatelessWidget {
   const MndBrandWatermark({
     super.key,
@@ -14,7 +14,7 @@ class MndBrandWatermark extends StatelessWidget {
     this.subtitleOpacity = 0.2,
   });
 
-  /// Scalable Bebas Neue size for the "MND" watermark.
+  /// Scalable Bebas Neue size for the "BRUM" watermark.
   final double mndFontSize;
 
   /// Ignored — kept for call-site compatibility.
@@ -36,7 +36,7 @@ class MndBrandWatermark extends StatelessWidget {
     );
 
     final TextPainter mndPainter = TextPainter(
-      text: TextSpan(text: 'MND', style: mndStyle),
+      text: TextSpan(text: 'BRUM', style: mndStyle),
       textDirection: dir,
       maxLines: 1,
     )..layout();
@@ -52,11 +52,11 @@ class MndBrandWatermark extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text('MND', style: mndStyle, textAlign: TextAlign.center),
+        Text('BRUM', style: mndStyle, textAlign: TextAlign.center),
         SizedBox(
           width: mndPainter.width,
           child: Text(
-            'Master N Delivery',
+            'BRUM Delivery',
             style: subtitleStyle,
             textAlign: TextAlign.center,
             maxLines: 1,

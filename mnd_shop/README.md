@@ -1,4 +1,4 @@
-# mnd_shop (MND Vendor)
+# mnd_shop (BRUM Vendor)
 
 Flutter app for shop owners: register a storefront, manage products, accept orders, and view sales analytics.
 

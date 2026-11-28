@@ -252,7 +252,7 @@ class VendorSettingsPage extends ConsumerWidget {
             ),
             VendorSettingsNavTile(
               icon: Icons.info_outline_rounded,
-              label: _vTxt(context, en: 'About MND Shop', si: 'MND Shop ගැන'),
+              label: _vTxt(context, en: 'About BRUM Shop', si: 'BRUM Shop ගැන'),
               onTap: () => VendorSettingsActions.showAboutDialog(context),
             ),
             VendorSettingsNavTile(
@@ -494,7 +494,7 @@ class VendorSettingsPage extends ConsumerWidget {
           title: const Text('Shop account closed'),
           content: const Text(
             'Your shop is now closed for new orders and your sign-in has been '
-            'removed. MND may keep order, payout, and tax records where required '
+            'removed. BRUM may keep order, payout, and tax records where required '
             'by law.\n\nYou will be signed out now.',
           ),
           actions: <Widget>[
@@ -601,7 +601,7 @@ class _AccountDeletionDialogState extends State<_AccountDeletionDialog> {
           children: <Widget>[
             Text(
               'This permanently closes ${widget.shopName} for new orders and '
-              'removes your MND Shop sign-in immediately.',
+              'removes your BRUM Shop sign-in immediately.',
             ),
             const SizedBox(height: 12),
             const Text(

@@ -1,4 +1,4 @@
-# MND Rider — Firebase Security Rules
+# BRUM Rider — Firebase Security Rules
 
 Production Firestore and Storage rules for the rider app live in the shared Firebase project and are deployed from **`mnd_customer`** (same project as customer/shop apps).
 
@@ -125,7 +125,7 @@ Allowed rider status path:
 
 | Operation | Who | Constraints |
 |-----------|-----|-------------|
-| **read/write/delete** | Owner | `userId == auth.uid`; token size bounds; `app` in allowed MND apps |
+| **read/write/delete** | Owner | `userId == auth.uid`; token size bounds; `app` in allowed BRUM apps |
 
 ---
 

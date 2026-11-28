@@ -36,13 +36,8 @@ class RideCompletedCard extends StatelessWidget {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final bool needsOnlinePay = trip.needsOnlinePayment;
 
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.all(RidesSheet.outerMargin),
-      decoration: BoxDecoration(
-        color: const Color(RidesColors.sheetNavy),
-        borderRadius: BorderRadius.circular(20),
-      ),
+    return Padding(
+      padding: const EdgeInsets.all(RidesSheet.outerMargin),
       // A ride with two stops on small phones would otherwise push the
       // buttons off-screen. Only the route list scrolls; fare, payment
       // state and the actions stay pinned below it, so the numbers the
@@ -51,96 +46,58 @@ class RideCompletedCard extends StatelessWidget {
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.8,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    _header(textTheme),
-                    const SizedBox(height: 14),
-                    _RouteSummary(trip: trip),
-                    const SizedBox(height: 10),
-                    _metrics(textTheme),
-                    if (trip.effectiveRiderId != null) ...<Widget>[
+        child: RidesCard(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      _header(textTheme),
+                      const SizedBox(height: 14),
+                      RidesTile(
+                        padding: const EdgeInsets.all(14),
+                        child: RidesRouteTimeline(
+                          pickup: trip.pickup.label,
+                          dropoff: trip.dropoff.label,
+                          stops: <String>[
+                            for (final stop in trip.stops) stop.label,
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 10),
-                      _RiderRatingSection(trip: trip),
+                      _metrics(textTheme),
+                      if (trip.effectiveRiderId != null) ...<Widget>[
+                        const SizedBox(height: 10),
+                        _RiderRatingSection(trip: trip),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  _fareRow(textTheme),
-                  const SizedBox(height: 10),
-                  _PaymentStatusChip(trip: trip),
-                  const SizedBox(height: 12),
-                  if (needsOnlinePay) ...<Widget>[
-                    SizedBox(
-                      width: double.infinity,
-                      height: RidesSheet.primaryButtonHeight,
-                      child: FilledButton(
-                        onPressed: payingOnline ? null : onPayOnline,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: RidesColors.accentBlue,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              RidesSheet.buttonRadius,
-                            ),
-                          ),
-                        ),
-                        child: payingOnline
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(
-                                'Pay ${MoneyFormat.lkr(trip.estimatedFareLkr, showDecimals: false)} now',
-                                style: textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  SizedBox(
-                    width: double.infinity,
-                    height: RidesSheet.primaryButtonHeight,
-                    child: OutlinedButton(
-                      onPressed: onDone,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white38),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            RidesSheet.buttonRadius,
-                          ),
-                        ),
-                      ),
-                      child: const Text('Done'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              _fareRow(textTheme),
+              const SizedBox(height: 10),
+              _PaymentStatusChip(trip: trip),
+              const SizedBox(height: 12),
+              if (needsOnlinePay) ...<Widget>[
+                RidesPrimaryButton(
+                  label:
+                      'Pay ${MoneyFormat.lkr(trip.estimatedFareLkr, showDecimals: false)} now',
+                  loading: payingOnline,
+                  onPressed: onPayOnline,
+                ),
+                const SizedBox(height: 8),
+              ],
+              needsOnlinePay
+                  ? RidesSecondaryButton(label: 'Done', onPressed: onDone)
+                  : RidesPrimaryButton(label: 'Done', onPressed: onDone),
+            ],
+          ),
         ),
       ),
     );
@@ -150,16 +107,16 @@ class RideCompletedCard extends StatelessWidget {
     return Row(
       children: <Widget>[
         Container(
-          width: 40,
-          height: 40,
+          width: 48,
+          height: 48,
           decoration: BoxDecoration(
-            color: const Color(RidesColors.pickupGreen).withValues(alpha: 0.18),
+            color: const Color(RidesColors.pickupGreen).withValues(alpha: 0.14),
             shape: BoxShape.circle,
           ),
           child: const Icon(
             Icons.check_rounded,
-            color: Color(0xFF43D07C),
-            size: 24,
+            color: Color(RidesColors.pickupGreen),
+            size: 28,
           ),
         ),
         const SizedBox(width: 12),
@@ -170,14 +127,14 @@ class RideCompletedCard extends StatelessWidget {
               Text(
                 'Ride completed',
                 style: textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
+                  color: RidesColors.ink,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               Text(
                 'Here is your trip summary',
                 style: textTheme.bodySmall?.copyWith(
-                  color: const Color(RidesColors.mutedOnNavy),
+                  color: RidesColors.muted,
                 ),
               ),
             ],
@@ -191,7 +148,7 @@ class RideCompletedCard extends StatelessWidget {
     return Row(
       children: <Widget>[
         Expanded(
-          child: _MetricTile(
+          child: RidesStat(
             icon: Icons.route_rounded,
             label: 'Distance',
             value: '${trip.distanceKm.toStringAsFixed(1)} km',
@@ -199,7 +156,7 @@ class RideCompletedCard extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _MetricTile(
+          child: RidesStat(
             icon: Icons.local_taxi_rounded,
             label: 'Vehicle',
             value: trip.vehicle?.label ?? trip.vehicleType,
@@ -208,7 +165,7 @@ class RideCompletedCard extends StatelessWidget {
         if (trip.stops.isNotEmpty) ...<Widget>[
           const SizedBox(width: 8),
           Expanded(
-            child: _MetricTile(
+            child: RidesStat(
               icon: Icons.flag_rounded,
               label: 'Stops',
               value: '${trip.stops.length}',
@@ -220,14 +177,9 @@ class RideCompletedCard extends StatelessWidget {
   }
 
   Widget _fareRow(TextTheme textTheme) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
+    return RidesTile(
+      color: RidesColors.accentSoft,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
@@ -238,9 +190,9 @@ class RideCompletedCard extends StatelessWidget {
                 Text(
                   'Total fare',
                   style: textTheme.labelSmall?.copyWith(
-                    color: const Color(RidesColors.mutedOnNavy),
+                    color: RidesColors.muted,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 0.15,
+                    letterSpacing: 0.2,
                   ),
                 ),
                 Text(
@@ -250,7 +202,10 @@ class RideCompletedCard extends StatelessWidget {
                   trip.paymentMethod == RideConstants.paymentPayHere
                       ? 'Online payment'
                       : 'Cash to the driver',
-                  style: textTheme.bodySmall?.copyWith(color: Colors.white70),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: RidesColors.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 if (trip.extraFareLkr > 0) ...<Widget>[
                   const SizedBox(height: 2),
@@ -258,8 +213,8 @@ class RideCompletedCard extends StatelessWidget {
                     'Includes ${MoneyFormat.lkr(trip.extraFareLkr, showDecimals: false)} '
                     'for a drop-off farther than planned',
                     style: textTheme.labelSmall?.copyWith(
-                      color: const Color(0xFFF2B23E),
-                      fontWeight: FontWeight.w600,
+                      color: RidesColors.warning,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -269,124 +224,12 @@ class RideCompletedCard extends StatelessWidget {
           Text(
             MoneyFormat.lkr(trip.estimatedFareLkr, showDecimals: false),
             style: textTheme.headlineSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
+              color: RidesColors.ink,
+              fontWeight: FontWeight.w900,
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Pick-up → stops → drop-off, each with its own label and full address.
-class _RouteSummary extends StatelessWidget {
-  const _RouteSummary({required this.trip});
-
-  final RideTrip trip;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _RouteRow(
-            label: 'Pick-up',
-            color: const Color(RidesColors.pickupGreen),
-            text: trip.pickup.label,
-          ),
-          for (int i = 0; i < trip.stops.length; i++) ...<Widget>[
-            const _RouteConnector(),
-            _RouteRow(
-              label: 'Stop ${i + 1}',
-              color: const Color(RidesColors.stopAmber),
-              text: trip.stops[i].label,
-            ),
-          ],
-          const _RouteConnector(),
-          _RouteRow(
-            label: 'Drop-off',
-            color: const Color(RidesColors.dropoffRed),
-            text: trip.dropoff.label,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RouteConnector extends StatelessWidget {
-  const _RouteConnector();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 1.5,
-      height: 12,
-      margin: const EdgeInsets.only(left: 4, top: 2, bottom: 2),
-      color: Colors.white24,
-    );
-  }
-}
-
-class _RouteRow extends StatelessWidget {
-  const _RouteRow({
-    required this.label,
-    required this.color,
-    required this.text,
-  });
-
-  final String label;
-  final Color color;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Container(
-          width: 9,
-          height: 9,
-          margin: const EdgeInsets.only(top: 5),
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                label,
-                style: textTheme.labelSmall?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.15,
-                ),
-              ),
-              Text(
-                text.isEmpty ? 'Location unavailable' : text,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  height: 1.25,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
@@ -414,7 +257,7 @@ class _PaymentStatusChip extends StatelessWidget {
           : 'Waiting for the driver to confirm cash payment';
     }
     final Color tone =
-        settled ? const Color(0xFF43D07C) : const Color(0xFFF2B23E);
+        settled ? RidesColors.success : RidesColors.warning;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -430,7 +273,7 @@ class _PaymentStatusChip extends StatelessWidget {
             text,
             style: textTheme.bodyMedium?.copyWith(
               color: tone,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -493,9 +336,8 @@ class _RiderRatingSectionState extends ConsumerState<_RiderRatingSection> {
   }
 
   BoxDecoration get _boxDecoration => BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
+        color: RidesColors.tile,
         borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
       );
 
   @override
@@ -515,7 +357,7 @@ class _RiderRatingSectionState extends ConsumerState<_RiderRatingSection> {
             Text(
               'Your rider rating',
               style: textTheme.labelSmall?.copyWith(
-                color: const Color(RidesColors.mutedOnNavy),
+                color: RidesColors.muted,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.15,
               ),
@@ -546,7 +388,7 @@ class _RiderRatingSectionState extends ConsumerState<_RiderRatingSection> {
           Text(
             'Rate your rider',
             style: textTheme.labelSmall?.copyWith(
-              color: const Color(RidesColors.mutedOnNavy),
+              color: RidesColors.muted,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.15,
             ),
@@ -576,18 +418,18 @@ class _RiderRatingSectionState extends ConsumerState<_RiderRatingSection> {
             enabled: !_submitting,
             maxLength: 500,
             maxLines: 2,
-            style: const TextStyle(color: Colors.white),
+            style: const TextStyle(color: RidesColors.ink),
             decoration: InputDecoration(
               hintText: 'Optional comment',
-              hintStyle: const TextStyle(color: Colors.white38),
-              counterStyle: const TextStyle(color: Colors.white38),
+              hintStyle: const TextStyle(color: RidesColors.muted),
+              counterStyle: const TextStyle(color: RidesColors.muted),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Colors.white24),
+                borderSide: const BorderSide(color: RidesColors.hairline),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Colors.white54),
+                borderSide: const BorderSide(color: RidesColors.accent, width: 1.5),
               ),
             ),
           ),
@@ -598,7 +440,7 @@ class _RiderRatingSectionState extends ConsumerState<_RiderRatingSection> {
               onPressed: (_stars < 1 || _submitting) ? null : _submit,
               style: FilledButton.styleFrom(
                 backgroundColor: RidesColors.accentBlue,
-                foregroundColor: Colors.white,
+                foregroundColor: RidesColors.onAccent,
               ),
               child: _submitting
                   ? const SizedBox(
@@ -606,58 +448,10 @@ class _RiderRatingSectionState extends ConsumerState<_RiderRatingSection> {
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: RidesColors.onAccent,
                       ),
                     )
                   : const Text('Submit rating'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MetricTile extends StatelessWidget {
-  const _MetricTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Icon(icon, size: RidesSheet.actionIconSize, color: Colors.white70),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: textTheme.labelSmall?.copyWith(
-              color: const Color(RidesColors.mutedOnNavy),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.titleSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
             ),
           ),
         ],

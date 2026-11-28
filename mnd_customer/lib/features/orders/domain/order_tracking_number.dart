@@ -1,8 +1,8 @@
-/// Human-facing public tracking code: [prefix][YY][sequence padded to 5 digits], e.g. `MND2600012`.
+/// Human-facing public tracking code: [prefix][YY][sequence padded to 5 digits], e.g. `BRUM2600012`.
 abstract final class OrderTrackingNumber {
   OrderTrackingNumber._();
 
-  static const String prefix = 'MND';
+  static const String prefix = 'BRUM';
 
   /// [sequence] is the 1-based monotonic index from Firestore `system/order_sequence.value`.
   static String build({required DateTime placedAt, required int sequence}) {

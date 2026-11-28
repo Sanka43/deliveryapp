@@ -16,8 +16,8 @@ export const DEFAULT_COUPONS = [
     usedCount: 0,
   },
   {
-    id: "MND10",
-    code: "MND10",
+    id: "BRUM10",
+    code: "BRUM10",
     discountType: "percent" as const,
     value: 10,
     active: true,

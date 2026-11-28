@@ -14,7 +14,7 @@ service firebase.storage {
     function isAdminUser() {
       return request.auth != null
         && firestore.get(/databases/(default)/documents/customers/$(request.auth.uid)).data.role
-          in ['admin', 'Admin', 'ADMIN'];
+          .trim().lower() == 'admin';
     }
 
     function isCatalogImageUpload() {
@@ -40,6 +40,13 @@ service firebase.storage {
       allow delete: if isStoreOwner(storeId) || isAdminUser();
     }
 
+    // Admin-managed home hero banners (dashboard "Banners" page); admin = customers/{uid}.role.
+    match /banners/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdminUser() && isCatalogImageUpload();
+      allow delete: if isAdminUser();
+    }
+
     // Shop offer promo images; public read for customer banners.
     match /vendor_offers/{storeId}/{allPaths=**} {
       allow read: if true;
@@ -48,7 +55,7 @@ service firebase.storage {
       allow delete: if isStoreOwner(storeId) || isAdminUser();
     }
 
-    // MND Jobs module: listing banner/logo. Owner-only write after job doc exists.
+    // BRUM Jobs module: listing banner/logo. Owner-only write after job doc exists.
     match /jobs/{jobId}/{allPaths=**} {
       function isJobOwner() {
         return request.auth != null

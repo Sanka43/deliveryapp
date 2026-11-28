@@ -1,5 +1,5 @@
 /**
- * MND Admin — Orders view.
+ * BRUM Admin — Orders view.
  *
  * Cut out of js/app.js verbatim (Phase 2 file-split). Owns its own
  * pagination state (ordersPager/ordersPageDocs — nothing outside this
@@ -216,7 +216,7 @@
     const html = `<div class="order-detail">
       <div class="order-detail-receipt">
         <div class="order-detail-head">
-          <span class="order-detail-kicker">MND Delivery Bill</span>
+          <span class="order-detail-kicker">BRUM Delivery Bill</span>
           <h4>${escapeHtml(title)}</h4>
           <p>${escapeHtml(shopName)}</p>
         </div>
@@ -273,7 +273,7 @@
           ${note ? `<div class="order-detail-note"><span>Note</span>${escapeHtml(note)}</div>` : ""}
         </div>
 
-        <p class="order-detail-footer">Thank you for using MND Delivery</p>
+        <p class="order-detail-footer">Thank you for using BRUM Delivery</p>
       </div>
     </div>`;
     openModal("Order details", html, "order-detail", id);

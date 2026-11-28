@@ -338,10 +338,10 @@ class _VendorDeletionBlockedPage extends ConsumerWidget {
         context,
         en:
             'Your shop account is being closed. Please wait a moment, then sign '
-            'out and try again. Contact MND support if this continues.',
+            'out and try again. Contact BRUM support if this continues.',
         si:
             'මෙම vendor ගිණුම වසා ඉවත් කර ඇත. ඔබ sign out වෙයි. '
-            'වැරදියක් නම් MND support අමතන්න.',
+            'වැරදියක් නම් BRUM support අමතන්න.',
       ),
       actions: <Widget>[
         FilledButton(

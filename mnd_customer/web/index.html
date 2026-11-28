@@ -19,13 +19,13 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Master N Delivery — food, groceries, rides, and jobs in Badulla.">
+  <meta name="description" content="BRUM Delivery — food, groceries, rides, and jobs in Badulla.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="MND Delivery">
-  <meta name="theme-color" content="#1463FF">
+  <meta name="apple-mobile-web-app-title" content="BRUM Delivery">
+  <meta name="theme-color" content="#FF8A00">
   <!-- Force light color-scheme so OS dark mode does not invert form controls / canvas. -->
   <meta name="color-scheme" content="light">
 
@@ -43,7 +43,7 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png?v=6"/>
 
-  <title>MND Delivery</title>
+  <title>BRUM Delivery</title>
   <link rel="manifest" href="manifest.json">
   <style>
     html,
@@ -53,8 +53,8 @@
       color-scheme: light;
       /* Match splash so slow mobiles never flash a bare white page. */
       background:
-        radial-gradient(circle at 50% 38%, rgba(20, 99, 255, 0.12), transparent 34%),
-        linear-gradient(180deg, #e5f0ff 0%, #f8fbff 48%, #ffffff 100%);
+        radial-gradient(circle at 50% 38%, rgba(255, 138, 0, 0.12), transparent 34%),
+        linear-gradient(180deg, #FFF3C2 0%, #FFFBF0 48%, #ffffff 100%);
     }
 
     #mnd-splash {
@@ -65,9 +65,9 @@
       align-items: center;
       justify-content: center;
       background:
-        radial-gradient(circle at 50% 38%, rgba(20, 99, 255, 0.12), transparent 34%),
-        linear-gradient(180deg, #e5f0ff 0%, #f8fbff 48%, #ffffff 100%);
-      color: #101828;
+        radial-gradient(circle at 50% 38%, rgba(255, 138, 0, 0.12), transparent 34%),
+        linear-gradient(180deg, #FFF3C2 0%, #FFFBF0 48%, #ffffff 100%);
+      color: #2E0A00;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       transition: opacity 220ms ease, visibility 220ms ease;
     }
@@ -91,7 +91,7 @@
       width: 108px;
       height: 108px;
       border-radius: 24px;
-      box-shadow: 0 18px 42px rgba(10, 46, 115, 0.16);
+      box-shadow: 0 18px 42px rgba(46, 10, 0, 0.16);
     }
 
     .mnd-splash-title {
@@ -105,7 +105,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      color: #667085;
+      color: #7A6A63;
       font-size: 14px;
       font-weight: 700;
     }
@@ -113,8 +113,8 @@
     .mnd-splash-spinner {
       width: 18px;
       height: 18px;
-      border: 2px solid rgba(20, 99, 255, 0.18);
-      border-top-color: #1463ff;
+      border: 2px solid rgba(255, 138, 0, 0.18);
+      border-top-color: #FF8A00;
       border-radius: 50%;
       animation: mnd-spin 780ms linear infinite;
     }
@@ -143,11 +143,11 @@
         src="icons/Icon-192.png?v=6"
         width="108"
         height="108"
-        alt="MND Delivery"
+        alt="BRUM Delivery"
         fetchpriority="high"
         decoding="async"
       >
-      <h1 class="mnd-splash-title">MND Delivery</h1>
+      <h1 class="mnd-splash-title">BRUM Delivery</h1>
       <div class="mnd-splash-status">
         <span class="mnd-splash-spinner" aria-hidden="true"></span>
         <span>Loading</span>
@@ -274,7 +274,7 @@
         setSplashStatus(
           '<span style="color:#dc2626;font-weight:800;">' +
           message +
-          '</span><button type="button" style="margin-left:10px;padding:8px 14px;border:0;border-radius:8px;background:#1463ff;color:#fff;font-weight:700;cursor:pointer;" onclick="location.reload()">Retry</button>'
+          '</span><button type="button" style="margin-left:10px;padding:8px 14px;border:0;border-radius:8px;background:#FF8A00;color:#2E0A00;font-weight:700;cursor:pointer;" onclick="location.reload()">Retry</button>'
         );
       }
 

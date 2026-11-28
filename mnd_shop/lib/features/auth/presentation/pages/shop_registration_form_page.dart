@@ -818,7 +818,7 @@ class _ShopRegistrationFormPageState
               ),
               centerTitle: false,
               title: Text(
-                'MND Shop Manager',
+                'BRUM Shop Manager',
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: const Color(0xFF1E2330),

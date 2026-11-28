@@ -7,6 +7,7 @@ import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
 import 'package:mnd_delivery_app/core/utils/user_facing_error.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_premium_card.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_pressable.dart';
+import 'package:mnd_delivery_app/core/widgets/mnd_network_image.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_page_app_bar.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_snackbar.dart';
 import 'package:mnd_delivery_app/features/jobs/domain/entities/job_listing.dart';
@@ -64,8 +65,7 @@ class _MyJobPostsPageState extends ConsumerState<MyJobPostsPage> {
                       message:
                           'You have not posted any jobs yet.\nTap Post a job to create one.',
                       actionLabel: 'Post a job',
-                      onAction: () =>
-                          context.push(AppRoutes.customerPostJob),
+                      onAction: () => context.push(AppRoutes.customerPostJob),
                     ),
                   ),
                 ],
@@ -119,7 +119,7 @@ class _MyJobPostTile extends ConsumerWidget {
         ),
         content: Text(
           'Are you sure you want to permanently delete "${job.title}"? This cannot be undone.',
-          style: const TextStyle(fontSize: 14, color: Color(0xFF43474D)),
+          style: const TextStyle(fontSize: 14, color: Color(0xFF4A3A33)),
         ),
         actions: <Widget>[
           TextButton(
@@ -232,6 +232,20 @@ class _MyJobPostTile extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  if ((job.imageUrl ?? '').trim().isNotEmpty) ...<Widget>[
+                    const SizedBox(width: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: MndNetworkImage(
+                        imageUrl: job.imageUrl!.trim(),
+                        width: 64,
+                        height: 64,
+                        fit: BoxFit.cover,
+                        showWatermarkOnError: false,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(width: 8),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: <Widget>[
@@ -255,7 +269,7 @@ class _MyJobPostTile extends ConsumerWidget {
               ),
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          const Divider(height: 1, color: Color(0xFFF7F0DC)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Row(
@@ -274,8 +288,8 @@ class _MyJobPostTile extends ConsumerWidget {
                         : 'Applicants',
                   ),
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF0B6EFF),
-                    backgroundColor: const Color(0xFFEFF4FF),
+                    foregroundColor: const Color(0xFFFF8A00),
+                    backgroundColor: const Color(0xFFFFF6D6),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 6,
@@ -297,7 +311,7 @@ class _MyJobPostTile extends ConsumerWidget {
                   icon: const Icon(Icons.edit_outlined, size: 16),
                   label: const Text('Edit'),
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF215084),
+                    foregroundColor: const Color(0xFF2E0A00),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 6,

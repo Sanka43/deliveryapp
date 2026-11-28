@@ -193,7 +193,7 @@ class _RiderBankTransferSheetState
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'MND Official Account',
+                        'BRUM Official Account',
                         style: theme.textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: const Color(0xFFD97706),

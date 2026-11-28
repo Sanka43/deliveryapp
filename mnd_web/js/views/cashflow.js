@@ -1,5 +1,5 @@
 /**
- * MND Admin — Cash Flow view (platform-wide money movement overview).
+ * BRUM Admin — Cash Flow view (platform-wide money movement overview).
  *
  * Depends on globals exposed by app.js: db, COL, cache, fmtMoney,
  * escapeHtml, toast — also window.MndCharts.

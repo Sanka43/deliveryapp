@@ -55,7 +55,7 @@ class JobsCategoryChips extends ConsumerWidget {
                 border: Border.all(
                   color: isSelected
                       ? AppColors.brandPrimary
-                      : const Color(0xFFE2E8F0),
+                      : const Color(0xFFEADFC8),
                   width: 1,
                 ),
                 boxShadow: isSelected
@@ -77,7 +77,7 @@ class JobsCategoryChips extends ConsumerWidget {
               child: Text(
                 cat,
                 style: TextStyle(
-                  color: isSelected ? Colors.white : const Color(0xFF43474D),
+                  color: isSelected ? Colors.white : const Color(0xFF4A3A33),
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   fontSize: 13,
                   letterSpacing: 0.1,

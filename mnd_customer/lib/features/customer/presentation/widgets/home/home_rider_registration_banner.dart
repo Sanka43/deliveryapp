@@ -5,7 +5,7 @@ import 'package:mnd_delivery_app/core/widgets/home/mnd_pressable.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/widgets/home/rider_registration_sheet.dart';
 import 'package:mnd_delivery_app/l10n/generated/app_localizations.dart';
 
-/// Promotional banner inviting users to join and register as MND Riders.
+/// Promotional banner inviting users to join and register as BRUM Riders.
 class HomeRiderRegistrationBanner extends StatelessWidget {
   const HomeRiderRegistrationBanner({super.key});
 
@@ -23,8 +23,8 @@ class HomeRiderRegistrationBanner extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               colors: <Color>[
-                Color(0xFF0A1931),
-                Color(0xFF133B70),
+                Color(0xFF2E0A00),
+                Color(0xFF4A1A0A),
                 Color(0xFF0D9488),
               ],
               begin: Alignment.topLeft,

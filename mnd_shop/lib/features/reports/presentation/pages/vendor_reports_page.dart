@@ -152,8 +152,8 @@ class VendorReportsPage extends ConsumerWidget {
     final doc = VendorReportPdfBuilder.build(
       data: data,
       mnd: const MndReportParty(
-        name: 'MND Delivery',
-        tagline: 'Vendor platform · MND Shop',
+        name: 'BRUM Delivery',
+        tagline: 'Vendor platform · BRUM Shop',
         phone: SupportConstants.supportPhoneDisplay,
         email: SupportConstants.supportEmail,
       ),
@@ -178,7 +178,7 @@ class VendorReportsPage extends ConsumerWidget {
 
   Future<void> _copyCsv(BuildContext context, VendorReportSnapshot data) async {
     final StringBuffer csv = StringBuffer()
-      ..writeln('MND Shop Report')
+      ..writeln('BRUM Shop Report')
       ..writeln('Range,${data.rangeLabel}')
       ..writeln('Gross Sales,${data.grossLkr.toStringAsFixed(2)}')
       ..writeln('Net Sales,${data.netSalesLkr.toStringAsFixed(2)}')

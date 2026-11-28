@@ -74,7 +74,7 @@ class _StartupFailureApp extends StatelessWidget {
                   const Icon(Icons.error_outline_rounded, size: 48),
                   const SizedBox(height: 16),
                   const Text(
-                    'MND Vendor could not start.',
+                    'BRUM Vendor could not start.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   ),

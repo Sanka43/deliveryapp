@@ -196,7 +196,7 @@ class OrderPlacementRepository {
     String orderType = 'standard',
     String? scheduledFor,
     String firstName = 'Customer',
-    String lastName = 'MND',
+    String lastName = 'BRUM',
     String email = '',
   }) async {
     final User? user = _auth.currentUser;
@@ -237,7 +237,7 @@ class OrderPlacementRepository {
   Future<OrderPayHereCheckout> createPayHereCheckoutForExistingOrder({
     required String orderId,
     String firstName = 'Customer',
-    String lastName = 'MND',
+    String lastName = 'BRUM',
     String email = '',
   }) async {
     final User? user = _auth.currentUser;

@@ -34,9 +34,9 @@ class RiderFloatingNavBar extends StatelessWidget {
       label: 'Earnings',
     ),
     (
-      icon: Icons.account_circle_outlined,
-      selectedIcon: Icons.account_circle_rounded,
-      label: 'Profile',
+      icon: Icons.settings_outlined,
+      selectedIcon: Icons.settings_rounded,
+      label: 'Settings',
     ),
   ];
 
@@ -127,12 +127,6 @@ class _NavItem extends StatelessWidget {
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           margin: const EdgeInsets.symmetric(horizontal: 2),
-          decoration: BoxDecoration(
-            color: selected
-                ? cs.primary.withValues(alpha: 0.12)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
-          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[

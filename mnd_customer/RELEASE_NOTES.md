@@ -1,4 +1,4 @@
-# Release Notes — MND Customer App
+# Release Notes — BRUM Customer App
 
 ## 2026-11-23 (v1.0.7+13)
 

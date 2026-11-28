@@ -201,7 +201,7 @@ class _RiderSplashPageState extends ConsumerState<RiderSplashPage>
                         child: Column(
                           children: <Widget>[
                             Text(
-                              'MND Rider',
+                              'BRUM Rider',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.plusJakartaSans(
                                 color: Colors.white,

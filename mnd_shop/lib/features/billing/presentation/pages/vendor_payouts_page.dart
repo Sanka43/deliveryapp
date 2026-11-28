@@ -77,9 +77,9 @@ class VendorPayoutsPage extends ConsumerWidget {
                       _vTxt(
                         context,
                         en:
-                            'Only online-paid orders are credited here. Cash-on-delivery sales are settled by MND admin separately.',
+                            'Only online-paid orders are credited here. Cash-on-delivery sales are settled by BRUM admin separately.',
                         si:
-                            'මෙහි credit වන්නේ online ගෙවූ orders පමණි. Cash-on-delivery විකුණුම් MND admin විසින් වෙනමින් settle කරනු ලැබේ.',
+                            'මෙහි credit වන්නේ online ගෙවූ orders පමණි. Cash-on-delivery විකුණුම් BRUM admin විසින් වෙනමින් settle කරනු ලැබේ.',
                       ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppColors.textMuted,
@@ -397,8 +397,8 @@ class _ProductCashSummaryCard extends ConsumerWidget {
           Text(
             _vTxt(
               context,
-              en: 'Paid out by MND admin once the rider hands the cash over — nothing to do here.',
-              si: 'Rider cash එක admin ට දුන්නාට පස්සේ MND admin විසින් ගෙවනු ලැබේ — මෙතන කරන්න දෙයක් නෑ.',
+              en: 'Paid out by BRUM admin once the rider hands the cash over — nothing to do here.',
+              si: 'Rider cash එක admin ට දුන්නාට පස්සේ BRUM admin විසින් ගෙවනු ලැබේ — මෙතන කරන්න දෙයක් නෑ.',
             ),
             style: theme.textTheme.bodySmall?.copyWith(
               color: AppColors.textMuted,
