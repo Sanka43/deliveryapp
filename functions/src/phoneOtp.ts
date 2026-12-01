@@ -284,8 +284,6 @@ export const requestPhoneOtp = onCall(
     invoker: "public",
     secrets: [smslenzApiKey],
     timeoutSeconds: 30,
-    // Keep one warm instance: OTP cold starts add seconds to login.
-    minInstances: 1,
     memory: "256MiB",
     concurrency: 80,
   },
