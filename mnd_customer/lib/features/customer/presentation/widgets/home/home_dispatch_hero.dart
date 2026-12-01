@@ -16,7 +16,8 @@ import 'package:mnd_delivery_app/features/offers/presentation/providers/customer
 import 'package:mnd_delivery_app/l10n/generated/app_localizations.dart';
 import 'package:shimmer/shimmer.dart';
 
-const double _kHeroBannerHeight = 224;
+/// Hero banners are 4:3 (width : height). Admin banner images should be 1600x1200.
+const double _kHeroBannerAspect = 4 / 3;
 const double _kHeroSlideGap = 16;
 /// Virtual copies of the real slide set so last→first keeps scrolling left.
 /// Web uses a smaller buffer — large virtual lists hurt CanvasKit scroll cost.
@@ -173,8 +174,9 @@ class _HomeDispatchHeroState extends ConsumerState<HomeDispatchHero> {
               if (widthChanged && _slideCount > 1) {
                 _ensureLoopStart();
               }
+              final double bannerHeight = bannerWidth / _kHeroBannerAspect;
               return SizedBox(
-                height: _kHeroBannerHeight,
+                height: bannerHeight,
                 child: NotificationListener<ScrollNotification>(
                   onNotification: (ScrollNotification n) {
                     if (n is ScrollUpdateNotification) {
@@ -193,12 +195,12 @@ class _HomeDispatchHeroState extends ConsumerState<HomeDispatchHero> {
                       final int realIndex = index % slideCount;
                       return SizedBox(
                         width: bannerWidth + _kHeroSlideGap,
-                        height: _kHeroBannerHeight,
+                        height: bannerHeight,
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: SizedBox(
                             width: bannerWidth,
-                            height: _kHeroBannerHeight,
+                            height: bannerHeight,
                             child: _slideAt(realIndex, banners, offers),
                           ),
                         ),
@@ -646,7 +648,6 @@ class _AdminBannerHeroCard extends ConsumerWidget {
       scale: 0.99,
       child: Container(
         width: double.infinity,
-        height: _kHeroBannerHeight,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -883,11 +884,13 @@ class _HeroSkeleton extends StatelessWidget {
     return Shimmer.fromColors(
       baseColor: AppColors.homeMutedFill,
       highlightColor: Colors.white,
-      child: Container(
-        height: _kHeroBannerHeight,
-        decoration: BoxDecoration(
-          color: AppColors.homeMutedFill,
-          borderRadius: BorderRadius.circular(AppColors.cardRadiusLg),
+      child: AspectRatio(
+        aspectRatio: _kHeroBannerAspect,
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.homeMutedFill,
+            borderRadius: BorderRadius.circular(AppColors.cardRadiusLg),
+          ),
         ),
       ),
     );
