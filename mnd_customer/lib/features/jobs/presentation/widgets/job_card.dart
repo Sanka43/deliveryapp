@@ -65,8 +65,13 @@ class JobCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<Set<String>> savedIds = ref.watch(savedJobIdsProvider);
-    final bool saved = savedIds.valueOrNull?.contains(job.id) ?? false;
+    // Select only this card's saved flag so toggling one job doesn't rebuild
+    // every visible card.
+    final bool saved = ref.watch(
+      savedJobIdsProvider.select(
+        (AsyncValue<Set<String>> v) => v.valueOrNull?.contains(job.id) ?? false,
+      ),
+    );
     final bool isBooked = ref.watch(isJobBookedForMeProvider(job.id));
     final bool hasApplied = ref.watch(hasAppliedToJobLiveProvider(job.id));
 

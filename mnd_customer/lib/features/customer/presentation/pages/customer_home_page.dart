@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_delivery_app/core/config/app_feature_flags.dart';
 import 'package:mnd_delivery_app/core/constants/app_spacing.dart';
+import 'package:mnd_delivery_app/core/widgets/home/deferred_section.dart';
 import 'package:mnd_delivery_app/core/widgets/home/home_page_background.dart';
+import 'package:mnd_delivery_app/features/customer/presentation/widgets/home/home_idle_prefetch.dart';
 import 'package:mnd_delivery_app/core/widgets/responsive_layout.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_banners_provider.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_search_provider.dart';
@@ -48,6 +50,7 @@ class _CustomerHomeContent extends ConsumerWidget {
       fit: StackFit.expand,
       children: <Widget>[
         const HomePageBackground(),
+        const HomeIdlePrefetch(),
         RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(customerBannersProvider);
@@ -97,7 +100,11 @@ class _CustomerHomeContent extends ConsumerWidget {
                         const HomeActiveRideCard(),
                         const HomeJobsSection(),
                         const SizedBox(height: AppSpacing.md),
-                        const HomeFoodsTeaserSection(),
+                        // Below the fold: its product/vendor/order queries
+                        // start only after the first screen has settled.
+                        const DeferredSection(
+                          child: HomeFoodsTeaserSection(),
+                        ),
                       ],
                     ],
                   ),
