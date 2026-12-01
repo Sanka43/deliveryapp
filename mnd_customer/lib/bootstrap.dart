@@ -23,11 +23,19 @@ Future<void> bootstrap() async {
   );
   if (!kIsWeb) {
     // Crashlytics has no web implementation — native platforms only.
-    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
-    PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      return true;
-    };
+    // Debug/profile builds fire layout assertions (RenderFlex overflow,
+    // ListTile background, ...) that are dev-time warnings, not user crashes.
+    // Keep them in the console and report only release-build errors.
+    await FirebaseCrashlytics.instance
+        .setCrashlyticsCollectionEnabled(kReleaseMode);
+    if (kReleaseMode) {
+      FlutterError.onError =
+          FirebaseCrashlytics.instance.recordFlutterFatalError;
+      PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+    }
   }
   if (kIsWeb) {
     // Phone auth reCAPTCHA must match the page origin (mnd.lk / *.web.app).

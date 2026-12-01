@@ -9,8 +9,8 @@ import 'package:mnd_delivery_app/features/customer/presentation/providers/custom
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_profile_provider.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/saved_addresses_provider.dart';
 
-/// Content below status bar (avatar + deliver-to + bell).
-const double kCustomerHomeHeaderContentHeight = 60;
+/// Content below status bar (greeting + deliver-to + bell).
+const double kCustomerHomeHeaderContentHeight = 74;
 
 double customerHomeHeaderTotalHeight(BuildContext context) {
   return MediaQuery.paddingOf(context).top + kCustomerHomeHeaderContentHeight;
@@ -84,9 +84,9 @@ class CustomerHomeHeaderSection extends ConsumerWidget {
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           horizontalPadding,
-          AppSpacing.xs,
-          horizontalPadding,
           AppSpacing.sm,
+          horizontalPadding,
+          AppSpacing.md,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -100,11 +100,10 @@ class CustomerHomeHeaderSection extends ConsumerWidget {
                     firstName == null ? greeting : '$greeting, $firstName',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
-                      height: 1.15,
-                      color: AppColors.textPrimary,
+                    style: text.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      height: 1.2,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -114,37 +113,34 @@ class CustomerHomeHeaderSection extends ConsumerWidget {
                     child: InkWell(
                       onTap: () =>
                           context.push(AppRoutes.customerSavedAddresses),
-                      borderRadius: BorderRadius.circular(999),
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(6, 3, 4, 3),
-                        decoration: BoxDecoration(
-                          color: AppColors.brandPrimary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             const Icon(
                               Icons.location_on_rounded,
-                              size: 14,
+                              size: 18,
                               color: AppColors.brandPrimary,
                             ),
-                            const SizedBox(width: 3),
+                            const SizedBox(width: 4),
                             Flexible(
                               child: Text(
                                 deliverLabel,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: text.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.1,
+                                style: text.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.2,
+                                  height: 1.2,
                                   color: AppColors.textPrimary,
                                 ),
                               ),
                             ),
                             const Icon(
                               Icons.keyboard_arrow_down_rounded,
-                              size: 16,
+                              size: 20,
                               color: AppColors.textPrimary,
                             ),
                           ],
@@ -155,7 +151,7 @@ class CustomerHomeHeaderSection extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             _NotificationBellButton(
               tooltip: 'Notifications',
               hasUnread: (ref
@@ -207,8 +203,8 @@ class _NotificationBellButton extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: onTap,
             child: SizedBox(
-              width: 42,
-              height: 42,
+              width: 46,
+              height: 46,
               child: Stack(
                 alignment: Alignment.center,
                 children: <Widget>[
