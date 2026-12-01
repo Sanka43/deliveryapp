@@ -284,6 +284,10 @@ export const requestPhoneOtp = onCall(
     invoker: "public",
     secrets: [smslenzApiKey],
     timeoutSeconds: 30,
+    // Keep one warm instance: OTP cold starts add seconds to login.
+    minInstances: 1,
+    memory: "256MiB",
+    concurrency: 80,
   },
   async (request) => {
     const e164 = requirePhoneE164(request.data?.phone);
@@ -397,6 +401,9 @@ export const verifyPhoneOtp = onCall(
     region: REGION,
     invoker: "public",
     timeoutSeconds: 30,
+    minInstances: 1,
+    memory: "256MiB",
+    concurrency: 80,
   },
   async (request) => {
     const e164 = requirePhoneE164(request.data?.phone);
@@ -459,15 +466,8 @@ export const verifyPhoneOtp = onCall(
 
     const uid = await findOrCreatePhoneUser(e164);
 
-    // Ensure Auth profile still has this phone (custom-token users keep it).
-    try {
-      const user = await getAuth().getUser(uid);
-      if (user.phoneNumber !== e164) {
-        await getAuth().updateUser(uid, {phoneNumber: e164});
-      }
-    } catch (e) {
-      logger.warn("Could not refresh phoneNumber on Auth user", e);
-    }
+    // findOrCreatePhoneUser already guarantees uid has phoneNumber == e164
+    // (found by phone, or phone linked/created), so no extra getUser/update.
 
     let customToken: string;
     try {

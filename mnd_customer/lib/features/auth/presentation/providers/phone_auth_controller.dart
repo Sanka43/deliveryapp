@@ -12,7 +12,6 @@ import 'package:mnd_delivery_app/core/constants/firebase_collections.dart';
 import 'package:mnd_delivery_app/core/services/analytics_service.dart';
 import 'package:mnd_delivery_app/core/services/fcm_token_repository.dart';
 import 'package:mnd_delivery_app/features/customer/data/customer_profile_repository.dart';
-import 'package:mnd_delivery_app/features/customer/domain/entities/customer_profile.dart';
 
 class PhoneAuthState {
   const PhoneAuthState({
@@ -288,6 +287,7 @@ class PhoneAuthController extends StateNotifier<PhoneAuthState> {
       return false;
     }
 
+    final Stopwatch fnSw = Stopwatch()..start();
     try {
       final HttpsCallableResult<dynamic> result = await _functions
           .httpsCallable('verifyPhoneOtp')
@@ -297,6 +297,7 @@ class PhoneAuthController extends StateNotifier<PhoneAuthState> {
         'sessionId': sessionId,
       });
 
+      debugPrint('login timing: verifyPhoneOtp ${fnSw.elapsedMilliseconds}ms');
       final Object? data = result.data;
       String? customToken;
       if (data is Map) {
@@ -309,8 +310,10 @@ class PhoneAuthController extends StateNotifier<PhoneAuthState> {
         throw StateError('verifyPhoneOtp missing customToken');
       }
 
+      final Stopwatch sw = Stopwatch()..start();
       final UserCredential userCredential =
           await _auth.signInWithCustomToken(customToken);
+      debugPrint('login timing: signInWithCustomToken ${sw.elapsedMilliseconds}ms');
       unawaited(AnalyticsService.logLogin());
 
       try {
@@ -322,6 +325,7 @@ class PhoneAuthController extends StateNotifier<PhoneAuthState> {
         // Sign-in already succeeded; profile sync is best-effort.
         debugPrint('OTP profile sync failed after sign-in: $e\n$st');
       }
+      debugPrint('login timing: profile sync done at ${sw.elapsedMilliseconds}ms');
 
       _sessionId = null;
       state = state.copyWith(
@@ -353,17 +357,29 @@ class PhoneAuthController extends StateNotifier<PhoneAuthState> {
     state = state.copyWith(clearError: true);
   }
 
-  /// Creates or merges [customers]/{uid}, syncs FCM, then returns the merged profile.
-  Future<CustomerProfile?> _ensureUserProfile(
+  /// Creates or merges [customers]/{uid}. FCM token sync runs in the
+  /// background so it never delays the sign-in result.
+  Future<void> _ensureUserProfile(
     User? user, {
     String? fallbackPhoneNumber,
   }) async {
     if (user == null) {
-      return null;
+      return;
     }
 
     final DocumentReference<Map<String, dynamic>> userRef =
         _firestore.collection(FirebaseCollections.customers).doc(user.uid);
+
+    // FCM token fetch (slow on cold devices) runs in parallel with the reads
+    // and is never awaited by the caller.
+    unawaited(
+      FcmTokenRepository(
+        firestore: _firestore,
+        auth: _auth,
+        messaging: _messaging,
+      ).syncTokenForCurrentUser(),
+    );
+
     final DocumentSnapshot<Map<String, dynamic>> snapshot = await userRef.get();
 
     if (!snapshot.exists) {
@@ -399,15 +415,6 @@ class PhoneAuthController extends StateNotifier<PhoneAuthState> {
         SetOptions(merge: true),
       );
     }
-
-    await FcmTokenRepository(
-      firestore: _firestore,
-      auth: _auth,
-      messaging: _messaging,
-    ).syncTokenForCurrentUser();
-
-    final DocumentSnapshot<Map<String, dynamic>> fresh = await userRef.get();
-    return CustomerProfile.merge(user, fresh.data());
   }
 
   Future<void> signOut() async {
