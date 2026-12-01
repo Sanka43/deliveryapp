@@ -256,44 +256,30 @@ class _SettingsScrollContent extends ConsumerWidget {
         bottomClearance,
       ),
       children: <Widget>[
-        _SettingsHero(profile: profile),
-        const SizedBox(height: 14),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _QuickTile(
-                icon: Icons.location_on_rounded,
-                label: 'Addresses',
-                onTap: () => context.push(AppRoutes.customerSavedAddresses),
-              ),
+        _SettingsHero(
+          profile: profile,
+          actions: <_HeroAction>[
+            _HeroAction(
+              icon: Icons.location_on_rounded,
+              label: 'Addresses',
+              onTap: () => context.push(AppRoutes.customerSavedAddresses),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _QuickTile(
-                icon: Icons.notifications_rounded,
-                label: 'Alerts',
-                onTap: () =>
-                    context.push(AppRoutes.customerNotificationSettings),
-              ),
+            _HeroAction(
+              icon: Icons.notifications_rounded,
+              label: 'Alerts',
+              onTap: () => context.push(AppRoutes.customerNotificationSettings),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _QuickTile(
-                icon: Icons.translate_rounded,
-                label: currentLocaleName,
-                onTap: () => context.push(AppRoutes.customerLanguage),
-              ),
+            _HeroAction(
+              icon: Icons.translate_rounded,
+              label: currentLocaleName,
+              onTap: () => context.push(AppRoutes.customerLanguage),
             ),
-            if (AppFeatureFlags.enableFoodAndGrocery) ...<Widget>[
-              const SizedBox(width: 10),
-              Expanded(
-                child: _QuickTile(
-                  icon: Icons.favorite_rounded,
-                  label: 'Favorites',
-                  onTap: () => context.push(AppRoutes.customerFavorites),
-                ),
+            if (AppFeatureFlags.enableFoodAndGrocery)
+              _HeroAction(
+                icon: Icons.favorite_rounded,
+                label: 'Favorites',
+                onTap: () => context.push(AppRoutes.customerFavorites),
               ),
-            ],
           ],
         ),
         const SizedBox(height: 14),
@@ -359,10 +345,27 @@ class _SettingsScrollContent extends ConsumerWidget {
   }
 }
 
+class _HeroAction {
+  const _HeroAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+}
+
+/// Profile header: identity row + quick actions in one deep-brown card.
 class _SettingsHero extends StatelessWidget {
-  const _SettingsHero({required this.profile});
+  const _SettingsHero({required this.profile, required this.actions});
 
   final CustomerProfile profile;
+  final List<_HeroAction> actions;
+
+  static const Color _cardTop = Color(0xFF3F1406);
+  static const Color _cardBottom = Color(0xFF2E0A00);
 
   @override
   Widget build(BuildContext context) {
@@ -373,100 +376,174 @@ class _SettingsHero extends StatelessWidget {
         : (profile.email ?? 'No contact info');
 
     return Container(
-      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[
-            AppColors.brandPrimaryLight,
-            AppColors.brandPrimary,
-          ],
+          colors: <Color>[_cardTop, _cardBottom],
         ),
         borderRadius: BorderRadius.circular(28),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.brandPrimary.withValues(alpha: 0.30),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
+            color: _cardBottom.withValues(alpha: 0.28),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
-      child: Column(
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                padding: const EdgeInsets.all(3),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: CustomerProfileAvatar(profile: profile, size: 62),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          Positioned(
+            top: -56,
+            right: -36,
+            child: _GlowCircle(
+              size: 170,
+              color: AppColors.brandPrimary.withValues(alpha: 0.38),
+            ),
+          ),
+          Positioned(
+            bottom: -70,
+            left: -50,
+            child: _GlowCircle(
+              size: 150,
+              color: AppColors.brandPrimaryLight.withValues(alpha: 0.16),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+            child: Column(
+              children: <Widget>[
+                Row(
                   children: <Widget>[
-                    Text(
-                      displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.onBrand,
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: <Color>[
+                            AppColors.brandPrimaryLight,
+                            AppColors.brandPrimary,
+                          ],
+                        ),
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: CustomerProfileAvatar(profile: profile, size: 60),
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      displayPhone,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.onBrand.withValues(alpha: 0.75),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: <Widget>[
+                              Icon(
+                                Icons.phone_iphone_rounded,
+                                size: 13,
+                                color: Colors.white.withValues(alpha: 0.65),
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  displayPhone,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white.withValues(alpha: 0.72),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Material(
+                      color: AppColors.brandPrimary,
+                      borderRadius: BorderRadius.circular(999),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(999),
+                        onTap: () => context.push(AppRoutes.customerEditProfile),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(
+                                Icons.edit_rounded,
+                                size: 14,
+                                color: AppColors.onBrand,
+                              ),
+                              SizedBox(width: 5),
+                              Text(
+                                'Edit',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.onBrand,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => context.push(AppRoutes.customerEditProfile),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 11),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(
-                        Icons.edit_rounded,
-                        size: 16,
-                        color: AppColors.brandPrimaryDark,
-                      ),
-                      SizedBox(width: 8),
-                      Text(
-                        'Edit profile',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.brandPrimaryDark,
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: 18),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.10),
+                    ),
+                  ),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      children: <Widget>[
+                        for (int i = 0; i < actions.length; i++) ...<Widget>[
+                          if (i > 0)
+                            VerticalDivider(
+                              width: 1,
+                              thickness: 1,
+                              indent: 14,
+                              endIndent: 14,
+                              color: Colors.white.withValues(alpha: 0.12),
+                            ),
+                          Expanded(child: _HeroActionButton(action: actions[i])),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
@@ -475,47 +552,69 @@ class _SettingsHero extends StatelessWidget {
   }
 }
 
-class _QuickTile extends StatelessWidget {
-  const _QuickTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+class _GlowCircle extends StatelessWidget {
+  const _GlowCircle({required this.size, required this.color});
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+  final double size;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFEADFC8)),
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: <Color>[color, color.withValues(alpha: 0)],
           ),
-          child: Column(
-            children: <Widget>[
-              Icon(icon, size: 26, color: AppColors.brandPrimary),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroActionButton extends StatelessWidget {
+  const _HeroActionButton({required this.action});
+
+  final _HeroAction action;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: action.onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: AppColors.brandPrimary.withValues(alpha: 0.22),
+                shape: BoxShape.circle,
               ),
-            ],
-          ),
+              child: Icon(
+                action.icon,
+                size: 19,
+                color: AppColors.brandPrimaryLight,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Text(
+              action.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+          ],
         ),
       ),
     );
