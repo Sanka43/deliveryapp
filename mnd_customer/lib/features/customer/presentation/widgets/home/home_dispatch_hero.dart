@@ -18,7 +18,9 @@ import 'package:shimmer/shimmer.dart';
 
 /// Hero banners are 4:3 (width : height). Admin banner images should be 1600x1200.
 const double _kHeroBannerAspect = 4 / 3;
+const double _kHeroBannerRadius = 28;
 const double _kHeroSlideGap = 16;
+
 /// Virtual copies of the real slide set so last→first keeps scrolling left.
 /// Web uses a smaller buffer — large virtual lists hurt CanvasKit scroll cost.
 const int _kLoopCopies = kIsWeb ? 20 : 200;
@@ -169,7 +171,8 @@ class _HomeDispatchHeroState extends ConsumerState<HomeDispatchHero> {
           LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
               final double bannerWidth = constraints.maxWidth;
-              final bool widthChanged = (_bannerWidth - bannerWidth).abs() > 0.5;
+              final bool widthChanged =
+                  (_bannerWidth - bannerWidth).abs() > 0.5;
               _bannerWidth = bannerWidth;
               if (widthChanged && _slideCount > 1) {
                 _ensureLoopStart();
@@ -286,8 +289,9 @@ class _BannerSnapPhysics extends ScrollPhysics {
     } else {
       targetPage = page.roundToDouble();
     }
-    final double maxPage =
-        position.maxScrollExtent <= 0 ? 0 : position.maxScrollExtent / itemExtent;
+    final double maxPage = position.maxScrollExtent <= 0
+        ? 0
+        : position.maxScrollExtent / itemExtent;
     return targetPage.clamp(0, maxPage) * itemExtent;
   }
 
@@ -323,7 +327,7 @@ class _OfferHeroBanner extends ConsumerWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.heroNavyDeep,
-        borderRadius: BorderRadius.circular(AppColors.cardRadiusLg),
+        borderRadius: BorderRadius.circular(_kHeroBannerRadius),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: AppColors.heroNavy.withValues(alpha: 0.22),
@@ -346,7 +350,9 @@ class _OfferHeroBanner extends ConsumerWidget {
               showWatermarkOnError: false,
             )
           else
-            const DecoratedBox(decoration: BoxDecoration(gradient: AppColors.heroNavyGradient)),
+            const DecoratedBox(
+                decoration:
+                    BoxDecoration(gradient: AppColors.heroNavyGradient)),
           // Even scrim so copy stays readable without a side wash.
           const DecoratedBox(
             decoration: BoxDecoration(
@@ -453,7 +459,8 @@ class _OfferHeroBanner extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: <BoxShadow>[
                             BoxShadow(
-                              color: AppColors.brandPrimary.withValues(alpha: 0.35),
+                              color: AppColors.brandPrimary
+                                  .withValues(alpha: 0.35),
                               blurRadius: 12,
                               offset: const Offset(0, 4),
                             ),
@@ -558,15 +565,13 @@ class _OfferCountdownChipState extends State<_OfferCountdownChip> {
           Text(
             _ended ? AppLocalizations.of(context).homeOfferEnded : _label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: _ended
-                      ? AppColors.textSecondary
-                      : const Color(0xFF2E0A00),
-                  fontWeight: FontWeight.w800,
-                  height: 1,
-                  fontFeatures: const <FontFeature>[
-                    FontFeature.tabularFigures(),
-                  ],
-                ),
+              color: _ended ? AppColors.textSecondary : const Color(0xFF2E0A00),
+              fontWeight: FontWeight.w800,
+              height: 1,
+              fontFeatures: const <FontFeature>[
+                FontFeature.tabularFigures(),
+              ],
+            ),
           ),
         ],
       ),
@@ -654,7 +659,7 @@ class _AdminBannerHeroCard extends ConsumerWidget {
             end: Alignment.bottomRight,
             colors: <Color>[banner.startColor, banner.endColor],
           ),
-          borderRadius: BorderRadius.circular(AppColors.cardRadiusLg),
+          borderRadius: BorderRadius.circular(_kHeroBannerRadius),
           boxShadow: <BoxShadow>[
             BoxShadow(
               color: banner.endColor.withValues(alpha: 0.26),
@@ -668,31 +673,42 @@ class _AdminBannerHeroCard extends ConsumerWidget {
           fit: StackFit.expand,
           children: <Widget>[
             if (hasImage) ...<Widget>[
-              MndNetworkImage(
-                imageUrl: banner.imageUrl!,
-                width: double.infinity,
-                height: double.infinity,
-                fit: BoxFit.cover,
-                showWatermarkOnError: false,
-              ),
-              if (banner.overlay > 0)
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: <Color>[
-                        const Color(0xFF071E5C)
-                            .withValues(alpha: banner.overlay),
-                        const Color(0xFF071E5C)
-                            .withValues(alpha: banner.overlay * 0.6),
-                        const Color(0xFF071E5C)
-                            .withValues(alpha: banner.overlay * 0.3),
-                      ],
-                      stops: const <double>[0.0, 0.45, 1.0],
-                    ),
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(_kHeroBannerRadius),
+                  clipBehavior: Clip.antiAliasWithSaveLayer,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      MndNetworkImage(
+                        imageUrl: banner.imageUrl!,
+                        width: double.infinity,
+                        height: double.infinity,
+                        fit: BoxFit.cover,
+                        showWatermarkOnError: false,
+                      ),
+                      if (banner.overlay > 0)
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.bottomCenter,
+                              end: Alignment.topCenter,
+                              colors: <Color>[
+                                const Color(0xFF071E5C)
+                                    .withValues(alpha: banner.overlay),
+                                const Color(0xFF071E5C)
+                                    .withValues(alpha: banner.overlay * 0.6),
+                                const Color(0xFF071E5C)
+                                    .withValues(alpha: banner.overlay * 0.3),
+                              ],
+                              stops: const <double>[0.0, 0.45, 1.0],
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
+              ),
             ] else ...<Widget>[
               Positioned(
                 right: -40,
@@ -724,85 +740,85 @@ class _AdminBannerHeroCard extends ConsumerWidget {
               ),
             ],
             if (!banner.hideText)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
-              child: Column(
-                crossAxisAlignment: cross,
-                children: <Widget>[
-                  if (badge != null) ...<Widget>[
-                    Row(
-                      mainAxisAlignment: mainAlign,
-                      children: <Widget>[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            badge,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.labelSmall?.copyWith(
-                              color: fg,
-                              fontWeight: FontWeight.w700,
-                              height: 1.1,
-                              letterSpacing: 0.1,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
+                child: Column(
+                  crossAxisAlignment: cross,
+                  children: <Widget>[
+                    if (badge != null) ...<Widget>[
+                      Row(
+                        mainAxisAlignment: mainAlign,
+                        children: <Widget>[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              badge,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.labelSmall?.copyWith(
+                                color: fg,
+                                fontWeight: FontWeight.w700,
+                                height: 1.1,
+                                letterSpacing: 0.1,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  Text(
-                    banner.title,
-                    textAlign: textAlign,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.headlineSmall?.copyWith(
-                      color: fg,
-                      height: 1.16,
-                    ),
-                  ),
-                  if (banner.subtitle.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 4),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                     Text(
-                      banner.subtitle,
+                      banner.title,
                       textAlign: textAlign,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: text.bodyMedium?.copyWith(
-                        color: fg.withValues(alpha: 0.85),
-                        height: 1.3,
-                        fontWeight: FontWeight.w500,
+                      style: text.headlineSmall?.copyWith(
+                        color: fg,
+                        height: 1.16,
                       ),
                     ),
-                  ],
-                  const Spacer(),
-                  if (hasCta)
-                    Row(
-                      mainAxisAlignment: mainAlign,
-                      children: <Widget>[
-                        _HeroCta(
-                          label: banner.ctaLabel!,
-                          icon: Icons.arrow_forward_rounded,
-                          filled: true,
-                          filledColor: banner.ctaColor,
-                          onTap: () => openCustomerBannerTarget(
-                            context,
-                            banner,
-                            ref: ref,
-                          ),
+                    if (banner.subtitle.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 4),
+                      Text(
+                        banner.subtitle,
+                        textAlign: textAlign,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodyMedium?.copyWith(
+                          color: fg.withValues(alpha: 0.85),
+                          height: 1.3,
+                          fontWeight: FontWeight.w500,
                         ),
-                      ],
-                    ),
-                ],
+                      ),
+                    ],
+                    const Spacer(),
+                    if (hasCta)
+                      Row(
+                        mainAxisAlignment: mainAlign,
+                        children: <Widget>[
+                          _HeroCta(
+                            label: banner.ctaLabel!,
+                            icon: Icons.arrow_forward_rounded,
+                            filled: true,
+                            filledColor: banner.ctaColor,
+                            onTap: () => openCustomerBannerTarget(
+                              context,
+                              banner,
+                              ref: ref,
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -889,7 +905,7 @@ class _HeroSkeleton extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: AppColors.homeMutedFill,
-            borderRadius: BorderRadius.circular(AppColors.cardRadiusLg),
+            borderRadius: BorderRadius.circular(_kHeroBannerRadius),
           ),
         ),
       ),
