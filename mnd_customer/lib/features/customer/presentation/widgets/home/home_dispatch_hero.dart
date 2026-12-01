@@ -18,7 +18,7 @@ import 'package:shimmer/shimmer.dart';
 
 /// Hero banners are 4:3 (width : height). Admin banner images should be 1600x1200.
 const double _kHeroBannerAspect = 4 / 3;
-const double _kHeroBannerRadius = 28;
+const double _kHeroBannerRadius = 18;
 const double _kHeroSlideGap = 16;
 
 /// Virtual copies of the real slide set so last→first keeps scrolling left.
@@ -328,13 +328,6 @@ class _OfferHeroBanner extends ConsumerWidget {
       decoration: BoxDecoration(
         color: AppColors.heroNavyDeep,
         borderRadius: BorderRadius.circular(_kHeroBannerRadius),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: AppColors.heroNavy.withValues(alpha: 0.22),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -660,13 +653,6 @@ class _AdminBannerHeroCard extends ConsumerWidget {
             colors: <Color>[banner.startColor, banner.endColor],
           ),
           borderRadius: BorderRadius.circular(_kHeroBannerRadius),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: banner.endColor.withValues(alpha: 0.26),
-              blurRadius: 22,
-              offset: const Offset(0, 10),
-            ),
-          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
