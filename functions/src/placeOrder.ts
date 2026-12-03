@@ -27,6 +27,7 @@ import {
   vendorAcceptsOrderType,
 } from "./checkoutOrderType";
 import {fetchDrivingDistanceKm} from "./drivingDistance";
+import {assertOrderCanBeMarkedDelivered} from "./orderDelivery";
 import {loadPlatformFeeConfig} from "./platformConfig";
 import {reserveTrackingNumber as reserveSharedTrackingNumber} from "./trackingNumber";
 import {computeServiceChargeLkr} from "./serviceCharge";
@@ -2015,27 +2016,7 @@ export const markOrderDelivered = onCall(
       if (status === "delivered") {
         return;
       }
-      if (String(data.deliveryFeeMode ?? "").trim() === "actual_trip") {
-        throw new HttpsError(
-          "failed-precondition",
-          "This order must be completed with trip distance.",
-        );
-      }
-      if (status !== "picked_up" && status !== "on_the_way") {
-        throw new HttpsError(
-          "failed-precondition",
-          "Mark the order as picked up before delivering it.",
-        );
-      }
-      if (
-        data.isGuestCustomer === true &&
-        (data.guestConfirmation ?? {}).confirmed !== true
-      ) {
-        throw new HttpsError(
-          "failed-precondition",
-          "Guest orders must be completed with the customer's code.",
-        );
-      }
+      assertOrderCanBeMarkedDelivered(data);
       tx.update(orderRef, {
         status: "delivered",
         deliveredAt: FieldValue.serverTimestamp(),

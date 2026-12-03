@@ -139,3 +139,10 @@ export {
   adminApproveRiderPlanPurchase,
   adminRejectRiderPlanPurchase,
 } from "./riderPlans";
+export {
+  adminUpdateOrder,
+  adminSoftDeleteOrder,
+  adminRestoreOrder,
+  adminUpdatePlatformFees,
+  adminApproveRider,
+} from "./adminOrders";
