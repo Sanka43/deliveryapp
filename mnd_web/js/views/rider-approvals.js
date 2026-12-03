@@ -22,12 +22,12 @@
               const docs = [];
               if (r.profilePhotoUrl) {
                 docs.push(
-                  `<a href="${escapeHtml(r.profilePhotoUrl)}" target="_blank" rel="noopener">Profile</a>`
+                  `<a href="${escapeHtml(safeUrl(r.profilePhotoUrl))}" target="_blank" rel="noopener">Profile</a>`
                 );
               }
               if (r.licensePhotoUrl) {
                 docs.push(
-                  `<a href="${escapeHtml(r.licensePhotoUrl)}" target="_blank" rel="noopener">License</a>`
+                  `<a href="${escapeHtml(safeUrl(r.licensePhotoUrl))}" target="_blank" rel="noopener">License</a>`
                 );
               }
               const docsHtml = docs.length ? docs.join(" · ") : "—";

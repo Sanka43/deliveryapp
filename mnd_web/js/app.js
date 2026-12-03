@@ -310,9 +310,13 @@
   function escapeHtml(s) {
     if (window.MndDom) return window.MndDom.esc(s);
     if (s == null) return "";
-    const d = document.createElement("div");
-    d.textContent = s;
-    return d.innerHTML;
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(u) {
+    if (window.MndDom && window.MndDom.safeUrl) return window.MndDom.safeUrl(u);
+    const t = u == null ? "" : String(u).trim();
+    return /^(https:\/\/|blob:)/i.test(t) ? t : "";
   }
 
   function fmtMoney(n) {
@@ -591,7 +595,7 @@
     const url = compactText(r?.profilePhotoUrl);
     const classes = `rider-avatar ${className}`.trim();
     if (url) {
-      return `<img class="${escapeHtml(classes)}" src="${escapeHtml(url)}" alt="" loading="lazy" />`;
+      return `<img class="${escapeHtml(classes)}" src="${escapeHtml(safeUrl(url))}" alt="" loading="lazy" />`;
     }
     const name = riderDisplayName(r);
     const initials = name
@@ -606,13 +610,13 @@
 
   function riderDocLink(url, label) {
     if (!url) return "—";
-    return `<a class="rider-doc-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
+    return `<a class="rider-doc-link" href="${escapeHtml(safeUrl(url))}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
   }
 
   function riderPhotoThumb(url, label) {
     if (!url) return "";
-    return `<a class="rider-photo-thumb" href="${escapeHtml(url)}" target="_blank" rel="noopener" title="${escapeHtml(label)}">
-      <img src="${escapeHtml(url)}" alt="${escapeHtml(label)}" loading="lazy" />
+    return `<a class="rider-photo-thumb" href="${escapeHtml(safeUrl(url))}" target="_blank" rel="noopener" title="${escapeHtml(label)}">
+      <img src="${escapeHtml(safeUrl(url))}" alt="${escapeHtml(label)}" loading="lazy" />
       <span>${escapeHtml(label)}</span>
     </a>`;
   }
@@ -847,7 +851,7 @@
     const url = compactText(u?.photoUrl, u?.photoURL, u?.avatarUrl, u?.imageUrl);
     const classes = `customer-avatar ${className}`.trim();
     if (url) {
-      return `<img class="${escapeHtml(classes)}" src="${escapeHtml(url)}" alt="" loading="lazy" />`;
+      return `<img class="${escapeHtml(classes)}" src="${escapeHtml(safeUrl(url))}" alt="" loading="lazy" />`;
     }
     return `<div class="${escapeHtml(classes)}">${escapeHtml(customerInitials(u))}</div>`;
   }
@@ -1235,6 +1239,7 @@
   window.closeModal = closeModal;
   window.modalSave = modalSave;
   window.escapeHtml = escapeHtml;
+  window.safeUrl = safeUrl;
   window.fmtMoney = fmtMoney;
   window.fmtTs = fmtTs;
   window.fmtCoordPair = fmtCoordPair;
@@ -3268,7 +3273,7 @@
             .map((o) => {
               const img = (o.imageUrl || "").trim();
               const thumb = img
-                ? `<img src="${escapeHtml(img)}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px" />`
+                ? `<img src="${escapeHtml(safeUrl(img))}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px" />`
                 : "—";
               return `<tr>
         <td data-label="Offer">
@@ -3320,7 +3325,7 @@
               const status = offerDisplayStatus(o);
               const img = (o.imageUrl || "").trim();
               const thumb = img
-                ? `<img src="${escapeHtml(img)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px" />`
+                ? `<img src="${escapeHtml(safeUrl(img))}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px" />`
                 : "—";
               const rejectNote =
                 status === "rejected" && o.rejectionReason
@@ -3676,7 +3681,7 @@
   function renderJobApplicationRow(app, jobId) {
     const status = String(app.status || "submitted").toLowerCase();
     const cv = app.cvUrl
-      ? `<a href="${escapeHtml(app.cvUrl)}" target="_blank" rel="noopener">CV</a>`
+      ? `<a href="${escapeHtml(safeUrl(app.cvUrl))}" target="_blank" rel="noopener">CV</a>`
       : "";
     const bio = app.bio ? `<p class="app-bio">${escapeHtml(app.bio)}</p>` : "";
     const slotsOpen = canBookMoreForJob(jobId);
@@ -4904,7 +4909,7 @@
         </div>
         <div class="form-group">
           <label>Image</label>
-          <img id="f-p-img-preview" class="product-form-preview" src="${escapeHtml(imgVal)}" alt="" ${imgVal ? "" : "hidden"}>
+          <img id="f-p-img-preview" class="product-form-preview" src="${escapeHtml(safeUrl(imgVal))}" alt="" ${imgVal ? "" : "hidden"}>
           <input type="file" id="f-p-file" accept="image/jpeg,image/png,image/webp">
           <input type="text" id="f-p-img" value="${escapeHtml(imgVal)}" placeholder="Or paste image URL" style="margin-top:8px">
         </div>
@@ -5018,7 +5023,7 @@
     })();
     box.style.background = `linear-gradient(135deg, ${start}, ${end})`;
     box.innerHTML = `
-      ${img ? `<img src="${escapeHtml(img)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ""}
+      ${img ? `<img src="${escapeHtml(safeUrl(img))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ""}
       ${img && overlay > 0 ? `<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(7,30,92,${overlay}),rgba(7,30,92,${overlay * 0.6}) 45%,rgba(7,30,92,${overlay * 0.3}))"></div>` : ""}
       ${
         hideText
@@ -5088,7 +5093,7 @@
       <div class="form-group"><label>Website link (only for “Website link”, e.g. https://example.com/promo)</label><input type="url" id="f-b-url" value="${escapeHtml(bannerTargetKind === "url" ? existingRoute : "")}" placeholder="https://"></div>
       <div class="form-group"><label>Custom app path (only for “Custom”, e.g. /customer/food)</label><input type="text" id="f-b-route" value="${escapeHtml(bannerTargetKind === "custom" ? existingRoute : "")}" placeholder="/customer/food"></div>
       <div class="form-group"><label>Open shop (optional shop ID — overrides the above)</label><input type="text" id="f-b-store" value="${escapeHtml(b?.targetStoreId || b?.storeId || "")}"></div>
-      <div class="form-group"><label>Background image (optional, wide landscape, JPG/PNG/WebP, under 10MB)${b?.imageUrl ? ` — <a href="${escapeHtml(b.imageUrl)}" target="_blank" rel="noopener">current image</a>` : ""}</label><input type="file" id="f-b-img" accept="image/png,image/jpeg,image/webp">${b?.imageUrl ? `<label style="display:block;margin-top:6px"><input type="checkbox" id="f-b-rmimg"> Remove current image</label>` : ""}</div>
+      <div class="form-group"><label>Background image (optional, wide landscape, JPG/PNG/WebP, under 10MB)${b?.imageUrl ? ` — <a href="${escapeHtml(safeUrl(b.imageUrl))}" target="_blank" rel="noopener">current image</a>` : ""}</label><input type="file" id="f-b-img" accept="image/png,image/jpeg,image/webp">${b?.imageUrl ? `<label style="display:block;margin-top:6px"><input type="checkbox" id="f-b-rmimg"> Remove current image</label>` : ""}</div>
       <div class="form-group"><label><input type="checkbox" id="f-b-hide" ${b?.hideText === true ? "checked" : ""}> Image only (hide title, subtitle, badge and button — the whole banner is still tappable)</label></div>
       <div class="form-group"><label>Background gradient — start / end</label>
         <div style="display:flex;gap:10px"><input type="color" id="f-b-sc" value="#${escapeHtml(sc)}"><input type="color" id="f-b-ec" value="#${escapeHtml(ec)}"></div></div>
@@ -7796,7 +7801,7 @@
         <td data-label="Jobs">${escapeHtml(String(s.entryCount ?? (s.entryIds || []).length))}</td>
         <td data-label="Method / Reference">
           ${escapeHtml(s.method || "bank")}${s.reference ? ` · ${escapeHtml(s.reference)}` : ""}
-          ${s.referenceImageUrl ? `<div><a href="${escapeHtml(s.referenceImageUrl)}" target="_blank" rel="noopener noreferrer">View photo</a></div>` : ""}
+          ${s.referenceImageUrl ? `<div><a href="${escapeHtml(safeUrl(s.referenceImageUrl))}" target="_blank" rel="noopener noreferrer">View photo</a></div>` : ""}
         </td>
         <td data-label="Requested">${escapeHtml(fmtTs(s.requestedAt))}</td>
         <td class="row-actions" data-label="Actions">
@@ -7855,7 +7860,7 @@
         <td data-label="Jobs">${escapeHtml(String(s.entryCount ?? (s.entryIds || []).length))}</td>
         <td data-label="Method / Reference">
           ${escapeHtml(s.method || "bank")}${s.reference ? ` · ${escapeHtml(s.reference)}` : ""}
-          ${s.referenceImageUrl ? `<div><a href="${escapeHtml(s.referenceImageUrl)}" target="_blank" rel="noopener noreferrer">View photo</a></div>` : ""}
+          ${s.referenceImageUrl ? `<div><a href="${escapeHtml(safeUrl(s.referenceImageUrl))}" target="_blank" rel="noopener noreferrer">View photo</a></div>` : ""}
         </td>
         <td data-label="Requested">${escapeHtml(fmtTs(s.requestedAt))}</td>
         <td data-label="Outcome">
@@ -8428,7 +8433,7 @@
             const price = fmtMoney(p.priceLkr);
             const ref = escapeHtml(p.bankReference || "—");
             const slipCell = p.slipImageUrl
-              ? `<a href="${escapeHtml(p.slipImageUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost" style="width:auto;display:inline-flex;align-items:center;gap:4px">
+              ? `<a href="${escapeHtml(safeUrl(p.slipImageUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost" style="width:auto;display:inline-flex;align-items:center;gap:4px">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                   View Slip
                 </a>`

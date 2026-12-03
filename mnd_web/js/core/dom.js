@@ -7,9 +7,20 @@
 (function (global) {
   function esc(value) {
     if (value == null) return "";
-    const d = document.createElement("div");
-    d.textContent = value;
-    return d.innerHTML;
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  /** Allow only https:, blob: and data:image/ URLs; anything else -> "". */
+  function safeUrl(value) {
+    if (value == null) return "";
+    const u = String(value).trim();
+    if (/^https:\/\//i.test(u) || /^blob:/i.test(u) || /^data:image\/(png|jpe?g|gif|webp);/i.test(u)) return u;
+    return "";
   }
 
   /**
@@ -61,5 +72,5 @@
     }
   }
 
-  global.MndDom = { esc, renderInto };
+  global.MndDom = { esc, safeUrl, renderInto };
 })(window);

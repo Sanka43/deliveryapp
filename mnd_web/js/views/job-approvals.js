@@ -23,10 +23,10 @@
               const laborCount = j.availableLaborCount != null ? j.availableLaborCount : 1;
               const posterType = String(j.posterType || "user").toLowerCase() === "shop" ? "Shop" : "User";
               const imgHtml = j.imageUrl
-                ? `<div style="margin-bottom:8px;"><img src="${escapeHtml(j.imageUrl)}" alt="Job flyer" style="max-height:120px; border-radius:6px; object-fit:cover; width:100%;" onerror="this.style.display='none'" /></div>`
+                ? `<div style="margin-bottom:8px;"><img src="${escapeHtml(safeUrl(j.imageUrl))}" alt="Job flyer" style="max-height:120px; border-radius:6px; object-fit:cover; width:100%;" onerror="this.style.display='none'" /></div>`
                 : "";
               const logoHtml = j.logoUrl
-                ? `<img src="${escapeHtml(j.logoUrl)}" alt="Logo" style="width:20px; height:20px; border-radius:50%; vertical-align:middle; margin-right:4px; object-fit:cover; display:inline-block;" onerror="this.style.display='none'" />`
+                ? `<img src="${escapeHtml(safeUrl(j.logoUrl))}" alt="Logo" style="width:20px; height:20px; border-radius:50%; vertical-align:middle; margin-right:4px; object-fit:cover; display:inline-block;" onerror="this.style.display='none'" />`
                 : "";
 
               return `<div class="data-card">
