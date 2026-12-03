@@ -1,1 +1,0 @@
-{"firestore":{"rules":"../mnd_customer/firestore.rules"},"emulators":{"firestore":{"port":8099},"ui":{"enabled":false}}}

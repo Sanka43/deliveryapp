@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "tsc",
-    "test:emu": "npm run build && firebase emulators:exec --only firestore --project demo-h3 --config firebase.emu.json \"node lib/emu/adminOrders.emu.js\"",
+    "test:emu": "npm run build && cd .. && firebase emulators:exec --only firestore --project demo-h3 --config firebase.emu.json \"node functions/lib/emu/adminOrders.emu.js\"",
     "build:watch": "tsc --watch",
     "test": "npm run build && node --test lib/*.test.js",
     "reconcile:rider-cash": "npm run build && node lib/scripts/reconcileRiderCashWallets.js",
