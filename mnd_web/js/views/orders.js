@@ -44,10 +44,10 @@
         pageSize: 50,
         getOpts: FS_GET_SERVER,
       });
-      ordersPageDocs = await ordersPager.first();
+      ordersPageDocs = (await ordersPager.first()).filter((d) => !d.deletedAt);
       return;
     }
-    ordersPageDocs = direction === "prev" ? await ordersPager.prev() : await ordersPager.next();
+    ordersPageDocs = (direction === "prev" ? await ordersPager.prev() : await ordersPager.next()).filter((d) => !d.deletedAt);
   }
 
   // Checkout order type (standard | emergency | schedule). Orders placed
@@ -159,7 +159,7 @@
     });
     listEl.querySelectorAll("[data-assign-rider-order]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        openAssignRiderModal(btn.getAttribute("data-assign-rider-order")).catch((e) => alert(e.message || String(e)));
+        openAssignRiderModal(btn.getAttribute("data-assign-rider-order")).catch((e) => toast(e.message || "Could not open rider list.", "error"));
       });
     });
     listEl.querySelectorAll("[data-edit-order]").forEach((btn) => {
@@ -167,7 +167,7 @@
         try {
           await openOrderEdit(btn.getAttribute("data-edit-order"));
         } catch (e) {
-          alert(e.message || String(e));
+          toast(e.message || "Could not open the order.", "error");
         }
       });
     });
@@ -323,7 +323,9 @@
       <div class="form-group"><label>Base delivery fee</label><input type="number" id="f-ord-base-fee" min="0" step="1" value="${Number(o.baseDeliveryFeeLkr) || 0}"></div>
       <div class="form-group"><label>Rider commission</label><input type="number" id="f-ord-rider-fee" min="0" step="1" value="${Number(o.riderCommissionLkr) || 0}"></div>
       <div class="form-group"><label>Delivery fee (base + rider)</label><input type="number" id="f-ord-fee" min="0" step="1" value="${Number(o.deliveryFee) || 0}"></div>
-      <div class="form-group"><label>Total</label><input type="number" id="f-ord-total" min="0" step="1" value="${Number(o.total) || 0}"></div>`,
+      <div class="form-group"><label>Total</label><input type="number" id="f-ord-total" min="0" step="1" value="${Number(o.total) || 0}"></div>
+      <div class="form-group"><label><input type="checkbox" id="f-ord-override-total"> Override total (audited; otherwise the server recalculates it)</label></div>
+      <div class="form-group"><label>Reason (required when changing money)</label><input type="text" id="f-ord-reason" maxlength="500" autocomplete="off"></div>`,
       "order-edit",
       id
     );
@@ -419,11 +421,21 @@
   async function deleteOrder(id) {
     const o = findOrder(id);
     const label = o ? orderDisplayNumber(o) : "this order";
-    if (!confirm(`Delete ${label}?`)) return;
-    await db.collection(COL.orders).doc(id).delete();
-    await loadViewData("orders");
-    await loadOrders();
-    renderDashboard();
+    const reason = prompt(`Cancel/remove ${label}? This is a soft delete and is recorded in the audit log.\n\nReason (required, min 3 characters):`, "");
+    if (reason === null) return;
+    if (String(reason).trim().length < 3) {
+      toast("A reason of at least 3 characters is required.", "warning");
+      return;
+    }
+    try {
+      await window.callAdmin("adminSoftDeleteOrder", { orderId: id, reason: String(reason).trim() });
+      toast(`${label} removed.`, "success");
+      await loadViewData("orders");
+      await loadOrders();
+      renderDashboard();
+    } catch (e) {
+      toast(e.message || "Could not delete the order.", "error");
+    }
   }
 
   window.findOrder = findOrder;

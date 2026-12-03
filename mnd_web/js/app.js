@@ -286,6 +286,31 @@
     if (t) t(msg, type);
   }
 
+  /** Human-readable message from a Firebase callable error (never empty). */
+  function callableErrorMessage(err) {
+    const code = String((err && err.code) || "").replace(/^functions\//, "");
+    const msg = String((err && err.message) || "").trim();
+    if (code === "permission-denied") return msg || "You are not allowed to do this.";
+    if (code === "unauthenticated") return "Session expired - sign in again.";
+    if (code === "unavailable" || code === "deadline-exceeded") return "Network problem - nothing was saved. Try again.";
+    if (code === "internal" || !msg || msg.toLowerCase() === "internal") return "Server error - nothing was saved. Try again.";
+    return msg;
+  }
+
+  async function callAdmin(name, data) {
+    if (!functionsClient) throw new Error("Cloud Functions are not available. Reload the page.");
+    try {
+      const res = await functionsClient.httpsCallable(name)(data);
+      return res.data;
+    } catch (err) {
+      const e = new Error(callableErrorMessage(err));
+      e.code = err && err.code;
+      throw e;
+    }
+  }
+  window.callAdmin = callAdmin;
+  window.callableErrorMessage = callableErrorMessage;
+
   function initFirebase() {
     const boot = window.MndFirebase.initFirebase();
     auth = boot.auth;
@@ -1049,7 +1074,7 @@
         await approveRider(modalEditId);
         openRiderDetailView(modalEditId);
       } catch (err) {
-        alert(err.message || String(err));
+        toast(err.message || "Could not approve the rider.", "error");
       } finally {
         approveRiderBtn.disabled = false;
       }
@@ -1097,7 +1122,7 @@
       }
       if (currentView === "dashboard") renderDashboard();
     } catch (err) {
-      alert(err.message || String(err));
+      toast(err.message || "Could not assign the rider.", "error");
       btn.disabled = false;
     }
   });
@@ -1375,7 +1400,7 @@
 
     waits.push(
       attachDashboardListener(db.collection(COL.orders).orderBy("createdAt", "desc").limit(200), (snap) => {
-        cache.orders = docsOf(snap);
+        cache.orders = docsOf(snap).filter((d) => !d.deletedAt);
       })
     );
 
@@ -1710,10 +1735,10 @@
     try {
       const q = db.collection(COL.orders).orderBy("createdAt", "desc").limit(200);
       const snap = await q.get(FS_GET_SERVER);
-      cache.orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      cache.orders = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((d) => !d.deletedAt);
     } catch (_) {
       const snap = await db.collection(COL.orders).limit(200).get(FS_GET_SERVER);
-      cache.orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      cache.orders = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((d) => !d.deletedAt);
     }
   }
 
@@ -3908,7 +3933,7 @@
             .join("");
     bindRiderRowOpen(tbody);
     tbody.querySelectorAll("[data-approve-rider]").forEach((btn) => {
-      btn.addEventListener("click", () => approveRider(btn.getAttribute("data-approve-rider")));
+      btn.addEventListener("click", () => approveRider(btn.getAttribute("data-approve-rider")).catch((e) => toast(e.message || "Could not approve the rider.", "error")));
     });
     tbody.querySelectorAll("[data-reject-rider]").forEach((btn) => {
       btn.addEventListener("click", () => rejectRider(btn.getAttribute("data-reject-rider")));
@@ -5422,7 +5447,7 @@
       if (currentView !== "dashboard") await loadOrders();
       if (currentView !== "dashboard") renderDashboard();
     } catch (e) {
-      alert(e.message || String(e));
+      toast(e.message || "Could not save.", "error");
     } finally {
       modalSave.disabled = false;
     }
@@ -5431,31 +5456,56 @@
   async function handleModalSave() {
     if (modalMode === "assign-rider") return;
     if (modalMode === "order-edit" && modalEditId) {
+      const o = (typeof window.findOrder === "function" && window.findOrder(modalEditId)) || {};
       const status = document.getElementById("f-ord-status").value;
       const riderEl = document.getElementById("f-ord-rider");
       const riderRaw = riderEl ? riderEl.value.trim() : "";
-      const sub = Number(document.getElementById("f-ord-sub").value) || 0;
-      const disc = Number(document.getElementById("f-ord-disc").value) || 0;
-      const orderCommission = Number(document.getElementById("f-ord-commission")?.value) || 0;
-      const baseFee = Number(document.getElementById("f-ord-base-fee")?.value) || 0;
-      const riderFee = Number(document.getElementById("f-ord-rider-fee")?.value) || 0;
-      const fee = Number(document.getElementById("f-ord-fee").value) || 0;
-      const total = Number(document.getElementById("f-ord-total").value) || 0;
-      const ref = db.collection(COL.orders).doc(modalEditId);
-      const patch = {
-        status,
-        subtotal: sub,
-        discount: disc,
-        orderCommissionLkr: orderCommission,
-        baseDeliveryFeeLkr: baseFee,
-        riderCommissionLkr: riderFee,
-        deliveryFee: fee,
-        total,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      const reason = (document.getElementById("f-ord-reason")?.value || "").trim();
+      const overrideTotal = !!document.getElementById("f-ord-override-total")?.checked;
+      const moneyInputs = {
+        subtotal: "f-ord-sub",
+        discount: "f-ord-disc",
+        orderCommissionLkr: "f-ord-commission",
+        baseDeliveryFeeLkr: "f-ord-base-fee",
+        riderCommissionLkr: "f-ord-rider-fee",
+        deliveryFee: "f-ord-fee",
+        total: "f-ord-total",
       };
-      if (riderRaw) patch.riderId = riderRaw;
-      else patch.riderId = firebase.firestore.FieldValue.delete();
-      await ref.update(patch);
+      const money = {};
+      for (const [field, elId] of Object.entries(moneyInputs)) {
+        const el = document.getElementById(elId);
+        if (!el) continue;
+        const raw = String(el.value).trim();
+        const n = Number(raw);
+        if (raw === "" || !Number.isFinite(n) || n < 0 || !Number.isInteger(n)) {
+          throw new Error(`${field}: enter a whole number (0 or more).`);
+        }
+        if (n !== (Number(o[field]) || 0)) money[field] = n;
+      }
+      if (money.total !== undefined && !overrideTotal) {
+        throw new Error('Total is calculated by the server. Tick "Override total" (and give a reason) to set it by hand.');
+      }
+      const curRider = String(o.riderId || o.assignedRiderId || "");
+      const curStatus = String(o.status || "").toLowerCase();
+      const patch = { ...money };
+      if (riderEl && riderRaw !== curRider) patch.riderId = riderRaw || null;
+      const statusChanged = status !== curStatus;
+      const hasOther = Object.keys(patch).length > 0;
+      if (!statusChanged && !hasOther) {
+        toast("No changes to save.", "info");
+        return;
+      }
+      if (Object.keys(money).length > 0 && reason.length < 3) {
+        throw new Error("Enter a reason (min 3 characters) when changing money fields.");
+      }
+      // status=delivered must be sent alone, so apply other edits first.
+      if (hasOther) {
+        await callAdmin("adminUpdateOrder", { orderId: modalEditId, patch, overrideTotal, reason });
+      }
+      if (statusChanged) {
+        await callAdmin("adminUpdateOrder", { orderId: modalEditId, patch: { status }, reason });
+      }
+      toast("Order updated.", "success");
     }
     if (modalMode === "order-create") {
       const customerId = document.getElementById("f-no-cust").value.trim();
@@ -5825,42 +5875,13 @@
 
   async function approveRider(id) {
     if (!id) return;
-    const now = new Date();
-    const expiresAt = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
-    await db.collection(COL.riders).doc(id).set(
-      {
-        status: "approved",
-        online: false,
-        freeTrialClaimed: true,
-        freeTrialClaimedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true }
-    );
-    try {
-      const planRef = db.collection(COL.riders).doc(id).collection("active_plan").doc("current");
-      const snap = await planRef.get();
-      if (!snap.exists) {
-        await planRef.set({
-          planKey: "plan_free_trial",
-          planTitle: "3-Day Free Trial",
-          durationDays: 3,
-          priceLkr: 0,
-          status: "active",
-          isFreeTrial: true,
-          purchasedAt: firebase.firestore.FieldValue.serverTimestamp(),
-          expiresAt: firebase.firestore.Timestamp.fromDate(expiresAt),
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        });
-      }
-    } catch (_) {}
+    await callAdmin("adminApproveRider", { riderId: id });
     await loadRiders();
     if (currentView === "approvals") renderRiderApprovals();
     if (currentView === "riders") renderRiders();
     if (currentView === "dashboard") renderDashboard();
     updatePendingRiderNavBadge();
-    toast("Rider approved with 3-day free trial.", "success");
+    toast("Rider approved. The free trial is granted automatically.", "success");
   }
 
   async function rejectRider(id) {
@@ -8594,64 +8615,45 @@
   }
 
   async function savePlatformFeesFromForm() {
-    const payload = {
-      serviceChargePercent: Math.min(
-        100,
-        Math.max(0, Number(document.getElementById("fee-service-charge-pct").value) || 0)
-      ),
-      orderCommissionLkr: firebase.firestore.FieldValue.delete(),
-      // Superseded by rideCommissionLkr, which the ride-earnings trigger
-      // actually reads. The old field was never wired to anything.
-      riderCommissionLkr: firebase.firestore.FieldValue.delete(),
-      rideCommissionLkr: Math.max(
-        0,
-        Math.round(Number(document.getElementById("fee-ride-commission").value) || 0)
-      ),
-      orderRiderCommissionLkr: Math.max(
-        0,
-        Math.round(Number(document.getElementById("fee-order-rider-commission").value) || 0)
-      ),
-      maxRiderCashInHandLkr: Math.max(
-        0,
-        Math.round(Number(document.getElementById("fee-max-cash-in-hand").value) || 0)
-      ),
-      minDeliveryFeeLkr: Math.max(
-        0,
-        Math.round(Number(document.getElementById("fee-min-delivery").value) || 0)
-      ),
-      pricePerKmLkr: Math.max(
-        0,
-        Math.round(Number(document.getElementById("fee-per-km").value) || 0)
-      ),
-      shopMonthlyCommissionPercent: Math.min(
-        100,
-        Math.max(0, Number(document.getElementById("fee-shop-monthly-pct").value) || 0)
-      ),
-      ipgFeePercent: Math.min(
-        100,
-        Math.max(0, Number(document.getElementById("fee-ipg-pct").value) || 0)
-      ),
-      emergencyFeeLkr: Math.max(
-        0,
-        Math.round(Number(document.getElementById("fee-emergency-lkr").value) || 0)
-      ),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    const fields = {
+      serviceChargePercent: "fee-service-charge-pct",
+      rideCommissionLkr: "fee-ride-commission",
+      orderRiderCommissionLkr: "fee-order-rider-commission",
+      maxRiderCashInHandLkr: "fee-max-cash-in-hand",
+      minDeliveryFeeLkr: "fee-min-delivery",
+      pricePerKmLkr: "fee-per-km",
+      shopMonthlyCommissionPercent: "fee-shop-monthly-pct",
+      ipgFeePercent: "fee-ipg-pct",
+      emergencyFeeLkr: "fee-emergency-lkr",
     };
-    await db
-      .collection(COL.platformConfig)
-      .doc(COL.platformFeesDoc)
-      .set(payload, { merge: true });
-    cache.platformFees = {
-      serviceChargePercent: payload.serviceChargePercent,
-      rideCommissionLkr: payload.rideCommissionLkr,
-      orderRiderCommissionLkr: payload.orderRiderCommissionLkr,
-      maxRiderCashInHandLkr: payload.maxRiderCashInHandLkr,
-      minDeliveryFeeLkr: payload.minDeliveryFeeLkr,
-      pricePerKmLkr: payload.pricePerKmLkr,
-      shopMonthlyCommissionPercent: payload.shopMonthlyCommissionPercent,
-      ipgFeePercent: payload.ipgFeePercent,
-      emergencyFeeLkr: payload.emergencyFeeLkr,
-    };
+    const percent = ["serviceChargePercent", "shopMonthlyCommissionPercent", "ipgFeePercent"];
+    const positive = ["minDeliveryFeeLkr", "pricePerKmLkr"];
+    const fees = {};
+    for (const [key, elId] of Object.entries(fields)) {
+      const raw = String(document.getElementById(elId)?.value ?? "").trim();
+      const n = Number(raw);
+      if (raw === "" || !Number.isFinite(n)) throw new Error(`${key}: enter a number (blank is not allowed).`);
+      if (percent.includes(key)) {
+        if (n < 0 || n > 100) throw new Error(`${key} must be between 0 and 100.`);
+      } else {
+        if (!Number.isInteger(n)) throw new Error(`${key} must be a whole number.`);
+        if (n < (positive.includes(key) ? 1 : 0)) throw new Error(`${key} must be ${positive.includes(key) ? "at least 1" : "0 or more"}.`);
+      }
+      fees[key] = n;
+    }
+    const reasonEl = document.getElementById("fee-reason");
+    const reason = (reasonEl?.value || "").trim();
+    if (reason.length < 3) {
+      reasonEl?.focus();
+      throw new Error("Enter a reason for this change (min 3 characters).");
+    }
+    const res = await callAdmin("adminUpdatePlatformFees", { fees, reason });
+    if (!res || res.changed === false) {
+      toast("No fee values changed.", "info");
+      return;
+    }
+    if (reasonEl) reasonEl.value = "";
+    cache.platformFees = { ...cache.platformFees, ...fees };
     toast("Platform fees saved", "success");
   }
 

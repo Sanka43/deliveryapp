@@ -49,7 +49,7 @@
             .join("");
     bindRiderRowOpen(list);
     list.querySelectorAll("[data-approve-rider]").forEach((btn) => {
-      btn.addEventListener("click", () => approveRider(btn.getAttribute("data-approve-rider")));
+      btn.addEventListener("click", () => approveRider(btn.getAttribute("data-approve-rider")).catch((e) => toast(e.message || "Could not approve the rider.", "error")));
     });
     list.querySelectorAll("[data-reject-rider]").forEach((btn) => {
       btn.addEventListener("click", () => rejectRider(btn.getAttribute("data-reject-rider")));
