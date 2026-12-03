@@ -433,6 +433,9 @@ service cloud.firestore {
     // the customer app needs `fees` (delivery curve, service charge %) for
     // checkout previews, same pattern as ride_fare_config below. Writes stay
     // admin-only.
+    // TODO(H3): tighten writes to server-only (adminUpdatePlatformFees callable)
+    // once mnd_web's Fees form is wired to it. Left admin-writable for now so the
+    // current form keeps working.
     match /platform_config/{docId} {
       allow read: if isSignedIn();
       allow create, update, delete: if isAdmin();
@@ -1102,6 +1105,27 @@ service cloud.firestore {
           ]);
       }
 
+      /// Admin client updates: rider assignment, notes, updatedAt only.
+      /// Status, money, payment, items, refund, product-cash, identity and
+      /// soft-delete fields are server-only: use adminUpdateOrder /
+      /// adminSoftDeleteOrder callables and markOrderDelivered /
+      /// completeDeliveryOrder.
+      function validAdminOrderUpdate() {
+        let o = request.resource.data;
+        return isAdmin()
+          && o.get('status', null) == resource.data.get('status', null)
+          && !o.diff(resource.data).affectedKeys().hasAny([
+            'total', 'subtotal', 'discount', 'serviceCharge', 'emergencyFee',
+            'deliveryFee', 'baseDeliveryFeeLkr', 'riderCommissionLkr',
+            'orderCommissionLkr', 'paymentStatus', 'paymentMethod', 'items',
+            'couponCode', 'customerId', 'vendorId', 'vendorStoreId',
+            'storeName', 'trackingNumber', 'productCashLkr',
+            'productCashStatus', 'productCashRiderId', 'deliveredAt',
+            'deliveredBy', 'refundRequestStatus', 'refundStatus',
+            'refundAmountLkr', 'deletedAt', 'deletedBy', 'deleteReason'
+          ]);
+      }
+
       function validAdminOrderCreate() {
         let o = request.resource.data;
         let addr = o.deliveryAddress;
@@ -1122,6 +1146,7 @@ service cloud.firestore {
           && o.status is string
           && o.status.size() > 0
           && o.status.size() <= 32
+          && o.status != 'delivered'
           && o.paymentMethod is string
           && o.paymentMethod.size() > 0
           && o.paymentMethod.size() <= 32
@@ -1311,13 +1336,23 @@ service cloud.firestore {
       // Customer creates go through placeCashOnDeliveryOrder (Admin SDK).
       allow create: if isAdmin() && validAdminOrderCreate();
 
-      allow update: if isAdmin()
+      allow update: if validAdminOrderUpdate()
         || validVendorOrderUpdate()
         || validRiderClaimOrder()
         || validRiderAssignedOrderProgress()
         || validCustomerOrderUpdate();
 
-      allow delete: if isAdmin();
+      // Hard delete is never allowed from a client: admin removal is a soft delete
+      // (deletedAt/deletedBy/deleteReason) done by adminSoftDeleteOrder (Admin SDK).
+      allow delete: if false;
+    }
+
+    // Append-only admin audit trail. Written only by the admin* callables
+    // (functions/src/adminOrders.ts, Admin SDK bypasses rules). Clients: read
+    // for admins, no writes at all.
+    match /admin_audit_log/{logId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if false;
     }
 
     // Global counters — Admin SDK / Cloud Functions only (placeCashOnDeliveryOrder).
