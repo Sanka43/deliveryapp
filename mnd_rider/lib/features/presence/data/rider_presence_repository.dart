@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
+import 'package:mnd_rider/core/utils/report_error.dart';
 import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
 
 final Provider<RiderPresenceRepository> riderPresenceRepositoryProvider =
@@ -32,6 +35,20 @@ class RiderPresenceRepository {
   static const Duration heartbeatInterval = Duration(seconds: 60);
 
   Timer? _heartbeat;
+
+  /// Latest intent from [setOnline]; a heartbeat must never contradict it.
+  bool _wantOnline = false;
+
+  /// Presence writes run strictly one after another, so an in-flight
+  /// heartbeat can't land after (and undo) a later `online: false`.
+  Future<void> _writes = Future<void>.value();
+
+  Future<T> _enqueue<T>(Future<T> Function() op) {
+    final Future<T> result = _writes.then((_) => op());
+    _writes = result.then((_) {}, onError: (Object _) {});
+    return result;
+  }
+
   String? _cachedRideVehicleType;
 
   Future<String?> _resolveRideVehicleType(String uid) async {
@@ -54,7 +71,12 @@ class RiderPresenceRepository {
     }
   }
 
-  Future<void> setOnline(bool online) async {
+  Future<void> setOnline(bool online) {
+    _wantOnline = online;
+    return _enqueue(() => _setOnline(online));
+  }
+
+  Future<void> _setOnline(bool online) async {
     if (online) {
       startHeartbeat();
     } else {
@@ -91,7 +113,9 @@ class RiderPresenceRepository {
             locationPatch,
             SetOptions(merge: true),
           );
-    } catch (_) {}
+    } catch (e, st) {
+      reportHandledError(e, st, context: 'rider_locations presence sync failed');
+    }
   }
 
   /// Keeps `locationUpdatedAt` fresh while online so the server-side
@@ -106,7 +130,12 @@ class RiderPresenceRepository {
     _heartbeat = null;
   }
 
-  Future<void> _beat() async {
+  Future<void> _beat() => _enqueue(_beatNow);
+
+  Future<void> _beatNow() async {
+    if (!_wantOnline) {
+      return;
+    }
     final User? u = _auth.currentUser;
     if (u == null) {
       stopHeartbeat();
@@ -120,8 +149,9 @@ class RiderPresenceRepository {
         },
         SetOptions(merge: true),
       );
-    } catch (_) {
+    } catch (e) {
       // Transient write failures are fine; the next beat retries.
+      debugPrint('RiderPresence: heartbeat failed: $e');
     }
   }
 }

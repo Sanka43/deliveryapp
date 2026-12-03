@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:mnd_rider/core/utils/report_error.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
 import 'package:mnd_rider/core/notifications/rider_local_notifications.dart';
 import 'package:mnd_rider/core/notifications/rider_push_message.dart';
@@ -199,6 +200,8 @@ class FirebaseMessagingService {
       await _messaging.unsubscribeFromTopic(riderJobsTopic);
       await _messaging.unsubscribeFromTopic(riderEarningsTopic);
       await clearDeviceToken();
-    } catch (_) {}
+    } catch (e, st) {
+      reportHandledError(e, st, context: 'FCM unsubscribe on sign-out failed');
+    }
   }
 }

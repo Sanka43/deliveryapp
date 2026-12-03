@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/app/providers/rider_auth_state_provider.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
@@ -79,7 +80,7 @@ class RiderProfileRepository {
       );
       return null;
     } catch (e) {
-      return e.toString();
+      return userFacingError(e, fallback: 'Could not save your changes.');
     }
   }
 
@@ -98,7 +99,7 @@ class RiderProfileRepository {
       );
       return null;
     } catch (e) {
-      return e.toString();
+      return userFacingError(e, fallback: 'Could not save your changes.');
     }
   }
 
@@ -150,7 +151,7 @@ class RiderProfileRepository {
       }
       return e.message ?? 'Could not save the document.';
     } catch (e) {
-      return e.toString();
+      return userFacingError(e, fallback: 'Could not save your changes.');
     }
   }
 
@@ -204,7 +205,7 @@ class RiderProfileRepository {
       }
       return e.message ?? 'Could not save profile.';
     } catch (e) {
-      return e.toString();
+      return userFacingError(e, fallback: 'Could not save your changes.');
     }
   }
 }

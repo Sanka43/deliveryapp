@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
 import 'package:mnd_rider/core/utils/rider_delivery_eta.dart';
@@ -367,7 +368,7 @@ class RiderTripsRepository {
     } on FirebaseException catch (e) {
       return e.message ?? 'Could not claim ride.';
     } catch (e) {
-      return e.toString();
+      return userFacingError(e, fallback: 'Could not claim ride.');
     }
   }
 
@@ -522,7 +523,9 @@ class RiderTripsRepository {
         requiresCode: requiresCode,
       );
     } catch (e) {
-      return RideCompletionOutcome(error: e.toString());
+      return RideCompletionOutcome(
+        error: userFacingError(e, fallback: 'Could not complete trip.'),
+      );
     }
   }
 
@@ -537,7 +540,7 @@ class RiderTripsRepository {
     } on FirebaseFunctionsException catch (e) {
       return e.message ?? 'Could not confirm payment.';
     } catch (e) {
-      return e.toString();
+      return userFacingError(e, fallback: 'Could not confirm payment.');
     }
   }
 }

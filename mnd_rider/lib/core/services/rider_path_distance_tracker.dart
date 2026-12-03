@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:mnd_rider/core/utils/report_error.dart';
 
 /// Accumulates haversine path length while the rider is delivering to customer.
 class RiderPathDistanceTracker {
@@ -36,7 +37,9 @@ class RiderPathDistanceTracker {
       );
       _lastLat = seed.latitude;
       _lastLng = seed.longitude;
-    } catch (_) {}
+    } catch (e, st) {
+      reportHandledError(e, st, context: 'path tracker seed position failed');
+    }
 
     _sub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(

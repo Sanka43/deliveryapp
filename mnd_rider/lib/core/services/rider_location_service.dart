@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
+import 'package:mnd_rider/core/utils/report_error.dart';
 import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
 
 final Provider<RiderLocationService> riderLocationServiceProvider =
@@ -41,6 +42,12 @@ class RiderLocationService {
   bool _tripMode = false;
   double? _lastPublishLat;
   double? _lastPublishLng;
+
+  /// Whether `rider_locations/{uid}` already exists, so a publish never has to
+  /// assert `online` on an existing doc (presence owns that flag).
+  bool? _locationDocExists;
+  Future<void>? _inFlightPublish;
+  int _consecutivePublishFailures = 0;
 
   /// Cached passenger-trip vehicle type (`bike` / `wheel` / `car`).
   String? _cachedRideVehicleType;
@@ -232,6 +239,11 @@ class RiderLocationService {
 
   Future<void> _stop() async {
     _running = false;
+    // Let an in-flight publish finish so it can't land after the caller's
+    // follow-up presence write (offline) and undo it.
+    try {
+      await _inFlightPublish;
+    } catch (_) {}
     _tripMode = false;
     _retryTimer?.cancel();
     _retryTimer = null;
@@ -240,6 +252,7 @@ class RiderLocationService {
     _lastPublishLat = null;
     _lastPublishLng = null;
     _cachedRideVehicleType = null;
+    _locationDocExists = null;
   }
 
   Future<LocationPermission> _ensurePermission() async {
@@ -276,8 +289,14 @@ class RiderLocationService {
     }
   }
 
-  Future<void> _publishPosition(String uid, Position? pos) async {
-    if (pos == null) {
+  Future<void> _publishPosition(String uid, Position? pos) {
+    final Future<void> run = _publishPositionImpl(uid, pos);
+    _inFlightPublish = run;
+    return run;
+  }
+
+  Future<void> _publishPositionImpl(String uid, Position? pos) async {
+    if (pos == null || !_running) {
       return;
     }
     if (_lastPublishLat != null && _lastPublishLng != null) {
@@ -300,6 +319,12 @@ class RiderLocationService {
       // Presence is owned by RiderPresenceRepository (toggle + heartbeat).
       final GeoPoint point = GeoPoint(pos.latitude, pos.longitude);
       final String? rideVehicleType = await _resolveRideVehicleType(uid);
+      final DocumentReference<Map<String, dynamic>> locRef =
+          _firestore.collection(FirebaseCollections.riderLocations).doc(uid);
+      _locationDocExists ??= (await locRef.get()).exists;
+      if (!_running) {
+        return;
+      }
       final WriteBatch batch = _firestore.batch();
       batch.set(
         _firestore.collection(FirebaseCollections.riders).doc(uid),
@@ -313,27 +338,39 @@ class RiderLocationService {
         },
         SetOptions(merge: true),
       );
-      // Public-safe tracking doc (no NIC/phone). `online: true` because this
-      // publisher only runs while tracking is enabled for an online session.
+      // Public-safe tracking doc (no NIC/phone). `online` is NOT asserted
+      // here: tracking also runs during an active trip for a rider who went
+      // offline, and a late publish must never flip them back online. The doc
+      // is only created with `online: false` (rules require the field);
+      // RiderPresenceRepository flips it.
       final Map<String, dynamic> locationPayload = <String, dynamic>{
         'riderId': uid,
         'latitude': pos.latitude,
         'longitude': pos.longitude,
         'location': point,
         'heading': pos.heading,
-        'online': true,
+        if (_locationDocExists != true) 'online': false,
         'locationUpdatedAt': FieldValue.serverTimestamp(),
       };
       if (rideVehicleType != null) {
         locationPayload['vehicleType'] = rideVehicleType;
       }
-      batch.set(
-        _firestore.collection(FirebaseCollections.riderLocations).doc(uid),
-        locationPayload,
-        SetOptions(merge: true),
-      );
+      batch.set(locRef, locationPayload, SetOptions(merge: true));
       await batch.commit();
-    } catch (_) {}
+      _locationDocExists = true;
+      _consecutivePublishFailures = 0;
+    } catch (e, st) {
+      // Don't let a rider sit "online" with a silently dead publisher: log
+      // it, and report to Crashlytics once per run of failures.
+      _consecutivePublishFailures++;
+      // Allow the next fix to retry even if the rider hasn't moved 20 m.
+      _lastPublishLat = null;
+      _lastPublishLng = null;
+      debugPrint('RiderLocationService: publish failed: $e');
+      if (_consecutivePublishFailures == 3) {
+        reportHandledError(e, st, context: 'rider location publish failing');
+      }
+    }
   }
 
   void dispose() {

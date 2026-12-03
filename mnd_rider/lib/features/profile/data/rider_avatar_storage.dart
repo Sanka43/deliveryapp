@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/core/services/firebase/firebase_storage_service.dart';
 import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
@@ -42,7 +43,10 @@ class RiderAvatarStorage {
     try {
       return (error: null, bytes: await file.readAsBytes());
     } catch (e) {
-      return (error: e.toString(), bytes: null);
+      return (
+        error: userFacingError(e, fallback: 'Could not read the photo.'),
+        bytes: null,
+      );
     }
   }
 
@@ -58,7 +62,7 @@ class RiderAvatarStorage {
       );
       return await _profileRepo.updateProfilePhotoUrl(url);
     } catch (e) {
-      return e.toString();
+      return userFacingError(e, fallback: 'Could not upload the photo.');
     }
   }
 
