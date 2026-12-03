@@ -410,32 +410,49 @@ class _JobDetailBody extends ConsumerWidget {
                           ],
                         ),
                         const SizedBox(height: 18),
-                        Text(
-                          job.title,
-                          style: textTheme.headlineSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.6,
-                            height: 1.12,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: <Widget>[
-                            _Pill(
-                              label: job.type,
-                              bg: Colors.white.withValues(alpha: 0.16),
-                              fg: Colors.white,
-                            ),
-                            if (job.urgent)
-                              const _Pill(
-                                label: 'Urgent hiring',
-                                icon: Icons.bolt_rounded,
-                                bg: Color(0xFFFFDAD6),
-                                fg: Color(0xFFBA1A1A),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    job.title,
+                                    style: textTheme.headlineSmall?.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.6,
+                                      height: 1.12,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: <Widget>[
+                                      _Pill(
+                                        label: job.type,
+                                        bg: Colors.white
+                                            .withValues(alpha: 0.16),
+                                        fg: Colors.white,
+                                      ),
+                                      if (job.urgent)
+                                        const _Pill(
+                                          label: 'Urgent hiring',
+                                          icon: Icons.bolt_rounded,
+                                          bg: Color(0xFFFFDAD6),
+                                          fg: Color(0xFFBA1A1A),
+                                        ),
+                                    ],
+                                  ),
+                                ],
                               ),
+                            ),
+                            if (banner != null) ...<Widget>[
+                              const SizedBox(width: 14),
+                              _JobPhotoCard(imageUrl: banner, title: job.title),
+                            ],
                           ],
                         ),
                       ],
@@ -562,23 +579,6 @@ class _JobDetailBody extends ConsumerWidget {
                         color: const Color(0xFF4A3A33),
                       ),
                     ),
-
-                    if (banner != null) ...<Widget>[
-                      const SizedBox(height: AppSpacing.md),
-                      RepaintBoundary(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(18),
-                          child: MndNetworkImage(
-                            imageUrl: banner,
-                            // Decode at display size, not full resolution.
-                            width: MediaQuery.sizeOf(context).width -
-                                AppSpacing.md * 2,
-                            height: 190,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      ),
-                    ],
 
                     if (job.startDate != null ||
                         job.endDate != null) ...<Widget>[
@@ -944,6 +944,119 @@ class _OwnerLaborCountCardState extends ConsumerState<_OwnerLaborCountCard> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Large, tappable job photo shown at the top of the detail sheet.
+class _JobPhotoCard extends StatelessWidget {
+  const _JobPhotoCard({required this.imageUrl, required this.title});
+
+  final String imageUrl;
+  final String title;
+
+  void _openViewer(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.92),
+      builder: (BuildContext ctx) => Dialog.fullscreen(
+        backgroundColor: Colors.transparent,
+        child: Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: () => Navigator.pop(ctx),
+                child: InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 4,
+                  child: Center(
+                    child: Image.network(
+                      imageUrl,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.broken_image_outlined,
+                        color: Colors.white54,
+                        size: 48,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: MediaQuery.paddingOf(ctx).top + 8,
+              right: 12,
+              child: IconButton(
+                onPressed: () => Navigator.pop(ctx),
+                icon: const Icon(Icons.close_rounded, color: Colors.white),
+                tooltip: 'Close',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static const double _size = 112;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Job photo for $title. Tap to enlarge.',
+      child: GestureDetector(
+        onTap: () => _openViewer(context),
+        child: RepaintBoundary(
+          child: Container(
+            width: _size,
+            height: _size,
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              gradient: AppColors.brandGradient,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.3),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  MndNetworkImage(
+                    imageUrl: imageUrl,
+                    width: _size,
+                    height: _size,
+                    fit: BoxFit.cover,
+                    showWatermarkOnError: false,
+                  ),
+                  Positioned(
+                    right: 6,
+                    bottom: 6,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.fullscreen_rounded,
+                        size: 14,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

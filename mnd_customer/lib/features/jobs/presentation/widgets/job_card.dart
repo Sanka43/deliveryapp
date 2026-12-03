@@ -133,143 +133,148 @@ class _UrgentCarouselCard extends ConsumerWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          // Top Row: Vacancies Badge + Bookmark
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFDAD6),
-                  borderRadius: BorderRadius.circular(20),
+      child: _WithPhoto(
+        job: job,
+        width: 280 - 28,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            // Top Row: Vacancies Badge + Bookmark
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFDAD6),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFBA1A1A),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        job.availableLaborCount > 1
+                            ? '${job.availableLaborCount} Vacancies'
+                            : 'Urgent Hiring',
+                        style: const TextStyle(
+                          color: Color(0xFFBA1A1A),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                _SaveIconButton(
+                  saved: saved,
+                  onTap: () => _toggleJobSave(context, ref, job.id),
+                ),
+              ],
+            ),
+
+            // Middle: Title, Company & Distance
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  job.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF2E0A00),
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${job.companyName} • ${job.location}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF7A6A63),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  job.type,
+                  style: const TextStyle(
+                    color: Color(0xFF2E0A00),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+
+            // Bottom: Monthly Salary & Apply Action
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFBA1A1A),
-                        shape: BoxShape.circle,
+                    const Text(
+                      'Monthly Salary',
+                      style: TextStyle(
+                        color: Color(0xFF7A6A63),
+                        fontSize: 10.5,
                       ),
                     ),
-                    const SizedBox(width: 5),
                     Text(
-                      job.availableLaborCount > 1
-                          ? '${job.availableLaborCount} Vacancies'
-                          : 'Urgent Hiring',
+                      job.salary.isEmpty ? 'Negotiable' : job.salary,
                       style: const TextStyle(
-                        color: Color(0xFFBA1A1A),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.2,
+                        color: Color(0xFF2E0A00),
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],
                 ),
-              ),
-              _SaveIconButton(
-                saved: saved,
-                onTap: () => _toggleJobSave(context, ref, job.id),
-              ),
-            ],
-          ),
-
-          // Middle: Title, Company & Distance
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                job.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF2E0A00),
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '${job.companyName} • ${job.location}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF7A6A63),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                job.type,
-                style: const TextStyle(
-                  color: Color(0xFF2E0A00),
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-
-          // Bottom: Monthly Salary & Apply Action
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const Text(
-                    'Monthly Salary',
-                    style: TextStyle(
-                      color: Color(0xFF7A6A63),
-                      fontSize: 10.5,
+                SizedBox(
+                  height: 34,
+                  child: FilledButton(
+                    onPressed: (hasApplied || isBooked)
+                        ? null
+                        : () => showJobQuickApplySheet(context, ref, job),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.brandPrimary,
+                      disabledBackgroundColor: const Color(0xFFFFF6D6),
+                      disabledForegroundColor: const Color(0xFF7A6A63),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
-                  ),
-                  Text(
-                    job.salary.isEmpty ? 'Negotiable' : job.salary,
-                    style: const TextStyle(
-                      color: Color(0xFF2E0A00),
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(
-                height: 34,
-                child: FilledButton(
-                  onPressed: (hasApplied || isBooked)
-                      ? null
-                      : () => showJobQuickApplySheet(context, ref, job),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.brandPrimary,
-                    disabledBackgroundColor: const Color(0xFFFFF6D6),
-                    disabledForegroundColor: const Color(0xFF7A6A63),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: Text(
-                    hasApplied ? 'Applied' : (isBooked ? 'Booked' : 'Apply'),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                    child: Text(
+                      hasApplied ? 'Applied' : (isBooked ? 'Booked' : 'Apply'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -309,142 +314,191 @@ class _LatestCarouselCard extends ConsumerWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          // Header: logo · title + company · bookmark.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              _CompanyAvatar(job: job, size: 42),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      job.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF2E0A00),
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    const SizedBox(height: 1),
-                    Text(
-                      job.companyName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF7A6A63),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _SaveIconButton(
-                saved: saved,
-                onTap: () => _toggleJobSave(context, ref, job.id),
-              ),
-            ],
-          ),
-
-          // Meta chips: posted · location · type.
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Row(
+      child: _WithPhoto(
+        job: job,
+        width: 284 - 22,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            // Header: logo · title + company · bookmark.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                _MetaChip(
-                  icon: Icons.schedule_rounded,
-                  label: job.postedAgo,
-                ),
-                if (hasLocation) ...<Widget>[
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: _MetaChip(
-                      icon: Icons.location_on_rounded,
-                      label: job.location,
-                    ),
-                  ),
-                ],
-                const SizedBox(width: 6),
-                _MetaChip(
-                  label: job.type,
-                  bg: const Color(0xFFFFF6D6),
-                  fg: const Color(0xFF2E0A00),
-                ),
-              ],
-            ),
-          ),
-
-          // Footer: salary · apply.
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
+                _CompanyAvatar(job: job, size: 42),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      const Text(
-                        'Salary',
-                        style: TextStyle(
-                          color: Color(0xFF7A6A63),
-                          fontSize: 10.5,
-                        ),
-                      ),
                       Text(
-                        job.salary.isEmpty ? 'Negotiable' : job.salary,
+                        job.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: AppColors.brandPrimaryDark,
-                          fontSize: 16,
+                          color: Color(0xFF2E0A00),
+                          fontSize: 15,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.3,
-                          height: 1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        job.companyName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF7A6A63),
+                          fontSize: 12,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  height: 34,
-                  child: FilledButton(
-                    onPressed: done
-                        ? null
-                        : () => showJobQuickApplySheet(context, ref, job),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.brandPrimary,
-                      disabledBackgroundColor: const Color(0xFFD1FAE5),
-                      disabledForegroundColor: const Color(0xFF065F46),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(
-                      hasApplied ? 'Applied' : (isBooked ? 'Booked' : 'Apply'),
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
+                _SaveIconButton(
+                  saved: saved,
+                  onTap: () => _toggleJobSave(context, ref, job.id),
                 ),
               ],
             ),
-          ),
-        ],
+
+            // Meta chips: posted · location · type.
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: Row(
+                children: <Widget>[
+                  _MetaChip(
+                    icon: Icons.schedule_rounded,
+                    label: job.postedAgo,
+                  ),
+                  if (hasLocation) ...<Widget>[
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: _MetaChip(
+                        icon: Icons.location_on_rounded,
+                        label: job.location,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(width: 6),
+                  _MetaChip(
+                    label: job.type,
+                    bg: const Color(0xFFFFF6D6),
+                    fg: const Color(0xFF2E0A00),
+                  ),
+                ],
+              ),
+            ),
+
+            // Footer: salary · apply.
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Text(
+                          'Salary',
+                          style: TextStyle(
+                            color: Color(0xFF7A6A63),
+                            fontSize: 10.5,
+                          ),
+                        ),
+                        Text(
+                          job.salary.isEmpty ? 'Negotiable' : job.salary,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.brandPrimaryDark,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
+                            height: 1.1,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    height: 34,
+                    child: FilledButton(
+                      onPressed: done
+                          ? null
+                          : () => showJobQuickApplySheet(context, ref, job),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.brandPrimary,
+                        disabledBackgroundColor: const Color(0xFFD1FAE5),
+                        disabledForegroundColor: const Color(0xFF065F46),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(
+                        hasApplied
+                            ? 'Applied'
+                            : (isBooked ? 'Booked' : 'Apply'),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// Height of the photo strip shown on carousel cards that have a job photo.
+const double kJobCardPhotoHeight = 78;
+
+/// Prepends the job's uploaded photo (if any) to a compact carousel card.
+class _WithPhoto extends StatelessWidget {
+  const _WithPhoto({
+    required this.job,
+    required this.width,
+    required this.child,
+  });
+
+  final JobListing job;
+  final double width;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final String photo = (job.imageUrl ?? '').trim();
+    if (photo.isEmpty) {
+      return child;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        RepaintBoundary(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: MndNetworkImage(
+              imageUrl: photo,
+              width: width,
+              height: kJobCardPhotoHeight,
+              fit: BoxFit.cover,
+              showWatermarkOnError: false,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Expanded(child: child),
+      ],
     );
   }
 }

@@ -97,7 +97,10 @@ class JobsHorizontalSection extends StatelessWidget {
 
         // ── Horizontal Cards Carousel ──
         SizedBox(
-          height: _isUrgent ? 175 : 156,
+          height: (_isUrgent ? 175 : 156) +
+              (jobs.any((JobListing j) => (j.imageUrl ?? '').trim().isNotEmpty)
+                  ? kJobCardPhotoHeight + 8
+                  : 0),
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             scrollDirection: Axis.horizontal,
