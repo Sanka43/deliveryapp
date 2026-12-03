@@ -1076,10 +1076,11 @@ service cloud.firestore {
 
       function riderDeliveryStatusTransitionOk(fromStatus, toStatus) {
         let from = fromStatus == null ? '' : fromStatus;
+        // 'delivered' is deliberately absent: it is written only by the
+        // markOrderDelivered / completeDeliveryOrder callables (Admin SDK).
         return (from == 'out_for_delivery'
-            && toStatus in ['picked_up', 'on_the_way', 'delivered'])
-          || (from == 'picked_up' && toStatus in ['on_the_way', 'delivered'])
-          || (from == 'on_the_way' && toStatus == 'delivered');
+            && toStatus in ['picked_up', 'on_the_way'])
+          || (from == 'picked_up' && toStatus == 'on_the_way');
       }
 
       function validRiderAssignedOrderProgress() {
@@ -1093,15 +1094,11 @@ service cloud.firestore {
           && o.assignedRiderId == r.assignedRiderId
           && orderCoreFieldsUnchanged()
           && o.openForRiders == false
-          && o.status in ['picked_up', 'on_the_way', 'delivered']
+          && o.status in ['picked_up', 'on_the_way']
           && riderDeliveryStatusTransitionOk(r.status, o.status)
-          // actual_trip deliveries must be finalized by completeDeliveryOrder.
-          && (o.status != 'delivered'
-            || !('deliveryFeeMode' in r)
-            || r.deliveryFeeMode != 'actual_trip')
           && c.hasOnly([
             'status', 'riderStatusUpdatedAt',
-            'pickedUpAt', 'onTheWayAt', 'deliveredAt', 'updatedAt'
+            'pickedUpAt', 'onTheWayAt', 'updatedAt'
           ]);
       }
 

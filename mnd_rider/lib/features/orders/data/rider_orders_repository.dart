@@ -382,6 +382,20 @@ class RiderOrdersRepository {
     if (!allowed.contains(normalized)) {
       return 'Invalid status.';
     }
+    // Delivered is server-authoritative: firestore.rules no longer lets a
+    // client write it, so earnings can't be triggered by a hand-made write.
+    if (normalized == 'delivered') {
+      try {
+        await _functions
+            .httpsCallable('markOrderDelivered')
+            .call<dynamic>(<String, dynamic>{'orderId': orderId.trim()});
+        return null;
+      } on FirebaseFunctionsException catch (e) {
+        return e.message ?? 'Could not complete delivery.';
+      } catch (e) {
+        return userFacingError(e, fallback: 'Could not complete delivery.');
+      }
+    }
     try {
       await _firestore.runTransaction((Transaction tx) async {
         final DocumentReference<Map<String, dynamic>> ref = _orders.doc(orderId);
@@ -436,7 +450,7 @@ class RiderOrdersRepository {
     } on FirebaseException catch (e) {
       return e.message ?? 'Update failed.';
     } catch (e) {
-      return e.toString();
+      return userFacingError(e, fallback: 'Could not update the order.');
     }
   }
 

@@ -47,6 +47,7 @@ export {
   lookupVendorOrderCustomer,
   placeVendorManualOrder,
   completeDeliveryOrder,
+  markOrderDelivered,
   getVendorOrderRiderContact,
   getCustomerOrderRiderContact,
 } from "./placeOrder";

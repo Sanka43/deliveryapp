@@ -1978,6 +1978,76 @@ export const completeDeliveryOrder = onCall(
 );
 
 /**
+ * Assigned rider marks a fixed-fee delivery as delivered. Clients can no longer
+ * write status:'delivered' directly (firestore.rules), so this is the only
+ * path for non actual_trip orders. It enforces the order the rider must
+ * follow: the order has to have reached "picked_up"/"on_the_way" first, so a
+ * freshly claimed order can't be flipped to delivered (and its earnings
+ * credited by onOrderDeliveredCreditRider) in one step.
+ */
+export const markOrderDelivered = onCall(
+  {region: "asia-south1"},
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Sign in to complete delivery.");
+    }
+    const riderUid = request.auth.uid;
+    const orderId = String(request.data?.orderId ?? "").trim();
+    if (!orderId) {
+      throw new HttpsError("invalid-argument", "orderId is required.");
+    }
+    const db = getFirestore();
+    const orderRef = db.collection("orders").doc(orderId);
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(orderRef);
+      if (!snap.exists) {
+        throw new HttpsError("not-found", "Order not found.");
+      }
+      const data = snap.data() ?? {};
+      const assigned = String(data.riderId ?? data.assignedRiderId ?? "").trim();
+      if (!assigned || assigned !== riderUid) {
+        throw new HttpsError(
+          "permission-denied",
+          "Only the assigned rider can complete this delivery.",
+        );
+      }
+      const status = String(data.status ?? "").trim().toLowerCase();
+      if (status === "delivered") {
+        return;
+      }
+      if (String(data.deliveryFeeMode ?? "").trim() === "actual_trip") {
+        throw new HttpsError(
+          "failed-precondition",
+          "This order must be completed with trip distance.",
+        );
+      }
+      if (status !== "picked_up" && status !== "on_the_way") {
+        throw new HttpsError(
+          "failed-precondition",
+          "Mark the order as picked up before delivering it.",
+        );
+      }
+      if (
+        data.isGuestCustomer === true &&
+        (data.guestConfirmation ?? {}).confirmed !== true
+      ) {
+        throw new HttpsError(
+          "failed-precondition",
+          "Guest orders must be completed with the customer's code.",
+        );
+      }
+      tx.update(orderRef, {
+        status: "delivered",
+        deliveredAt: FieldValue.serverTimestamp(),
+        riderStatusUpdatedAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    });
+    return {orderId};
+  },
+);
+
+/**
  * Lets a vendor call the rider assigned to one of their orders. Rider docs
  * are otherwise locked to self/admin (PII — phone, NIC, doc URLs), so this
  * returns only {name, phone} for a rider actually assigned to an order that
