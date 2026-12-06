@@ -5000,6 +5000,25 @@
     return s.length === 6 ? s.toUpperCase() : "";
   }
 
+  function rpRow(label, value, cls = "") {
+    const v = value == null || value === "" ? "—" : String(value);
+    return `<div class="${cls}"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(v)}</dd></div>`;
+  }
+
+  function rpExpiryState(val) {
+    let d = null;
+    try {
+      if (val && typeof val.toDate === "function") d = val.toDate();
+      else if (val && val.seconds != null) d = new Date(val.seconds * 1000);
+      else if (typeof val === "string" && val.trim()) d = new Date(val);
+    } catch (_) {}
+    if (!d || Number.isNaN(d.getTime())) return { key: "none", label: "No date" };
+    const days = (d.getTime() - Date.now()) / 86400000;
+    if (days < 0) return { key: "expired", label: "Expired" };
+    if (days <= 30) return { key: "soon", label: `${Math.ceil(days)}d left` };
+    return { key: "ok", label: "Valid" };
+  }
+
   function openRiderDetailView(id) {
     const r = cache.riders.find((x) => x.id === id);
     if (!r) return;
@@ -5028,120 +5047,119 @@
       : orderDetailLine("Vehicle owner", "Registered rider");
     const rejectionNote = compactText(r.rejectionNote);
     const json = JSON.stringify(r, null, 2);
+    const cashInHand = riderCashInHand(r);
+    const owed = Number(r.cashOwedToAdminLkr) || 0;
+    const pending = Number(r.cashPendingSettlementLkr) || 0;
+    const advance = Number(r.cashAdvanceCreditLkr) || 0;
+    const onHold = r.cashHoldActive === true;
+    const vehicleTitle = [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || riderVehicleTypeLabel(r.vehicleType);
+    const docs = [
+      { label: "Driving licence", sub: license.number || "", expiry: license.expiry, links: [[license.frontUrl, "Front"], [license.backUrl, "Back"]] },
+      { label: "Insurance", sub: "", expiry: insurance.expiry, links: [[insurance.photoUrl, "View"]] },
+      { label: "Revenue licence", sub: "", expiry: revenue.expiry, links: [[revenue.photoUrl, "View"]] },
+    ].map((d) => ({ ...d, state: rpExpiryState(d.expiry) }));
+    const alerts = [];
+    if (rejectionNote) alerts.push(["danger", `Rejected: ${rejectionNote}`]);
+    if (onHold) alerts.push(["danger", `Not accepting jobs — over the cash limit since ${fmtTs(r.cashHoldSince)}`]);
+    if (r.registrationComplete !== true) alerts.push(["warn", "Registration not finished in the rider app"]);
+    docs.forEach((d) => {
+      if (d.state.key === "expired") alerts.push(["danger", `${d.label} expired on ${fmtDate(d.expiry)}`]);
+      else if (d.state.key === "soon") alerts.push(["warn", `${d.label} expires on ${fmtDate(d.expiry)}`]);
+    });
+    const telHref = phone ? `tel:${String(phone).replace(/[^+\d]/g, "")}` : "";
 
     openModal(
       "Rider profile",
-      `<div class="rider-profile customer-profile">
-        <div class="customer-profile-cover rider-profile-cover">
-          <div class="customer-profile-cover__main">
+      `<div class="rp">
+        <header class="rp-hero">
+          <div class="rp-hero__id">
             ${riderAvatarHtml(r, "rider-avatar--xl")}
-            <div>
-              <div class="customer-profile-role">${riderStatusBadge(r.status)} ${r.online === true ? '<span class="badge badge-out">Online</span>' : '<span class="badge badge-pending">Offline</span>'}</div>
+            <div class="rp-hero__text">
+              <div class="rp-hero__badges">${riderStatusBadge(r.status)}<span class="rp-dot ${r.online === true ? "is-on" : ""}">${r.online === true ? "Online" : "Offline"}</span></div>
               <h4>${escapeHtml(name)}</h4>
-              <p>${escapeHtml(phone || "No phone")}${extraPhone ? ` · ${escapeHtml(extraPhone)}` : ""}</p>
+              <p>${telHref ? `<a href="${escapeHtml(telHref)}">${escapeHtml(phone)}</a>` : "No phone"}${extraPhone ? ` · ${escapeHtml(extraPhone)}` : ""}${email ? ` · ${escapeHtml(email)}` : ""}</p>
             </div>
           </div>
-          <div class="customer-profile-cover__stat">
-            <span>Vehicle</span>
-            <strong>${escapeHtml(riderVehicleTypeLabel(r.vehicleType))}</strong>
+          <div class="rp-hero__actions">
+            <button type="button" class="btn btn-primary btn-sm" data-detail-approve-rider="${escapeHtml(r.id)}" ${isApproved ? "disabled" : ""}>${isApproved ? "Approved" : "Approve"}</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-detail-reject-rider="${escapeHtml(r.id)}" ${isRejected ? "disabled" : ""}>Reject</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-detail-edit-rider="${escapeHtml(r.id)}">Edit</button>
           </div>
+          <dl class="rp-hero__facts">
+            <div><dt>Vehicle</dt><dd>${escapeHtml(riderVehicleTypeLabel(r.vehicleType))}${r.vehicleNumber ? ` · <span class="rp-plate">${escapeHtml(r.vehicleNumber)}</span>` : ""}</dd></div>
+            <div><dt>Services</dt><dd class="rider-service-tags">${riderServicesHtml(r)}</dd></div>
+            <div><dt>Joined</dt><dd>${escapeHtml(fmtDate(r.createdAt))}</dd></div>
+            <div><dt>Registration</dt><dd>${r.registrationComplete === true ? "Complete" : "Incomplete"}</dd></div>
+          </dl>
+        </header>
+
+        ${alerts.length ? `<ul class="rp-alerts">${alerts.map(([t, m]) => `<li class="rp-alert rp-alert--${t}">${escapeHtml(m)}</li>`).join("")}</ul>` : ""}
+
+        <div class="rp-kpis">
+          <div class="rp-kpi"><span>Cash in hand</span><strong>${escapeHtml(fmtMoney(cashInHand))}</strong><small>Collected, unsettled</small></div>
+          <div class="rp-kpi ${owed > 0 ? "rp-kpi--warn" : ""}"><span>Owed to admin</span><strong>${escapeHtml(fmtMoney(owed))}</strong><small>${advance > 0 ? `Advance credit ${escapeHtml(fmtMoney(advance))}` : "To be handed over"}</small></div>
+          <div class="rp-kpi"><span>Awaiting confirm</span><strong>${escapeHtml(fmtMoney(pending))}</strong><small>Handover pending</small></div>
+          <div class="rp-kpi ${onHold ? "rp-kpi--danger" : "rp-kpi--ok"}"><span>Accepting jobs</span><strong>${onHold ? "No" : "Yes"}</strong><small>${onHold ? "Over cash limit" : "Within cash limit"}</small></div>
         </div>
 
-        <div class="rider-profile-actions">
-          <button type="button" class="btn btn-primary btn-sm" data-detail-approve-rider="${escapeHtml(r.id)}" ${isApproved ? "disabled" : ""}>Approve</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-detail-reject-rider="${escapeHtml(r.id)}" ${isRejected ? "disabled" : ""}>Reject</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-detail-edit-rider="${escapeHtml(r.id)}">Edit</button>
-        </div>
-
-        <div class="customer-profile-metrics">
-          <div><span>Registration</span><strong>${escapeHtml(regComplete)}</strong></div>
-          <div><span>Services</span><strong class="rider-service-tags">${riderServicesHtml(r)}</strong></div>
-          <div><span>Registered</span><strong>${escapeHtml(fmtTs(r.createdAt))}</strong></div>
-        </div>
-
-        ${rejectionNote ? `<p class="rider-profile-note rider-profile-note--warn">Rejection note: ${escapeHtml(rejectionNote)}</p>` : ""}
-
-        <div class="customer-profile-page">
-          <div class="customer-profile-main">
-            <section class="customer-profile-section">
-              <h5>Personal details</h5>
-              ${orderDetailLine("Full name", name)}
-              ${orderDetailLine("Phone", phone || "—")}
-              ${extraPhone ? orderDetailLine("Extra phone", extraPhone) : ""}
-              ${orderDetailLine("NIC", r.nicNumber || "—")}
-              ${orderDetailLine("Email", email || "—")}
-              ${orderDetailLine("Address", address || "—")}
-              ${orderDetailLine("Language", riderLanguageLabel(r.preferredLanguage))}
+        <div class="rp-grid">
+          <div class="rp-col">
+            <section class="rp-card">
+              <h5>Personal</h5>
+              <dl class="rp-list">
+                ${rpRow("Full name", name)}
+                ${rpRow("NIC", r.nicNumber)}
+                ${rpRow("Address", address)}
+                ${rpRow("Language", riderLanguageLabel(r.preferredLanguage))}
+              </dl>
             </section>
 
-            <section class="customer-profile-section">
-              <h5>Vehicle</h5>
-              ${orderDetailLine("Type", riderVehicleTypeLabel(r.vehicleType))}
-              ${orderDetailLine("Number plate", r.vehicleNumber || "—")}
-              ${orderDetailLine("Brand", vehicle.brand || "—")}
-              ${orderDetailLine("Model", vehicle.model || "—")}
-              ${orderDetailLine("Color", vehicle.color || "—")}
-              ${orderDetailLine("Year", vehicle.yearMade != null ? String(vehicle.yearMade) : "—")}
+            <section class="rp-card">
+              <h5>Vehicle <span class="rp-card__sub">${escapeHtml(vehicleTitle)}</span></h5>
+              <dl class="rp-list rp-list--2">
+                ${rpRow("Type", riderVehicleTypeLabel(r.vehicleType))}
+                ${rpRow("Number plate", r.vehicleNumber)}
+                ${rpRow("Brand", vehicle.brand)}
+                ${rpRow("Model", vehicle.model)}
+                ${rpRow("Colour", vehicle.color)}
+                ${rpRow("Year", vehicle.yearMade != null ? String(vehicle.yearMade) : "")}
+                ${rpRow("Owner", ownership.isOwner === false ? ownership.ownerName || "Someone else" : "Rider")}
+                ${ownership.isOwner === false ? rpRow("Owner contact", ownership.ownerContact) : ""}
+              </dl>
+              ${riderVehiclePhotosHtml(r)}
             </section>
 
-            <section class="customer-profile-section">
-              <h5>License & compliance</h5>
-              ${orderDetailLine("License number", license.number || "—")}
-              ${orderDetailLine("License expiry", fmtDate(license.expiry))}
-              ${orderDetailLine("Insurance expiry", fmtDate(insurance.expiry))}
-              ${orderDetailLine("Revenue licence expiry", fmtDate(revenue.expiry))}
-              <div class="rider-doc-links">
-                ${riderDocLink(license.frontUrl, "License (front)")}
-                ${license.backUrl ? " · " + riderDocLink(license.backUrl, "License (back)") : ""}
-                ${insurance.photoUrl ? " · " + riderDocLink(insurance.photoUrl, "Insurance") : ""}
-                ${revenue.photoUrl ? " · " + riderDocLink(revenue.photoUrl, "Revenue licence") : ""}
-              </div>
-            </section>
-
-            <section class="customer-profile-section">
+            <section class="rp-card">
               <h5>Identity documents</h5>
               ${riderIdentityDocsHtml(r)}
             </section>
-
-            <section class="customer-profile-section">
-              <h5>Vehicle photos</h5>
-              ${riderVehiclePhotosHtml(r)}
-            </section>
           </div>
 
-          <aside class="customer-profile-side">
-            <section class="customer-profile-section">
-              <h5>Ownership</h5>
-              ${ownerBlock}
+          <aside class="rp-col">
+            <section class="rp-card">
+              <h5>Licences & compliance</h5>
+              <ul class="rp-docs">
+                ${docs.map((d) => `<li>
+                  <div><strong>${escapeHtml(d.label)}</strong><small>${d.sub ? `${escapeHtml(d.sub)} · ` : ""}Expires ${escapeHtml(fmtDate(d.expiry))}</small></div>
+                  <span class="rp-pill rp-pill--${d.state.key}">${escapeHtml(d.state.label)}</span>
+                  <div class="rp-docs__links">${d.links.filter(([u]) => u).map(([u, l]) => riderDocLink(u, l)).join("") || '<span class="rider-profile-empty">No photo</span>'}</div>
+                </li>`).join("")}
+              </ul>
             </section>
 
-            <section class="customer-profile-section">
-              <h5>Cash in hand</h5>
-              ${orderDetailLine("Collected, unsettled", fmtMoney(riderCashInHand(r)))}
-              ${orderDetailLine("Owed to admin", fmtMoney(Number(r.cashOwedToAdminLkr) || 0))}
-              ${orderDetailLine("Awaiting confirm", fmtMoney(Number(r.cashPendingSettlementLkr) || 0))}
-              ${Number(r.cashAdvanceCreditLkr) > 0 ? orderDetailLine("Advance credit", fmtMoney(Number(r.cashAdvanceCreditLkr))) : ""}
-              ${orderDetailLine("Accepting jobs", r.cashHoldActive === true ? "No — over the cash limit" : "Yes")}
-              ${r.cashHoldActive === true ? orderDetailLine("On hold since", fmtTs(r.cashHoldSince)) : ""}
-            </section>
-
-            <section class="customer-profile-section">
+            <section class="rp-card">
               <h5>Account</h5>
-              ${orderDetailLine("Rider ID", r.id)}
-              ${orderDetailLine("UID", r.uid || r.id)}
-              ${orderDetailLine("Role", r.role || "rider")}
-              ${orderDetailLine("Status", approval)}
-              ${orderDetailLine("Online", r.online === true ? "Yes" : "No")}
-              ${orderDetailLine("Phone verified", r.phoneVerified === true ? "Yes" : "No")}
-              ${orderDetailLine("Approved", fmtTs(r.approvedAt))}
-              ${orderDetailLine("Updated", fmtTs(r.updatedAt))}
-              ${orderDetailLine("Location", locationLabel)}
+              <dl class="rp-list">
+                ${rpRow("Rider ID", r.id, "rp-mono")}
+                ${(r.uid && r.uid !== r.id) ? rpRow("UID", r.uid, "rp-mono") : ""}
+                ${rpRow("Phone verified", r.phoneVerified === true ? "Yes" : "No")}
+                ${rpRow("Approved", fmtTs(r.approvedAt))}
+                ${rpRow("Last updated", fmtTs(r.updatedAt))}
+                ${rpRow("Last location", locationLabel)}
+              </dl>
             </section>
 
-            <section class="customer-profile-section">
-              <h5>Operations note</h5>
-              <p class="customer-profile-note">Riders register through the BRUM Rider app. Approve to allow deliveries; only the rider can edit their own profile from the app.</p>
-            </section>
+            <p class="rp-footnote">Riders edit their own profile in the BRUM Rider app. Approving lets them take jobs.</p>
           </aside>
         </div>
 
