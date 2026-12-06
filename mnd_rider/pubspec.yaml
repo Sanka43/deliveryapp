@@ -1,7 +1,7 @@
 name: mnd_rider
-description: BRUM Rider — production delivery driver app (jobs, trips, earnings).
+description: Brum Driver — production delivery driver app (jobs, trips, earnings).
 publish_to: 'none'
-version: 1.0.7+8
+version: 1.0.8+9
 
 environment:
   sdk: ^3.11.5
@@ -52,8 +52,8 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: assets/images/branding/app_icon.png
-  adaptive_icon_background: "#F5F5F5"
-  adaptive_icon_foreground: assets/images/branding/app_icon.png
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/images/branding/app_icon_foreground.png
   remove_alpha_ios: true
 
 flutter:
