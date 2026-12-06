@@ -2247,3 +2247,6 @@ body.is-loading {
 }
 
 } /* end @layer legacy */
+
+/* Cash flow chart: never taller than this, even before a re-render */
+#cashflow-chart svg { max-height: 220px; }

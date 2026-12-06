@@ -219,8 +219,8 @@
         yLabel: "LKR",
         // Draw at the box's real pixel width so the SVG isn't scaled up
         // (a 560-wide viewBox stretched to ~1300px made the chart ~3x too tall).
-        width: Math.max(560, Math.round(el.clientWidth || 560)),
-        height: 240,
+        width: Math.max(560, Math.round(el.clientWidth || 1200)),
+        height: 200,
         // The left-hand breakdown already shows a swatch + label per
         // series, so the chart's own legend underneath would just repeat it.
         showLegend: false,
