@@ -1111,3 +1111,32 @@
     margin-left: 0;
   }
 }
+
+/* —— Phase 5: dark-mode overrides for legacy inner-view colours (styles.css @layer legacy) —— */
+@layer components {
+  html[data-theme="dark"] .stat-card-warn .value,
+  html[data-theme="dark"] .badge-pending,
+  html[data-theme="dark"] .assign-warn,
+  html[data-theme="dark"] .ongoing-map-stale { color: var(--warning); }
+  html[data-theme="dark"] .rider-profile-note--warn { background: var(--danger-soft); color: var(--danger); }
+  html[data-theme="dark"] .rider-photo-thumb img,
+  html[data-theme="dark"] .ongoing-rider-map { background: var(--surface-2); }
+  html[data-theme="dark"] .product-form-banner { background: var(--success-soft); border-color: rgba(34, 197, 94, 0.3); color: var(--success); }
+  html[data-theme="dark"] .product-kind-badge--food,
+  html[data-theme="dark"] .job-type-badge--delivery { background: var(--brand-light); color: var(--brand-mid); }
+  html[data-theme="dark"] .product-kind-badge--grocery,
+  html[data-theme="dark"] .job-type-badge--ride { background: var(--success-soft); color: var(--success); }
+  html[data-theme="dark"] .global-loading { background: rgba(5, 22, 36, 0.72); }
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea { background-color: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+  html[data-theme="dark"] .order-detail { color-scheme: light; } /* receipt card stays paper-white for print parity */
+}
+
+/* —— Phase 5: login screen aligned to bento tokens —— */
+@layer components {
+  .login-wrap { background: var(--bg-gradient); }
+  .login-logo { background: var(--hero-bg); color: var(--cyan); box-shadow: 0 10px 24px -8px var(--cyan-glow); }
+  .login-card { background: var(--glass-bg); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+  .login-card button[type="submit"] { background: var(--pill-active-bg); color: var(--pill-active-text); border-radius: 999px; }
+}
