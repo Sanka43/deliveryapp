@@ -12,41 +12,59 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="css/tokens.css?v=bento-v39" />
-    <link rel="stylesheet" href="css/base.css?v=bento-v39" />
-    <link rel="stylesheet" href="css/components.css?v=bento-v39" />
-    <link rel="stylesheet" href="css/utilities.css?v=bento-v39" />
-    <link rel="stylesheet" href="css/styles.css?v=bento-v39" />
-    <script src="js/theme-boot.js?v=bento-v39"></script>
+    <link rel="stylesheet" href="css/tokens.css?v=bento-v40" />
+    <link rel="stylesheet" href="css/base.css?v=bento-v40" />
+    <link rel="stylesheet" href="css/components.css?v=bento-v40" />
+    <link rel="stylesheet" href="css/utilities.css?v=bento-v40" />
+    <link rel="stylesheet" href="css/styles.css?v=bento-v40" />
+    <script src="js/theme-boot.js?v=bento-v40"></script>
   </head>
   <body class="login-page">
-    <div id="login-screen" class="login-wrap">
-      <div class="login-shell">
-        <div class="login-brand">
-          <img class="login-logo brand-img" src="assets/brum-logo.png" alt="" aria-hidden="true" width="56" height="56" />
-          <h1>BRUM Delivery</h1>
-          <p>Operations console</p>
+    <div id="login-screen" class="lx">
+      <aside class="lx-brand" aria-hidden="true">
+        <div class="lx-orb lx-orb--a"></div><div class="lx-orb lx-orb--b"></div>
+        <div class="lx-brand__top">
+          <img class="lx-logo" src="assets/brum-logo.png" alt="" width="52" height="52" />
+          <span>BRUM Admin</span>
         </div>
-        <div class="login-card">
-          <h2>Sign in</h2>
-          <p class="login-hint">
-            Use your admin email. Firestore <code>customers/{uid}</code> must include
-            <code>role: &quot;admin&quot;</code>.
-          </p>
-          <form id="login-form">
-            <div class="form-group">
-              <label for="login-email">Email</label>
-              <input id="login-email" type="email" autocomplete="username" required placeholder="admin@example.com" />
-            </div>
-            <div class="form-group">
-              <label for="login-pass">Password</label>
-              <input id="login-pass" type="password" autocomplete="current-password" required />
-            </div>
-            <button type="submit" class="btn btn-primary">Sign in</button>
+        <div class="lx-brand__mid">
+          <h1>Run every order, ride and payout from one console.</h1>
+          <p>Live operations, approvals and cash flow for the BRUM delivery platform.</p>
+          <ul class="lx-feats">
+            <li><span class="lx-dot"></span>Live orders &amp; rides</li>
+            <li><span class="lx-dot"></span>Approvals &amp; payouts in one queue</li>
+            <li><span class="lx-dot"></span>Realized cash flow, day by day</li>
+          </ul>
+        </div>
+        <div class="lx-stat-row">
+          <div class="lx-stat"><small>Platform</small><strong>Orders · Rides · Jobs</strong></div>
+          <div class="lx-stat"><small>Access</small><strong>Admins only</strong></div>
+        </div>
+      </aside>
+
+      <main class="lx-main">
+        <div class="lx-card">
+          <img class="lx-logo lx-logo--mobile" src="assets/brum-logo.png" alt="BRUM" width="56" height="56" />
+          <h2>Welcome back</h2>
+          <p class="lx-sub">Sign in to the BRUM operations console.</p>
+          <form id="login-form" class="lx-form">
+            <label class="lx-field">
+              <span>Email</span>
+              <input id="login-email" type="email" autocomplete="username" required placeholder="admin@brum.lk" />
+            </label>
+            <label class="lx-field">
+              <span>Password</span>
+              <span class="lx-pass">
+                <input id="login-pass" type="password" autocomplete="current-password" required placeholder="••••••••" />
+                <button type="button" class="lx-eye" id="login-eye" aria-label="Show password">Show</button>
+              </span>
+            </label>
+            <button type="submit" class="lx-submit">Sign in <span aria-hidden="true">→</span></button>
           </form>
           <div id="login-error" class="login-error" role="alert"></div>
+          <p class="lx-foot">Admin access needs <code>role: "admin"</code> on your account.</p>
         </div>
-      </div>
+      </main>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -56,5 +74,6 @@
     <script src="js/firebase-config.js"></script>
     <script src="js/firebase-boot.js"></script>
     <script src="js/login.js"></script>
+    <script src="js/login-ui.js?v=bento-v40"></script>
   </body>
 </html>
