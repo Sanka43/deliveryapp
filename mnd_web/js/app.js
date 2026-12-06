@@ -78,6 +78,8 @@
       perStopLkr: 50,
       waitingPerMinLkr: 3,
       freeWaitingMins: 3,
+      midRideWaitingPerMinLkr: 3,
+      midRideFreeWaitingMins: 0,
       taxType: "fixed",
       taxValue: 0,
     },
@@ -90,6 +92,8 @@
       perStopLkr: 50,
       waitingPerMinLkr: 4,
       freeWaitingMins: 3,
+      midRideWaitingPerMinLkr: 4,
+      midRideFreeWaitingMins: 0,
       taxType: "fixed",
       taxValue: 0,
     },
@@ -102,6 +106,8 @@
       perStopLkr: 100,
       waitingPerMinLkr: 6,
       freeWaitingMins: 3,
+      midRideWaitingPerMinLkr: 6,
+      midRideFreeWaitingMins: 0,
       taxType: "fixed",
       taxValue: 0,
     },
@@ -6084,6 +6090,18 @@
       m.freeWaitingMins === undefined ?
         NaN :
         Math.floor(Number(m.freeWaitingMins));
+    const resolvedWaitingPerMin =
+      Number.isFinite(waitingPerMin) && waitingPerMin >= 0 ?
+        waitingPerMin :
+        (fallback.waitingPerMinLkr ?? 0);
+    const midRideWaitingPerMin =
+      m.midRideWaitingPerMinLkr === undefined ?
+        resolvedWaitingPerMin :
+        Math.floor(Number(m.midRideWaitingPerMinLkr));
+    const midRideFreeWaiting =
+      m.midRideFreeWaitingMins === undefined ?
+        0 :
+        Math.floor(Number(m.midRideFreeWaitingMins));
     const taxType =
       String(m.taxType ?? fallback.taxType ?? "fixed").toLowerCase() ===
       "percentage" ?
@@ -6108,14 +6126,19 @@
         Number.isFinite(perStop) && perStop >= 0 ?
           perStop :
           (fallback.perStopLkr ?? 0),
-      waitingPerMinLkr:
-        Number.isFinite(waitingPerMin) && waitingPerMin >= 0 ?
-          waitingPerMin :
-          (fallback.waitingPerMinLkr ?? 0),
+      waitingPerMinLkr: resolvedWaitingPerMin,
       freeWaitingMins:
         Number.isFinite(freeWaiting) && freeWaiting >= 0 ?
           freeWaiting :
           (fallback.freeWaitingMins ?? 3),
+      midRideWaitingPerMinLkr:
+        Number.isFinite(midRideWaitingPerMin) && midRideWaitingPerMin >= 0 ?
+          midRideWaitingPerMin :
+          resolvedWaitingPerMin,
+      midRideFreeWaitingMins:
+        Number.isFinite(midRideFreeWaiting) && midRideFreeWaiting >= 0 ?
+          midRideFreeWaiting :
+          (fallback.midRideFreeWaitingMins ?? 0),
       taxType,
       taxValue:
         Number.isFinite(taxValue) && taxValue >= 0 ?
@@ -6146,10 +6169,17 @@
     };
   }
 
-  function estimateRideFareLkr(rates, distanceKm, stopCount = 0, waitingMins = 0) {
+  function estimateRideFareLkr(
+    rates,
+    distanceKm,
+    stopCount = 0,
+    waitingMins = 0,
+    midRideWaitingMins = 0,
+  ) {
     const km = Math.max(0, Number(distanceKm) || 0);
     const stops = Math.max(0, Number(stopCount) || 0);
     const wait = Math.max(0, Number(waitingMins) || 0);
+    const midWait = Math.max(0, Number(midRideWaitingMins) || 0);
 
     const baseKm = rates.baseKm > 0 ? rates.baseKm : 1.0;
     const extraKm = Math.max(0, Math.round((km - baseKm) * 10) / 10);
@@ -6161,7 +6191,13 @@
     const stopsFare = stops * (rates.perStopLkr || 0);
     const freeMins = Math.max(0, Number(rates.freeWaitingMins) || 0);
     const billableMins = Math.max(0, wait - freeMins);
-    const waitFare = Math.ceil(billableMins * (rates.waitingPerMinLkr || 0));
+    const pickupWaitFare = Math.ceil(billableMins * (rates.waitingPerMinLkr || 0));
+
+    const midFreeMins = Math.max(0, Number(rates.midRideFreeWaitingMins) || 0);
+    const billableMidMins = Math.max(0, midWait - midFreeMins);
+    const midRate = rates.midRideWaitingPerMinLkr ?? rates.waitingPerMinLkr ?? 0;
+    const midWaitFare = Math.ceil(billableMidMins * midRate);
+    const waitFare = pickupWaitFare + midWaitFare;
 
     const subtotalBeforeMin = rates.baseLkr + distFare + stopsFare + waitFare;
     const subtotal = Math.max(rates.minLkr || 0, subtotalBeforeMin);
@@ -6206,10 +6242,18 @@
     return Math.floor(n);
   }
 
+  function getRideFareSampleMidRideWaiting() {
+    const el = document.getElementById("ride-fare-sample-midride-waiting");
+    const n = Number(el?.value);
+    if (!Number.isFinite(n) || n < 0) return 0;
+    return Math.floor(n);
+  }
+
   function updateRideFarePreviews() {
     const km = getRideFareSampleKm();
     const stops = getRideFareSampleStops();
     const wait = getRideFareSampleWaiting();
+    const midWait = getRideFareSampleMidRideWaiting();
     for (const v of RIDE_FARE_VEHICLES) {
       const baseEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="baseLkr"]`);
       const baseKmEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="baseKm"]`);
@@ -6218,6 +6262,8 @@
       const perStopEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="perStopLkr"]`);
       const waitingEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="waitingPerMinLkr"]`);
       const freeWaitEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="freeWaitingMins"]`);
+      const midWaitingEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="midRideWaitingPerMinLkr"]`);
+      const midFreeWaitEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="midRideFreeWaitingMins"]`);
       const taxTypeEl = document.querySelector(`select[data-ride-fare="${v.id}"][data-field="taxType"]`);
       const taxValEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="taxValue"]`);
       const preview = document.querySelector(`[data-ride-preview="${v.id}"]`);
@@ -6238,6 +6284,8 @@
         perStopLkr: Math.floor(Number(perStopEl?.value)),
         waitingPerMinLkr: Math.floor(Number(waitingEl?.value ?? 0)),
         freeWaitingMins: Math.floor(Number(freeWaitEl?.value ?? 3)),
+        midRideWaitingPerMinLkr: Math.floor(Number(midWaitingEl?.value ?? 0)),
+        midRideFreeWaitingMins: Math.floor(Number(midFreeWaitEl?.value ?? 0)),
         taxType: taxTypeEl?.value === "percentage" ? "percentage" : "fixed",
         taxValue: Number(taxValEl?.value ?? 0),
       };
@@ -6250,13 +6298,15 @@
         !Number.isFinite(rates.perStopLkr) ||
         !Number.isFinite(rates.waitingPerMinLkr) ||
         !Number.isFinite(rates.freeWaitingMins) ||
+        !Number.isFinite(rates.midRideWaitingPerMinLkr) ||
+        !Number.isFinite(rates.midRideFreeWaitingMins) ||
         !Number.isFinite(rates.taxValue)
       ) {
         preview.textContent = "—";
         if (breakdownEl) breakdownEl.textContent = "";
         continue;
       }
-      const sample = estimateRideFareLkr(rates, km, stops, wait);
+      const sample = estimateRideFareLkr(rates, km, stops, wait, midWait);
       preview.textContent = fmtMoney(sample.total);
       if (breakdownEl) {
         breakdownEl.textContent = `Base: ${sample.baseFare} (${sample.baseKm}km) + Dist: ${sample.distFare} (${sample.extraKm}km) + Stops: ${sample.stopsFare} + Wait: ${sample.waitFare} + Tax: ${sample.tax} = Total: ${fmtMoney(sample.total)}`;
@@ -6272,9 +6322,10 @@
     const km = getRideFareSampleKm();
     const stops = getRideFareSampleStops();
     const wait = getRideFareSampleWaiting();
+    const midWait = getRideFareSampleMidRideWaiting();
     grid.innerHTML = RIDE_FARE_VEHICLES.map((v) => {
       const r = rates[v.id] || DEFAULT_RIDE_FARES[v.id];
-      const sample = estimateRideFareLkr(r, km, stops, wait);
+      const sample = estimateRideFareLkr(r, km, stops, wait, midWait);
       return `<article class="ride-fare-card" data-vehicle="${escapeHtml(v.id)}">
         <div class="ride-fare-card-head">
           <div class="ride-fare-icon">${v.icon}</div>
@@ -6305,12 +6356,20 @@
             <input id="ride-fare-${escapeHtml(v.id)}-perstop" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="perStopLkr" value="${Number(r.perStopLkr || 0)}" />
           </div>
           <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-waiting">Waiting / min (LKR)</label>
+            <label for="ride-fare-${escapeHtml(v.id)}-waiting">Pickup wait / min (LKR)</label>
             <input id="ride-fare-${escapeHtml(v.id)}-waiting" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="waitingPerMinLkr" value="${Number(r.waitingPerMinLkr || 0)}" />
           </div>
           <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-freewaiting">Free wait (mins)</label>
+            <label for="ride-fare-${escapeHtml(v.id)}-freewaiting">Pickup free wait (mins)</label>
             <input id="ride-fare-${escapeHtml(v.id)}-freewaiting" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="freeWaitingMins" value="${Number(r.freeWaitingMins ?? 3)}" />
+          </div>
+          <div class="ride-fare-field">
+            <label for="ride-fare-${escapeHtml(v.id)}-midwaiting">Mid-ride wait / min (LKR)</label>
+            <input id="ride-fare-${escapeHtml(v.id)}-midwaiting" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="midRideWaitingPerMinLkr" value="${Number(r.midRideWaitingPerMinLkr ?? r.waitingPerMinLkr ?? 0)}" />
+          </div>
+          <div class="ride-fare-field">
+            <label for="ride-fare-${escapeHtml(v.id)}-midfreewaiting">Mid-ride free (mins)</label>
+            <input id="ride-fare-${escapeHtml(v.id)}-midfreewaiting" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="midRideFreeWaitingMins" value="${Number(r.midRideFreeWaitingMins ?? 0)}" />
           </div>
           <div class="ride-fare-field">
             <label for="ride-fare-${escapeHtml(v.id)}-taxtype">Tax Type</label>
@@ -6352,6 +6411,8 @@
       const perStopEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="perStopLkr"]`);
       const waitingEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="waitingPerMinLkr"]`);
       const freeWaitEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="freeWaitingMins"]`);
+      const midWaitingEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="midRideWaitingPerMinLkr"]`);
+      const midFreeWaitEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="midRideFreeWaitingMins"]`);
       const taxTypeEl = document.querySelector(`select[data-ride-fare="${v.id}"][data-field="taxType"]`);
       const taxValEl = document.querySelector(`input[data-ride-fare="${v.id}"][data-field="taxValue"]`);
 
@@ -6363,6 +6424,8 @@
       const perStopLkr = Math.floor(Number(perStopEl?.value));
       const waitingPerMinLkr = Math.floor(Number(waitingEl?.value ?? 0));
       const freeWaitingMins = Math.floor(Number(freeWaitEl?.value ?? 3));
+      const midRideWaitingPerMinLkr = Math.floor(Number(midWaitingEl?.value ?? waitingPerMinLkr));
+      const midRideFreeWaitingMins = Math.floor(Number(midFreeWaitEl?.value ?? 0));
       const taxType = taxTypeEl?.value === "percentage" ? "percentage" : "fixed";
       const taxValue = Number(taxValEl?.value ?? 0);
 
@@ -6374,6 +6437,8 @@
         !Number.isFinite(perStopLkr) ||
         !Number.isFinite(waitingPerMinLkr) ||
         !Number.isFinite(freeWaitingMins) ||
+        !Number.isFinite(midRideWaitingPerMinLkr) ||
+        !Number.isFinite(midRideFreeWaitingMins) ||
         !Number.isFinite(taxValue) ||
         baseLkr < 0 ||
         baseKm < 0 ||
@@ -6382,6 +6447,8 @@
         perStopLkr < 0 ||
         waitingPerMinLkr < 0 ||
         freeWaitingMins < 0 ||
+        midRideWaitingPerMinLkr < 0 ||
+        midRideFreeWaitingMins < 0 ||
         taxValue < 0
       ) {
         throw new Error(`Invalid rates for ${v.label}. Use valid numbers ≥ 0.`);
@@ -6395,6 +6462,8 @@
         perStopLkr,
         waitingPerMinLkr,
         freeWaitingMins,
+        midRideWaitingPerMinLkr,
+        midRideFreeWaitingMins,
         taxType,
         taxValue,
       };
@@ -8224,6 +8293,7 @@
   document.getElementById("ride-fare-sample-km")?.addEventListener("input", updateRideFarePreviews);
   document.getElementById("ride-fare-sample-stops")?.addEventListener("input", updateRideFarePreviews);
   document.getElementById("ride-fare-sample-waiting")?.addEventListener("input", updateRideFarePreviews);
+  document.getElementById("ride-fare-sample-midride-waiting")?.addEventListener("input", updateRideFarePreviews);
   const debouncedRenderRatings = ui().debounce
     ? ui().debounce(() => renderRatings(), 220)
     : () => renderRatings();

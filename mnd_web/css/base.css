@@ -49,11 +49,14 @@
     margin: 0;
     min-height: 100%;
     font-family: var(--font);
-    font-size: 15px;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 1.48;
     background: var(--bg);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
     color: var(--text);
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.22s ease, color 0.22s ease;
   }
 
   /* .app (dashboard.html) is a fixed-height (100vh) flex shell whose only
@@ -81,7 +84,8 @@
     padding: 2px 6px;
     border-radius: 6px;
     background: var(--surface-2);
-    color: var(--brand-dark);
+    color: var(--text);
+    border: 1px solid var(--border);
   }
 
   .skip-link {

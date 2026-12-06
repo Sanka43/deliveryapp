@@ -12,12 +12,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="css/tokens.css?v=dashboard-redesign-v32" />
-    <link rel="stylesheet" href="css/base.css?v=dashboard-redesign-v32" />
-    <link rel="stylesheet" href="css/components.css?v=dashboard-redesign-v32" />
-    <link rel="stylesheet" href="css/layout.css?v=dashboard-redesign-v32" />
-    <link rel="stylesheet" href="css/utilities.css?v=dashboard-redesign-v32" />
-    <link rel="stylesheet" href="css/styles.css?v=dashboard-redesign-v32" />
+    <link rel="stylesheet" href="css/tokens.css?v=bento-v33" />
+    <link rel="stylesheet" href="css/base.css?v=bento-v33" />
+    <link rel="stylesheet" href="css/components.css?v=bento-v33" />
+    <link rel="stylesheet" href="css/layout.css?v=bento-v33" />
+    <link rel="stylesheet" href="css/utilities.css?v=bento-v33" />
+    <link rel="stylesheet" href="css/styles.css?v=bento-v33" />
   </head>
   <body class="dashboard-page">
     <a href="#main-content" class="skip-link">Skip to content</a>
@@ -32,239 +32,386 @@
     <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
     <div id="app" class="app">
-      <aside class="sidebar" aria-label="Main navigation">
-        <div class="sidebar-brand">
-          <div class="sidebar-brand__row">
-            <div class="sidebar-logo" aria-hidden="true">BRUM</div>
-            <div>
-              <strong id="brand-name">BRUM Admin</strong>
-              <span>Operations</span>
+      <div class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" id="sidebar-toggle" class="topbar-icon-btn" aria-label="Open menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            </button>
+            <button type="button" id="brand-home-btn" class="brand-pill">
+              <div class="sidebar-logo" aria-hidden="true">BRUM</div>
+              <div class="brand-title">
+                <strong id="brand-name">BRUM Admin</strong>
+                <span>Operations Console</span>
+              </div>
+            </button>
+          </div>
+
+          <nav class="hub-nav" aria-label="Primary hubs">
+            <button type="button" class="hub-pill active" data-hub="dashboard" aria-current="true">Dashboard</button>
+            <button type="button" class="hub-pill" data-hub="operations">
+              Operations
+              <span id="hub-badge-operations" class="hub-pill__badge" hidden>0</span>
+            </button>
+            <button type="button" class="hub-pill" data-hub="finance">
+              Finance
+              <span id="hub-badge-finance" class="hub-pill__badge" hidden>0</span>
+            </button>
+            <button type="button" class="hub-pill" data-hub="people">
+              People
+              <span id="hub-badge-people" class="hub-pill__badge" hidden>0</span>
+            </button>
+            <button type="button" class="hub-pill" data-hub="catalog">
+              Catalog &amp; System
+              <span id="hub-badge-catalog" class="hub-pill__badge" hidden>0</span>
+            </button>
+          </nav>
+
+          <div class="topbar-right">
+            <div class="period-pills" id="shell-period-pills" role="group" aria-label="Date range">
+              <button type="button" class="period-pill active" data-period-days="7">7D</button>
+              <button type="button" class="period-pill" data-period-days="30">30D</button>
+              <button type="button" class="period-pill" data-period-days="90">90D</button>
+            </div>
+            <input
+              type="search"
+              id="dashboard-search"
+              class="topbar-search"
+              placeholder="Search order / rider / shop…"
+              aria-label="Search order, rider, or shop"
+            />
+            <div class="theme-toggle" role="group" aria-label="Theme mode">
+              <button type="button" class="theme-toggle__opt active" data-set-theme="light" title="Light theme" aria-label="Light theme" aria-pressed="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              </button>
+              <button type="button" class="theme-toggle__opt" data-set-theme="dark" title="Dark theme" aria-label="Dark theme" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </button>
+            </div>
+            <button type="button" id="btn-refresh" class="topbar-icon-btn" title="Refresh data" aria-label="Refresh">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+            <div class="user-chip">
+              <small id="topbar-email"></small>
+              <button type="button" id="btn-logout" class="btn-logout-pill">Log out</button>
             </div>
           </div>
-        </div>
-        <div class="sidebar-scroll">
+        </header>
+
+        <nav id="subnav-bar" class="subnav-bar" aria-label="Section navigation" hidden>
+          <div class="subnav-drawer-head">
+            <strong>BRUM Navigation</strong>
+            <button type="button" id="subnav-drawer-close" class="topbar-icon-btn" aria-label="Close menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
           <p class="nav-group-label">Overview</p>
-          <button type="button" class="nav-btn active" data-nav="dashboard" aria-current="page">
+          <button type="button" class="nav-btn active" data-nav="dashboard" data-hub="dashboard" aria-current="page">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
             Dashboard
           </button>
-          <button type="button" class="nav-btn" data-nav="orders">
+          <p class="nav-group-label">Operations</p>
+          <button type="button" class="nav-btn" data-nav="orders" data-hub="operations">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/></svg>
             Orders
           </button>
-          <button type="button" class="nav-btn" data-nav="rides">
+          <button type="button" class="nav-btn" data-nav="rides" data-hub="operations">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="17.5" cy="16.5" r="2.5"/><path d="M6.5 16.5L10 8h3.5l2.5 5.5M10 8l-2 5.5h5"/></svg>
             Rides
           </button>
-          <button type="button" class="nav-btn" data-nav="cash-flow">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/><circle cx="12" cy="12" r="10" stroke-dasharray="1 3"/></svg>
-            Cash Flow
-          </button>
-          <button type="button" class="nav-btn" data-nav="payhere-log">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
-            PayHere Payments
-          </button>
-          <p class="nav-group-label">Approvals</p>
-          <button type="button" class="nav-btn" data-nav="approvals">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-            Approvals
-            <span id="nav-pending-approvals" class="nav-badge" hidden>0</span>
-          </button>
-          <p class="nav-group-label">People</p>
-          <button type="button" class="nav-btn" data-nav="riders">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-4H5v4zM5 9h14V5H5v4z"/></svg>
-            Riders
-          </button>
-          <button type="button" class="nav-btn" data-nav="ongoing-riders">
+          <button type="button" class="nav-btn" data-nav="ongoing-riders" data-hub="operations">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
             Ongoing riders
             <span id="nav-ongoing-riders" class="nav-badge" hidden>0</span>
           </button>
-          <button type="button" class="nav-btn" data-nav="rider-cash">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
-            Rider cash
-            <span id="nav-rider-cash" class="nav-badge" hidden>0</span>
+          <p class="nav-group-label">Finance</p>
+          <button type="button" class="nav-btn" data-nav="cash-flow" data-hub="finance">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/><circle cx="12" cy="12" r="10" stroke-dasharray="1 3"/></svg>
+            Cash Flow
           </button>
-          <button type="button" class="nav-btn" data-nav="withdrawals">
+          <button type="button" class="nav-btn" data-nav="payhere-log" data-hub="finance">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+            PayHere Payments
+          </button>
+          <button type="button" class="nav-btn" data-nav="withdrawals" data-hub="finance">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
             Withdrawals
             <span id="nav-withdrawals" class="nav-badge" hidden>0</span>
           </button>
-          <button type="button" class="nav-btn" data-nav="rider-subscriptions">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M7 15l2 2 4-4"/></svg>
-            Subscriptions
-            <span id="nav-rider-subscriptions" class="nav-badge" hidden>0</span>
-          </button>
-          <button type="button" class="nav-btn" data-nav="vendor-payouts">
+          <button type="button" class="nav-btn" data-nav="vendor-payouts" data-hub="finance">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M2 11h20M6 16h4"/></svg>
             Vendor payouts
             <span id="nav-vendor-payouts" class="nav-badge" hidden>0</span>
           </button>
-          <button type="button" class="nav-btn" data-nav="shop-cash">
+          <button type="button" class="nav-btn" data-nav="rider-cash" data-hub="finance">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+            Rider cash
+            <span id="nav-rider-cash" class="nav-badge" hidden>0</span>
+          </button>
+          <button type="button" class="nav-btn" data-nav="shop-cash" data-hub="finance">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><path d="M7 7h.01"/></svg>
             Shop cash
             <span id="nav-shop-cash" class="nav-badge" hidden>0</span>
           </button>
-          <button type="button" class="nav-btn" data-nav="refunds">
+          <button type="button" class="nav-btn" data-nav="refunds" data-hub="finance">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9M3 12l4-4M3 12l4 4"/></svg>
             Refund requests
             <span id="nav-refund-requests" class="nav-badge" hidden>0</span>
           </button>
-          <button type="button" class="nav-btn" data-nav="customers">
+          <button type="button" class="nav-btn" data-nav="rider-subscriptions" data-hub="finance">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M7 15l2 2 4-4"/></svg>
+            Subscriptions
+            <span id="nav-rider-subscriptions" class="nav-badge" hidden>0</span>
+          </button>
+          <p class="nav-group-label">People &amp; Approvals</p>
+          <button type="button" class="nav-btn" data-nav="approvals" data-hub="people">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            Approvals
+            <span id="nav-pending-approvals" class="nav-badge" hidden>0</span>
+          </button>
+          <button type="button" class="nav-btn" data-nav="riders" data-hub="people">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-4H5v4zM5 9h14V5H5v4z"/></svg>
+            Riders
+          </button>
+          <button type="button" class="nav-btn" data-nav="vendors" data-hub="people">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+            Vendors
+          </button>
+          <button type="button" class="nav-btn" data-nav="customers" data-hub="people">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
             Customers
           </button>
-          <button type="button" class="nav-btn" data-nav="support">
+          <button type="button" class="nav-btn" data-nav="support" data-hub="people">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
             Support
             <span id="nav-pending-support" class="nav-badge" hidden>0</span>
           </button>
-          <button type="button" class="nav-btn" data-nav="vendor-support">
+          <button type="button" class="nav-btn" data-nav="vendor-support" data-hub="people">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21l1.4-3.8A8 8 0 113 21z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>
             Vendor support
             <span id="nav-pending-vendor-support" class="nav-badge" hidden>0</span>
           </button>
-          <p class="nav-group-label">Catalog</p>
-          <button type="button" class="nav-btn" data-nav="vendors">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
-            Vendors
-          </button>
-          <button type="button" class="nav-btn" data-nav="products">
+          <p class="nav-group-label">Catalog &amp; System</p>
+          <button type="button" class="nav-btn" data-nav="products" data-hub="catalog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
             Products
           </button>
-          <button type="button" class="nav-btn" data-nav="banners">
+          <button type="button" class="nav-btn" data-nav="banners" data-hub="catalog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
             Banners
           </button>
-          <button type="button" class="nav-btn" data-nav="coupons">
+          <button type="button" class="nav-btn" data-nav="coupons" data-hub="catalog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H4a1 1 0 00-1 1v4a2.5 2.5 0 010 5v4a1 1 0 001 1h5"/><path d="M15 5h5a1 1 0 011 1v4a2.5 2.5 0 000 5v4a1 1 0 01-1 1h-5"/><path d="M9 5v14M15 5v14" stroke-dasharray="2 2"/></svg>
             Coupons
             <span id="nav-pending-coupons" class="nav-badge" hidden>0</span>
           </button>
-          <button type="button" class="nav-btn" data-nav="offers">
+          <button type="button" class="nav-btn" data-nav="offers" data-hub="catalog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
             Offers
             <span id="nav-pending-offers" class="nav-badge" hidden>0</span>
           </button>
-          <button type="button" class="nav-btn" data-nav="shop-types">
+          <button type="button" class="nav-btn" data-nav="shop-types" data-hub="catalog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
             Shop types
           </button>
-          <button type="button" class="nav-btn" data-nav="jobs">
+          <button type="button" class="nav-btn" data-nav="jobs" data-hub="catalog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
             Jobs
           </button>
-          <p class="nav-group-label">System</p>
-          <button type="button" class="nav-btn" data-nav="ride-fares">
+          <button type="button" class="nav-btn" data-nav="ride-fares" data-hub="catalog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="17.5" cy="16.5" r="2.5"/><path d="M6.5 16.5L10 8h3.5l2.5 5.5M10 8l-2 5.5h5"/></svg>
             Ride fares
           </button>
-          <button type="button" class="nav-btn" data-nav="ratings">
+          <button type="button" class="nav-btn" data-nav="ratings" data-hub="catalog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
             Rating Management
           </button>
-          <button type="button" class="nav-btn" data-nav="platform-fees">
+          <button type="button" class="nav-btn" data-nav="platform-fees" data-hub="catalog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
             Fees &amp; commissions
           </button>
-          <button type="button" class="nav-btn" data-nav="rider-plans">
+          <button type="button" class="nav-btn" data-nav="rider-plans" data-hub="catalog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M7 15h2M12 15h5"/></svg>
             Rider Plans
           </button>
-          <button type="button" class="nav-btn" data-nav="help">
+          <button type="button" class="nav-btn" data-nav="help" data-hub="catalog">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
             Setup
           </button>
-        </div>
-        <div class="sidebar-footer">
-          <small id="topbar-email"></small>
-          <button type="button" id="btn-logout" class="btn btn-ghost btn-sm" style="width: 100%">Log out</button>
-        </div>
-      </aside>
-
-      <div class="main">
-        <header class="topbar">
-          <div class="topbar-left">
-            <button type="button" id="sidebar-toggle" class="btn btn-ghost btn-icon" aria-label="Open menu">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
-            </button>
-            <div>
-              <h2 id="page-title">Dashboard</h2>
-              <div id="last-sync" class="topbar-meta"></div>
-            </div>
-          </div>
-          <input
-            type="search"
-            id="dashboard-search"
-            class="topbar-search"
-            placeholder="Search order / rider / shop…"
-            aria-label="Search order, rider, or shop"
-          />
-          <div class="topbar-actions">
-            <button type="button" id="btn-refresh" class="btn btn-ghost btn-sm">Refresh</button>
-          </div>
-        </header>
+        </nav>
 
         <main class="content" id="main-content" tabindex="-1">
+          <div id="page-strip" class="page-strip" hidden>
+            <h2 id="page-title" class="page-strip__title">Dashboard</h2>
+            <div id="last-sync" class="topbar-meta"></div>
+          </div>
+
           <section data-view="dashboard" class="view">
+            <!-- 3-Column Bento Grid matching reference UI/UX -->
+            <div class="bento-grid">
+              <!-- Left Column: Hero Dark Card + Action Queues Progress Card -->
+              <div class="bento-col-left">
+                <div class="bento-hero-card">
+                  <div class="bento-hero__top">
+                    <div>
+                      <div class="bento-hero__eyebrow">Delivered Revenue</div>
+                      <div class="bento-hero__primary" id="stat-delivered-revenue">LKR 0</div>
+                    </div>
+                    <div class="bento-hero__badge" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                  </div>
+
+                  <div class="bento-hero__mid">
+                    <div>
+                      <div class="bento-hero__subval" id="stat-platform-fees-month">LKR 0</div>
+                      <div class="bento-hero__sublabel">Platform Fees (Month)</div>
+                    </div>
+                    <div class="bento-hero__gauge-wrap">
+                      <div class="bento-hero__gauge-meta">
+                        <div>Fleet Online</div>
+                        <strong id="stat-riders-online-frac" style="color:#fff">0 / 0</strong>
+                      </div>
+                      <div id="hero-fleet-gauge"></div>
+                    </div>
+                  </div>
+
+                  <div id="bento-hero-sparkline" class="bento-hero__sparkline"></div>
+
+                  <div class="bento-hero__foot">
+                    <span id="stat-riders-online-pct">0% of fleet</span>
+                    <span class="bento-hero__delta" id="bento-hero-change">Orders today: 0</span>
+                  </div>
+                </div>
+
+                <div class="bento-card bento-goals-card">
+                  <div class="bento-card__head" style="margin-bottom:8px">
+                    <h3 class="bento-card__title">Action Queues</h3>
+                    <span class="bento-queue-count" id="bento-queues-summary">0 pending</span>
+                    <strong class="bento-queue-pct" id="bento-queues-pct">100%</strong>
+                  </div>
+                  <div class="bento-progress-track">
+                    <div class="bento-progress-fill" id="bento-queues-bar" style="width:100%"></div>
+                  </div>
+                  <div id="bento-queues-list" class="bento-queue-list"></div>
+                </div>
+              </div>
+
+              <!-- Center Column: Activity Bar + Split Budget + Bottom 2 Cards -->
+              <div class="bento-col-center">
+                <div class="bento-card bento-flow-card">
+                  <div class="bento-card__head">
+                    <h3 class="bento-card__title" id="bento-flow-title">Inflow &amp; Volume</h3>
+                    <div class="bento-seg-pills" id="bento-flow-tabs" role="tablist" aria-label="Activity metric">
+                      <button type="button" class="active" data-flow-mode="orders">Orders</button>
+                      <button type="button" data-flow-mode="rides">Rides</button>
+                      <button type="button" data-flow-mode="fees">Fees</button>
+                    </div>
+                    <div class="bento-card__metric" id="bento-flow-total">0</div>
+                  </div>
+                  <div id="bento-flow-bar-chart"></div>
+                </div>
+
+                <div class="bento-card bento-split-card">
+                  <div class="bento-card__head">
+                    <h3 class="bento-card__title">Cash &amp; Daily Pulse</h3>
+                    <div class="chart-toggle" id="dashboard-chart-range">
+                      <button type="button" class="active" data-range="7">7d</button>
+                      <button type="button" data-range="30">30d</button>
+                    </div>
+                  </div>
+                  <div class="bento-split-body">
+                    <div id="bento-split-donut"></div>
+                    <div>
+                      <div class="bento-ratio-bars">
+                        <div class="bento-ratio-row">
+                          <span class="bento-ratio-label">Income</span>
+                          <div class="bento-progress-track"><div class="bento-progress-fill" id="bento-ratio-inflow-bar" style="width:50%"></div></div>
+                          <span class="bento-ratio-pct" id="bento-ratio-inflow-pct">50%</span>
+                        </div>
+                        <div class="bento-ratio-row">
+                          <span class="bento-ratio-label">Outflow</span>
+                          <div class="bento-progress-track"><div class="bento-progress-fill" id="bento-ratio-outflow-bar" style="width:50%;background:var(--indigo)"></div></div>
+                          <span class="bento-ratio-pct" id="bento-ratio-outflow-pct">50%</span>
+                        </div>
+                      </div>
+                      <div id="bento-split-legend" class="bento-mini-list"></div>
+                    </div>
+                    <div class="bento-balance-tile">
+                      <div class="bento-balance-tile__lbl">Orders Today</div>
+                      <div class="bento-balance-tile__val" id="stat-orders-today">0</div>
+                      <div class="stat-card__delta" id="stat-orders-today-delta"></div>
+                      <div class="bento-balance-tile__lbl" style="margin-top:6px">Rides Today</div>
+                      <div class="bento-balance-tile__val" style="font-size:1rem" id="stat-rides-today">0</div>
+                      <div class="stat-card__delta" id="stat-rides-today-delta"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bento-subgrid-2">
+                  <div class="bento-card">
+                    <div class="bento-card__head">
+                      <h3 class="bento-card__title">Compare Trends</h3>
+                      <div class="bento-toggles" id="bento-compare-toggles">
+                        <button type="button" class="bento-toggle-chip is-on" data-compare-mode="volume">
+                          <span>Volume</span>
+                          <span class="bento-switch"></span>
+                        </button>
+                        <button type="button" class="bento-toggle-chip" data-compare-mode="money">
+                          <span>Cash</span>
+                          <span class="bento-switch"></span>
+                        </button>
+                      </div>
+                    </div>
+                    <span id="dashboard-chart-range-label" hidden>7</span>
+                    <span id="dashboard-money-range-label" hidden>7</span>
+                    <div id="dashboard-orders-rides-chart"></div>
+                    <div id="dashboard-income-outgoings-chart" hidden></div>
+                  </div>
+
+                  <div class="bento-card">
+                    <div class="bento-card__head">
+                      <h3 class="bento-card__title">Period Comparison</h3>
+                      <span class="stat-card__delta" id="stat-cancel-rate-hint" style="margin:0"></span>
+                    </div>
+                    <div id="bento-grouped-chart"></div>
+                    <div class="u-flex u-items-center u-justify-between u-mt-8" style="font-size:0.75rem;color:var(--muted)">
+                      <span>Cancel rate</span>
+                      <strong id="stat-cancel-rate" class="tnum">0%</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Structure Radar + Breakdown Donut -->
+              <div class="bento-col-right">
+                <div class="bento-card">
+                  <div class="bento-card__head">
+                    <h3 class="bento-card__title">Structure</h3>
+                    <span class="u-text-muted" style="font-size:0.74rem;font-weight:600">Platform Mix</span>
+                  </div>
+                  <div id="bento-structure-radar"></div>
+                </div>
+
+                <div class="bento-card bento-costs-card">
+                  <div class="bento-card__head">
+                    <h3 class="bento-card__title">Breakdown</h3>
+                    <span class="u-text-muted" style="font-size:0.74rem;font-weight:600">Fees &amp; Float</span>
+                  </div>
+                  <div id="bento-costs-donut"></div>
+                  <div id="bento-costs-legend" class="bento-costs-legend"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Operational Queues & Live Tables (preserved below Bento grid) -->
             <div class="panel">
               <div class="panel-header">
                 <h3>Needs action now</h3>
               </div>
               <p id="dashboard-needs-action-empty" class="needs-action-empty" hidden>Nothing waiting on you right now.</p>
-
               <div class="stats">
                 <div id="dashboard-needs-action" class="needs-action-grid"></div>
-                <div class="stat-card stat-card--brand">
-                  <div class="label">Orders today</div>
-                  <div class="value" id="stat-orders-today">0</div>
-                  <div class="stat-card__delta" id="stat-orders-today-delta"></div>
-                </div>
-                <div class="stat-card stat-card--brand">
-                  <div class="label">Rides today</div>
-                  <div class="value" id="stat-rides-today">0</div>
-                  <div class="stat-card__delta" id="stat-rides-today-delta"></div>
-                </div>
-                <div class="stat-card stat-card--accent">
-                  <div class="label">Delivered revenue</div>
-                  <div class="value" id="stat-delivered-revenue" style="font-size: 1.25rem">LKR 0</div>
-                  <div class="stat-card__delta">delivered orders only</div>
-                </div>
-                <div class="stat-card stat-card--accent">
-                  <div class="label">Platform fees</div>
-                  <div class="value" id="stat-platform-fees-month" style="font-size: 1.25rem">LKR 0</div>
-                  <div class="stat-card__delta">this month</div>
-                </div>
-                <div class="stat-card stat-card--brand">
-                  <div class="label">Riders online</div>
-                  <div class="value" id="stat-riders-online-frac">0 / 0</div>
-                  <div class="stat-card__delta" id="stat-riders-online-pct"></div>
-                </div>
-                <div class="stat-card stat-card-warn">
-                  <div class="label">Cancel rate</div>
-                  <div class="value" id="stat-cancel-rate">0%</div>
-                  <div class="stat-card__delta" id="stat-cancel-rate-hint"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="dashboard-grid dashboard-grid--even">
-              <div class="panel">
-                <div class="panel-header">
-                  <h3>Orders vs rides — last <span id="dashboard-chart-range-label">7</span> days</h3>
-                  <div class="chart-toggle" id="dashboard-chart-range">
-                    <button type="button" class="active" data-range="7">7d</button>
-                    <button type="button" data-range="30">30d</button>
-                  </div>
-                </div>
-                <div id="dashboard-orders-rides-chart"></div>
-              </div>
-              <div class="panel">
-                <div class="panel-header">
-                  <h3>Income vs outgoings — last <span id="dashboard-money-range-label">7</span> days</h3>
-                </div>
-                <div id="dashboard-income-outgoings-chart"></div>
               </div>
             </div>
 
@@ -335,15 +482,6 @@
                 </div>
                 <div id="dashboard-catalog-growth"></div>
               </div>
-            </div>
-
-            <div class="panel">
-              <p class="panel-desc" style="margin: 0">
-                Collections match <code>mnd_customer/lib/core/constants/firebase_collections.dart</code>.
-                Approve <strong>BRUM Shop</strong> stores under <strong>Shop approvals</strong>,
-                <strong>Jobs</strong> under <strong>Job approvals</strong>, riders under <strong>Rider approvals</strong>.
-                Deploy <code>mnd_customer/firestore.rules</code> after changes.
-              </p>
             </div>
           </section>
 
@@ -1428,9 +1566,16 @@
                   </div>
                 </div>
                 <div class="ride-fare-preview-ctrl">
-                  <label for="ride-fare-sample-waiting">Sample waiting</label>
+                  <label for="ride-fare-sample-waiting">Pickup wait</label>
                   <div class="ride-fare-km-input">
                     <input type="number" id="ride-fare-sample-waiting" min="0" max="120" step="1" value="0" />
+                    <span>mins</span>
+                  </div>
+                </div>
+                <div class="ride-fare-preview-ctrl">
+                  <label for="ride-fare-sample-midride-waiting">Mid-ride wait</label>
+                  <div class="ride-fare-km-input">
+                    <input type="number" id="ride-fare-sample-midride-waiting" min="0" max="120" step="1" value="0" />
                     <span>mins</span>
                   </div>
                 </div>
@@ -1751,17 +1896,17 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-functions-compat.js"></script>
-    <script src="js/firebase-config.js?v=dashboard-redesign-v32"></script>
-    <script src="js/firebase-boot.js?v=dashboard-redesign-v32"></script>
-    <script src="js/ui-helpers.js?v=dashboard-redesign-v32"></script>
-    <script src="js/core/dom.js?v=dashboard-redesign-v32"></script>
-    <script src="js/core/router.js?v=dashboard-redesign-v32"></script>
-    <script src="js/core/skeleton.js?v=dashboard-redesign-v32"></script>
-    <script src="js/core/focus-trap.js?v=dashboard-redesign-v32"></script>
-    <script src="js/core/pagination.js?v=dashboard-redesign-v32"></script>
-    <script src="js/core/charts.js?v=dashboard-redesign-v32"></script>
-    <script src="js/app.js?v=dashboard-redesign-v32"></script>
-    <script src="js/views/dashboard.js?v=dashboard-redesign-v32"></script>
+    <script src="js/firebase-config.js?v=bento-v33"></script>
+    <script src="js/firebase-boot.js?v=bento-v33"></script>
+    <script src="js/ui-helpers.js?v=bento-v33"></script>
+    <script src="js/core/dom.js?v=bento-v33"></script>
+    <script src="js/core/router.js?v=bento-v33"></script>
+    <script src="js/core/skeleton.js?v=bento-v33"></script>
+    <script src="js/core/focus-trap.js?v=bento-v33"></script>
+    <script src="js/core/pagination.js?v=bento-v33"></script>
+    <script src="js/core/charts.js?v=bento-v33"></script>
+    <script src="js/app.js?v=bento-v33"></script>
+    <script src="js/views/dashboard.js?v=bento-v33"></script>
     <script src="js/views/cashflow.js?v=dashboard-redesign-v32"></script>
     <script src="js/views/payhereLog.js?v=dashboard-redesign-v32"></script>
     <script src="js/views/orders.js?v=dashboard-redesign-v32"></script>
