@@ -33,7 +33,11 @@ class RiderOrderDetail {
     this.deliveryNote,
     this.orderType = 'standard',
     this.scheduledFor,
+    this.dispatchRadiusKm,
   });
+
+  /// Tiered-dispatch ring (2 → 5 → 10 km) set by the server; null on older jobs.
+  final double? dispatchRadiusKm;
 
   final String id;
   final String status;
@@ -218,6 +222,7 @@ class RiderOrderDetail {
           ? (data['orderType'] as String).trim().toLowerCase()
           : 'standard',
       scheduledFor: (data['scheduledFor'] as Timestamp?)?.toDate(),
+      dispatchRadiusKm: readDouble(data['dispatchRadiusKm']),
     );
   }
 }

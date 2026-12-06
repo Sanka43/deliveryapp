@@ -62,6 +62,9 @@ class RiderTripStop {
   }
 }
 
+/// Outer ring of tiered dispatch (server: functions/src/dispatchTiers.ts).
+const double kMaxDispatchRadiusKm = 10.0;
+
 class RiderPassengerTrip {
   const RiderPassengerTrip({
     required this.id,
@@ -91,7 +94,12 @@ class RiderPassengerTrip {
     this.midRideWaitingMins = 0,
     this.waitingFareLkr = 0,
     this.midRideWaitingFareLkr = 0,
+    this.dispatchRadiusKm,
   });
+
+  /// Current tiered-dispatch ring (2 → 5 → 10 km) set by the server.
+  /// Null on older jobs; the list then uses the outer 10 km ring.
+  final double? dispatchRadiusKm;
 
   final String id;
   final String status;
@@ -211,6 +219,7 @@ class RiderPassengerTrip {
       waitingFareLkr: (data['waitingFareLkr'] as num?)?.toInt() ?? 0,
       midRideWaitingFareLkr:
           (data['midRideWaitingFareLkr'] as num?)?.toInt() ?? 0,
+      dispatchRadiusKm: (data['dispatchRadiusKm'] as num?)?.toDouble(),
     );
   }
 }
@@ -624,7 +633,6 @@ final Provider<AsyncValue<List<RiderPassengerTrip>>>
       ref.watch(orderRequestSessionProvider).dismissedOrderIds;
   final RiderPosition? pos =
       ref.watch(riderPositionStreamProvider).valueOrNull;
-  const double maxPickupRadiusKm = 12.0;
 
   return raw.whenData((List<RiderPassengerTrip> list) {
     return list.where((RiderPassengerTrip t) {
@@ -641,7 +649,7 @@ final Provider<AsyncValue<List<RiderPassengerTrip>>>
           t.pickupLat,
           t.pickupLng,
         );
-        if (distKm > maxPickupRadiusKm) {
+        if (distKm > (t.dispatchRadiusKm ?? kMaxDispatchRadiusKm)) {
           return false;
         }
       }

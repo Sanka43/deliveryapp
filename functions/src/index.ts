@@ -20,6 +20,7 @@ export {
 export {
   onTripStatusUpdatedNotify,
   onTripCreatedNotifyRiders,
+  onOrderReadyDispatchRiders,
 } from "./tripNotifications";
 export {
   onSupportMessageCreated,

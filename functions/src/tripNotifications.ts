@@ -2,7 +2,7 @@ import {FieldValue, getFirestore} from "firebase-admin/firestore";
 import {getMessaging} from "firebase-admin/messaging";
 import {onDocumentCreated, onDocumentUpdated} from "firebase-functions/v2/firestore";
 import * as logger from "firebase-functions/logger";
-import {haversineKm} from "./rideFare";
+import {runTieredDispatch} from "./dispatchTiers";
 
 const REGION = "asia-south1";
 
@@ -243,7 +243,7 @@ export const onTripStatusUpdatedNotify = onDocumentUpdated(
  * Notifies nearby matching online riders when a passenger trip is created.
  */
 export const onTripCreatedNotifyRiders = onDocumentCreated(
-  {document: "trips/{tripId}", region: REGION},
+  {document: "trips/{tripId}", region: REGION, timeoutSeconds: 120},
   async (event) => {
     const data = event.data?.data();
     if (!data) {
@@ -260,45 +260,81 @@ export const onTripCreatedNotifyRiders = onDocumentCreated(
     const pickupLat = Number(pickup?.lat);
     const pickupLng = Number(pickup?.lng);
 
-    const db = getFirestore();
-    let query = db
-      .collection("rider_locations")
-      .where("online", "==", true);
-    if (vehicleType) {
-      query = query.where("vehicleType", "==", vehicleType);
-    }
-    const snap = await query.limit(25).get();
-    if (snap.empty) {
+    const push = (riderId: string) =>
+      sendPushToRider({
+        riderId,
+        title: "New Ride Request",
+        body: `New ${vehicleType ? vehicleType.toUpperCase() : "passenger"} ride nearby. Tap to view.`,
+        type: "ride_request",
+        tripId,
+      });
+
+    if (!Number.isFinite(pickupLat) || !Number.isFinite(pickupLng)) {
+      // No pickup point → cannot rank by distance; skip pushes, the list
+      // still shows the job (radius filter needs a pickup too).
+      logger.warn("dispatch: trip without pickup coords", {tripId});
       return;
     }
+    await runTieredDispatch({
+      docPath: `trips/${tripId}`,
+      pickupLat,
+      pickupLng,
+      vehicleType: vehicleType || undefined,
+      stillOpen: (d) =>
+        String(d.status ?? "").trim().toLowerCase() === "searching" &&
+        d.openForRiders === true,
+      push,
+    });
+  },
+);
 
-    const tasks: Array<Promise<unknown>> = [];
-    for (const doc of snap.docs) {
-      const locData = doc.data();
-      const riderLat = Number(locData.latitude);
-      const riderLng = Number(locData.longitude);
-      if (
-        Number.isFinite(pickupLat) &&
-        Number.isFinite(pickupLng) &&
-        Number.isFinite(riderLat) &&
-        Number.isFinite(riderLng)
-      ) {
-        // Only notify riders within 15 km of pickup
-        const distKm = haversineKm(riderLat, riderLng, pickupLat, pickupLng);
-        if (distKm > 15) {
-          continue;
-        }
-      }
-      tasks.push(
-        sendPushToRider({
-          riderId: doc.id,
-          title: "New Ride Request",
-          body: `New ${vehicleType ? vehicleType.toUpperCase() : "passenger"} ride nearby. Tap to view.`,
-          type: "ride_request",
-          tripId,
-        }),
-      );
+function coord(v: unknown): number {
+  if (v === null || v === undefined || v === "") return NaN;
+  const n = Number(v);
+  return Number.isFinite(n) && n !== 0 ? n : NaN;
+}
+
+/**
+ * Delivery jobs: when an order becomes `ready` and open for riders, push it
+ * to the nearest riders first (2 → 5 → 10 km rings).
+ */
+export const onOrderReadyDispatchRiders = onDocumentUpdated(
+  {document: "orders/{orderId}", region: REGION, timeoutSeconds: 120},
+  async (event) => {
+    const before = event.data?.before.data();
+    const after = event.data?.after.data();
+    if (!before || !after) return;
+    const isOpen = (d: FirebaseFirestore.DocumentData) =>
+      String(d.status ?? "") === "ready" &&
+      d.openForRiders === true &&
+      String(d.fulfillmentMode ?? "delivery") !== "selfPickup" &&
+      !String(d.assignedRiderId ?? d.riderId ?? "").trim();
+    // Fire once, on the transition into "open for riders".
+    if (isOpen(before) || !isOpen(after)) return;
+
+    const orderId = event.params.orderId;
+    const pickupLat = coord(after.pickupLatitude);
+    const pickupLng = coord(after.pickupLongitude);
+    if (!Number.isFinite(pickupLat) || !Number.isFinite(pickupLng)) {
+      logger.warn("dispatch: order without pickup coords", {orderId});
+      return;
     }
-    await Promise.all(tasks);
+    const store = String(after.storeName ?? "").trim();
+    await runTieredDispatch({
+      docPath: `orders/${orderId}`,
+      pickupLat,
+      pickupLng,
+      stillOpen: isOpen,
+      push: (riderId) =>
+        sendPushToRider({
+          riderId,
+          title: "New Delivery Request",
+          body: store ?
+            `Pickup at ${store} nearby. Tap to view.` :
+            "New delivery nearby. Tap to view.",
+          type: "delivery_request",
+          orderId,
+        }),
+    });
   },
 );

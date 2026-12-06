@@ -1,7 +1,7 @@
 /// Tunables for the rider order-request pipeline.
 class DeliveryRequestConfig {
   const DeliveryRequestConfig({
-    this.maxPickupRadiusKm = 25,
+    this.maxPickupRadiusKm = 10,
     this.offerTimeoutSeconds = 45,
     this.maxConcurrentOffers = 20,
   });

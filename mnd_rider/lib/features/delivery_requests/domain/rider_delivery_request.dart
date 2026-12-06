@@ -50,7 +50,11 @@ class RiderDeliveryRequest {
     this.offeredAt,
     this.isEmergency = false,
     this.scheduledFor,
+    this.dispatchRadiusKm,
   });
+
+  /// Tiered-dispatch ring (2 → 5 → 10 km) set by the server; null on older jobs.
+  final double? dispatchRadiusKm;
 
   final String orderId;
   final String vendorName;
@@ -133,6 +137,7 @@ class RiderDeliveryRequest {
           ? 'emergency'
           : (scheduledFor != null ? 'schedule' : 'standard'),
       scheduledFor: scheduledFor,
+      dispatchRadiusKm: dispatchRadiusKm,
     );
   }
 
@@ -159,6 +164,7 @@ class RiderDeliveryRequest {
       offeredAt: offeredAt,
       isEmergency: isEmergency,
       scheduledFor: scheduledFor,
+      dispatchRadiusKm: dispatchRadiusKm,
     );
   }
 
@@ -200,6 +206,7 @@ class RiderDeliveryRequest {
       offeredAt: offeredAt,
       isEmergency: isEmergency,
       scheduledFor: scheduledFor,
+      dispatchRadiusKm: dispatchRadiusKm,
     );
   }
 
@@ -265,6 +272,7 @@ class RiderDeliveryRequest {
       offeredAt: DateTime.now(),
       isEmergency: order.isEmergency,
       scheduledFor: order.isScheduled ? order.scheduledFor : null,
+      dispatchRadiusKm: order.dispatchRadiusKm,
     );
   }
 }

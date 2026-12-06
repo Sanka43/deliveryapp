@@ -23,7 +23,8 @@ class DeliveryRequestMatcher {
           riderLng != null &&
           r.pickupLatitude != null &&
           r.pickupLongitude != null &&
-          r.distanceToPickupKm > config.maxPickupRadiusKm) {
+          r.distanceToPickupKm >
+              (r.dispatchRadiusKm ?? config.maxPickupRadiusKm)) {
         continue;
       }
       filtered.add(r);
