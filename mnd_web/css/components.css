@@ -1295,3 +1295,6 @@
   @media (max-width: 1220px) { .dash-needs .needs-action-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
   @media (max-width: 640px) { .dash-needs .needs-action-grid { grid-template-columns: 1fr; } }
 }
+@layer components {
+  img.brand-img { object-fit: contain; background: #fff; padding: 3px; display: block; }
+}
