@@ -999,6 +999,7 @@
           mode === "trip-detail" ||
           mode === "customer-profile" ||
           mode === "rider-profile" ||
+          mode === "banner" ||
           mode === "rider-track" ||
           mode === "rider-cash-ledger" ||
           mode === "product" ||
@@ -4841,54 +4842,142 @@
     bannerPreviewExistingImg = b?.imageUrl || "";
     bannerPreviewUrl = "";
     bannerPreviewUrlFile = null;
+    const targetOpts = [
+      ["", "Search (default)"],
+      ["food", "Food"],
+      ["grocery", "Grocery"],
+      ["rides", "Rides"],
+      ["jobs", "Jobs"],
+      ["shops", "Shops"],
+      ["rider_register", "Rider registration form"],
+      ["rider_app", "Rider app store page"],
+      ["url", "Website link"],
+      ["custom", "Custom app path"],
+    ];
+    const shopOpts = (cache.vendors || [])
+      .map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name || v.storeName || v.shopName || v.id)}</option>`)
+      .join("");
+    const curShop = String(b?.targetStoreId || b?.storeId || "");
+    const counter = (fid, max, val) =>
+      `<span class="bn-count" data-count-for="${fid}">${String(val || "").length}/${max}</span>`;
     openModal(
       id ? "Edit banner" : "New banner",
-      `<div style="position:sticky;top:-1px;z-index:2;background:var(--surface,#fff);padding-bottom:10px">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Live preview (customer app home)</div>
-        <div id="bn-preview" style="position:relative;overflow:hidden;border-radius:20px;width:100%;max-width:420px;aspect-ratio:360/224;box-shadow:0 8px 22px rgba(0,0,0,.2)"></div>
-      </div>
-      <p style="color:var(--muted);margin-top:0">A banner can be any promotion, announcement or link — not only shop offers. It shows as a slide at the top of the customer app home screen.</p>
-      <div class="form-group"><label>Title</label><input type="text" id="f-b-t" maxlength="80" value="${escapeHtml(b?.title || "")}"></div>
-      <div class="form-group"><label>Subtitle</label><input type="text" id="f-b-s" maxlength="160" value="${escapeHtml(b?.subtitle || "")}"></div>
-      <div class="form-group"><label>Badge text (small pill, optional)</label><input type="text" id="f-b-badge" maxlength="30" value="${escapeHtml(b?.badge || "")}" placeholder="e.g. Live dispatch"></div>
-      <div class="form-group"><label>Button label (optional — leave empty for no button)</label><input type="text" id="f-b-cta" maxlength="30" value="${escapeHtml(b?.ctaLabel || "")}" placeholder="e.g. Order food"></div>
-      <div class="form-group"><label>When tapped, open</label><select id="f-b-target">
-        ${[
-          ["", "Search (default)"],
-          ["url", "Website link (https://…)"],
-          ["food", "Food"],
-          ["grocery", "Grocery"],
-          ["rides", "Rides"],
-          ["jobs", "Jobs"],
-          ["shops", "Shops"],
-          ["rider_register", "Rider registration form"],
-          ["rider_app", "Rider app store page"],
-          ["custom", "Custom app path…"],
-        ]
-          .map(([v, l]) => `<option value="${v}" ${bannerTargetKind === v ? "selected" : ""}>${l}</option>`)
-          .join("")}
-      </select></div>
-      <div class="form-group"><label>Website link (only for “Website link”, e.g. https://example.com/promo)</label><input type="url" id="f-b-url" value="${escapeHtml(bannerTargetKind === "url" ? existingRoute : "")}" placeholder="https://"></div>
-      <div class="form-group"><label>Custom app path (only for “Custom”, e.g. /customer/food)</label><input type="text" id="f-b-route" value="${escapeHtml(bannerTargetKind === "custom" ? existingRoute : "")}" placeholder="/customer/food"></div>
-      <div class="form-group"><label>Open shop (optional shop ID — overrides the above)</label><input type="text" id="f-b-store" value="${escapeHtml(b?.targetStoreId || b?.storeId || "")}"></div>
-      <div class="form-group"><label>Background image (optional, wide landscape, JPG/PNG/WebP, under 10MB)${b?.imageUrl ? ` — <a href="${escapeHtml(safeUrl(b.imageUrl))}" target="_blank" rel="noopener">current image</a>` : ""}</label><input type="file" id="f-b-img" accept="image/png,image/jpeg,image/webp">${b?.imageUrl ? `<label style="display:block;margin-top:6px"><input type="checkbox" id="f-b-rmimg"> Remove current image</label>` : ""}</div>
-      <div class="form-group"><label><input type="checkbox" id="f-b-hide" ${b?.hideText === true ? "checked" : ""}> Image only (hide title, subtitle, badge and button — the whole banner is still tappable)</label></div>
-      <div class="form-group"><label>Background gradient — start / end</label>
-        <div style="display:flex;gap:10px"><input type="color" id="f-b-sc" value="#${escapeHtml(sc)}"><input type="color" id="f-b-ec" value="#${escapeHtml(ec)}"></div></div>
-      <div class="form-group"><label>Text colour</label><input type="color" id="f-b-tc" value="#${escapeHtml(tc)}"></div>
-      <div class="form-group"><label>Button colour</label>
-        <div style="display:flex;gap:10px;align-items:center"><input type="color" id="f-b-cc" value="#${escapeHtml(cc)}"><label style="margin:0"><input type="checkbox" id="f-b-ctadef" ${b?.ctaColor == null ? "checked" : ""}> Use app default</label></div></div>
-      <div class="form-group"><label>Text alignment</label><select id="f-b-al">${["left", "center", "right"]
-        .map((a) => `<option value="${a}" ${align === a ? "selected" : ""}>${a[0].toUpperCase() + a.slice(1)}</option>`)
-        .join("")}</select></div>
-      <div class="form-group"><label>Image darkening (0–80%, helps text stay readable)</label><input type="range" id="f-b-ov" min="0" max="80" step="5" value="${overlayPct}"></div>
-      <div class="form-group"><label>Hide after (optional)</label><input type="date" id="f-b-end" value="${bannerEndsVal}"></div>
-      <input type="hidden" id="f-b-ik" value="${escapeHtml(b?.iconKey || "delivery")}">
-      <div class="form-group"><label>Sort order (lower = first)</label><input type="number" id="f-b-o" value="${Number(b?.order) || 0}"></div>
-      <div class="form-group"><label>Active</label><select id="f-b-a"><option value="true">Yes</option><option value="false" ${b && b.active === false ? "selected" : ""}>No</option></select></div>`,
+      `<div class="bn">
+        <div class="bn-side">
+          <div class="bn-side__sticky">
+            <div class="bn-side__label">Live preview · customer app home</div>
+            <div id="bn-preview" class="bn-preview"></div>
+            <p class="bn-side__hint">A banner can be any promotion, announcement or link. It shows as a slide at the top of the customer app home screen.</p>
+            <div class="bn-status">
+              <label class="bn-switch"><input type="checkbox" id="f-b-a-toggle" ${b && b.active === false ? "" : "checked"}><span></span>Show in app</label>
+              <select id="f-b-a" hidden><option value="true">Yes</option><option value="false" ${b && b.active === false ? "selected" : ""}>No</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="bn-form">
+          <fieldset class="bn-sec">
+            <legend>Content</legend>
+            <div class="form-group"><label for="f-b-t">Title ${counter("f-b-t", 80, b?.title)}</label><input type="text" id="f-b-t" maxlength="80" value="${escapeHtml(b?.title || "")}" placeholder="e.g. 20% off your first order"></div>
+            <div class="form-group"><label for="f-b-s">Subtitle <em>optional</em> ${counter("f-b-s", 160, b?.subtitle)}</label><input type="text" id="f-b-s" maxlength="160" value="${escapeHtml(b?.subtitle || "")}" placeholder="One short line under the title"></div>
+            <div class="bn-row">
+              <div class="form-group"><label for="f-b-badge">Badge <em>optional</em></label><input type="text" id="f-b-badge" maxlength="30" value="${escapeHtml(b?.badge || "")}" placeholder="e.g. New"></div>
+              <div class="form-group"><label for="f-b-cta">Button text <em>optional</em></label><input type="text" id="f-b-cta" maxlength="30" value="${escapeHtml(b?.ctaLabel || "")}" placeholder="e.g. Order now"></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="bn-sec">
+            <legend>When tapped</legend>
+            <div class="form-group"><label for="f-b-target">Open</label><select id="f-b-target">
+              ${targetOpts.map(([v, l]) => `<option value="${v}" ${bannerTargetKind === v ? "selected" : ""}>${l}</option>`).join("")}
+            </select></div>
+            <div class="form-group" data-bn-show="url"><label for="f-b-url">Website link</label><input type="url" id="f-b-url" value="${escapeHtml(bannerTargetKind === "url" ? existingRoute : "")}" placeholder="https://example.com/promo"></div>
+            <div class="form-group" data-bn-show="custom"><label for="f-b-route">App path</label><input type="text" id="f-b-route" value="${escapeHtml(bannerTargetKind === "custom" ? existingRoute : "")}" placeholder="/customer/food"></div>
+            <div class="form-group"><label for="f-b-store-pick">Or open a specific shop <em>overrides the above</em></label>
+              <select id="f-b-store-pick"><option value="">— No shop —</option>${shopOpts}</select>
+              <input type="hidden" id="f-b-store" value="${escapeHtml(curShop)}">
+            </div>
+          </fieldset>
+
+          <fieldset class="bn-sec">
+            <legend>Image</legend>
+            <label class="bn-drop" for="f-b-img">
+              <input type="file" id="f-b-img" accept="image/png,image/jpeg,image/webp">
+              <strong id="bn-file-name">${b?.imageUrl ? "Replace image" : "Choose an image"}</strong>
+              <small>Wide landscape · JPG, PNG or WebP · under 10 MB</small>
+            </label>
+            ${b?.imageUrl ? `<div class="bn-inline"><a href="${escapeHtml(safeUrl(b.imageUrl))}" target="_blank" rel="noopener">View current image</a><label><input type="checkbox" id="f-b-rmimg"> Remove it</label></div>` : ""}
+            <label class="bn-check"><input type="checkbox" id="f-b-hide" ${b?.hideText === true ? "checked" : ""}> Image only <small>Hide the text and button; the whole banner stays tappable</small></label>
+            <div class="form-group"><label for="f-b-ov">Image darkening <output id="bn-ov-val">${overlayPct}%</output></label><input type="range" id="f-b-ov" min="0" max="80" step="5" value="${overlayPct}"></div>
+          </fieldset>
+
+          <fieldset class="bn-sec">
+            <legend>Style</legend>
+            <div class="bn-colors">
+              <label class="bn-color"><input type="color" id="f-b-sc" value="#${escapeHtml(sc)}"><span>Gradient start</span></label>
+              <label class="bn-color"><input type="color" id="f-b-ec" value="#${escapeHtml(ec)}"><span>Gradient end</span></label>
+              <label class="bn-color"><input type="color" id="f-b-tc" value="#${escapeHtml(tc)}"><span>Text</span></label>
+              <label class="bn-color"><input type="color" id="f-b-cc" value="#${escapeHtml(cc)}"><span>Button</span></label>
+            </div>
+            <label class="bn-check"><input type="checkbox" id="f-b-ctadef" ${b?.ctaColor == null ? "checked" : ""}> Use the app's default button colour</label>
+            <div class="form-group"><label>Text alignment</label>
+              <div class="bn-seg" role="radiogroup">
+                ${["left", "center", "right"].map((a) => `<button type="button" data-bn-align="${a}" class="${align === a ? "is-on" : ""}">${a[0].toUpperCase() + a.slice(1)}</button>`).join("")}
+              </div>
+              <select id="f-b-al" hidden>${["left", "center", "right"].map((a) => `<option value="${a}" ${align === a ? "selected" : ""}>${a}</option>`).join("")}</select>
+            </div>
+          </fieldset>
+
+          <fieldset class="bn-sec">
+            <legend>Schedule & order</legend>
+            <div class="bn-row">
+              <div class="form-group"><label for="f-b-end">Hide after <em>optional</em></label><input type="date" id="f-b-end" value="${bannerEndsVal}"></div>
+              <div class="form-group"><label for="f-b-o">Position <em>lower shows first</em></label><input type="number" id="f-b-o" value="${Number(b?.order) || 0}"></div>
+            </div>
+          </fieldset>
+          <input type="hidden" id="f-b-ik" value="${escapeHtml(b?.iconKey || "delivery")}">
+        </div>
+      </div>`,
       "banner",
       id || null
     );
+    {
+      const $ = (x) => document.getElementById(x);
+      const storePick = $("f-b-store-pick");
+      if (storePick) {
+        if (curShop && ![...storePick.options].some((o) => o.value === curShop)) {
+          storePick.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(curShop)}">${escapeHtml(curShop)}</option>`);
+        }
+        storePick.value = curShop;
+        storePick.addEventListener("change", () => ($("f-b-store").value = storePick.value));
+      }
+      const syncTarget = () => {
+        const t = $("f-b-target").value;
+        modalBody.querySelectorAll("[data-bn-show]").forEach((el) => (el.hidden = el.getAttribute("data-bn-show") !== t));
+      };
+      $("f-b-target").addEventListener("change", syncTarget);
+      syncTarget();
+      const syncCta = () => ($("f-b-cc").disabled = $("f-b-ctadef").checked);
+      $("f-b-ctadef").addEventListener("change", syncCta);
+      syncCta();
+      $("f-b-a-toggle").addEventListener("change", (e) => ($("f-b-a").value = e.target.checked ? "true" : "false"));
+      modalBody.querySelectorAll("[data-bn-align]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          $("f-b-al").value = btn.getAttribute("data-bn-align");
+          modalBody.querySelectorAll("[data-bn-align]").forEach((x) => x.classList.toggle("is-on", x === btn));
+          updateBannerPreview();
+        })
+      );
+      $("f-b-ov").addEventListener("input", (e) => ($("bn-ov-val").textContent = `${e.target.value}%`));
+      $("f-b-img").addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        $("bn-file-name").textContent = f ? f.name : b?.imageUrl ? "Replace image" : "Choose an image";
+      });
+      modalBody.querySelectorAll("[data-count-for]").forEach((c) => {
+        const inp = $(c.getAttribute("data-count-for"));
+        inp.addEventListener("input", () => (c.textContent = `${inp.value.length}/${inp.maxLength}`));
+      });
+    }
     modalBody.oninput = updateBannerPreview;
     modalBody.onchange = updateBannerPreview;
     updateBannerPreview();
