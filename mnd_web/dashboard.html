@@ -1501,53 +1501,65 @@
 
           <section data-view="ride-fares" class="view" hidden>
             <div class="panel ride-fares-panel">
-              <div class="panel-header">
+              <div class="rf-head">
                 <div>
                   <h3>Ride fares</h3>
-                  <p class="panel-sub">
-                    Customer app quotes use these rates for Bike, Wheel, and Car.
-                    Formula: <code>Subtotal = max(min, base + ceil(extraKm / 0.5km) &times; per500m + stops &times; perStop + billableWait &times; perMin) + Tax</code>
-                    &middot; Firestore <code>ride_fare_config/rates</code>
-                  </p>
+                  <p class="panel-sub">Rates the customer app uses to quote Bike, Wheel and Car rides. Changes apply to new trips after you save.</p>
                 </div>
-                <div class="ride-fare-preview-ctrl">
-                  <label for="ride-fare-sample-km">Sample distance</label>
-                  <div class="ride-fare-km-input">
-                    <input type="number" id="ride-fare-sample-km" min="0.5" max="100" step="0.5" value="5" />
-                    <span>km</span>
+                <details class="rf-formula">
+                  <summary>How the fare is calculated</summary>
+                  <p><code>Subtotal = max(Minimum, Base + ceil(extra km &divide; 0.5) &times; Per 500m + Stops &times; Per stop + Billable wait &times; Per min) + Tax</code></p>
+                  <p>Billable wait = minutes waited &minus; free minutes, counted separately for pickup and mid-ride/stops. Stored in <code>ride_fare_config/rates</code>.</p>
+                </details>
+              </div>
+
+              <div class="rf-sim" role="group" aria-label="Fare simulator">
+                <div class="rf-sim-title">
+                  <strong>Try a sample trip</strong>
+                  <span>Preview only &middot; not saved</span>
+                </div>
+                <div class="rf-sim-inputs">
+                  <div class="ride-fare-preview-ctrl">
+                    <label for="ride-fare-sample-km">Distance</label>
+                    <div class="ride-fare-km-input">
+                      <input type="number" id="ride-fare-sample-km" min="0.5" max="100" step="0.5" value="5" />
+                      <span>km</span>
+                    </div>
                   </div>
-                </div>
-                <div class="ride-fare-preview-ctrl">
-                  <label for="ride-fare-sample-stops">Sample stops</label>
-                  <div class="ride-fare-km-input">
-                    <input type="number" id="ride-fare-sample-stops" min="0" max="2" step="1" value="0" />
-                    <span>stops</span>
+                  <div class="ride-fare-preview-ctrl">
+                    <label for="ride-fare-sample-stops">Stops</label>
+                    <div class="ride-fare-km-input">
+                      <input type="number" id="ride-fare-sample-stops" min="0" max="2" step="1" value="0" />
+                      <span>stops</span>
+                    </div>
                   </div>
-                </div>
-                <div class="ride-fare-preview-ctrl">
-                  <label for="ride-fare-sample-waiting">Pickup wait</label>
-                  <div class="ride-fare-km-input">
-                    <input type="number" id="ride-fare-sample-waiting" min="0" max="120" step="1" value="0" />
-                    <span>mins</span>
+                  <div class="ride-fare-preview-ctrl">
+                    <label for="ride-fare-sample-waiting">Pickup wait</label>
+                    <div class="ride-fare-km-input">
+                      <input type="number" id="ride-fare-sample-waiting" min="0" max="120" step="1" value="0" />
+                      <span>min</span>
+                    </div>
                   </div>
-                </div>
-                <div class="ride-fare-preview-ctrl">
-                  <label for="ride-fare-sample-midride-waiting">Mid-ride wait</label>
-                  <div class="ride-fare-km-input">
-                    <input type="number" id="ride-fare-sample-midride-waiting" min="0" max="120" step="1" value="0" />
-                    <span>mins</span>
+                  <div class="ride-fare-preview-ctrl">
+                    <label for="ride-fare-sample-midride-waiting">Mid-ride wait</label>
+                    <div class="ride-fare-km-input">
+                      <input type="number" id="ride-fare-sample-midride-waiting" min="0" max="120" step="1" value="0" />
+                      <span>min</span>
+                    </div>
                   </div>
                 </div>
               </div>
+
               <div id="ride-fare-cards" class="ride-fare-grid" aria-live="polite"></div>
+
               <div class="ride-fare-actions">
-                <button type="button" id="btn-save-ride-fares" class="btn btn-primary btn-sm" style="width: auto">
-                  Save rates
-                </button>
+                <p id="ride-fare-save-status" class="ride-fare-status"></p>
                 <button type="button" id="btn-reset-ride-fares" class="btn btn-ghost btn-sm" style="width: auto">
                   Reset defaults
                 </button>
-                <p id="ride-fare-save-status" class="ride-fare-status"></p>
+                <button type="button" id="btn-save-ride-fares" class="btn btn-primary btn-sm" style="width: auto">
+                  Save rates
+                </button>
               </div>
             </div>
           </section>

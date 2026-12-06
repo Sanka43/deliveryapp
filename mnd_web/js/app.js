@@ -6215,6 +6215,9 @@
       distFare,
       stopsFare,
       waitFare,
+      pickupWaitFare,
+      midWaitFare,
+      minApplied: subtotal > subtotalBeforeMin,
       subtotal,
       tax,
       total: subtotal + tax,
@@ -6308,10 +6311,22 @@
       }
       const sample = estimateRideFareLkr(rates, km, stops, wait, midWait);
       preview.textContent = fmtMoney(sample.total);
-      if (breakdownEl) {
-        breakdownEl.textContent = `Base: ${sample.baseFare} (${sample.baseKm}km) + Dist: ${sample.distFare} (${sample.extraKm}km) + Stops: ${sample.stopsFare} + Wait: ${sample.waitFare} + Tax: ${sample.tax} = Total: ${fmtMoney(sample.total)}`;
-      }
+      if (breakdownEl) breakdownEl.innerHTML = rideFareBreakdownHtml(sample);
     }
+  }
+
+  function rideFareBreakdownHtml(s) {
+    const row = (k, v, muted = false) =>
+      `<div class="rf-row${muted ? " rf-row--muted" : ""}"><dt>${k}</dt><dd>${escapeHtml(fmtMoney(v))}</dd></div>`;
+    return [
+      row(`Base (first ${s.baseKm} km)`, s.baseFare),
+      row(`Distance (+${s.extraKm} km)`, s.distFare, !s.distFare),
+      row("Stops", s.stopsFare, !s.stopsFare),
+      row("Pickup waiting", s.pickupWaitFare, !s.pickupWaitFare),
+      row("Mid-ride waiting", s.midWaitFare, !s.midWaitFare),
+      s.minApplied ? `<div class="rf-row rf-row--note"><dt>Minimum fare applied</dt><dd>${escapeHtml(fmtMoney(s.subtotal))}</dd></div>` : "",
+      row("Tax", s.tax, !s.tax),
+    ].join("");
   }
 
   function renderRideFares() {
@@ -6326,79 +6341,86 @@
     grid.innerHTML = RIDE_FARE_VEHICLES.map((v) => {
       const r = rates[v.id] || DEFAULT_RIDE_FARES[v.id];
       const sample = estimateRideFareLkr(r, km, stops, wait, midWait);
-      return `<article class="ride-fare-card" data-vehicle="${escapeHtml(v.id)}">
+      const id = escapeHtml(v.id);
+      const field = (key, label, unit, value, step = "1", hint = "") => `
+          <div class="ride-fare-field">
+            <label for="ride-fare-${id}-${key}">${label}</label>
+            <div class="rf-input">
+              <input id="ride-fare-${id}-${key}" type="number" min="0" step="${step}" inputmode="decimal" data-ride-fare="${id}" data-field="${key}" value="${Number(value)}" />
+              <span class="rf-unit">${unit}</span>
+            </div>
+            ${hint ? `<small class="rf-hint">${hint}</small>` : ""}
+          </div>`;
+      return `<article class="ride-fare-card" data-vehicle="${id}">
         <div class="ride-fare-card-head">
           <div class="ride-fare-icon">${v.icon}</div>
           <div>
             <h4 class="ride-fare-card-title">${escapeHtml(v.label)}</h4>
-            <p class="ride-fare-card-meta">${escapeHtml(v.blurb)} · ${v.capacity} seat${v.capacity === 1 ? "" : "s"} · <code>${escapeHtml(v.id)}</code></p>
+            <p class="ride-fare-card-meta">${escapeHtml(v.blurb)} · ${v.capacity} seat${v.capacity === 1 ? "" : "s"}</p>
           </div>
         </div>
-        <div class="ride-fare-fields">
-          <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-base">Base fare (LKR)</label>
-            <input id="ride-fare-${escapeHtml(v.id)}-base" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="baseLkr" value="${Number(r.baseLkr)}" />
-          </div>
-          <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-basekm">Base distance (km)</label>
-            <input id="ride-fare-${escapeHtml(v.id)}-basekm" type="number" min="0" step="0.1" data-ride-fare="${escapeHtml(v.id)}" data-field="baseKm" value="${Number(r.baseKm ?? 1.0)}" />
-          </div>
-          <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-per500m">Per 500m (LKR)</label>
-            <input id="ride-fare-${escapeHtml(v.id)}-per500m" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="per500mLkr" value="${Number(r.per500mLkr ?? 20)}" />
-          </div>
-          <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-min">Minimum (LKR)</label>
-            <input id="ride-fare-${escapeHtml(v.id)}-min" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="minLkr" value="${Number(r.minLkr)}" />
-          </div>
-          <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-perstop">Per stop (LKR)</label>
-            <input id="ride-fare-${escapeHtml(v.id)}-perstop" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="perStopLkr" value="${Number(r.perStopLkr || 0)}" />
-          </div>
-          <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-waiting">Pickup wait / min (LKR)</label>
-            <input id="ride-fare-${escapeHtml(v.id)}-waiting" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="waitingPerMinLkr" value="${Number(r.waitingPerMinLkr || 0)}" />
-          </div>
-          <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-freewaiting">Pickup free wait (mins)</label>
-            <input id="ride-fare-${escapeHtml(v.id)}-freewaiting" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="freeWaitingMins" value="${Number(r.freeWaitingMins ?? 3)}" />
-          </div>
-          <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-midwaiting">Mid-ride wait / min (LKR)</label>
-            <input id="ride-fare-${escapeHtml(v.id)}-midwaiting" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="midRideWaitingPerMinLkr" value="${Number(r.midRideWaitingPerMinLkr ?? r.waitingPerMinLkr ?? 0)}" />
-          </div>
-          <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-midfreewaiting">Mid-ride free (mins)</label>
-            <input id="ride-fare-${escapeHtml(v.id)}-midfreewaiting" type="number" min="0" step="1" data-ride-fare="${escapeHtml(v.id)}" data-field="midRideFreeWaitingMins" value="${Number(r.midRideFreeWaitingMins ?? 0)}" />
-          </div>
-          <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-taxtype">Tax Type</label>
-            <select id="ride-fare-${escapeHtml(v.id)}-taxtype" data-ride-fare="${escapeHtml(v.id)}" data-field="taxType">
-              <option value="fixed" ${r.taxType === "percentage" ? "" : "selected"}>Fixed (LKR)</option>
-              <option value="percentage" ${r.taxType === "percentage" ? "selected" : ""}>Percentage (%)</option>
-            </select>
-          </div>
-          <div class="ride-fare-field">
-            <label for="ride-fare-${escapeHtml(v.id)}-taxval" data-taxval-label="${escapeHtml(v.id)}">Tax ${r.taxType === "percentage" ? "(%)" : "(LKR)"}</label>
-            <input id="ride-fare-${escapeHtml(v.id)}-taxval" type="number" min="0" step="0.5" data-ride-fare="${escapeHtml(v.id)}" data-field="taxValue" value="${Number(r.taxValue || 0)}" />
-          </div>
+
+        <div class="rf-total">
+          <span class="ride-fare-preview-label">Sample fare</span>
+          <span class="ride-fare-preview-value" data-ride-preview="${id}">${escapeHtml(fmtMoney(sample.total))}</span>
+          <dl class="rf-breakdown" data-ride-breakdown="${id}">${rideFareBreakdownHtml(sample)}</dl>
         </div>
-        <div class="ride-fare-preview">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="ride-fare-preview-label">Sample fare</span>
-            <span class="ride-fare-preview-value" data-ride-preview="${escapeHtml(v.id)}">${escapeHtml(fmtMoney(sample.total))}</span>
+
+        <fieldset class="rf-group">
+          <legend>Distance</legend>
+          <div class="ride-fare-fields">
+            ${field("baseLkr", "Base fare", "LKR", r.baseLkr)}
+            ${field("baseKm", "Included distance", "km", r.baseKm ?? 1.0, "0.1")}
+            ${field("per500mLkr", "Per extra 500 m", "LKR", r.per500mLkr ?? 20)}
+            ${field("minLkr", "Minimum fare", "LKR", r.minLkr)}
           </div>
-          <div data-ride-breakdown="${escapeHtml(v.id)}" style="font-size:0.75rem; color:var(--muted); margin-top:4px;">
-            Base: ${sample.baseFare} (${sample.baseKm}km) + Dist: ${sample.distFare} (${sample.extraKm}km) + Stops: ${sample.stopsFare} + Wait: ${sample.waitFare} + Tax: ${sample.tax} = Total: ${fmtMoney(sample.total)}
+        </fieldset>
+
+        <fieldset class="rf-group rf-group--wait">
+          <legend>Waiting</legend>
+          <div class="ride-fare-fields">
+            ${field("waitingPerMinLkr", "Pickup / min", "LKR", r.waitingPerMinLkr || 0)}
+            ${field("freeWaitingMins", "Pickup free", "min", r.freeWaitingMins ?? 3)}
+            ${field("midRideWaitingPerMinLkr", "Mid-ride / min", "LKR", r.midRideWaitingPerMinLkr ?? r.waitingPerMinLkr ?? 0)}
+            ${field("midRideFreeWaitingMins", "Mid-ride free", "min", r.midRideFreeWaitingMins ?? 0)}
           </div>
-        </div>
+        </fieldset>
+
+        <fieldset class="rf-group">
+          <legend>Stops &amp; tax</legend>
+          <div class="ride-fare-fields">
+            ${field("perStopLkr", "Per stop", "LKR", r.perStopLkr || 0)}
+            <div class="ride-fare-field">
+              <label for="ride-fare-${id}-taxType">Tax type</label>
+              <select id="ride-fare-${id}-taxType" data-ride-fare="${id}" data-field="taxType">
+                <option value="fixed" ${r.taxType === "percentage" ? "" : "selected"}>Fixed (LKR)</option>
+                <option value="percentage" ${r.taxType === "percentage" ? "selected" : ""}>Percentage (%)</option>
+              </select>
+            </div>
+            <div class="ride-fare-field">
+              <label for="ride-fare-${id}-taxValue" data-taxval-label="${id}">Tax ${r.taxType === "percentage" ? "(%)" : "(LKR)"}</label>
+              <div class="rf-input">
+                <input id="ride-fare-${id}-taxValue" type="number" min="0" step="0.5" inputmode="decimal" data-ride-fare="${id}" data-field="taxValue" value="${Number(r.taxValue || 0)}" />
+              </div>
+            </div>
+          </div>
+        </fieldset>
       </article>`;
     }).join("");
     grid.querySelectorAll("input[data-ride-fare], select[data-ride-fare]").forEach((input) => {
-      input.addEventListener("input", updateRideFarePreviews);
+      input.addEventListener("input", () => {
+        updateRideFarePreviews();
+        if (status) {
+          status.textContent = "Unsaved changes";
+          status.classList.add("is-dirty");
+        }
+      });
       input.addEventListener("change", updateRideFarePreviews);
     });
-    if (status) status.textContent = "Edit rates, preview updates live, then Save.";
+    if (status) {
+      status.textContent = "Edit rates — the sample fare updates as you type.";
+      status.classList.remove("is-dirty");
+    }
   }
 
   function readRideFaresFromForm() {
@@ -6490,7 +6512,10 @@
           { merge: true }
         );
       cache.rideFares = rates;
-      if (status) status.textContent = "Saved. New ride quotes will use these rates.";
+      if (status) {
+        status.textContent = "Saved. New ride quotes will use these rates.";
+        status.classList.remove("is-dirty");
+      }
       toast("Ride fares saved.", "success");
     } catch (err) {
       if (status) status.textContent = err.message || String(err);
