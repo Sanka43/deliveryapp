@@ -117,7 +117,9 @@ class RideDistance {
     }
 
     final double baseKm = rates.baseKm > 0 ? rates.baseKm : 1.0;
-    final double extraKm = math.max(0.0, distanceKm - baseKm);
+    // Round to 0.1 km first, exactly like computeFareBreakdown on the server.
+    final double extraKm =
+        math.max(0.0, ((distanceKm - baseKm) * 10).round() / 10);
     final int steps500m = extraKm > 0 ? (extraKm / 0.5).ceil() : 0;
     final int per500mLkr = rates.per500mLkr > 0
         ? rates.per500mLkr

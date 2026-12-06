@@ -8190,13 +8190,14 @@
     const km = pfNum("pf-s-km");
     const online = document.getElementById("pf-s-online")?.checked;
     const emg = document.getElementById("pf-s-emg")?.checked;
-    const service = (sub * pfNum("fee-service-charge-pct")) / 100;
-    const delivery = pfNum("fee-min-delivery") + Math.max(0, Math.ceil(km - 1.5)) * pfNum("fee-per-km");
+    const service = Math.floor((sub * pfNum("fee-service-charge-pct")) / 100);
+    // Same curve as the server: min fee for the first 1.5 km, then ceil(extra km × rate), capped at LKR 850.
+    const delivery = km <= 1.5 ? pfNum("fee-min-delivery") : Math.min(850, pfNum("fee-min-delivery") + Math.ceil((km - 1.5) * pfNum("fee-per-km")));
     const emergency = emg ? pfNum("fee-emergency-lkr") : 0;
     const pre = sub + service + delivery + emergency;
-    const bank = online ? (pre * pfNum("fee-ipg-pct")) / 100 : 0;
+    const bank = online ? Math.floor((pre * pfNum("fee-ipg-pct")) / 100) : 0;
     const total = pre + bank;
-    const platform = service + pfNum("fee-order-rider-commission");
+    const platform = service + Math.min(delivery, pfNum("fee-order-rider-commission"));
     const row = (l, v, cls = "") => `<div class="pf-row ${cls}"><span>${l}</span><b>${v}</b></div>`;
     out.innerHTML =
       row("Subtotal", pfLkr(sub)) +
