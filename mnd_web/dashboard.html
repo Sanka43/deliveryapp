@@ -455,7 +455,7 @@
                 </div>
               </div>
               <p class="panel-sub" style="margin-top: -8px">
-                Realized (settled) money only — <code>platform_daily_cashflow</code>. Pending amounts below are
+                Realized (settled) money only. Pending amounts below are
                 live totals from their own pages.
               </p>
               <div class="u-flex u-flex-wrap" style="gap: 32px; margin-top: 12px; align-items: stretch">
@@ -546,8 +546,7 @@
                 <button type="button" id="btn-payhere-log-refresh" class="btn btn-ghost btn-sm" style="width: auto">Refresh</button>
               </div>
               <p class="panel-sub" style="margin-top: -8px">
-                Orders and rides paid via PayHere, read directly from <code>orders</code>/<code>trips</code>
-                payment fields — not a separate persisted log. Most recent 200 shown.
+                Orders and rides paid via PayHere, taken from order and ride payment details. Most recent 200 shown.
               </p>
               <div class="toolbar">
                 <input type="search" id="filter-payhere-log" placeholder="Search order/trip id, transaction id, customer…" />
@@ -628,7 +627,7 @@
                 <h3>Rides</h3>
               </div>
               <p style="color: var(--muted); margin-top: 0">
-                Passenger ride bookings (Bike / Wheel / Car) &middot; Firestore <code>trips</code>.
+                Passenger ride bookings (Bike / Wheel / Car).
               </p>
               <div class="toolbar">
                 <input type="search" id="filter-rides" placeholder="Search trip, customer, rider, route…" />
@@ -779,7 +778,7 @@
               </div>
               <p style="color: var(--muted); margin-top: 0">
                 Shop-created offers wait here. Approve to show on the customer home banner and store page until
-                <code>endsAt</code>.
+                the offer's end date.
               </p>
               <div class="table-wrap table-responsive">
                 <table id="table-offer-approvals">
@@ -836,9 +835,7 @@
                 <h3>Shop categories</h3>
               </div>
               <p style="color: var(--muted); margin-top: 0">
-                Broad groups for vendors (e.g. <strong>Food</strong>, <strong>Grocery</strong>). Firestore
-                <code>shop_categories</code>: <code>label</code>, <code>order</code>, <code>active</code>,
-                <code>isGrocery</code>. The <strong>Grocery</strong> checkbox is what the shop app uses to decide
+                Broad groups for vendors (e.g. <strong>Food</strong>, <strong>Grocery</strong>). The <strong>Grocery</strong> checkbox is what the shop app uses to decide
                 whether new vendors under this category get the grocery product form (aisle picker, pack
                 pricing, stock) instead of the food form — set this explicitly rather than relying on the
                 label text, so renaming a category can't silently misclassify new vendors.
@@ -877,9 +874,7 @@
                 <h3>Shop types</h3>
               </div>
               <p style="color: var(--muted); margin-top: 0">
-                Specific kinds under a category (e.g. Restaurant, Juice bar). Firestore <code>shop_types</code>:
-                <code>label</code>, <code>order</code>, <code>active</code>, <code>categoryId</code> (points to
-                <code>shop_categories</code>).
+                Specific kinds under a category (e.g. Restaurant, Juice bar).
               </p>
               <div class="toolbar" style="align-items: flex-end; flex-wrap: wrap; gap: 12px">
                 <div class="form-group" style="flex: 1; min-width: 160px; margin: 0">
@@ -915,8 +910,7 @@
                 <h3>Grocery aisles</h3>
               </div>
               <p style="color: var(--muted); margin-top: 0">
-                Product aisle labels for grocery shops (Dairy, Snacks…). Firestore
-                <code>grocery_aisles</code>: <code>label</code>, <code>order</code>, <code>active</code>.
+                Product aisle labels for grocery shops (Dairy, Snacks…).
                 Used by the shop add-product form and customer grocery chips — not shop types.
               </p>
               <div class="toolbar" style="align-items: flex-end; flex-wrap: wrap; gap: 12px">
@@ -966,7 +960,7 @@
                   <h3>Shop approvals (BRUM Shop)</h3>
                 </div>
                 <p style="color: var(--muted); margin-top: 0">
-                  New vendor stores register in the <strong>BRUM Shop</strong> app. Approve to set <code>approvalStatus: approved</code> and <code>active: true</code> so they appear in the customer app.
+                  New vendor stores register in the <strong>BRUM Shop</strong> app. Approve a store so it appears in the customer app.
                 </p>
                 <div id="shop-approvals-list" class="card-list"></div>
               </div>
@@ -978,7 +972,7 @@
                   <h3>Job approvals</h3>
                 </div>
                 <p style="color: var(--muted); margin-top: 0">
-                  Approve customer job posts so they publish (<code>active</code>). Manage already-published jobs — including
+                  Approve customer job posts so they go live. Manage already-published jobs — including
                   adding one directly, applicants, and safety reports — on the <strong>Jobs</strong> page.
                 </p>
                 <div id="job-approvals-list" class="card-list"></div>
@@ -991,7 +985,7 @@
                   <h3>Rider approvals</h3>
                 </div>
                 <p style="color: var(--muted); margin-top: 0">
-                  Registrations from the <strong>BRUM Rider</strong> app use <code>riders/{uid}</code> with <code>status: pending</code>. Approve to set <code>status: approved</code> and <code>online: false</code>.
+                  New registrations from the <strong>BRUM Rider</strong> app. Approve a rider to let them go online and take jobs.
                 </p>
                 <div id="rider-approvals-list" class="card-list"></div>
               </div>
@@ -1005,7 +999,7 @@
                 <button type="button" id="btn-new-job" class="btn btn-primary btn-sm" style="width: auto">+ Add job</button>
               </div>
               <p style="color: var(--muted); margin-top: 0">
-                <strong>Add jobs</strong> directly (published as <code>active</code> by default). Use <strong>Applications</strong>
+                <strong>Add jobs</strong> directly (they go live right away). Use <strong>Applications</strong>
                 on a published job to view applicants, shortlist, book, or reject.
               </p>
               <div class="table-wrap table-responsive">
@@ -1032,7 +1026,7 @@
                 <button type="button" id="btn-refresh-job-reports" class="btn btn-ghost btn-sm" style="width: auto">Refresh</button>
               </div>
               <p style="color: var(--muted); margin-top: 0">
-                Safety reports from <code>job_reports</code> — previously collected with no admin view. Dismiss once reviewed;
+                Safety reports sent in about jobs. Dismiss once reviewed;
                 dismissing only clears the report, it does not touch the job itself (use the table above to unpublish/delete).
               </p>
               <div class="table-wrap table-responsive">
@@ -1198,8 +1192,7 @@
                 <div>
                   <h3>Withdrawal requests</h3>
                   <p class="panel-sub">
-                    Riders cashing out their wallet balance (bank/mobile payout) &middot;
-                    Firestore <code>riders/{id}/withdrawals</code>
+                    Riders cashing out their wallet balance (bank/mobile payout)
                   </p>
                 </div>
                 <button type="button" id="btn-reload-withdrawals" class="btn btn-ghost btn-sm" style="width: auto">Reload</button>
@@ -1258,8 +1251,7 @@
                 <div>
                   <h3>Vendor payout requests</h3>
                   <p class="panel-sub">
-                    Shops cashing out their wallet balance for online-paid orders (bank/mobile payout) &middot;
-                    Firestore <code>vendors/{id}/payouts</code>
+                    Shops cashing out their wallet balance for online-paid orders (bank/mobile payout)
                   </p>
                 </div>
                 <button type="button" id="btn-reload-vendor-payouts" class="btn btn-ghost btn-sm" style="width: auto">Reload</button>
@@ -1290,7 +1282,7 @@
                   <h3>Shop cash (cash-on-delivery)</h3>
                   <p class="panel-sub">
                     Money a shop is owed for COD sales — collected as cash by the rider, handed over to
-                    admin, then paid out to the shop &middot; Firestore <code>orders.productCashStatus</code>
+                    admin, then paid out to the shop
                   </p>
                 </div>
                 <button type="button" id="btn-reload-shop-cash" class="btn btn-ghost btn-sm" style="width: auto">Reload</button>
@@ -1330,8 +1322,7 @@
                 <div>
                   <h3>Refund requests</h3>
                   <p class="panel-sub">
-                    Customer refund requests that need a person to decide &middot;
-                    Firestore <code>orders.refundRequestStatus == 'pending_review'</code>
+                    Customer refund requests that need a person to decide
                   </p>
                 </div>
                 <button type="button" id="btn-reload-refund-requests" class="btn btn-ghost btn-sm" style="width: auto">Reload</button>
@@ -1362,7 +1353,7 @@
                   <h3>Cash handovers</h3>
                   <p class="panel-sub">
                     Riders waiting for you to confirm the money arrived. Confirming clears their
-                    cash and lets them accept jobs again &middot; Firestore <code>cash_settlements</code>
+                    cash and lets them accept jobs again
                   </p>
                 </div>
                 <button type="button" id="btn-reload-rider-cash" class="btn btn-ghost btn-sm" style="width: auto">Reload</button>
@@ -1509,7 +1500,7 @@
                 <details class="rf-formula">
                   <summary>How the fare is calculated</summary>
                   <p><code>Subtotal = max(Minimum, Base + ceil(extra km &divide; 0.5) &times; Per 500m + Stops &times; Per stop + Billable wait &times; Per min) + Tax</code></p>
-                  <p>Billable wait = minutes waited &minus; free minutes, counted separately for pickup and mid-ride/stops. Stored in <code>ride_fare_config/rates</code>.</p>
+                  <p>Billable wait = minutes waited &minus; free minutes, counted separately for pickup and mid-ride/stops.</p>
                 </details>
               </div>
 
@@ -1814,38 +1805,33 @@
               <ol style="color: var(--muted); line-height: 1.7">
                 <li>Enable <strong>Email/Password</strong> sign-in in Firebase Console → Authentication.</li>
                 <li>Create an Auth user for the admin email.</li>
-                <li>In Firestore, create or merge <code>customers/{thatAuthUid}</code> with <code>role: &quot;admin&quot;</code> (and optional <code>displayName</code>).</li>
+                <li>Give that user the admin role in the customer profiles (ask a developer if you're unsure).</li>
                 <li>
-                  Deploy <code>mnd_customer/firestore.rules</code> and <code>firestore.indexes.json</code> — required for
-                  <strong>Shop categories / types / grocery aisles</strong> (<code>shop_categories</code>,
-                  <code>shop_types</code>, <code>grocery_aisles</code>) and other
-                  admin writes: <code>firebase deploy --only firestore</code>
+                  Make sure the latest database rules are deployed — needed for
+                  <strong>Shop categories / types / grocery aisles</strong> and other admin changes.
                 </li>
-                <li>Serve this folder over HTTP (not <code>file://</code>) if the browser blocks Firebase.</li>
+                <li>Open the admin panel from a web address, not as a local file.</li>
                 <li>
                   Add broad <strong>Shop categories</strong> (Food, Grocery), then <strong>Shop types</strong> under each
                   category. Manage <strong>Grocery aisles</strong> separately for product forms and customer chips.
-                  (<code>shop_categories</code>, <code>shop_types</code> with <code>categoryId</code>).
                 </li>
                 <li>
-                  <strong>Shop approvals:</strong> approve BRUM Shop vendor registrations (<code>vendors/{uid}</code>).
+                  <strong>Shop approvals:</strong> approve BRUM Shop vendor registrations.
                 </li>
                 <li>
-                  <strong>Job approvals:</strong> approve customer app job posts (<code>jobs</code> collection).
+                  <strong>Job approvals:</strong> approve customer app job posts.
                 </li>
                 <li>
-                  <strong>Ride fares:</strong> set Bike / Wheel / Car quote rates (<code>ride_fare_config/rates</code>).
+                  <strong>Ride fares:</strong> set Bike / Wheel / Car quote rates and waiting fees.
                 </li>
                 <li>
-                  <strong>Rating Management:</strong> moderate customer shop ratings (<code>store_ratings</code>).
-                  Vendor <code>rating</code> / <code>ratingCount</code> are recomputed by Cloud Functions.
+                  <strong>Rating Management:</strong> moderate customer shop ratings. Shop rating totals update automatically.
                 </li>
                 <li>
-                  <strong>Rider approvals:</strong> approve BRUM Rider registrations (<code>riders/{uid}</code>).
+                  <strong>Rider approvals:</strong> approve BRUM Rider registrations.
                 </li>
               </ol>
-              <p style="color: var(--muted)">Project: <code>mnd-masterndelivery</code> · Config: <code>mnd_web/js/firebase-config.js</code></p>
-            </div>
+                          </div>
           </section>
         </main>
       </div>

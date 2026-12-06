@@ -335,7 +335,7 @@
   function openOrderCreate() {
     openModal(
       "New order (admin)",
-      `<p style="color:var(--muted);font-size:0.85rem;margin-top:0">Creates one line item matching <code>total</code>. Requires valid customer/vendor IDs.</p>
+      `<p style="color:var(--muted);font-size:0.85rem;margin-top:0">Creates one line item matching the total. Requires valid customer and shop IDs.</p>
       <div class="form-group"><label>Customer UID</label><input type="text" id="f-no-cust" required placeholder="customers doc id (Auth UID)"></div>
       <div class="form-group"><label>Vendor / store ID</label><input type="text" id="f-no-vend" required></div>
       <div class="form-group"><label>Store name</label><input type="text" id="f-no-store" required></div>
@@ -381,7 +381,7 @@
 
     let tableBody =
       rows.length === 0
-        ? `<tr><td colspan="5"><div class="empty-state">No online riders (<code>online: true</code> on <code>riders</code>).</div></td></tr>`
+        ? `<tr><td colspan="5"><div class="empty-state">No riders are online right now.</div></td></tr>`
         : rows
             .map(({ r, riderPt, distKm }) => {
               const name = riderDisplayName(r);
@@ -400,7 +400,7 @@
 
     const shopWarn =
       !shopPt && vid
-        ? `<p class="assign-warn">Shop has no map coordinates in <code>vendors/${escapeHtml(vid)}</code> — distances show as —. Add latitude/longitude in vendor Edit.</p>`
+        ? `<p class="assign-warn">Shop has no map location — distances show as —. Add latitude/longitude in vendor Edit.</p>`
         : !vid
           ? `<p class="assign-warn">Order has no <code>vendorId</code> — cannot resolve shop location.</p>`
           : "";

@@ -5140,7 +5140,7 @@
 
             <section class="customer-profile-section">
               <h5>Operations note</h5>
-              <p class="customer-profile-note">Riders register through the BRUM Rider app. Approve to allow deliveries; profile edits from the app stay owner-only in Firestore rules.</p>
+              <p class="customer-profile-note">Riders register through the BRUM Rider app. Approve to allow deliveries; only the rider can edit their own profile from the app.</p>
             </section>
           </aside>
         </div>
@@ -5895,7 +5895,7 @@
       return;
     }
     btn.disabled = true;
-    if (status) status.textContent = "Saving to Firestore…";
+    if (status) status.textContent = "Saving…";
     try {
       let nextOrder = 0;
       try {
@@ -5937,7 +5937,7 @@
         msg +=
           "\n\n• Deploy latest rules: from repo folder run  firebase deploy --only firestore  " +
           "(needs shop_types rules + indexes).\n" +
-          "• Firestore customers/{yourAuthUid} must have role: admin (Admin / ADMIN also work).";
+          "• Your account must have the admin role.";
       }
       alert(msg);
       if (status) status.textContent = "";
@@ -5955,7 +5955,7 @@
   async function deleteCustomer(id) {
     const u = cache.customers.find((x) => x.id === id);
     const label = u ? customerDisplayName(u) : "this customer";
-    if (!confirm(`Delete ${label}? This removes the Firestore profile only, not the Auth user.`)) return;
+    if (!confirm(`Delete ${label}? This removes the profile only, not the sign-in account.`)) return;
     await db.collection(COL.customers).doc(id).delete();
     await loadViewData("customers");
   }

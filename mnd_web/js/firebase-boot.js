@@ -58,7 +58,7 @@
     try {
       const byDocId = await db.collection(COL_CUSTOMERS).doc(uid).get();
       if (!byDocId.exists) {
-        throw new Error(`Missing Firestore profile: create customers/${uid} with role "admin".`);
+        throw new Error("This account has no admin profile. Ask a developer to give it the admin role.");
       }
       const role = String(byDocId.data().role || "").trim().toLowerCase();
       if (role !== "admin") {
@@ -67,7 +67,7 @@
     } catch (e) {
       if (e && e.code === "permission-denied") {
         throw new Error(
-          `Firestore denied reading customers/${uid}. Add that document with role "admin" and deploy rules.`,
+          "This account is not allowed into the admin panel. Ask a developer to give it the admin role.",
         );
       }
       throw e;
