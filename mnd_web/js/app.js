@@ -8156,47 +8156,94 @@
     }
   }
 
+  const PF_FIELDS = {
+    serviceChargePercent: ["fee-service-charge-pct", "Service charge"],
+    rideCommissionLkr: ["fee-ride-commission", "Ride commission"],
+    orderRiderCommissionLkr: ["fee-order-rider-commission", "Delivery rider commission"],
+    maxRiderCashInHandLkr: ["fee-max-cash-in-hand", "Max cash in hand"],
+    minDeliveryFeeLkr: ["fee-min-delivery", "Minimum delivery fee"],
+    pricePerKmLkr: ["fee-per-km", "Per km fee"],
+    shopMonthlyCommissionPercent: ["fee-shop-monthly-pct", "Shop monthly commission"],
+    ipgFeePercent: ["fee-ipg-pct", "Bank processing fee"],
+    emergencyFeeLkr: ["fee-emergency-lkr", "Emergency fee"],
+  };
+  const pfNum = (id) => Number(document.getElementById(id)?.value) || 0;
+  const pfLkr = (n) => "LKR " + Math.round(n).toLocaleString("en-LK");
+
+  function pfUpdate() {
+    const f = cache.platformFees || PLATFORM_FEES_DEFAULTS;
+    let dirty = false;
+    for (const [key, [id]] of Object.entries(PF_FIELDS)) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const changed = String(el.value).trim() !== String(f[key] ?? "");
+      el.closest(".pf-field")?.classList.toggle("is-changed", changed);
+      dirty = dirty || changed;
+    }
+    const d = document.getElementById("pf-dirty");
+    if (d) d.hidden = !dirty;
+    const r = document.getElementById("btn-pf-reset");
+    if (r) r.hidden = !dirty;
+    const out = document.getElementById("pf-sim-out");
+    if (!out) return;
+    const sub = pfNum("pf-s-sub");
+    const km = pfNum("pf-s-km");
+    const online = document.getElementById("pf-s-online")?.checked;
+    const emg = document.getElementById("pf-s-emg")?.checked;
+    const service = (sub * pfNum("fee-service-charge-pct")) / 100;
+    const delivery = pfNum("fee-min-delivery") + Math.max(0, Math.ceil(km - 1.5)) * pfNum("fee-per-km");
+    const emergency = emg ? pfNum("fee-emergency-lkr") : 0;
+    const pre = sub + service + delivery + emergency;
+    const bank = online ? (pre * pfNum("fee-ipg-pct")) / 100 : 0;
+    const total = pre + bank;
+    const platform = service + pfNum("fee-order-rider-commission");
+    const row = (l, v, cls = "") => `<div class="pf-row ${cls}"><span>${l}</span><b>${v}</b></div>`;
+    out.innerHTML =
+      row("Subtotal", pfLkr(sub)) +
+      row("Service charge", pfLkr(service)) +
+      row(`Delivery (${km} km)`, pfLkr(delivery)) +
+      (emg ? row("Emergency", pfLkr(emergency)) : "") +
+      (online ? row("Bank fee", pfLkr(bank)) : "") +
+      row("Customer pays", pfLkr(total), "pf-row--total") +
+      row("Platform keeps", pfLkr(platform), "pf-row--keep");
+  }
+
   function renderPlatformFeesForm() {
     const f = cache.platformFees || PLATFORM_FEES_DEFAULTS;
-    const setVal = (id, v) => {
+    for (const [key, [id]] of Object.entries(PF_FIELDS)) {
       const el = document.getElementById(id);
-      if (el) el.value = v;
-    };
-    setVal("fee-service-charge-pct", f.serviceChargePercent);
-    setVal("fee-ride-commission", f.rideCommissionLkr);
-    setVal("fee-order-rider-commission", f.orderRiderCommissionLkr);
-    setVal("fee-max-cash-in-hand", f.maxRiderCashInHandLkr);
-    setVal("fee-min-delivery", f.minDeliveryFeeLkr);
-    setVal("fee-per-km", f.pricePerKmLkr);
-    setVal("fee-shop-monthly-pct", f.shopMonthlyCommissionPercent);
-    setVal("fee-ipg-pct", f.ipgFeePercent);
-    setVal("fee-emergency-lkr", f.emergencyFeeLkr);
+      if (el) el.value = f[key];
+    }
+    const view = document.querySelector('[data-view="platform-fees"]');
+    if (view && !view.dataset.pfBound) {
+      view.dataset.pfBound = "1";
+      view.querySelectorAll(".pf input").forEach((el) => {
+        el.addEventListener("input", pfUpdate);
+        el.addEventListener("change", pfUpdate);
+      });
+      document.getElementById("btn-pf-reset")?.addEventListener("click", renderPlatformFeesForm);
+    }
+    pfUpdate();
   }
 
   async function savePlatformFeesFromForm() {
-    const fields = {
-      serviceChargePercent: "fee-service-charge-pct",
-      rideCommissionLkr: "fee-ride-commission",
-      orderRiderCommissionLkr: "fee-order-rider-commission",
-      maxRiderCashInHandLkr: "fee-max-cash-in-hand",
-      minDeliveryFeeLkr: "fee-min-delivery",
-      pricePerKmLkr: "fee-per-km",
-      shopMonthlyCommissionPercent: "fee-shop-monthly-pct",
-      ipgFeePercent: "fee-ipg-pct",
-      emergencyFeeLkr: "fee-emergency-lkr",
-    };
     const percent = ["serviceChargePercent", "shopMonthlyCommissionPercent", "ipgFeePercent"];
     const positive = ["minDeliveryFeeLkr", "pricePerKmLkr"];
     const fees = {};
-    for (const [key, elId] of Object.entries(fields)) {
-      const raw = String(document.getElementById(elId)?.value ?? "").trim();
+    for (const [key, [elId, label]] of Object.entries(PF_FIELDS)) {
+      const el = document.getElementById(elId);
+      const raw = String(el?.value ?? "").trim();
       const n = Number(raw);
-      if (raw === "" || !Number.isFinite(n)) throw new Error(`${key}: enter a number (blank is not allowed).`);
+      const fail = (msg) => {
+        el?.focus();
+        throw new Error(`${label}: ${msg}`);
+      };
+      if (raw === "" || !Number.isFinite(n)) fail("enter a number.");
       if (percent.includes(key)) {
-        if (n < 0 || n > 100) throw new Error(`${key} must be between 0 and 100.`);
+        if (n < 0 || n > 100) fail("must be between 0 and 100.");
       } else {
-        if (!Number.isInteger(n)) throw new Error(`${key} must be a whole number.`);
-        if (n < (positive.includes(key) ? 1 : 0)) throw new Error(`${key} must be ${positive.includes(key) ? "at least 1" : "0 or more"}.`);
+        if (!Number.isInteger(n)) fail("must be a whole number.");
+        if (n < (positive.includes(key) ? 1 : 0)) fail(positive.includes(key) ? "must be at least 1." : "must be 0 or more.");
       }
       fees[key] = n;
     }
@@ -8213,6 +8260,7 @@
     }
     if (reasonEl) reasonEl.value = "";
     cache.platformFees = { ...cache.platformFees, ...fees };
+    pfUpdate();
     toast("Platform fees saved", "success");
   }
 
