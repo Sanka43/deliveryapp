@@ -141,28 +141,57 @@
   }
 
   function renderDashboard() {
-    renderDashboardStatTiles();
-    renderBentoQueues();
-    renderBentoFlowBar();
-    renderBentoSplit();
-    renderDashboardOrdersVsRidesChart();
-    renderDashboardIncomeVsOutgoings();
-    renderBentoGrouped();
-    renderBentoRadar();
-    renderBentoBreakdown();
-    renderDashboardNeedsAction();
-    const ongoingRides = (cache.trips || []).filter((t) =>
-      ACTIVE_TRIP_STATUSES.includes(String(t.status || "").toLowerCase())
-    );
-    renderDashboardOngoingRides(ongoingRides);
-    renderDashboardRidersOnline();
-    renderDashboardOrdersNeedingEyes();
-    renderDashboardMoneyQueue();
-    renderDashboardTopShops();
-    renderDashboardLowRatingsReports();
-    renderDashboardCatalogGrowth();
-    updateAllApprovalBadges();
+    // Each widget renders in isolation: one throwing (missing node, odd
+    // doc shape) must not freeze every widget after it on live updates.
+    const safe = (fn) => {
+      try {
+        fn();
+      } catch (e) {
+        console.error("[dashboard]", fn.name || "widget", e);
+      }
+    };
+    [
+      renderDashboardStatTiles,
+      renderBentoQueues,
+      renderBentoFlowBar,
+      renderBentoSplit,
+      renderDashboardOrdersVsRidesChart,
+      renderDashboardIncomeVsOutgoings,
+      renderBentoGrouped,
+      renderBentoRadar,
+      renderBentoBreakdown,
+      renderDashboardNeedsAction,
+      function renderOngoing() {
+        const ongoingRides = (cache.trips || []).filter((t) =>
+          ACTIVE_TRIP_STATUSES.includes(String(t.status || "").toLowerCase())
+        );
+        renderDashboardOngoingRides(ongoingRides);
+      },
+      renderDashboardRidersOnline,
+      renderDashboardOrdersNeedingEyes,
+      renderDashboardMoneyQueue,
+      renderDashboardTopShops,
+      renderDashboardLowRatingsReports,
+      renderDashboardCatalogGrowth,
+      updateAllApprovalBadges,
+    ].forEach(safe);
+    const live = document.getElementById("dash-live-badge");
+    if (live) {
+      live.classList.remove("is-tick");
+      void live.offsetWidth;
+      live.classList.add("is-tick");
+      const t = live.querySelector(".dash-live-time");
+      if (t) t.textContent = "updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
   }
+
+  // Time-based bits ("today", "x min ago", stale orders) drift even when
+  // Firestore is quiet, so re-render every 30s while the dashboard is open.
+  setInterval(() => {
+    if (document.hidden) return;
+    const sec = document.querySelector('[data-view="dashboard"]');
+    if (sec && !sec.hidden && sec.offsetParent !== null) renderDashboard();
+  }, 30000);
 
   // ---------------------------------------------------------------------
   // Hero card + Stat tiles
