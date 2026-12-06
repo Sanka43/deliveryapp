@@ -100,6 +100,14 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
                         color: cs.onSurfaceVariant,
                       ),
                     ),
+                  if (trip.waitingFareLkr > 0)
+                    Text(
+                      'Includes ${LkrFormat.money(trip.waitingFareLkr)} for '
+                      '${trip.waitingMins} min${trip.waitingMins == 1 ? '' : 's'} waiting',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                 ],
               ),
             ),

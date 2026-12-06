@@ -43,6 +43,68 @@ function tripCreatedAtMillis(value: unknown): number | null {
   return null;
 }
 
+const MAX_WAITING_EVENTS = 50;
+
+export type ClosedWaitingInterval = {
+  closed: boolean;
+  midRideWaitingSec: number;
+  deltaSec: number;
+  event: {
+    reason: string;
+    startedAt: Timestamp;
+    endedAt: Timestamp;
+    durationSec: number;
+  } | null;
+};
+
+/**
+ * Closes any active `waitingStartedAt` interval on a trip document using [nowMs]
+ * and folds its elapsed seconds into `midRideWaitingSec`. Safe to call when no
+ * wait timer is currently running.
+ */
+export function closeActiveWaitingInterval(
+  data: Record<string, unknown>,
+  nowMs: number,
+): ClosedWaitingInterval {
+  const baseSec = Math.max(0, Math.floor(Number(data.midRideWaitingSec ?? 0)));
+  const startedAt = data.waitingStartedAt as Timestamp | undefined;
+  if (startedAt && typeof startedAt.toMillis === "function") {
+    const deltaSec = Math.max(0, Math.floor((nowMs - startedAt.toMillis()) / 1000));
+    const reason =
+      String(data.waitingReason ?? "mid_ride").trim() || "mid_ride";
+    return {
+      closed: true,
+      midRideWaitingSec: baseSec + deltaSec,
+      deltaSec,
+      event: {
+        reason,
+        startedAt,
+        endedAt: Timestamp.fromMillis(nowMs),
+        durationSec: deltaSec,
+      },
+    };
+  }
+  return {
+    closed: false,
+    midRideWaitingSec: baseSec,
+    deltaSec: 0,
+    event: null,
+  };
+}
+
+function appendWaitingEvent(
+  existing: unknown,
+  event: ClosedWaitingInterval["event"],
+): Array<Record<string, unknown>> {
+  const list = Array.isArray(existing) ?
+    (existing as Array<Record<string, unknown>>) :
+    [];
+  if (!event) {
+    return list.slice(-MAX_WAITING_EVENTS);
+  }
+  return [...list, event].slice(-MAX_WAITING_EVENTS);
+}
+
 function requirePhone(raw: unknown): string {
   const phone = String(raw ?? "").trim();
   if (phone.length < 8 || phone.length > 20) {
@@ -463,13 +525,23 @@ export const completeCashOrRideTrip = onCall(
         updatedAt: FieldValue.serverTimestamp(),
       };
 
-      // Calculate actual waiting time (minutes between rider arrival and trip start)
-      let waitingMins = 0;
+      // Calculate pickup waiting time (minutes between rider arrival and trip start)
+      let pickupWaitingMins = 0;
       const arrivedAt = data.arrivedAt as Timestamp | undefined;
       const startedAt = data.startedAt as Timestamp | undefined;
       if (arrivedAt?.toMillis && startedAt?.toMillis) {
         const diffMs = Math.max(0, startedAt.toMillis() - arrivedAt.toMillis());
-        waitingMins = Math.floor(diffMs / 60000);
+        pickupWaitingMins = Math.floor(diffMs / 60000);
+      }
+
+      // Close any still-running mid-ride waiting timer and sum accumulated seconds
+      const closedWait = closeActiveWaitingInterval(data, Date.now());
+      const midRideWaitingMins = Math.floor(closedWait.midRideWaitingSec / 60);
+      if (closedWait.closed) {
+        patch.waitingEvents = appendWaitingEvent(
+          data.waitingEvents,
+          closedWait.event,
+        );
       }
 
       let extraKm = 0;
@@ -542,7 +614,8 @@ export const completeCashOrRideTrip = onCall(
         actualDistanceKm,
         fareTable,
         stops.length,
-        waitingMins,
+        pickupWaitingMins,
+        midRideWaitingMins,
       );
       const finalFareLkr = Math.max(
         originalQuotedFare,
@@ -551,8 +624,15 @@ export const completeCashOrRideTrip = onCall(
 
       patch.estimatedFareLkr = finalFareLkr;
       patch.breakdown = finalBreakdown;
-      patch.waitingMins = waitingMins;
+      patch.pickupWaitingMins = pickupWaitingMins;
+      patch.midRideWaitingSec = closedWait.midRideWaitingSec;
+      patch.midRideWaitingMins = midRideWaitingMins;
+      patch.waitingMins = pickupWaitingMins + midRideWaitingMins;
+      patch.pickupWaitingFareLkr = finalBreakdown.pickupWaitingFareLkr;
+      patch.midRideWaitingFareLkr = finalBreakdown.midRideWaitingFareLkr;
       patch.waitingFareLkr = finalBreakdown.waitingFareLkr;
+      patch.waitingStartedAt = null;
+      patch.waitingReason = null;
 
       if (extraKm > EXTRA_DISTANCE_NOISE_KM) {
         patch.extraDistanceKm = Math.round(extraKm * 100) / 100;
@@ -581,6 +661,178 @@ export const completeCashOrRideTrip = onCall(
     }
 
     return {tripId, status: "completed"};
+  },
+);
+
+/**
+ * Starts or stops mid-ride waiting on an `in_progress` passenger trip.
+ * Uses server timestamps so neither client clock skew nor tampering can alter
+ * billed waiting duration.
+ */
+export const setRideWaitingState = onCall(
+  {region: "asia-south1"},
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Sign in to update waiting state.");
+    }
+    const riderUid = request.auth.uid;
+    const tripId = String(request.data?.tripId ?? "").trim();
+    if (!tripId) {
+      throw new HttpsError("invalid-argument", "tripId is required.");
+    }
+    if (typeof request.data?.waiting !== "boolean") {
+      throw new HttpsError("invalid-argument", "waiting boolean is required.");
+    }
+    const waiting = request.data.waiting as boolean;
+    const rawReason = String(request.data?.reason ?? "mid_ride")
+      .trim()
+      .toLowerCase();
+    const reason = rawReason === "stop" ? "stop" : "mid_ride";
+
+    const tripRef = getFirestore().collection("trips").doc(tripId);
+    const nowMs = Date.now();
+
+    return await getFirestore().runTransaction(async (tx) => {
+      const snap = await tx.get(tripRef);
+      if (!snap.exists) {
+        throw new HttpsError("not-found", "Trip not found.");
+      }
+      const data = snap.data()!;
+      const assigned = String(data.riderId ?? data.assignedRiderId ?? "").trim();
+      if (!assigned || assigned !== riderUid) {
+        throw new HttpsError(
+          "permission-denied",
+          "Only the assigned rider can update waiting state for this trip.",
+        );
+      }
+      const status = String(data.status ?? "").trim().toLowerCase();
+      if (status !== "in_progress") {
+        throw new HttpsError(
+          "failed-precondition",
+          `Waiting can only be toggled while in_progress (current status: "${status}").`,
+        );
+      }
+
+      const existingStarted = data.waitingStartedAt as Timestamp | undefined;
+      const baseSec = Math.max(0, Math.floor(Number(data.midRideWaitingSec ?? 0)));
+
+      if (waiting) {
+        if (existingStarted && typeof existingStarted.toMillis === "function") {
+          return {
+            tripId,
+            waiting: true,
+            midRideWaitingSec: baseSec,
+            waitingStartedAtMs: existingStarted.toMillis(),
+          };
+        }
+        const startedTs = Timestamp.fromMillis(nowMs);
+        tx.update(tripRef, {
+          waitingStartedAt: startedTs,
+          waitingReason: reason,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        return {
+          tripId,
+          waiting: true,
+          midRideWaitingSec: baseSec,
+          waitingStartedAtMs: nowMs,
+        };
+      }
+
+      const closed = closeActiveWaitingInterval(data, nowMs);
+      if (!closed.closed) {
+        return {
+          tripId,
+          waiting: false,
+          midRideWaitingSec: baseSec,
+          waitingStartedAtMs: null,
+        };
+      }
+      tx.update(tripRef, {
+        waitingStartedAt: null,
+        waitingReason: null,
+        midRideWaitingSec: closed.midRideWaitingSec,
+        waitingEvents: appendWaitingEvent(data.waitingEvents, closed.event),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      return {
+        tripId,
+        waiting: false,
+        midRideWaitingSec: closed.midRideWaitingSec,
+        waitingStartedAtMs: null,
+      };
+    });
+  },
+);
+
+/**
+ * Advances an `in_progress` ride past the current intermediate stop, atomically
+ * closing any active waiting timer (e.g. while stopped at that stop) so the
+ * next leg starts cleanly with the accumulated waiting seconds persisted.
+ */
+export const advanceRideStop = onCall(
+  {region: "asia-south1"},
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Sign in to advance stop.");
+    }
+    const riderUid = request.auth.uid;
+    const tripId = String(request.data?.tripId ?? "").trim();
+    if (!tripId) {
+      throw new HttpsError("invalid-argument", "tripId is required.");
+    }
+
+    const tripRef = getFirestore().collection("trips").doc(tripId);
+    const nowMs = Date.now();
+
+    return await getFirestore().runTransaction(async (tx) => {
+      const snap = await tx.get(tripRef);
+      if (!snap.exists) {
+        throw new HttpsError("not-found", "Trip not found.");
+      }
+      const data = snap.data()!;
+      const assigned = String(data.riderId ?? data.assignedRiderId ?? "").trim();
+      if (!assigned || assigned !== riderUid) {
+        throw new HttpsError(
+          "permission-denied",
+          "Only the assigned rider can advance stops for this trip.",
+        );
+      }
+      const status = String(data.status ?? "").trim().toLowerCase();
+      if (status !== "in_progress") {
+        throw new HttpsError(
+          "failed-precondition",
+          `Stops can only be advanced while in_progress (current status: "${status}").`,
+        );
+      }
+
+      const stops = Array.isArray(data.stops) ? data.stops : [];
+      const current = Math.floor(Number(data.currentStopIndex ?? 0));
+      if (current >= stops.length) {
+        throw new HttpsError("failed-precondition", "No more stops on this trip.");
+      }
+
+      const closed = closeActiveWaitingInterval(data, nowMs);
+      const patch: Record<string, unknown> = {
+        currentStopIndex: current + 1,
+        updatedAt: FieldValue.serverTimestamp(),
+      };
+      if (closed.closed) {
+        patch.waitingStartedAt = null;
+        patch.waitingReason = null;
+        patch.midRideWaitingSec = closed.midRideWaitingSec;
+        patch.waitingEvents = appendWaitingEvent(
+          data.waitingEvents,
+          closed.event,
+        );
+      }
+      tx.update(tripRef, patch);
+      return {
+        tripId,
+        currentStopIndex: current + 1,
+        midRideWaitingSec: closed.midRideWaitingSec,
+      };
+    });
   },
 );
 

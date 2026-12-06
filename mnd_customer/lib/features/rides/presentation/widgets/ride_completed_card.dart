@@ -218,6 +218,17 @@ class RideCompletedCard extends StatelessWidget {
                     ),
                   ),
                 ],
+                if (trip.waitingFareLkr > 0) ...<Widget>[
+                  const SizedBox(height: 2),
+                  Text(
+                    'Includes ${MoneyFormat.lkr(trip.waitingFareLkr, showDecimals: false)} '
+                    'for ${trip.waitingMins} min${trip.waitingMins == 1 ? '' : 's'} waiting',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: RidesColors.muted,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

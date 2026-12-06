@@ -18,6 +18,8 @@ class RideDistance {
       perStopLkr: 50,
       waitingPerMinLkr: 4,
       freeWaitingMins: 3,
+      midRideWaitingPerMinLkr: 4,
+      midRideFreeWaitingMins: 0,
       taxType: 'fixed',
       taxValue: 0.0,
     ),
@@ -30,6 +32,8 @@ class RideDistance {
       perStopLkr: 50,
       waitingPerMinLkr: 3,
       freeWaitingMins: 3,
+      midRideWaitingPerMinLkr: 3,
+      midRideFreeWaitingMins: 0,
       taxType: 'fixed',
       taxValue: 0.0,
     ),
@@ -42,6 +46,8 @@ class RideDistance {
       perStopLkr: 100,
       waitingPerMinLkr: 6,
       freeWaitingMins: 3,
+      midRideWaitingPerMinLkr: 6,
+      midRideFreeWaitingMins: 0,
       taxType: 'fixed',
       taxValue: 0.0,
     ),
@@ -101,6 +107,7 @@ class RideDistance {
     Map<String, RideFareRates>? fareTable,
     int stopCount = 0,
     int waitingMins = 0,
+    int midRideWaitingMins = 0,
   }) {
     final Map<String, RideFareRates> table =
         fareTable ?? defaultFareTable;
@@ -120,7 +127,12 @@ class RideDistance {
     final int stopsFare = stopCount * rates.perStopLkr;
     final int billableWaitMins =
         math.max(0, waitingMins - rates.freeWaitingMins);
-    final int waitingFare = billableWaitMins * rates.waitingPerMinLkr;
+    final int pickupWaitingFare = billableWaitMins * rates.waitingPerMinLkr;
+    final int billableMidWaitMins =
+        math.max(0, midRideWaitingMins - rates.midRideFreeWaitingMins);
+    final int midWaitingFare =
+        billableMidWaitMins * rates.midRideWaitingPerMinLkr;
+    final int waitingFare = pickupWaitingFare + midWaitingFare;
 
     final int subtotal = math.max(
       rates.minLkr,
@@ -161,6 +173,8 @@ class RideFareRates {
     this.perStopLkr = 0,
     this.waitingPerMinLkr = 0,
     this.freeWaitingMins = 3,
+    this.midRideWaitingPerMinLkr = 0,
+    this.midRideFreeWaitingMins = 0,
     this.taxType = 'fixed',
     this.taxValue = 0.0,
   });
@@ -177,6 +191,8 @@ class RideFareRates {
 
   final int waitingPerMinLkr;
   final int freeWaitingMins;
+  final int midRideWaitingPerMinLkr;
+  final int midRideFreeWaitingMins;
   final String taxType;
   final double taxValue;
 
@@ -196,6 +212,10 @@ class RideFareRates {
 
     final int waitingPerMinLkr = (m['waitingPerMinLkr'] as num?)?.toInt() ?? 0;
     final int freeWaitingMins = (m['freeWaitingMins'] as num?)?.toInt() ?? 3;
+    final int midRideWaitingPerMinLkr =
+        (m['midRideWaitingPerMinLkr'] as num?)?.toInt() ?? waitingPerMinLkr;
+    final int midRideFreeWaitingMins =
+        (m['midRideFreeWaitingMins'] as num?)?.toInt() ?? 0;
     final String taxType =
         ((m['taxType'] as String?)?.toLowerCase().trim() == 'percentage')
             ? 'percentage'
@@ -211,6 +231,8 @@ class RideFareRates {
       perStopLkr: perStopLkr,
       waitingPerMinLkr: waitingPerMinLkr,
       freeWaitingMins: freeWaitingMins,
+      midRideWaitingPerMinLkr: midRideWaitingPerMinLkr,
+      midRideFreeWaitingMins: midRideFreeWaitingMins,
       taxType: taxType,
       taxValue: taxValue,
     );
@@ -225,6 +247,8 @@ class RideFareRates {
       perStopLkr >= 0 &&
       waitingPerMinLkr >= 0 &&
       freeWaitingMins >= 0 &&
+      midRideWaitingPerMinLkr >= 0 &&
+      midRideFreeWaitingMins >= 0 &&
       taxValue >= 0;
 }
 

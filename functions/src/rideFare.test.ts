@@ -10,6 +10,8 @@ import {
   payHereCheckoutHash,
   payHereNotifyHash,
 } from "./rideFare";
+import {closeActiveWaitingInterval} from "./rideTrips";
+import {Timestamp} from "firebase-admin/firestore";
 
 describe("rideFare", () => {
   it("haversine roughly matches Kandy→Badulla ballpark", () => {
@@ -118,8 +120,58 @@ describe("rideFare", () => {
     assert.equal(table!.bike.per500mLkr, 15);
     assert.equal(table!.bike.waitingPerMinLkr, 0);
     assert.equal(table!.bike.freeWaitingMins, 3);
+    assert.equal(table!.bike.midRideWaitingPerMinLkr, 0);
+    assert.equal(table!.bike.midRideFreeWaitingMins, 0);
     assert.equal(table!.bike.taxType, "fixed");
     assert.equal(table!.bike.taxValue, 0);
+  });
+
+  it("charges mid-ride waiting from minute 1 independently of pickup allowance", () => {
+    // 2 mins pickup waiting (within 3 free mins => Rs. 0)
+    // + 5 mins mid-ride waiting (0 free mins => 5 * Rs. 4 = Rs. 20)
+    const breakdown = computeFareBreakdown("wheel", 5.0, DEFAULT_FARE_TABLE, 0, 2, 5);
+    assert.equal(breakdown.pickupWaitingFareLkr, 0);
+    assert.equal(breakdown.midRideWaitingFareLkr, 20);
+    assert.equal(breakdown.waitingFareLkr, 20);
+    // Subtotal = 150 (base) + 160 (distance) + 20 (mid-ride wait) = 330
+    assert.equal(breakdown.subtotalLkr, 330);
+  });
+
+  it("parseFareTable respects custom mid-ride waiting rate and free minutes", () => {
+    const table = parseFareTable({
+      bike: {
+        baseLkr: 100,
+        perKmLkr: 25,
+        minLkr: 150,
+        waitingPerMinLkr: 3,
+        freeWaitingMins: 3,
+        midRideWaitingPerMinLkr: 10,
+        midRideFreeWaitingMins: 1,
+      },
+      wheel: DEFAULT_FARE_TABLE.wheel,
+      car: DEFAULT_FARE_TABLE.car,
+    })!;
+    // 4 mins mid-ride wait with 1 free min => 3 billable * Rs. 10 = Rs. 30
+    const breakdown = computeFareBreakdown("bike", 2.0, table, 0, 0, 4);
+    assert.equal(breakdown.midRideWaitingFareLkr, 30);
+    assert.equal(breakdown.waitingFareLkr, 30);
+  });
+
+  it("closeActiveWaitingInterval folds running wait timer into midRideWaitingSec", () => {
+    const startedMs = 1_700_000_000_000;
+    const nowMs = startedMs + 125_000; // 2m 05s
+    const res = closeActiveWaitingInterval(
+      {
+        midRideWaitingSec: 60,
+        waitingStartedAt: Timestamp.fromMillis(startedMs),
+        waitingReason: "stop",
+      },
+      nowMs,
+    );
+    assert.equal(res.closed, true);
+    assert.equal(res.deltaSec, 125);
+    assert.equal(res.midRideWaitingSec, 185);
+    assert.equal(res.event?.reason, "stop");
   });
 
   it("multiLegKm sums consecutive legs (pickup → stop → dropoff)", () => {

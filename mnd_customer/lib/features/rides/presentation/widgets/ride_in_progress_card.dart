@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_delivery_app/core/utils/money_format.dart';
@@ -101,6 +103,11 @@ class RideInProgressCard extends ConsumerWidget {
                 if (riderId != null) _CallRiderButton(tripId: trip.id),
               ],
             ),
+            if (trip.status == RideConstants.statusInProgress &&
+                (trip.isWaiting || trip.midRideWaitingSec > 0)) ...<Widget>[
+              const SizedBox(height: 12),
+              _LiveWaitingBanner(trip: trip),
+            ],
             if (dropoffPin != null) ...<Widget>[
               const SizedBox(height: 12),
               _DropoffPinChip(pin: dropoffPin!),
@@ -274,6 +281,106 @@ class _DropoffPinChip extends StatelessWidget {
               color: RidesColors.ink,
               fontWeight: FontWeight.w900,
               letterSpacing: 4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Live mid-ride waiting banner shown on the customer's tracking sheet when the
+/// driver pauses or waits at an intermediate stop.
+class _LiveWaitingBanner extends StatefulWidget {
+  const _LiveWaitingBanner({required this.trip});
+
+  final RideTrip trip;
+
+  @override
+  State<_LiveWaitingBanner> createState() => _LiveWaitingBannerState();
+}
+
+class _LiveWaitingBannerState extends State<_LiveWaitingBanner> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant _LiveWaitingBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.trip.waitingStartedAt != widget.trip.waitingStartedAt) {
+      _syncTimer();
+    }
+  }
+
+  void _syncTimer() {
+    _timer?.cancel();
+    _timer = null;
+    if (widget.trip.isWaiting) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) {
+          setState(() {});
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  String _formatMmSs(int totalSec) {
+    final int mins = totalSec ~/ 60;
+    final int secs = totalSec % 60;
+    return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool active = widget.trip.isWaiting;
+    final int totalSec = widget.trip.liveMidRideWaitingSeconds(DateTime.now());
+    final String label = active
+        ? (widget.trip.waitingReason == 'stop'
+              ? 'Waiting at stop'
+              : 'Driver waiting')
+        : 'Mid-ride waiting recorded';
+    final Color tone =
+        active ? const Color(RidesColors.stopAmber) : RidesColors.muted;
+
+    return RidesTile(
+      color: active
+          ? const Color(RidesColors.stopAmber).withValues(alpha: 0.14)
+          : RidesColors.accentSoft,
+      child: Row(
+        children: <Widget>[
+          Icon(
+            active ? Icons.pause_circle_filled_rounded : Icons.schedule_rounded,
+            size: 18,
+            color: tone,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: textTheme.bodySmall?.copyWith(
+                color: RidesColors.ink,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          Text(
+            _formatMmSs(totalSec),
+            style: textTheme.titleSmall?.copyWith(
+              color: active ? tone : RidesColors.ink,
+              fontWeight: FontWeight.w800,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
         ],

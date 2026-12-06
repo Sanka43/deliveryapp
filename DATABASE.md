@@ -754,7 +754,7 @@ Admin-managed pricing for passenger rides. Cloud Function `quoteRideFares` reads
 
 | Field | Type |
 |-------|------|
-| `bike` / `wheel` / `car` | `{ baseLkr: int, perKmLkr: int, minLkr: int, perStopLkr: int }` |
+| `bike` / `wheel` / `car` | `{ baseLkr: int, baseKm: number, per500mLkr: int, perKmLkr: int, minLkr: int, perStopLkr: int, waitingPerMinLkr: int, freeWaitingMins: int, midRideWaitingPerMinLkr: int, midRideFreeWaitingMins: int, taxType: string, taxValue: number }` |
 | `updatedAt` | timestamp? |
 | `updatedBy` | string? (admin uid) |
 
@@ -798,6 +798,12 @@ Written only by Cloud Function `quoteRideFare` / `quoteRideFares` (Admin SDK). C
 | `paymentStatus` | `'pending'` \| `'paid'` \| `'failed'` \| `'refunded'` |
 | `paymentProvider` / `paymentTransactionId` | string? |
 | `paidAt` / `createdAt` / `updatedAt` / `cancelledAt` | timestamp |
+| `waitingStartedAt` | timestamp\|null — server timestamp when an active mid-ride/stop waiting timer started (written only by `setRideWaitingState` / cleared by `advanceRideStop` or `completeCashOrRideTrip`) |
+| `waitingReason` | `'mid_ride'` \| `'stop'` \| null |
+| `midRideWaitingSec` | int — accumulated mid-ride/stop waiting seconds |
+| `waitingEvents` | `{ reason, startedAt, endedAt, durationSec }[]` — bounded audit trail of closed waiting intervals |
+| `pickupWaitingMins` / `midRideWaitingMins` / `waitingMins` | int — computed at trip completion |
+| `pickupWaitingFareLkr` / `midRideWaitingFareLkr` / `waitingFareLkr` | int — computed at trip completion and folded into `estimatedFareLkr` |
 
 **Rider claim (`mnd_rider`):** `openForRiders == true` && `status == 'searching'`. Sets `accepted`, clears pool flag.
 

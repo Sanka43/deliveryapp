@@ -94,12 +94,13 @@ class RiderPassengerRidesSection extends ConsumerWidget {
           ),
         ...activeList.map((RiderPassengerTrip t) {
           return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: 10),
             child: _RideTile(
               title: '${t.pickupLabel}  →  ${t.dropoffLabel}',
-              subtitle: '${t.vehicleType.toUpperCase()} · '
-                  '${_humanStatus(t.status)} · '
-                  '${LkrFormat.money(t.estimatedFareLkr)}',
+              vehicleType: t.vehicleType,
+              statusLabel: _humanStatus(t.status),
+              fareLabel: LkrFormat.money(t.estimatedFareLkr),
+              actionLabel: 'Continue',
               onTap: () => _openRide(context, t),
             ),
           );
@@ -113,13 +114,14 @@ class RiderPassengerRidesSection extends ConsumerWidget {
           final bool needsCashConfirm =
               !t.isOnlinePayment && t.status.toLowerCase() == 'completed' && !t.isPaid;
           return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: 10),
             child: _RideTile(
               title: '${t.pickupLabel}  →  ${t.dropoffLabel}',
-              subtitle: '${t.vehicleType.toUpperCase()} · '
-                  '${_humanStatus(t.status)} · '
-                  '${LkrFormat.money(t.estimatedFareLkr)}'
-                  '${needsCashConfirm ? ' · Confirm payment' : ''}',
+              vehicleType: t.vehicleType,
+              statusLabel: needsCashConfirm
+                  ? 'Confirm cash payment'
+                  : _humanStatus(t.status),
+              fareLabel: LkrFormat.money(t.estimatedFareLkr),
               accentColor: needsCashConfirm ? AppColors.warningAmber : null,
               onTap: () => _openRide(context, t),
             ),
@@ -134,10 +136,10 @@ class RiderPassengerRidesSection extends ConsumerWidget {
           Container(
             width: double.infinity,
             margin: const EdgeInsets.only(bottom: AppSpacing.sectionGap),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
             decoration: BoxDecoration(
               color: cs.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
               border: Border.all(color: cs.outlineVariant),
             ),
             child: Text(
@@ -152,23 +154,25 @@ class RiderPassengerRidesSection extends ConsumerWidget {
         else ...<Widget>[
           ...openList.map((RiderPassengerTrip t) {
             return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 10),
               child: _RideCard(
-                title:
-                    '${t.vehicleType.toUpperCase()} · ${t.distanceKm.toStringAsFixed(1)} km',
+                vehicleType: t.vehicleType,
+                distanceKm: t.distanceKm,
+                fareLkr: t.estimatedFareLkr,
+                isOnlinePayment: t.isOnlinePayment,
                 pickup: t.pickupLabel,
                 dropoff: t.dropoffLabel,
-                meta: LkrFormat.money(t.estimatedFareLkr) +
-                    (t.isOnlinePayment ? ' · Paid online' : ' · Cash') +
-                    ((t.driverNote ?? '').isNotEmpty
-                        ? ' · ${t.driverNote}'
-                        : ''),
+                driverNote: t.driverNote,
                 action: RiderPrimaryCta(
                   label: ref.watch(riderIsBusyProvider)
                       ? 'Busy on another job'
-                      : 'Accept ride',
-                  height: AppSpacing.ctaHeight,
-                  color: AppColors.primaryBlue,
+                      : 'Accept Ride',
+                  icon: ref.watch(riderIsBusyProvider)
+                      ? null
+                      : Icons.local_taxi_rounded,
+                  height: 44,
+                  color: cs.primary,
+                  foregroundColor: cs.onPrimary,
                   onPressed: ref.watch(riderIsBusyProvider)
                       ? null
                       : () async {
@@ -199,6 +203,20 @@ class RiderPassengerRidesSection extends ConsumerWidget {
   }
 }
 
+IconData _vehicleIconFor(String vehicleType) {
+  switch (vehicleType.trim().toLowerCase()) {
+    case 'bike':
+    case 'motorbike':
+      return Icons.two_wheeler_rounded;
+    case 'three_wheeler':
+    case 'tuk':
+    case 'tuktuk':
+      return Icons.electric_rickshaw_rounded;
+    default:
+      return Icons.directions_car_rounded;
+  }
+}
+
 /// Compact row tile matching the "My deliveries" list style — used for
 /// rides that are already active or finished, where tapping just opens
 /// the trip. Open (unclaimed) ride offers keep the fuller [_RideCard]
@@ -206,33 +224,58 @@ class RiderPassengerRidesSection extends ConsumerWidget {
 class _RideTile extends StatelessWidget {
   const _RideTile({
     required this.title,
-    required this.subtitle,
+    required this.vehicleType,
+    required this.statusLabel,
+    required this.fareLabel,
     required this.onTap,
+    this.actionLabel,
     this.accentColor,
   });
 
   final String title;
-  final String subtitle;
+  final String vehicleType;
+  final String statusLabel;
+  final String fareLabel;
   final VoidCallback onTap;
+  final String? actionLabel;
   final Color? accentColor;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme cs = Theme.of(context).colorScheme;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme cs = theme.colorScheme;
+    final Color badgeColor = accentColor ?? cs.primary;
+
     return Material(
       color: cs.surface,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: cs.outlineVariant),
+            borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+            border: Border.all(
+              color: accentColor?.withValues(alpha: 0.45) ?? cs.outlineVariant,
+            ),
           ),
           child: Row(
             children: <Widget>[
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: badgeColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  _vehicleIconFor(vehicleType),
+                  size: 20,
+                  color: badgeColor,
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,28 +284,78 @@ class _RideTile extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: cs.onSurface,
-                          ),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
+                      ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: accentColor ?? cs.onSurfaceVariant,
-                            fontWeight: FontWeight.w500,
+                    const SizedBox(height: 4),
+                    Row(
+                      children: <Widget>[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
                           ),
+                          decoration: BoxDecoration(
+                            color: badgeColor.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(
+                              AppSpacing.pillRadius,
+                            ),
+                          ),
+                          child: Text(
+                            statusLabel,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: badgeColor,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 10.5,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            fareLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: cs.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: const <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: cs.onSurfaceVariant,
-              ),
+              if (actionLabel != null) ...<Widget>[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: cs.primary,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    actionLabel!,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: cs.onPrimary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ] else
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: cs.onSurfaceVariant,
+                ),
             ],
           ),
         ),
@@ -273,17 +366,23 @@ class _RideTile extends StatelessWidget {
 
 class _RideCard extends StatelessWidget {
   const _RideCard({
-    required this.title,
+    required this.vehicleType,
+    required this.distanceKm,
+    required this.fareLkr,
+    required this.isOnlinePayment,
     required this.pickup,
     required this.dropoff,
-    required this.meta,
+    required this.driverNote,
     required this.action,
   });
 
-  final String title;
+  final String vehicleType;
+  final double distanceKm;
+  final int fareLkr;
+  final bool isOnlinePayment;
   final String pickup;
   final String dropoff;
-  final String meta;
+  final String? driverNote;
   final Widget? action;
 
   @override
@@ -293,49 +392,265 @@ class _RideCard extends StatelessWidget {
 
     return Material(
       color: cs.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
           border: Border.all(color: cs.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              title,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: cs.onSurface,
+            // Top row: vehicle & payment chips on left, tabular LKR fare pill on right
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      _RideChip(
+                        icon: _vehicleIconFor(vehicleType),
+                        label:
+                            '${vehicleType.toUpperCase()} · ${distanceKm.toStringAsFixed(1)} km',
+                        bg: cs.surfaceContainerHighest,
+                        fg: cs.onSurface,
+                      ),
+                      _RideChip(
+                        icon: isOnlinePayment
+                            ? Icons.credit_card_rounded
+                            : Icons.payments_outlined,
+                        label: isOnlinePayment ? 'Paid online' : 'Collect cash',
+                        bg: isOnlinePayment
+                            ? AppColors.onlineGreen.withValues(alpha: 0.12)
+                            : AppColors.brandSecondary.withValues(alpha: 0.28),
+                        fg: isOnlinePayment
+                            ? AppColors.onlineGreen
+                            : AppColors.onBrand,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: cs.primary.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        'EST. FARE',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: cs.onPrimaryContainer.withValues(alpha: 0.75),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 9,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      Text(
+                        LkrFormat.money(fareLkr),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: cs.onPrimaryContainer,
+                          fontSize: 16,
+                          height: 1.15,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            // Middle: vertical route spine
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: cs.outlineVariant.withValues(alpha: 0.6),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: AppColors.pickupGreen,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.pickupGreen.withValues(
+                              alpha: 0.28,
+                            ),
+                            width: 2.5,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        width: 1.5,
+                        height: 26,
+                        margin: const EdgeInsets.symmetric(vertical: 3),
+                        color: cs.outlineVariant,
+                      ),
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: AppColors.dropoffRed,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.dropoffRed.withValues(alpha: 0.28),
+                            width: 2.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'PICKUP',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.pickupGreen,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 9.5,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        Text(
+                          pickup,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'DROPOFF',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.dropoffRed,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 9.5,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        Text(
+                          dropoff,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              '$pickup  →  $dropoff',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: cs.onSurface,
-                height: 1.3,
+            if ((driverNote ?? '').isNotEmpty) ...<Widget>[
+              const SizedBox(height: 10),
+              Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.sticky_note_2_outlined,
+                    size: 14,
+                    color: cs.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      driverNote!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              meta,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant,
-              ),
-            ),
+            ],
             if (action != null) ...<Widget>[
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               action!,
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _RideChip extends StatelessWidget {
+  const _RideChip({
+    required this.icon,
+    required this.label,
+    required this.bg,
+    required this.fg,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color bg;
+  final Color fg;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, size: 13, color: fg),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: fg,
+                fontWeight: FontWeight.w700,
+                fontSize: 11,
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

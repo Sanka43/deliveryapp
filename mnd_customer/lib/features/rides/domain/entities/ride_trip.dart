@@ -29,6 +29,13 @@ class RideTrip {
     this.cancelReason,
     this.extraFareLkr = 0,
     this.completedOffLocation = false,
+    this.waitingStartedAt,
+    this.waitingReason,
+    this.midRideWaitingSec = 0,
+    this.waitingMins = 0,
+    this.midRideWaitingMins = 0,
+    this.waitingFareLkr = 0,
+    this.midRideWaitingFareLkr = 0,
   });
 
   final String id;
@@ -68,6 +75,26 @@ class RideTrip {
   /// True when this ride was completed away from the pinned drop-off (needed
   /// the passenger's PIN) rather than at it.
   final bool completedOffLocation;
+
+  /// Server timestamp when an active mid-ride/stop wait started.
+  final DateTime? waitingStartedAt;
+  final String? waitingReason;
+  final int midRideWaitingSec;
+  final int waitingMins;
+  final int midRideWaitingMins;
+  final int waitingFareLkr;
+  final int midRideWaitingFareLkr;
+
+  bool get isWaiting => waitingStartedAt != null;
+
+  int liveMidRideWaitingSeconds(DateTime now) {
+    final DateTime? started = waitingStartedAt;
+    if (started == null) {
+      return midRideWaitingSec;
+    }
+    final int delta = now.difference(started).inSeconds;
+    return midRideWaitingSec + (delta > 0 ? delta : 0);
+  }
 
   String? get effectiveRiderId {
     final String? a = assignedRiderId?.trim();
@@ -167,6 +194,14 @@ class RideTrip {
       cancelReason: (data['cancelReason'] as String?)?.trim(),
       extraFareLkr: (data['extraFareLkr'] as num?)?.toInt() ?? 0,
       completedOffLocation: data['completedOffLocation'] == true,
+      waitingStartedAt: readTs(data['waitingStartedAt']),
+      waitingReason: (data['waitingReason'] as String?)?.trim(),
+      midRideWaitingSec: (data['midRideWaitingSec'] as num?)?.toInt() ?? 0,
+      waitingMins: (data['waitingMins'] as num?)?.toInt() ?? 0,
+      midRideWaitingMins: (data['midRideWaitingMins'] as num?)?.toInt() ?? 0,
+      waitingFareLkr: (data['waitingFareLkr'] as num?)?.toInt() ?? 0,
+      midRideWaitingFareLkr:
+          (data['midRideWaitingFareLkr'] as num?)?.toInt() ?? 0,
     );
   }
 }

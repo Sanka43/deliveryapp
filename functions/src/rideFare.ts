@@ -17,10 +17,14 @@ export type FareRates = {
   minLkr: number;
   /** Surcharge per intermediate stop. Defaults to 0 for older configs. */
   perStopLkr: number;
-  /** Waiting fee per minute. */
+  /** Waiting fee per minute (pickup). */
   waitingPerMinLkr: number;
-  /** Free waiting minutes allowance (e.g. 3 mins). */
+  /** Free waiting minutes allowance at pickup (e.g. 3 mins). */
   freeWaitingMins: number;
+  /** Mid-ride waiting fee per minute (stops and in-trip pauses). */
+  midRideWaitingPerMinLkr: number;
+  /** Free mid-ride waiting minutes allowance (default 0: charges from minute 1). */
+  midRideFreeWaitingMins: number;
   /** Tax mode: 'fixed' (LKR) or 'percentage' (%). */
   taxType: TaxType;
   /** Tax value in LKR or %. */
@@ -35,6 +39,8 @@ export type FareBreakdown = {
   steps500m: number;
   distanceFareLkr: number;
   stopsFareLkr: number;
+  pickupWaitingFareLkr: number;
+  midRideWaitingFareLkr: number;
   waitingFareLkr: number;
   subtotalLkr: number;
   taxType: TaxType;
@@ -59,6 +65,8 @@ export const DEFAULT_FARE_TABLE: FareTable = {
     perStopLkr: 50,
     waitingPerMinLkr: 4,
     freeWaitingMins: 3,
+    midRideWaitingPerMinLkr: 4,
+    midRideFreeWaitingMins: 0,
     taxType: "fixed",
     taxValue: 0,
   },
@@ -71,6 +79,8 @@ export const DEFAULT_FARE_TABLE: FareTable = {
     perStopLkr: 50,
     waitingPerMinLkr: 3,
     freeWaitingMins: 3,
+    midRideWaitingPerMinLkr: 3,
+    midRideFreeWaitingMins: 0,
     taxType: "fixed",
     taxValue: 0,
   },
@@ -83,6 +93,8 @@ export const DEFAULT_FARE_TABLE: FareTable = {
     perStopLkr: 100,
     waitingPerMinLkr: 6,
     freeWaitingMins: 3,
+    midRideWaitingPerMinLkr: 6,
+    midRideFreeWaitingMins: 0,
     taxType: "fixed",
     taxValue: 0,
   },
@@ -119,6 +131,14 @@ function parseFareRates(raw: unknown): FareRates | null {
       Math.floor(Number(m.waitingPerMinLkr));
   const freeWaitingMins =
     m.freeWaitingMins === undefined ? 3 : Math.floor(Number(m.freeWaitingMins));
+  const midRideWaitingPerMinLkr =
+    m.midRideWaitingPerMinLkr === undefined ?
+      waitingPerMinLkr :
+      Math.floor(Number(m.midRideWaitingPerMinLkr));
+  const midRideFreeWaitingMins =
+    m.midRideFreeWaitingMins === undefined ?
+      0 :
+      Math.floor(Number(m.midRideFreeWaitingMins));
 
   const taxType: TaxType =
     String(m.taxType ?? "fixed").trim().toLowerCase() === "percentage" ?
@@ -136,6 +156,8 @@ function parseFareRates(raw: unknown): FareRates | null {
     !Number.isFinite(baseKm) ||
     !Number.isFinite(waitingPerMinLkr) ||
     !Number.isFinite(freeWaitingMins) ||
+    !Number.isFinite(midRideWaitingPerMinLkr) ||
+    !Number.isFinite(midRideFreeWaitingMins) ||
     !Number.isFinite(taxValue) ||
     baseLkr < 0 ||
     perKmLkr < 0 ||
@@ -145,6 +167,8 @@ function parseFareRates(raw: unknown): FareRates | null {
     baseKm < 0 ||
     waitingPerMinLkr < 0 ||
     freeWaitingMins < 0 ||
+    midRideWaitingPerMinLkr < 0 ||
+    midRideFreeWaitingMins < 0 ||
     taxValue < 0
   ) {
     return null;
@@ -158,6 +182,8 @@ function parseFareRates(raw: unknown): FareRates | null {
     perStopLkr,
     waitingPerMinLkr,
     freeWaitingMins,
+    midRideWaitingPerMinLkr,
+    midRideFreeWaitingMins,
     taxType,
     taxValue,
   };
@@ -228,6 +254,7 @@ export function computeFareBreakdown(
   table: FareTable = DEFAULT_FARE_TABLE,
   stopCount = 0,
   waitingMins = 0,
+  midRideWaitingMins = 0,
 ): FareBreakdown {
   const rates = table[vehicleType] ?? DEFAULT_FARE_TABLE[vehicleType];
   const baseLkr = rates.baseLkr;
@@ -246,9 +273,24 @@ export function computeFareBreakdown(
   const safeWaitingMins = Math.max(0, Math.floor(Number(waitingMins) || 0));
   const freeMins = Math.max(0, Math.floor(Number(rates.freeWaitingMins) || 0));
   const billableWaitingMins = Math.max(0, safeWaitingMins - freeMins);
-  const waitingFareLkr = Math.ceil(
+  const pickupWaitingFareLkr = Math.ceil(
     billableWaitingMins * (rates.waitingPerMinLkr || 0),
   );
+
+  const safeMidRideMins = Math.max(
+    0,
+    Math.floor(Number(midRideWaitingMins) || 0),
+  );
+  const midFreeMins = Math.max(
+    0,
+    Math.floor(Number(rates.midRideFreeWaitingMins) || 0),
+  );
+  const billableMidRideMins = Math.max(0, safeMidRideMins - midFreeMins);
+  const midRideRate =
+    rates.midRideWaitingPerMinLkr ?? rates.waitingPerMinLkr ?? 0;
+  const midRideWaitingFareLkr = Math.ceil(billableMidRideMins * midRideRate);
+
+  const waitingFareLkr = pickupWaitingFareLkr + midRideWaitingFareLkr;
 
   const subtotalBeforeMin =
     baseLkr + distanceFareLkr + stopsFareLkr + waitingFareLkr;
@@ -269,6 +311,8 @@ export function computeFareBreakdown(
     steps500m,
     distanceFareLkr,
     stopsFareLkr,
+    pickupWaitingFareLkr,
+    midRideWaitingFareLkr,
     waitingFareLkr,
     subtotalLkr,
     taxType: rates.taxType,
@@ -284,6 +328,7 @@ export function fareLkrForDistance(
   table: FareTable = DEFAULT_FARE_TABLE,
   stopCount = 0,
   waitingMins = 0,
+  midRideWaitingMins = 0,
 ): number {
   if (!Number.isFinite(distanceKm) || distanceKm < 0) {
     return table[vehicleType]?.minLkr ?? 0;
@@ -294,6 +339,7 @@ export function fareLkrForDistance(
     table,
     stopCount,
     waitingMins,
+    midRideWaitingMins,
   ).totalFareLkr;
 }
 
@@ -585,6 +631,12 @@ export async function loadValidQuote(
       steps500m: Math.floor(Number(rawBreakdown.steps500m || 0)),
       distanceFareLkr: Math.floor(Number(rawBreakdown.distanceFareLkr || 0)),
       stopsFareLkr: Math.floor(Number(rawBreakdown.stopsFareLkr || 0)),
+      pickupWaitingFareLkr: Math.floor(
+        Number(rawBreakdown.pickupWaitingFareLkr || 0),
+      ),
+      midRideWaitingFareLkr: Math.floor(
+        Number(rawBreakdown.midRideWaitingFareLkr || 0),
+      ),
       waitingFareLkr: Math.floor(Number(rawBreakdown.waitingFareLkr || 0)),
       subtotalLkr: Math.floor(Number(rawBreakdown.subtotalLkr || 0)),
       taxType:

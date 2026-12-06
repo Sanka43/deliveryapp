@@ -146,8 +146,26 @@
           ${orderDetailLine("Distance", t.distanceKm != null ? `${Number(t.distanceKm).toFixed(1)} km` : "—")}
         </div>
 
+        ${(() => {
+          const pMin = Number(t.pickupWaitingMins) || 0;
+          const mMin = Number(t.midRideWaitingMins) || 0;
+          const pFee = Number(t.pickupWaitingFareLkr) || 0;
+          const mFee = Number(t.midRideWaitingFareLkr) || 0;
+          const total = Number(t.waitingFareLkr) || pFee + mFee;
+          const live = t.waitingStartedAt && !["completed", "cancelled"].includes(t.status);
+          if (!pMin && !mMin && !total && !live) return "";
+          const reason = t.waitingReason === "stop" ? "at stop" : "mid-ride";
+          return `<div class="order-detail-section">
+            <h5>Waiting</h5>
+            ${live ? orderDetailLine("Now", `Waiting ${reason} since ${fmtTs(t.waitingStartedAt)}`) : ""}
+            ${orderDetailLine("Pickup waiting", `${pMin} min · ${fmtMoney(pFee)}`)}
+            ${orderDetailLine("Mid-ride / stops", `${mMin} min · ${fmtMoney(mFee)}`)}
+            ${orderDetailLine("Waiting total", fmtMoney(total))}
+          </div>`;
+        })()}
+
         <div class="order-detail-section order-detail-section--payment">
-          ${orderDetailLine("Fare", fmtMoney(t.estimatedFareLkr), "order-detail-line--total")}
+          ${orderDetailLine("Fare",fmtMoney(t.estimatedFareLkr), "order-detail-line--total")}
         </div>
 
         ${t.driverNote ? `<div class="order-detail-note"><span>Note</span>${escapeHtml(t.driverNote)}</div>` : ""}

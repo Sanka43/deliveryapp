@@ -1726,7 +1726,15 @@ service cloud.firestore {
           && m.minLkr >= 0
           && m.minLkr <= 100000
           && (!('perStopLkr' in m)
-            || (m.perStopLkr is int && m.perStopLkr >= 0 && m.perStopLkr <= 100000));
+            || (m.perStopLkr is int && m.perStopLkr >= 0 && m.perStopLkr <= 100000))
+          && (!('waitingPerMinLkr' in m)
+            || (m.waitingPerMinLkr is int && m.waitingPerMinLkr >= 0 && m.waitingPerMinLkr <= 100000))
+          && (!('freeWaitingMins' in m)
+            || (m.freeWaitingMins is int && m.freeWaitingMins >= 0 && m.freeWaitingMins <= 1440))
+          && (!('midRideWaitingPerMinLkr' in m)
+            || (m.midRideWaitingPerMinLkr is int && m.midRideWaitingPerMinLkr >= 0 && m.midRideWaitingPerMinLkr <= 100000))
+          && (!('midRideFreeWaitingMins' in m)
+            || (m.midRideFreeWaitingMins is int && m.midRideFreeWaitingMins >= 0 && m.midRideFreeWaitingMins <= 1440));
       }
 
       function validRideFareConfigDoc() {
@@ -1795,7 +1803,19 @@ service cloud.firestore {
           && o.get('paymentTransactionId', r.get('paymentTransactionId', ''))
             == r.get('paymentTransactionId', '')
           && o.get('fareQuoteId', r.get('fareQuoteId', ''))
-            == r.get('fareQuoteId', '');
+            == r.get('fareQuoteId', '')
+          && o.get('waitingStartedAt', r.get('waitingStartedAt', null))
+            == r.get('waitingStartedAt', null)
+          && o.get('waitingReason', r.get('waitingReason', null))
+            == r.get('waitingReason', null)
+          && o.get('midRideWaitingSec', r.get('midRideWaitingSec', 0))
+            == r.get('midRideWaitingSec', 0)
+          && o.get('waitingFareLkr', r.get('waitingFareLkr', 0))
+            == r.get('waitingFareLkr', 0)
+          && o.get('pickupWaitingFareLkr', r.get('pickupWaitingFareLkr', 0))
+            == r.get('pickupWaitingFareLkr', 0)
+          && o.get('midRideWaitingFareLkr', r.get('midRideWaitingFareLkr', 0))
+            == r.get('midRideWaitingFareLkr', 0);
       }
 
       function validTripPlaceMap(m) {

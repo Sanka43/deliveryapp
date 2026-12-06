@@ -95,6 +95,8 @@ export {
   createPayHereCheckoutForTrip,
   completeCashOrRideTrip,
   confirmCashRidePayment,
+  setRideWaitingState,
+  advanceRideStop,
   sweepStaleSearchingTrips,
   getCustomerTripRiderContact,
   cancelRideTrip,

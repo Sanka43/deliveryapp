@@ -3,12 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_place.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
 import 'package:mnd_delivery_app/features/rides/domain/ride_constants.dart';
+import 'package:mnd_delivery_app/features/rides/domain/ride_distance.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/widgets/ride_completed_card.dart';
 
 RideTrip _trip({
   String paymentMethod = RideConstants.paymentCash,
   String paymentStatus = 'paid',
   List<RidePlace> stops = const <RidePlace>[],
+  int waitingMins = 0,
+  int waitingFareLkr = 0,
 }) {
   return RideTrip(
     id: 't1',
@@ -24,6 +27,8 @@ RideTrip _trip({
     paymentMethod: paymentMethod,
     paymentStatus: paymentStatus,
     openForRiders: false,
+    waitingMins: waitingMins,
+    waitingFareLkr: waitingFareLkr,
   );
 }
 
@@ -105,5 +110,24 @@ void main() {
       find.text('Waiting for the driver to confirm cash payment'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('shows waiting fee breakdown when waitingFareLkr > 0', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, _trip(waitingMins: 4, waitingFareLkr: 12));
+
+    expect(find.text('Includes LKR 12 for 4 mins waiting'), findsOneWidget);
+  });
+
+  test('RideDistance charges mid-ride waiting from minute 1', () {
+    final int withoutMidWait = RideDistance.estimateFareLkr('wheel', 5.0);
+    final int withMidWait = RideDistance.estimateFareLkr(
+      'wheel',
+      5.0,
+      waitingMins: 2, // within 3 free pickup mins
+      midRideWaitingMins: 3, // 3 * 4 = 12 LKR
+    );
+    expect(withMidWait - withoutMidWait, 12);
   });
 }

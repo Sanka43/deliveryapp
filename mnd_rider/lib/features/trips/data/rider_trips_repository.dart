@@ -84,6 +84,13 @@ class RiderPassengerTrip {
     this.paymentMethod = '',
     this.paymentStatus = '',
     this.extraFareLkr = 0,
+    this.waitingStartedAt,
+    this.waitingReason,
+    this.midRideWaitingSec = 0,
+    this.waitingMins = 0,
+    this.midRideWaitingMins = 0,
+    this.waitingFareLkr = 0,
+    this.midRideWaitingFareLkr = 0,
   });
 
   final String id;
@@ -119,6 +126,26 @@ class RiderPassengerTrip {
   /// completed farther than quoted from the pinned location.
   final int extraFareLkr;
 
+  /// Server timestamp when the active mid-ride/stop waiting timer started.
+  final DateTime? waitingStartedAt;
+  final String? waitingReason;
+  final int midRideWaitingSec;
+  final int waitingMins;
+  final int midRideWaitingMins;
+  final int waitingFareLkr;
+  final int midRideWaitingFareLkr;
+
+  bool get isWaiting => waitingStartedAt != null;
+
+  int liveMidRideWaitingSeconds(DateTime now) {
+    final DateTime? started = waitingStartedAt;
+    if (started == null) {
+      return midRideWaitingSec;
+    }
+    final int delta = now.difference(started).inSeconds;
+    return midRideWaitingSec + (delta > 0 ? delta : 0);
+  }
+
   /// PayHere rides are paid *after* the ride ends, not before — so a rider
   /// should never expect to collect cash for one of these regardless of
   /// whether `paymentStatus` has flipped to `paid` yet.
@@ -141,6 +168,11 @@ class RiderPassengerTrip {
     final dynamic ts = data['createdAt'];
     if (ts is Timestamp) {
       created = ts.toDate();
+    }
+    DateTime? waitingStarted;
+    final dynamic waitTs = data['waitingStartedAt'];
+    if (waitTs is Timestamp) {
+      waitingStarted = waitTs.toDate();
     }
     final dynamic rawStops = data['stops'];
     final List<RiderTripStop> stops = rawStops is List
@@ -171,6 +203,14 @@ class RiderPassengerTrip {
       paymentMethod: (data['paymentMethod'] as String?)?.trim() ?? '',
       paymentStatus: (data['paymentStatus'] as String?)?.trim() ?? '',
       extraFareLkr: (data['extraFareLkr'] as num?)?.toInt() ?? 0,
+      waitingStartedAt: waitingStarted,
+      waitingReason: (data['waitingReason'] as String?)?.trim(),
+      midRideWaitingSec: (data['midRideWaitingSec'] as num?)?.toInt() ?? 0,
+      waitingMins: (data['waitingMins'] as num?)?.toInt() ?? 0,
+      midRideWaitingMins: (data['midRideWaitingMins'] as num?)?.toInt() ?? 0,
+      waitingFareLkr: (data['waitingFareLkr'] as num?)?.toInt() ?? 0,
+      midRideWaitingFareLkr:
+          (data['midRideWaitingFareLkr'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -372,42 +412,47 @@ class RiderTripsRepository {
     }
   }
 
-  /// Marks the rider arrived at their current intermediate stop and moves
-  /// on to the next leg. Does not touch `status` — only the final leg
-  /// (heading to drop-off) completes the trip via [updateTripStatus].
+  /// Advances past the current intermediate stop via the server-authoritative
+  /// `advanceRideStop` callable, atomically closing any active stop wait and
+  /// incrementing `currentStopIndex` without changing trip `status`.
   Future<String?> advanceStop(String tripId) async {
-    final User? u = _auth.currentUser;
-    if (u == null) {
+    if (_auth.currentUser == null) {
       return 'Not signed in.';
     }
     try {
-      final DocumentSnapshot<Map<String, dynamic>> snap =
-          await _trips.doc(tripId).get();
-      if (!snap.exists || snap.data() == null) {
-        return 'Trip not found.';
-      }
-      final Map<String, dynamic> data = snap.data()!;
-      final String status = (data['status'] as String?)?.trim() ?? '';
-      final String? assigned = (data['assignedRiderId'] as String?)?.trim() ??
-          (data['riderId'] as String?)?.trim();
-      if (assigned != u.uid) {
-        return 'This trip is not assigned to you.';
-      }
-      if (status != 'in_progress') {
-        return 'Invalid trip status transition.';
-      }
-      final int stopCount = (data['stops'] as List?)?.length ?? 0;
-      final int current = (data['currentStopIndex'] as num?)?.toInt() ?? 0;
-      if (current >= stopCount) {
-        return 'No more stops on this trip.';
-      }
-      await _trips.doc(tripId).update(<String, dynamic>{
-        'currentStopIndex': current + 1,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      await _functions
+          .httpsCallable('advanceRideStop')
+          .call(<String, dynamic>{'tripId': tripId.trim()});
       return null;
-    } on FirebaseException catch (e) {
-      return _friendlyTripUpdateError(tripId, e.message ?? 'Could not update trip.');
+    } on FirebaseFunctionsException catch (e) {
+      return e.message ?? 'Could not advance stop.';
+    } catch (e) {
+      return userFacingError(e, fallback: 'Could not advance stop.');
+    }
+  }
+
+  /// Starts or stops mid-ride / stop waiting via `setRideWaitingState`.
+  Future<String?> setWaitingState({
+    required String tripId,
+    required bool waiting,
+    String reason = 'mid_ride',
+  }) async {
+    if (_auth.currentUser == null) {
+      return 'Not signed in.';
+    }
+    try {
+      await _functions
+          .httpsCallable('setRideWaitingState')
+          .call(<String, dynamic>{
+            'tripId': tripId.trim(),
+            'waiting': waiting,
+            'reason': reason,
+          });
+      return null;
+    } on FirebaseFunctionsException catch (e) {
+      return e.message ?? 'Could not update waiting state.';
+    } catch (e) {
+      return userFacingError(e, fallback: 'Could not update waiting state.');
     }
   }
 

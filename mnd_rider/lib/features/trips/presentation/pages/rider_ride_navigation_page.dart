@@ -334,6 +334,22 @@ class _RiderRideNavigationPageState
     }
   }
 
+  /// Starts or pauses mid-ride / stop waiting via Cloud Function.
+  Future<void> _setWaiting(bool waiting, {String reason = 'mid_ride'}) async {
+    HapticFeedback.mediumImpact();
+    setState(() => _busy = true);
+    final String? err = await ref
+        .read(riderTripsRepositoryProvider)
+        .setWaitingState(tripId: _trip.id, waiting: waiting, reason: reason);
+    if (!mounted) {
+      return;
+    }
+    setState(() => _busy = false);
+    if (err != null) {
+      showRiderSnackBar(context, err);
+    }
+  }
+
   /// Arrived at an intermediate stop — advances the leg without touching
   /// trip `status` (only the final leg completes the trip).
   Future<void> _advanceStop() async {
@@ -407,7 +423,7 @@ class _RiderRideNavigationPageState
                       RiderPrimaryCta(
                         label: 'Back to rides',
                         expanded: false,
-                        color: AppColors.primaryBlue,
+                        color: cs.primary,
                         onPressed: () => context.pop(),
                       ),
                     ],
@@ -469,9 +485,23 @@ class _RiderRideNavigationPageState
     // CTAs follow Firestore status/stop progress, not proximity chrome.
     final RiderTripPhase ctaPhase = _basePhase;
     final String mapsAddress = _legAddress(phase);
-    final (String phaseLabel, RiderStatusPillTone phaseTone) = _phaseChrome(
+    final (String rawPhaseLabel, RiderStatusPillTone rawPhaseTone) = _phaseChrome(
       phase,
     );
+    final bool isInProgress =
+        _trip.status.trim().toLowerCase() == 'in_progress';
+    final bool isWaiting = isInProgress && _trip.isWaiting;
+    final bool isStopWaiting =
+        isWaiting &&
+        _trip.waitingReason == 'stop' &&
+        _trip.currentStopIndex < _trip.stops.length;
+    final String phaseLabel = isWaiting
+        ? (isStopWaiting
+            ? 'Waiting at stop ${_trip.currentStopIndex + 1}'
+            : 'Mid-ride wait')
+        : rawPhaseLabel;
+    final RiderStatusPillTone phaseTone =
+        isWaiting ? RiderStatusPillTone.warning : rawPhaseTone;
     final LatLng? target = _legTarget(phase);
     final RiderTripEtaSnapshot eta = ref.watch(
       riderTripEtaProvider(
@@ -486,35 +516,47 @@ class _RiderRideNavigationPageState
     late final Color ctaColor;
     late final IconData ctaIcon;
     late final Future<void> Function() ctaAction;
-    switch (ctaPhase) {
-      case RiderTripPhase.navigateToVendor:
-        ctaLabel = 'Arrived';
-        ctaColor = AppColors.pickupGreen;
-        ctaIcon = Icons.place_rounded;
-        ctaAction = () => _advance('arrived');
-      case RiderTripPhase.atVendor:
-        ctaLabel = 'Start trip';
-        ctaColor = AppColors.accentBlue;
-        ctaIcon = Icons.play_arrow_rounded;
-        ctaAction = () => _advance('in_progress');
-      case RiderTripPhase.navigateToStop1:
-      case RiderTripPhase.atStop1:
-        ctaLabel = 'Arrived at stop 1';
-        ctaColor = AppColors.pickupGreen;
-        ctaIcon = Icons.flag_rounded;
-        ctaAction = _advanceStop;
-      case RiderTripPhase.navigateToStop2:
-      case RiderTripPhase.atStop2:
-        ctaLabel = 'Arrived at stop 2';
-        ctaColor = AppColors.pickupGreen;
-        ctaIcon = Icons.flag_rounded;
-        ctaAction = _advanceStop;
-      case RiderTripPhase.navigateToCustomer:
-      case RiderTripPhase.atCustomer:
-        ctaLabel = 'Complete';
-        ctaColor = AppColors.onlineGreen;
-        ctaIcon = Icons.check_circle_rounded;
-        ctaAction = () => _completeRide();
+    if (isStopWaiting) {
+      ctaLabel = 'Continue from stop ${_trip.currentStopIndex + 1}';
+      ctaColor = AppColors.brandPrimary;
+      ctaIcon = Icons.play_arrow_rounded;
+      ctaAction = _advanceStop;
+    } else if (isWaiting) {
+      ctaLabel = 'Resume trip';
+      ctaColor = AppColors.brandPrimary;
+      ctaIcon = Icons.play_arrow_rounded;
+      ctaAction = () => _setWaiting(false);
+    } else {
+      switch (ctaPhase) {
+        case RiderTripPhase.navigateToVendor:
+          ctaLabel = 'Arrived';
+          ctaColor = AppColors.pickupGreen;
+          ctaIcon = Icons.place_rounded;
+          ctaAction = () => _advance('arrived');
+        case RiderTripPhase.atVendor:
+          ctaLabel = 'Start trip';
+          ctaColor = AppColors.brandPrimary;
+          ctaIcon = Icons.play_arrow_rounded;
+          ctaAction = () => _advance('in_progress');
+        case RiderTripPhase.navigateToStop1:
+        case RiderTripPhase.atStop1:
+          ctaLabel = 'Arrived at stop 1';
+          ctaColor = AppColors.pickupGreen;
+          ctaIcon = Icons.flag_rounded;
+          ctaAction = () => _setWaiting(true, reason: 'stop');
+        case RiderTripPhase.navigateToStop2:
+        case RiderTripPhase.atStop2:
+          ctaLabel = 'Arrived at stop 2';
+          ctaColor = AppColors.pickupGreen;
+          ctaIcon = Icons.flag_rounded;
+          ctaAction = () => _setWaiting(true, reason: 'stop');
+        case RiderTripPhase.navigateToCustomer:
+        case RiderTripPhase.atCustomer:
+          ctaLabel = 'Complete';
+          ctaColor = AppColors.onlineGreen;
+          ctaIcon = Icons.check_circle_rounded;
+          ctaAction = () => _completeRide();
+      }
     }
 
     _measureSheetAfterFrame();
@@ -625,10 +667,13 @@ class _RiderRideNavigationPageState
                                 eta.durationText,
                                 style: Theme.of(context).textTheme.displaySmall
                                     ?.copyWith(
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w800,
                                       color: cs.onSurface,
-                                      letterSpacing: 0,
+                                      letterSpacing: -0.5,
                                       height: 1,
+                                      fontFeatures: const <FontFeature>[
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                               ),
                               const SizedBox(height: 4),
@@ -638,25 +683,36 @@ class _RiderRideNavigationPageState
                                     ?.copyWith(
                                       color: cs.onSurfaceVariant,
                                       fontWeight: FontWeight.w600,
+                                      fontFeatures: const <FontFeature>[
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                               ),
                             ],
                           ),
                         ),
                         Material(
-                          color: cs.surfaceContainerLow,
-                          shape: const CircleBorder(),
-                          child: IconButton(
-                            tooltip: 'Open Maps',
-                            onPressed: _busy
-                                ? null
-                                : () => _openMaps(
-                                      target: target,
-                                      address: mapsAddress,
-                                    ),
-                            icon: Icon(
-                              Icons.navigation_rounded,
-                              color: cs.onSurface,
+                          color: cs.primaryContainer,
+                          shape: CircleBorder(
+                            side: BorderSide(
+                              color: cs.primary.withValues(alpha: 0.4),
+                            ),
+                          ),
+                          child: SizedBox(
+                            width: AppSpacing.touchMin,
+                            height: AppSpacing.touchMin,
+                            child: IconButton(
+                              tooltip: 'Open Maps',
+                              onPressed: _busy
+                                  ? null
+                                  : () => _openMaps(
+                                        target: target,
+                                        address: mapsAddress,
+                                      ),
+                              icon: Icon(
+                                Icons.navigation_rounded,
+                                color: cs.onPrimaryContainer,
+                              ),
                             ),
                           ),
                         ),
@@ -697,6 +753,10 @@ class _RiderRideNavigationPageState
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    if (isInProgress && (isWaiting || _trip.midRideWaitingSec > 0)) ...<Widget>[
+                      const SizedBox(height: 12),
+                      _MidRideWaitingStrip(trip: _trip),
+                    ],
                     const SizedBox(height: 18),
                     RiderPrimaryCta(
                       label: ctaLabel,
@@ -706,6 +766,24 @@ class _RiderRideNavigationPageState
                       height: AppSpacing.ctaHeightLg,
                       onPressed: _busy ? null : ctaAction,
                     ),
+                    if (isInProgress && !isWaiting) ...<Widget>[
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        onPressed: _busy
+                            ? null
+                            : () => _setWaiting(true, reason: 'mid_ride'),
+                        icon: const Icon(Icons.pause_circle_outline_rounded),
+                        label: const Text('Wait / Pause trip'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(44),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              AppSpacing.buttonRadius,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: _busy ? null : _cancel,
@@ -717,6 +795,113 @@ class _RiderRideNavigationPageState
                   ],
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Live mid-ride waiting timer strip shown on the driver's bottom sheet while
+/// a pause/stop wait is active or accumulated seconds exist on the trip.
+class _MidRideWaitingStrip extends StatefulWidget {
+  const _MidRideWaitingStrip({required this.trip});
+
+  final RiderPassengerTrip trip;
+
+  @override
+  State<_MidRideWaitingStrip> createState() => _MidRideWaitingStripState();
+}
+
+class _MidRideWaitingStripState extends State<_MidRideWaitingStrip> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant _MidRideWaitingStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.trip.waitingStartedAt != widget.trip.waitingStartedAt) {
+      _syncTimer();
+    }
+  }
+
+  void _syncTimer() {
+    _timer?.cancel();
+    _timer = null;
+    if (widget.trip.isWaiting) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) {
+          setState(() {});
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  String _formatMmSs(int totalSec) {
+    final int mins = totalSec ~/ 60;
+    final int secs = totalSec % 60;
+    return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
+    final bool active = widget.trip.isWaiting;
+    final int totalSec = widget.trip.liveMidRideWaitingSeconds(DateTime.now());
+    final String title = active
+        ? (widget.trip.waitingReason == 'stop'
+              ? 'Waiting at stop'
+              : 'Waiting timer active')
+        : 'Mid-ride waiting recorded';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: active
+            ? AppColors.warningAmber.withValues(alpha: 0.14)
+            : cs.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: active
+              ? AppColors.warningAmber.withValues(alpha: 0.45)
+              : cs.outlineVariant,
+        ),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(
+            active ? Icons.pause_circle_filled_rounded : Icons.schedule_rounded,
+            size: 20,
+            color: active ? AppColors.warningAmber : cs.onSurfaceVariant,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: cs.onSurface,
+              ),
+            ),
+          ),
+          Text(
+            _formatMmSs(totalSec),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: active ? AppColors.warningAmber : cs.onSurface,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -825,8 +1010,8 @@ class _DropoffCodeDialogState extends State<_DropoffCodeDialog> {
                             ? _submit
                             : null,
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
-                          foregroundColor: Colors.white,
+                          backgroundColor: cs.primary,
+                          foregroundColor: cs.onPrimary,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
