@@ -1242,3 +1242,27 @@
   html[data-theme="dark"] .badge-preparing { background: var(--brand-light); color: var(--cyan); }
   html[data-theme="dark"] .badge-out { color: var(--text); }
 }
+/* —— Dashboard re-arrange (admin-first priority) —— */
+@layer components {
+  .dash-grid { grid-template-columns: 300px minmax(0, 1fr) 320px; }
+  .bento-panel .panel-header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .bento-panel .panel-header h3 { margin:0; font-size:0.95rem; font-weight:700; letter-spacing:-0.012em; }
+  .dash-needs { margin-bottom:16px; }
+  .dash-needs .panel-header { justify-content:flex-start; }
+  .dash-needs .dash-hint { font-size:0.74rem; font-weight:600; margin-left:auto; }
+  .dash-needs .stats { margin:0; }
+  .dash-needs .needs-action-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px; }
+  .dash-needs .needs-action-empty { margin:0; padding:6px 0; color:var(--muted); }
+  .dash-grid .bento-col-right .live-now-columns { grid-template-columns:1fr; display:grid; gap:10px; }
+  .dash-grid .bento-col-right .live-now-column:first-child { border:0; padding:0; }
+  .dash-grid .bento-panel .table-wrap { max-height:340px; box-shadow:none; }
+  .dash-row-2 { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:16px; margin-bottom:16px; }
+  .dash-row-3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-bottom:16px; }
+  @media (max-width: 1220px) {
+    .dash-grid { grid-template-columns: 280px minmax(0,1fr); }
+    .dash-row-3 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 860px) {
+    .dash-grid, .dash-row-2, .dash-row-3 { grid-template-columns: 1fr; }
+  }
+}
