@@ -1923,6 +1923,7 @@
       "imageURL",
       "image",
       "photoUrl",
+      "photoURL",
       "coverImage",
       "thumbnailUrl",
       "thumbUrl",
@@ -1935,11 +1936,9 @@
       }
       if (raw && typeof raw === "object") {
         const nested =
-          typeof raw.url === "string"
-            ? raw.url
-            : typeof raw.downloadURL === "string"
-              ? raw.downloadURL
-              : "";
+          ["url", "imageUrl", "src", "downloadUrl", "downloadURL", "href"]
+            .map((k) => raw[k])
+            .find((v) => typeof v === "string" && v.trim()) || "";
         const trimmed = nested.trim();
         if (trimmed) return normalizeCatalogImageUrl(trimmed);
       }
@@ -2075,13 +2074,16 @@
     return task;
   }
 
+  function isLoadableImageUrl(u) {
+    return /^(https?:|blob:|data:image\/)/i.test(String(u || ""));
+  }
+
   function productDisplayImageUrl(p) {
     if (!p) return "";
+    const resolved = String(p._displayImageUrl || "").trim();
+    if (resolved) return resolved;
     const fromCatalog = pickCatalogImageUrl(p);
-    if (fromCatalog) return fromCatalog;
-    const rawImage = typeof p.imageUrl === "string" ? p.imageUrl.trim() : "";
-    if (rawImage) return normalizeCatalogImageUrl(rawImage);
-    return String(p._displayImageUrl || "").trim();
+    return isLoadableImageUrl(fromCatalog) ? fromCatalog : "";
   }
 
   async function enrichProductsWithDisplayImages() {
@@ -2093,13 +2095,12 @@
     }
     await Promise.all(
       cache.products.map(async (p) => {
-        if (productDisplayImageUrl(p)) {
-          delete p._displayImageUrl;
-          return;
-        }
-        const resolved = await resolveProductImageUrl(p);
-        if (resolved) p._displayImageUrl = resolved;
-        else delete p._displayImageUrl;
+        delete p._displayImageUrl;
+        if (isLoadableImageUrl(pickCatalogImageUrl(p))) return;
+        try {
+          const resolved = await resolveProductImageUrl(p);
+          if (resolved) p._displayImageUrl = resolved;
+        } catch (_) {}
       })
     );
   }
@@ -8380,7 +8381,16 @@
   const debouncedRenderProducts = ui().debounce
     ? ui().debounce(() => window.renderProducts(), 280)
     : () => window.renderProducts();
-  document.getElementById("filter-product-shop")?.addEventListener("change", () => window.renderProducts());
+  ["filter-product-shop", "filter-product-status", "filter-product-image", "filter-product-price", "sort-products"].forEach((fid) =>
+    document.getElementById(fid)?.addEventListener("change", () => window.renderProducts())
+  );
+  document.getElementById("btn-clear-product-filters")?.addEventListener("click", () => {
+    ["filter-products", "filter-product-shop", "filter-product-status", "filter-product-image", "filter-product-price"].forEach((fid) => {
+      const el = document.getElementById(fid);
+      if (el) el.value = "";
+    });
+    window.renderProducts();
+  });
   document.getElementById("filter-products")?.addEventListener("input", debouncedRenderProducts);
   const debouncedRenderCustomers = ui().debounce
     ? ui().debounce(() => renderCustomers(), 220)
