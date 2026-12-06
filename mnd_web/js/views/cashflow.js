@@ -171,9 +171,22 @@
     setText("cashflow-pending-ridercash", fmtMoney(cashFlowPending.riderCashInHandLkr));
   }
 
+  let cashFlowResizeTimer = null;
+  let cashFlowLastWidth = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(cashFlowResizeTimer);
+    cashFlowResizeTimer = setTimeout(() => {
+      const el = document.getElementById("cashflow-chart");
+      if (!el || !el.offsetParent) return;
+      const w = Math.round(el.clientWidth);
+      if (Math.abs(w - cashFlowLastWidth) > 24) renderCashFlowChart();
+    }, 150);
+  });
+
   function renderCashFlowChart() {
     const el = document.getElementById("cashflow-chart");
     if (!el || !window.MndCharts) return;
+    cashFlowLastWidth = Math.round(el.clientWidth);
     const keys = buildDayRange(cashFlowRangeDays);
     const dayLabel = (key) => {
       const d = new Date(key + "T00:00:00Z");
@@ -204,7 +217,10 @@
         desc: "Platform income, money paid out, and discount cost, by day.",
         xLabel: "Date",
         yLabel: "LKR",
-        height: 230,
+        // Draw at the box's real pixel width so the SVG isn't scaled up
+        // (a 560-wide viewBox stretched to ~1300px made the chart ~3x too tall).
+        width: Math.max(560, Math.round(el.clientWidth || 560)),
+        height: 240,
         // The left-hand breakdown already shows a swatch + label per
         // series, so the chart's own legend underneath would just repeat it.
         showLegend: false,
