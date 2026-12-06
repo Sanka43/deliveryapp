@@ -728,35 +728,28 @@
     const withdrawalsSum = withdrawals.reduce((s, w) => s + (Number(w.amountLkr) || 0), 0);
     const missedOrders = cache.orders.filter((o) => orderMissedByShop(o)).length;
 
-    const tiles = [];
-    if (shops > 0) tiles.push({ label: "Shop approvals", value: String(shops), action: "Review", nav: "approvals", tab: "shop" });
-    if (jobs > 0) tiles.push({ label: "Job approvals", value: String(jobs), action: "Review", nav: "approvals", tab: "job" });
-    if (riders > 0) tiles.push({ label: "Rider approvals", value: String(riders), action: "Review", nav: "approvals", tab: "rider" });
-    if (withdrawals.length > 0) {
-      tiles.push({
-        label: "Withdrawals pending",
-        value: `${withdrawals.length} · ${fmtMoney(withdrawalsSum)}`,
-        action: "Release",
-        nav: "withdrawals",
-      });
-    }
-    if (missedOrders > 0) {
-      tiles.push({ label: "Orders missed by shop", value: String(missedOrders), action: "Open", nav: "orders" });
-    }
-
-    if (tiles.length === 0) {
-      el.innerHTML = "";
-      if (empty) empty.hidden = false;
-      return;
-    }
+    const tiles = [
+      { label: "Shop approvals", n: shops, value: String(shops), action: "Review", nav: "approvals", tab: "shop" },
+      { label: "Rider approvals", n: riders, value: String(riders), action: "Review", nav: "approvals", tab: "rider" },
+      { label: "Job approvals", n: jobs, value: String(jobs), action: "Review", nav: "approvals", tab: "job" },
+      { label: "Withdrawals", n: withdrawals.length, value: withdrawals.length ? `${withdrawals.length} · ${fmtMoney(withdrawalsSum)}` : "0", action: "Release", nav: "withdrawals" },
+      { label: "Missed by shop", n: missedOrders, value: String(missedOrders), action: "Open", nav: "orders" },
+    ];
+    const waiting = tiles.reduce((s, t) => s + (t.n > 0 ? 1 : 0), 0);
     if (empty) empty.hidden = true;
+    const hint = document.getElementById("dashboard-needs-action-hint");
+    if (hint) {
+      hint.textContent = waiting ? `${waiting} of ${tiles.length} queues need you` : "All clear — nothing waiting";
+      hint.classList.toggle("is-clear", !waiting);
+    }
     el.innerHTML = tiles
       .map(
-        (t) => `<div class="needs-action-tile">
-        <div class="label">${escapeHtml(t.label)}</div>
-        <div class="value">${escapeHtml(t.value)}</div>
-        <button type="button" class="btn btn-ghost btn-sm u-w-auto" data-go-nav="${escapeHtml(t.nav)}"${t.tab ? ` data-go-tab="${escapeHtml(t.tab)}"` : ""}>${escapeHtml(t.action)}</button>
-      </div>`
+        (t) => `<button type="button" class="needs-action-tile ${t.n > 0 ? "is-hot" : "is-clear"}" data-go-nav="${escapeHtml(t.nav)}"${t.tab ? ` data-go-tab="${escapeHtml(t.tab)}"` : ""}>
+        <span class="na-icon" aria-hidden="true">${t.n > 0 ? "!" : "✓"}</span>
+        <span class="na-body"><span class="label">${escapeHtml(t.label)}</span>
+        <span class="value">${escapeHtml(t.value)}</span></span>
+        <span class="na-cta">${t.n > 0 ? escapeHtml(t.action) + " →" : "Clear"}</span>
+      </button>`
       )
       .join("");
     bindGoNav(el);
