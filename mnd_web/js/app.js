@@ -1000,6 +1000,7 @@
           mode === "customer-profile" ||
           mode === "rider-profile" ||
           mode === "banner" ||
+          mode === "job" ||
           mode === "rider-track" ||
           mode === "rider-cash-ledger" ||
           mode === "product" ||
@@ -3629,29 +3630,118 @@
   function openJobModal(id) {
     const j = id ? cache.jobs.find((x) => x.id === id) : null;
     const status = j ? String(j.status || "active").toLowerCase() : "active";
+    const counter = (fid, max, val) =>
+      `<span class="bn-count" data-count-for="${fid}">${String(val || "").length}/${max}</span>`;
+    const toggle = (fid, on, title, hint) =>
+      `<label class="jb-toggle"><input type="checkbox" id="${fid}" ${on ? "checked" : ""}><span class="jb-toggle__sw"></span><span class="jb-toggle__txt"><strong>${title}</strong><small>${hint}</small></span></label>`;
     openModal(
       id ? "Edit job" : "Add job",
-      `<div class="form-group"><label>Job title *</label><input type="text" id="f-j-title" maxlength="120" value="${escapeHtml(j?.title || "")}" required></div>
-      <div class="form-group"><label>Company / employer *</label><input type="text" id="f-j-company" value="${escapeHtml(j?.companyName || "")}" required></div>
-      <div class="form-group"><label>Salary / rate *</label><input type="text" id="f-j-salary" placeholder="e.g. LKR 25,000 / month" value="${escapeHtml(j?.salary || "")}" required></div>
-      <div class="form-group"><label>Workers needed *</label><input type="number" id="f-j-labor" min="1" max="99" value="${jobLaborLimit(j)}" required><small style="color:var(--muted)">Max applicants you can book for this job</small></div>
-      <div class="form-group"><label>Category</label><select id="f-j-cat">${jobCategoryOptions(j?.category)}</select></div>
-      <div class="form-group"><label>Job type</label><select id="f-j-type">${jobTypeOptions(j?.type)}</select></div>
-      <div class="form-group"><label>Location *</label><input type="text" id="f-j-loc" value="${escapeHtml(j?.location || "")}" required></div>
-      <div class="form-group"><label>Description * (min 10 chars)</label><textarea id="f-j-desc" rows="4" required>${escapeHtml(j?.description || "")}</textarea></div>
-      <div class="form-group"><label>Contact phone *</label><input type="text" id="f-j-phone" value="${escapeHtml(j?.contactPhone || "")}" required></div>
-      <div class="form-group"><label>WhatsApp (optional)</label><input type="text" id="f-j-wa" value="${escapeHtml(j?.whatsapp || "")}"></div>
-      <div class="form-group"><label><input type="checkbox" id="f-j-remote" ${j?.remote ? "checked" : ""} /> Remote job</label></div>
-      <div class="form-group"><label><input type="checkbox" id="f-j-urgent" ${j?.urgent ? "checked" : ""} /> Urgent hiring</label></div>
-      <div class="form-group"><label><input type="checkbox" id="f-j-verified" ${j?.verified !== false ? "checked" : ""} /> Verified employer badge</label></div>
-      <div class="form-group"><label>Publish as</label><select id="f-j-status">
-        <option value="active" ${status === "active" ? "selected" : ""}>Active (live in app)</option>
-        <option value="pending" ${status === "pending" ? "selected" : ""}>Pending (needs approval)</option>
-      </select></div>`,
+      `<div class="bn jb">
+        <div class="bn-side">
+          <div class="bn-side__sticky">
+            <div class="bn-side__label">Live preview · jobs list in app</div>
+            <div id="jb-preview" class="jb-card"></div>
+            <p class="bn-side__hint">Fields marked <strong>*</strong> are required. Active jobs show in the app right away.</p>
+            <div class="bn-status">
+              <label class="bn-switch"><input type="checkbox" id="f-j-status-toggle" ${status === "pending" ? "" : "checked"}><span></span><b id="jb-status-txt">${status === "pending" ? "Pending approval" : "Live in app"}</b></label>
+              <select id="f-j-status" hidden>
+                <option value="active" ${status === "active" ? "selected" : ""}>active</option>
+                <option value="pending" ${status === "pending" ? "selected" : ""}>pending</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="bn-form">
+          <fieldset class="bn-sec">
+            <legend>Job</legend>
+            <div class="form-group"><label for="f-j-title">Job title * ${counter("f-j-title", 120, j?.title)}</label><input type="text" id="f-j-title" maxlength="120" value="${escapeHtml(j?.title || "")}" placeholder="e.g. Delivery helper" required></div>
+            <div class="form-group"><label for="f-j-company">Company / employer *</label><input type="text" id="f-j-company" value="${escapeHtml(j?.companyName || "")}" placeholder="Business name" required></div>
+            <div class="bn-row">
+              <div class="form-group"><label for="f-j-cat">Category</label><select id="f-j-cat">${jobCategoryOptions(j?.category)}</select></div>
+              <div class="form-group"><label for="f-j-type">Job type</label><select id="f-j-type">${jobTypeOptions(j?.type)}</select></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="bn-sec">
+            <legend>Pay & openings</legend>
+            <div class="bn-row">
+              <div class="form-group"><label for="f-j-salary">Salary / rate *</label><input type="text" id="f-j-salary" placeholder="e.g. LKR 25,000 / month" value="${escapeHtml(j?.salary || "")}" required></div>
+              <div class="form-group"><label for="f-j-labor">Workers needed *</label>
+                <div class="jb-step"><button type="button" data-jb-step="-1" aria-label="Fewer">−</button><input type="number" id="f-j-labor" min="1" max="99" value="${jobLaborLimit(j)}" required><button type="button" data-jb-step="1" aria-label="More">+</button></div>
+              </div>
+            </div>
+            <p class="jb-hint">Workers needed = how many applicants you can book for this job.</p>
+          </fieldset>
+
+          <fieldset class="bn-sec">
+            <legend>Location & details</legend>
+            <div class="form-group"><label for="f-j-loc">Location *</label><input type="text" id="f-j-loc" value="${escapeHtml(j?.location || "")}" placeholder="e.g. Colombo 05" required></div>
+            ${toggle("f-j-remote", j?.remote, "Remote job", "Can be done from anywhere")}
+            <div class="form-group"><label for="f-j-desc">Description * <em id="jb-desc-min">min 10 chars</em> ${counter("f-j-desc", 2000, j?.description)}</label><textarea id="f-j-desc" rows="5" maxlength="2000" placeholder="Duties, hours, requirements…" required>${escapeHtml(j?.description || "")}</textarea></div>
+          </fieldset>
+
+          <fieldset class="bn-sec">
+            <legend>Contact</legend>
+            <div class="bn-row">
+              <div class="form-group"><label for="f-j-phone">Contact phone *</label><input type="tel" id="f-j-phone" value="${escapeHtml(j?.contactPhone || "")}" placeholder="07X XXX XXXX" required></div>
+              <div class="form-group"><label for="f-j-wa">WhatsApp <em>optional</em></label><input type="tel" id="f-j-wa" value="${escapeHtml(j?.whatsapp || "")}" placeholder="Same as phone if blank"></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="bn-sec">
+            <legend>Badges</legend>
+            ${toggle("f-j-urgent", j?.urgent, "Urgent hiring", "Shows a red Urgent tag")}
+            ${toggle("f-j-verified", j?.verified !== false, "Verified employer", "Shows a verified tick next to the company")}
+          </fieldset>
+        </div>
+      </div>`,
       "job",
       id || null
     );
     modalSave.style.display = "inline-flex";
+    {
+      const $ = (x) => document.getElementById(x);
+      const v = (x) => ($(x)?.value || "").trim();
+      const draw = () => {
+        const tags = [
+          $("f-j-urgent").checked ? `<span class="jb-tag jb-tag--urgent">Urgent</span>` : "",
+          `<span class="jb-tag">${escapeHtml(v("f-j-type") || "Job")}</span>`,
+          $("f-j-remote").checked ? `<span class="jb-tag">Remote</span>` : "",
+        ].join("");
+        const n = parseInt(v("f-j-labor"), 10) || 1;
+        $("jb-preview").innerHTML = `
+          <div class="jb-card__top">${tags}</div>
+          <div class="jb-card__title">${escapeHtml(v("f-j-title") || "Job title")}</div>
+          <div class="jb-card__co">${escapeHtml(v("f-j-company") || "Company")}${$("f-j-verified").checked ? ' <span class="jb-tick" title="Verified">✔</span>' : ""}</div>
+          <div class="jb-card__meta"><span>📍 ${escapeHtml(v("f-j-loc") || "Location")}</span><span>👥 ${n} needed</span></div>
+          <div class="jb-card__pay">${escapeHtml(v("f-j-salary") || "Salary")}</div>
+          <p class="jb-card__desc">${escapeHtml(v("f-j-desc") || "Description shows here.")}</p>`;
+        const len = v("f-j-desc").length;
+        $("jb-desc-min").classList.toggle("is-bad", len > 0 && len < 10);
+        modalBody.querySelectorAll("[data-count-for]").forEach((c) => {
+          const f = $(c.getAttribute("data-count-for"));
+          if (f) c.textContent = `${f.value.length}/${f.maxLength}`;
+        });
+      };
+      modalBody.querySelectorAll("input, textarea, select").forEach((el) => {
+        el.addEventListener("input", draw);
+        el.addEventListener("change", draw);
+      });
+      modalBody.querySelectorAll("[data-jb-step]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const f = $("f-j-labor");
+          f.value = Math.min(99, Math.max(1, (parseInt(f.value, 10) || 1) + Number(b.getAttribute("data-jb-step"))));
+          draw();
+        })
+      );
+      const st = $("f-j-status-toggle");
+      st.addEventListener("change", () => {
+        $("f-j-status").value = st.checked ? "active" : "pending";
+        $("jb-status-txt").textContent = st.checked ? "Live in app" : "Pending approval";
+      });
+      draw();
+    }
   }
 
   // renderRiderApprovals moved to js/views/rider-approvals.js (Phase 2
