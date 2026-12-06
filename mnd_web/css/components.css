@@ -1140,3 +1140,20 @@
   .login-card { background: var(--glass-bg); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
   .login-card button[type="submit"] { background: var(--pill-active-bg); color: var(--pill-active-text); border-radius: 999px; }
 }
+
+/* —— Compare dual-spline chart (image style) —— */
+@layer components {
+  .ml-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 2px 0 6px; }
+  .ml-head__sel { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .ml-toggles { display: flex; gap: 14px; flex-wrap: wrap; }
+  .ml-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+  .ml-toggle__name { color: var(--muted); font-weight: 500; }
+  .ml-toggle__val { font-weight: 700; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ml-c) 72%, var(--text)); }
+  .ml-switch { position: relative; width: 28px; height: 15px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border-strong); transition: background var(--transition); }
+  .ml-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--muted-2); transition: transform var(--transition), background var(--transition); }
+  .ml-toggle.is-on .ml-switch { background: color-mix(in srgb, var(--ml-c) 30%, transparent); border-color: var(--ml-c); }
+  .ml-toggle.is-on .ml-switch::after { transform: translateX(13px); background: var(--ml-c); box-shadow: 0 0 6px var(--ml-c); }
+  .ml-toggle:not(.is-on) .ml-toggle__val { color: var(--muted-2); }
+  .ml-toggle:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+  .ml-chart .ml-pill rect { transition: fill var(--transition); }
+}

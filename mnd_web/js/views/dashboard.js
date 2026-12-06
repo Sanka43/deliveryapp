@@ -470,7 +470,9 @@
     if (volEl) volEl.hidden = bentoCompareMode !== "volume";
     if (cashEl) cashEl.hidden = bentoCompareMode !== "money";
     document.querySelectorAll("#bento-compare-toggles [data-compare-mode]").forEach((btn) => {
-      btn.classList.toggle("is-on", btn.getAttribute("data-compare-mode") === bentoCompareMode);
+      const on = btn.getAttribute("data-compare-mode") === bentoCompareMode;
+      btn.classList.toggle("is-on", on);
+      btn.classList.toggle("active", on);
     });
   }
 

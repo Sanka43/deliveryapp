@@ -123,122 +123,108 @@
     `;
   }
 
+  /**
+   * "Compare" dual spline (image style): two glowing smooth lines, no area fill,
+   * vertical guide at the selected point, white marker dot, x-axis label pills
+   * (selected one filled cyan), and per-series toggle switches with live values.
+   * series: [{ name, color?, points: [{ label, value }] }]
+   */
   function renderMultiLineChart(el, series, opts) {
     if (!el) return;
     opts = opts || {};
-    const fmt = typeof opts.valueFormatter === "function" ? opts.valueFormatter : (v) => String(v);
+    const fmt = typeof opts.valueFormatter === "function" ? opts.valueFormatter : (v) => compactNum(v);
     const width = opts.width || 560;
-    const height = opts.height || 175;
-    const padding = { top: 18, right: 16, bottom: 26, left: 10 };
+    const height = opts.height || 190;
+    const padding = { top: 16, right: 18, bottom: 34, left: 18 };
     const innerW = width - padding.left - padding.right;
     const innerH = height - padding.top - padding.bottom;
-
     const pointCount = (series[0] && series[0].points && series[0].points.length) || 0;
     if (!series.length || pointCount === 0) {
       el.innerHTML = '<p class="u-text-muted u-text-sm">No data yet.</p>';
       return;
     }
-
-    const allValues = series.reduce((acc, s) => acc.concat(s.points.map((p) => Number(p.value) || 0)), []);
-    const maxV = Math.max(1, ...allValues);
+    const uid = (opts.id || "chart") + "-ml";
+    const colors = series.map((s, si) => s.color || (si === 0 ? "var(--cyan)" : "var(--indigo)"));
+    const hiddenSet = el.__mlHidden instanceof Set ? el.__mlHidden : new Set();
+    el.__mlHidden = hiddenSet;
+    const visible = series.map((s, si) => !hiddenSet.has(s.name) || series.every((x) => hiddenSet.has(x.name)) && si === 0);
+    const values = series.reduce((acc, s, si) => (visible[si] ? acc.concat(s.points.map((p) => Number(p.value) || 0)) : acc), []);
+    const maxV = Math.max(1, ...values) * 1.12;
     const stepX = pointCount > 1 ? innerW / (pointCount - 1) : 0;
+    const xAt = (i) => padding.left + (pointCount > 1 ? i * stepX : innerW / 2);
+    const yAt = (v) => padding.top + innerH - ((Number(v) || 0) / maxV) * innerH;
 
-    const gridLines = [0.25, 0.5, 0.75, 1]
-      .map((f) => {
-        const y = (padding.top + innerH * f).toFixed(1);
-        return `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
-      })
-      .join("");
+    // default selection: peak of the first visible series
+    const primary = Math.max(0, visible.indexOf(true));
+    let sel = Number.isInteger(el.__mlSel) && el.__mlSel < pointCount ? el.__mlSel : -1;
+    if (sel < 0) {
+      let best = -1;
+      series[primary].points.forEach((p, i) => { if ((Number(p.value) || 0) >= best) { best = Number(p.value) || 0; sel = i; } });
+    }
 
-    const titleId = (opts.id || "chart") + "-title";
-    const descId = (opts.id || "chart") + "-desc";
-    const defs = [];
+    const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => {
+      const y = (padding.top + innerH * f).toFixed(1);
+      return `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+    }).join("");
+    const vgrid = series[0].points.map((_, i) => `<line x1="${xAt(i).toFixed(1)}" y1="${padding.top}" x2="${xAt(i).toFixed(1)}" y2="${padding.top + innerH}" stroke="var(--border)" stroke-width="1" opacity="0.6"/>`).join("");
 
-    // Highlight index (defaults to peak of first series)
-    let peakIdx = pointCount - 1;
-    let peakVal = -1;
-    series[0].points.forEach((p, idx) => {
-      const v = Number(p.value) || 0;
-      if (v >= peakVal) {
-        peakVal = v;
-        peakIdx = idx;
-      }
-    });
+    const lines = series.map((s, si) => {
+      if (!visible[si]) return "";
+      const d = smoothPath(s.points.map((p, i) => ({ x: xAt(i), y: yAt(p.value) })));
+      const isPrimary = si === primary;
+      return `<path d="${d}" fill="none" stroke="${colors[si]}" stroke-width="${isPrimary ? 2.6 : 2}" stroke-linecap="round" opacity="${isPrimary ? 1 : 0.7}" ${isPrimary ? `filter="url(#${uid}-glow)"` : ""}/>`;
+    }).join("");
 
-    const seriesSvg = series
-      .map((s, si) => {
-        const color = s.color || (si === 0 ? "var(--cyan)" : "var(--indigo)");
-        const coords = s.points.map((p, i) => ({
-          x: padding.left + i * stepX,
-          y: padding.top + innerH - ((Number(p.value) || 0) / maxV) * innerH,
-          label: p.label,
-          value: Number(p.value) || 0,
-        }));
-        const pathD = smoothPath(coords);
-        const lastIdx = coords.length - 1;
-        const dots = coords
-          .map((c, i) => {
-            if (i === peakIdx && si === 0) {
-              return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="7" fill="${color}" opacity="0.22"></circle>
-                      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#fff" stroke="${color}" stroke-width="2.5"><title>${esc(s.name)} · ${esc(c.label)}: ${esc(fmt(c.value))}</title></circle>`;
-            }
-            return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2" fill="${color}" opacity="0.75"><title>${esc(s.name)} · ${esc(c.label)}: ${esc(fmt(c.value))}</title></circle>`;
-          })
-          .join("");
-        let areaPath = "";
-        if (si === 0) {
-          const gradId = `${titleId}-fill-${si}`;
-          const floorY = (padding.top + innerH).toFixed(1);
-          const areaD = `${pathD} L ${coords[lastIdx].x.toFixed(1)} ${floorY} L ${coords[0].x.toFixed(1)} ${floorY} Z`;
-          defs.push(
-            `<linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.24"></stop><stop offset="100%" stop-color="${color}" stop-opacity="0"></stop></linearGradient>`
-          );
-          areaPath = `<path d="${areaD}" fill="url(#${gradId})" stroke="none"></path>`;
-        }
-        return `${areaPath}<path d="${pathD}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round"></path>${dots}`;
-      })
-      .join("");
+    const showEvery = pointCount > 14 ? Math.ceil(pointCount / 10) : 1;
+    const pillW = Math.min(38, Math.max(26, stepX - 4 || 34));
+    const pills = series[0].points.map((p, i) => {
+      if (!(i % showEvery === 0 || i === pointCount - 1 || i === sel)) return "";
+      const x = xAt(i);
+      const y = height - 22;
+      return `<g class="ml-pill" data-i="${i}"><rect x="${(x - pillW / 2).toFixed(1)}" y="${y}" width="${pillW}" height="16" rx="4" fill="${i === sel ? "var(--cyan)" : "transparent"}"/><text x="${x.toFixed(1)}" y="${y + 11}" font-size="8.5" font-weight="${i === sel ? 700 : 500}" letter-spacing="0.04em" fill="${i === sel ? "#04202b" : "var(--muted-2)"}" text-anchor="middle">${esc(String(p.label).toUpperCase())}</text></g>`;
+    }).join("");
 
-    const showEvery = pointCount > 10 ? Math.ceil(pointCount / 7) : 1;
-    const xLabels = series[0].points
-      .map((p, i) => ({ x: padding.left + i * stepX, label: p.label, i }))
-      .filter((c) => c.i % showEvery === 0 || c.i === pointCount - 1)
-      .map((c) => {
-        const isPeak = c.i === peakIdx;
-        return `<text x="${c.x.toFixed(1)}" y="${height - 6}" font-size="9.5" font-weight="${isPeak ? "700" : "500"}" fill="${isPeak ? "var(--cyan-strong)" : "var(--muted-2)"}" text-anchor="middle">${esc(c.label)}</text>`;
-      })
-      .join("");
+    const selX = xAt(sel);
+    const selY = yAt(series[primary].points[sel].value);
+    const guide = `<line x1="${selX.toFixed(1)}" y1="${padding.top}" x2="${selX.toFixed(1)}" y2="${padding.top + innerH}" stroke="var(--muted-2)" stroke-width="1" opacity="0.8"/>
+      <circle cx="${selX.toFixed(1)}" cy="${selY.toFixed(1)}" r="9" fill="${colors[primary]}" opacity="0.18"/>
+      <circle cx="${selX.toFixed(1)}" cy="${selY.toFixed(1)}" r="4.5" fill="#fff" stroke="${colors[primary]}" stroke-width="2"/>`;
 
-    const tableRows = series
-      .map((s) => s.points.map((p) => `<tr><td>${esc(s.name)}</td><td>${esc(p.label)}</td><td>${esc(fmt(p.value))}</td></tr>`).join(""))
-      .join("");
+    const hits = series[0].points.map((p, i) => {
+      const w = pointCount > 1 ? stepX : innerW;
+      return `<rect class="ml-hit" data-i="${i}" x="${(xAt(i) - w / 2).toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${height}" fill="transparent" style="cursor:pointer"><title>${esc(p.label)}</title></rect>`;
+    }).join("");
 
-    const legend =
-      opts.showLegend === false
-        ? ""
-        : `<div class="chart-legend">${series
-            .map(
-              (s) =>
-                `<span class="chart-legend__item"><span class="chart-legend__swatch" style="background:${s.color || "var(--cyan)"}"></span>${esc(s.name)}</span>`
-            )
-            .join("")}</div>`;
+    const toggles = series.map((s, si) => {
+      const v = s.points[sel] ? s.points[sel].value : 0;
+      return `<button type="button" class="ml-toggle${visible[si] ? " is-on" : ""}" data-series="${esc(s.name)}" aria-pressed="${visible[si]}" style="--ml-c:${colors[si]}">
+        <span class="ml-toggle__name">${esc(s.name)}</span><span class="ml-switch" aria-hidden="true"></span><strong class="ml-toggle__val">${esc(fmt(v))}</strong></button>`;
+    }).join("");
+
+    const tableRows = series.map((s) => s.points.map((p) => `<tr><td>${esc(s.name)}</td><td>${esc(p.label)}</td><td>${esc(fmt(p.value))}</td></tr>`).join("")).join("");
 
     el.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${titleId} ${descId}" style="width:100%;height:auto;display:block">
-        <title id="${titleId}">${esc(opts.title || "Trend chart")}</title>
-        <desc id="${descId}">${esc(opts.desc || "")}</desc>
-        <defs>${defs.join("")}</defs>
-        ${gridLines}
-        ${seriesSvg}
-        ${xLabels}
+      <div class="ml-head"><span class="ml-head__sel">${esc(series[0].points[sel].label)}</span><div class="ml-toggles" role="group" aria-label="Series">${toggles}</div></div>
+      <svg class="ml-chart" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${uid}-t ${uid}-d" style="width:100%;height:auto;display:block">
+        <title id="${uid}-t">${esc(opts.title || "Trend chart")}</title>
+        <desc id="${uid}-d">${esc(opts.desc || "")}</desc>
+        <defs><filter id="${uid}-glow" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        ${grid}${vgrid}${lines}${guide}${pills}${hits}
       </svg>
-      ${legend}
-      <table class="sr-only">
-        <caption>${esc(opts.title || "Trend chart")} — data table</caption>
-        <thead><tr><th>Series</th><th>${esc(opts.xLabel || "Label")}</th><th>${esc(opts.yLabel || "Value")}</th></tr></thead>
-        <tbody>${tableRows}</tbody>
-      </table>
-    `;
+      <table class="sr-only"><caption>${esc(opts.title || "Trend chart")} — data table</caption>
+        <thead><tr><th>Series</th><th>${esc(opts.xLabel || "Label")}</th><th>${esc(opts.yLabel || "Value")}</th></tr></thead><tbody>${tableRows}</tbody></table>`;
+
+    const rerender = () => renderMultiLineChart(el, series, opts);
+    el.querySelectorAll(".ml-hit").forEach((r) => {
+      const pick = () => { const i = Number(r.getAttribute("data-i")); if (i !== el.__mlSel) { el.__mlSel = i; rerender(); } };
+      r.addEventListener("click", pick);
+      r.addEventListener("mouseenter", pick);
+    });
+    el.querySelectorAll(".ml-toggle").forEach((b) => b.addEventListener("click", () => {
+      const n = b.getAttribute("data-series");
+      if (hiddenSet.has(n)) hiddenSet.delete(n); else hiddenSet.add(n);
+      rerender();
+    }));
   }
 
   /**
