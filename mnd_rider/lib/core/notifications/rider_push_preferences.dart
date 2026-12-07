@@ -8,7 +8,7 @@ abstract final class RiderPushPreferences {
   static Future<bool> isEnabledFor(RiderPushType type) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     return switch (type) {
-      RiderPushType.newDeliveryRequest =>
+      RiderPushType.newDeliveryRequest || RiderPushType.peakAlert =>
         prefs.getBool('${_prefix}offers') ?? true,
       RiderPushType.orderCancelled ||
       RiderPushType.deliveryCompleted ||

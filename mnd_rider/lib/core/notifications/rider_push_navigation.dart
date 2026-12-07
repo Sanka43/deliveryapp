@@ -13,6 +13,7 @@ void navigateForRiderPush(
 ) {
   switch (message.type) {
     case RiderPushType.newDeliveryRequest:
+    case RiderPushType.peakAlert:
       ref.read(riderShellTabIndexProvider.notifier).state = 0;
       context.go(RoutePaths.shell);
     case RiderPushType.orderCancelled:

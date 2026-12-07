@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
 import 'package:mnd_rider/core/utils/report_error.dart';
@@ -115,6 +116,44 @@ class RiderPresenceRepository {
           );
     } catch (e, st) {
       reportHandledError(e, st, context: 'rider_locations presence sync failed');
+    }
+    if (!online) {
+      await _saveLastKnownLocationIfMissing(u.uid);
+    }
+  }
+
+  /// Peak-hour alerts (functions/src/peakAlerts.ts) target offline riders by
+  /// their last known location on `riders/{uid}`. Tracking normally keeps it
+  /// fresh; this only fills it in when it was never stored. Uses the OS
+  /// cached fix — no GPS warm-up, no permission prompt.
+  Future<void> _saveLastKnownLocationIfMissing(String uid) async {
+    try {
+      final DocumentReference<Map<String, dynamic>> ref =
+          _firestore.collection(FirebaseCollections.riders).doc(uid);
+      final Map<String, dynamic>? data = (await ref.get()).data();
+      if (data?['latitude'] is num && data?['longitude'] is num) {
+        return;
+      }
+      final LocationPermission perm = await Geolocator.checkPermission();
+      if (perm != LocationPermission.always &&
+          perm != LocationPermission.whileInUse) {
+        return;
+      }
+      final Position? pos = await Geolocator.getLastKnownPosition();
+      if (pos == null) {
+        return;
+      }
+      await ref.set(
+        <String, dynamic>{
+          'currentLocation': GeoPoint(pos.latitude, pos.longitude),
+          'latitude': pos.latitude,
+          'longitude': pos.longitude,
+          'locationUpdatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+    } catch (e) {
+      debugPrint('RiderPresence: last-location save failed: $e');
     }
   }
 

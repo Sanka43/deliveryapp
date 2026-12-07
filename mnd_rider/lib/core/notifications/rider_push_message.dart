@@ -15,6 +15,10 @@ enum RiderPushType {
   /// (functions/src/riderNotify.ts). Title/body always arrive in the payload
   /// from the backend, so the defaults below are only a safety net.
   walletUpdate,
+
+  /// `peak_alert` (functions/src/peakAlerts.ts): high demand nearby while
+  /// the rider is offline. Tap opens home so they can go online.
+  peakAlert,
   unknown,
 }
 
@@ -87,6 +91,8 @@ class RiderPushMessage {
       case 'cash_settlement_confirmed':
       case 'cash_settlement_rejected':
         return RiderPushType.walletUpdate;
+      case 'peak_alert':
+        return RiderPushType.peakAlert;
       default:
         return RiderPushType.unknown;
     }
@@ -120,6 +126,7 @@ class RiderPushMessage {
       RiderPushType.documentsExpiring => 'Document expiring soon',
       RiderPushType.documentsExpired => 'Document expired',
       RiderPushType.walletUpdate => 'Wallet update',
+      RiderPushType.peakAlert => 'Busy area nearby',
       RiderPushType.unknown => 'Brum Driver',
     };
   }
@@ -145,6 +152,7 @@ class RiderPushMessage {
       RiderPushType.documentsExpired =>
         'A document has expired. Renew it now — you can\'t go online until it\'s updated.',
       RiderPushType.walletUpdate => 'Open the app to see your wallet.',
+      RiderPushType.peakAlert => 'Lots of orders near you. Go online!',
       RiderPushType.unknown => 'You have a new notification.',
     };
   }
@@ -176,6 +184,7 @@ class RiderPushMessage {
       'documentsExpiring' => RiderPushType.documentsExpiring,
       'documentsExpired' => RiderPushType.documentsExpired,
       'walletUpdate' => RiderPushType.walletUpdate,
+      'peakAlert' => RiderPushType.peakAlert,
       _ => RiderPushType.unknown,
     };
     return RiderPushMessage(

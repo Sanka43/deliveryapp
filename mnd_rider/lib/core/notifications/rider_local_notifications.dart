@@ -92,7 +92,9 @@ class RiderLocalNotifications {
     }
 
     final String channelId = switch (message.type) {
-      RiderPushType.newDeliveryRequest => RiderPushChannels.offersChannelId,
+      RiderPushType.newDeliveryRequest ||
+      RiderPushType.peakAlert =>
+        RiderPushChannels.offersChannelId,
       RiderPushType.earnings ||
       RiderPushType.walletUpdate =>
         RiderPushChannels.earningsChannelId,
