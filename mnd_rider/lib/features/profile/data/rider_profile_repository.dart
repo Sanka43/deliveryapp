@@ -14,30 +14,30 @@ import 'package:mnd_rider/features/profile/domain/rider_profile_edit_form.dart';
 
 final Provider<RiderProfileRepository> riderProfileRepositoryProvider =
     Provider<RiderProfileRepository>((Ref ref) {
-  return RiderProfileRepository(
-    firestore: ref.watch(firestoreProvider),
-    auth: ref.watch(firebaseAuthProvider),
-    storage: ref.watch(firebaseStorageServiceProvider),
-  );
-});
+      return RiderProfileRepository(
+        firestore: ref.watch(firestoreProvider),
+        auth: ref.watch(firebaseAuthProvider),
+        storage: ref.watch(firebaseStorageServiceProvider),
+      );
+    });
 
 final StreamProvider<RiderProfile?> riderProfileStreamProvider =
     StreamProvider<RiderProfile?>((Ref ref) {
-  final String? uid = ref.watch(riderAuthStateProvider).valueOrNull?.uid;
-  if (uid == null) {
-    return Stream<RiderProfile?>.value(null);
-  }
-  return ref.watch(riderProfileRepositoryProvider).watchProfile(uid);
-});
+      final String? uid = ref.watch(riderAuthStateProvider).valueOrNull?.uid;
+      if (uid == null) {
+        return Stream<RiderProfile?>.value(null);
+      }
+      return ref.watch(riderProfileRepositoryProvider).watchProfile(uid);
+    });
 
 class RiderProfileRepository {
   RiderProfileRepository({
     required FirebaseFirestore firestore,
     required FirebaseAuth auth,
     required FirebaseStorageService storage,
-  })  : _firestore = firestore,
-        _auth = auth,
-        _storage = storage;
+  }) : _firestore = firestore,
+       _auth = auth,
+       _storage = storage;
 
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
@@ -57,12 +57,12 @@ class RiderProfileRepository {
         .doc(uid)
         .snapshots()
         .map((DocumentSnapshot<Map<String, dynamic>> snap) {
-      final Map<String, dynamic>? data = snap.data();
-      if (!snap.exists || data == null) {
-        return null;
-      }
-      return RiderProfile.fromDoc(snap.id, data);
-    });
+          final Map<String, dynamic>? data = snap.data();
+          if (!snap.exists || data == null) {
+            return null;
+          }
+          return RiderProfile.fromDoc(snap.id, data);
+        });
   }
 
   Future<String?> updateProfilePhotoUrl(String url) async {
@@ -71,13 +71,10 @@ class RiderProfileRepository {
       return 'Not signed in';
     }
     try {
-      await ref.set(
-        <String, dynamic>{
-          'profilePhotoUrl': url,
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
+      await ref.set(<String, dynamic>{
+        'profilePhotoUrl': url,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
       return null;
     } catch (e) {
       return userFacingError(e, fallback: 'Could not save your changes.');
@@ -90,13 +87,27 @@ class RiderProfileRepository {
       return 'Not signed in';
     }
     try {
-      await ref.set(
-        <String, dynamic>{
-          'acceptsPassengerRides': value,
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
+      await ref.set(<String, dynamic>{
+        'acceptsPassengerRides': value,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      return null;
+    } catch (e) {
+      return userFacingError(e, fallback: 'Could not save your changes.');
+    }
+  }
+
+  /// Peak-hour alerts opt-in (rules allow only this field + updatedAt).
+  Future<String?> setPeakAlertsEnabled(bool value) async {
+    final DocumentReference<Map<String, dynamic>>? ref = _docRef;
+    if (ref == null) {
+      return 'Not signed in';
+    }
+    try {
+      await ref.update(<String, dynamic>{
+        'peakAlertsEnabled': value,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
       return null;
     } catch (e) {
       return userFacingError(e, fallback: 'Could not save your changes.');
@@ -117,11 +128,13 @@ class RiderProfileRepository {
     }
     try {
       final String photoUrl = switch (kind) {
-        RiderComplianceDocKind.license => await _storage.uploadRiderLicensePhoto(
+        RiderComplianceDocKind.license =>
+          await _storage.uploadRiderLicensePhoto(
             riderId: user.uid,
             bytes: photoBytes,
           ),
-        RiderComplianceDocKind.insurance => await _storage.uploadRiderInsurancePhoto(
+        RiderComplianceDocKind.insurance =>
+          await _storage.uploadRiderInsurancePhoto(
             riderId: user.uid,
             bytes: photoBytes,
           ),
@@ -131,19 +144,19 @@ class RiderProfileRepository {
             bytes: photoBytes,
           ),
       };
-      final DateTime dateOnly =
-          DateTime(expiresAt.year, expiresAt.month, expiresAt.day);
-      await ref.set(
-        <String, dynamic>{
-          kind.photoUrlField: photoUrl,
-          kind.expiresAtField: Timestamp.fromDate(dateOnly),
-          // Re-flag for admin review: a renewed document must not keep an
-          // already-approved rider active on unverified docs.
-          'status': 'pending',
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
+      final DateTime dateOnly = DateTime(
+        expiresAt.year,
+        expiresAt.month,
+        expiresAt.day,
       );
+      await ref.set(<String, dynamic>{
+        kind.photoUrlField: photoUrl,
+        kind.expiresAtField: Timestamp.fromDate(dateOnly),
+        // Re-flag for admin review: a renewed document must not keep an
+        // already-approved rider active on unverified docs.
+        'status': 'pending',
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
       return null;
     } on FirebaseException catch (e) {
       if (e.plugin == 'firebase_storage') {

@@ -18,10 +18,12 @@ class RiderSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final RiderProfile? profile =
-        ref.watch(riderProfileStreamProvider).valueOrNull;
-    final AsyncValue<RiderNotificationSettings> notifications =
-        ref.watch(riderNotificationSettingsProvider);
+    final RiderProfile? profile = ref
+        .watch(riderProfileStreamProvider)
+        .valueOrNull;
+    final AsyncValue<RiderNotificationSettings> notifications = ref.watch(
+      riderNotificationSettingsProvider,
+    );
     final ThemeMode themeMode =
         ref.watch(themeModeProvider).valueOrNull ?? ThemeMode.light;
 
@@ -63,6 +65,25 @@ class RiderSettingsPage extends ConsumerWidget {
             onTap: () => context.push(RoutePaths.riderPlans),
           ),
           const RiderSettingsSectionHeader(title: 'Notifications'),
+          if (profile != null)
+            RiderSettingsTile(
+              icon: Icons.local_fire_department_outlined,
+              title: 'Peak alerts',
+              subtitle: profile.peakAlertsEnabled
+                  ? 'Busy-area nudges while you are offline'
+                  : 'No busy-area alerts',
+              trailing: Switch.adaptive(
+                value: profile.peakAlertsEnabled,
+                onChanged: (bool v) async {
+                  final String? err = await ref
+                      .read(riderProfileRepositoryProvider)
+                      .setPeakAlertsEnabled(v);
+                  if (context.mounted && err != null) {
+                    showRiderSnackBar(context, err);
+                  }
+                },
+              ),
+            ),
           notifications.when(
             loading: () => const Center(
               child: Padding(
@@ -128,8 +149,7 @@ class RiderSettingsPage extends ConsumerWidget {
             subtitle: themeMode == ThemeMode.dark ? 'On' : 'Off',
             trailing: Switch.adaptive(
               value: themeMode == ThemeMode.dark,
-              onChanged: (_) =>
-                  ref.read(themeModeProvider.notifier).toggle(),
+              onChanged: (_) => ref.read(themeModeProvider.notifier).toggle(),
             ),
           ),
         ],

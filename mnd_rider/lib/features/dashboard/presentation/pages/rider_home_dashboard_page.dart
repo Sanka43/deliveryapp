@@ -9,9 +9,11 @@ import 'package:mnd_rider/features/auth/presentation/providers/rider_registratio
 import 'package:mnd_rider/features/dashboard/presentation/providers/rider_dashboard_provider.dart';
 import 'package:mnd_rider/features/dashboard/presentation/providers/rider_home_stats_provider.dart';
 import 'package:mnd_rider/features/dashboard/presentation/providers/rider_map_location_provider.dart';
+import 'package:mnd_rider/features/dashboard/presentation/providers/rider_peak_zones_provider.dart';
 import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_home_map.dart';
 import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_home_profile_header.dart';
 import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_home_stats_panel.dart';
+import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_peak_zones_banner.dart';
 import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_pending_approval_panel.dart';
 import 'package:mnd_rider/features/earnings/presentation/widgets/rider_cash_hold_banner.dart';
 import 'package:mnd_rider/features/shell/presentation/widgets/rider_floating_nav_bar.dart';
@@ -64,11 +66,13 @@ class _RiderHomeDashboardPageState
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
     final RiderDashboardState dash = ref.watch(riderDashboardProvider);
-    final RiderDashboardNotifier ctrl =
-        ref.read(riderDashboardProvider.notifier);
+    final RiderDashboardNotifier ctrl = ref.read(
+      riderDashboardProvider.notifier,
+    );
     final RiderHomeStats stats = ref.watch(riderHomeStatsProvider);
-    final RiderProfileDocument? profile =
-        ref.watch(riderAuthProfileProvider).valueOrNull;
+    final RiderProfileDocument? profile = ref
+        .watch(riderAuthProfileProvider)
+        .valueOrNull;
     final bool approved = ref.watch(riderIsApprovedToDriveProvider);
     final bool rejected = profile?.isRejected ?? false;
     final MediaQueryData mq = MediaQuery.of(context);
@@ -128,9 +132,19 @@ class _RiderHomeDashboardPageState
                       isOnline: approved && dash.isOnline,
                       todayEarningsLkr: stats.todayEarningsLkr,
                     ),
-                    const RiderCashHoldBanner(
-                      margin: EdgeInsets.only(top: 10),
-                    ),
+                    const RiderCashHoldBanner(margin: EdgeInsets.only(top: 10)),
+                    if (approved)
+                      RiderPeakZonesBanner(
+                        isOnline: dash.isOnline,
+                        margin: const EdgeInsets.only(top: 10),
+                        onTap: (RiderPeakZone z) =>
+                            _mapController?.animateCamera(
+                              CameraUpdate.newLatLngZoom(
+                                LatLng(z.lat, z.lng),
+                                14,
+                              ),
+                            ),
+                      ),
                   ],
                 ),
               ),

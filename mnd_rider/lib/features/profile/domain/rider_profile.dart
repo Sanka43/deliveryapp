@@ -26,6 +26,7 @@ class RiderProfile {
     this.rating = 0,
     this.ratingCount = 0,
     this.acceptsPassengerRides = true,
+    this.peakAlertsEnabled = true,
     this.cashInHandLkr = 0,
     this.cashOwedToAdminLkr = 0,
     this.cashPendingSettlementLkr = 0,
@@ -34,33 +35,34 @@ class RiderProfile {
   });
 
   const RiderProfile.guest()
-      : uid = '',
-        fullName = 'Rider',
-        email = '',
-        phone = '',
-        nicNumber = '',
-        city = '',
-        vehicleType = RiderVehicleType.bike,
-        vehicleNumber = '',
-        profilePhotoUrl = null,
-        licensePhotoUrl = null,
-        licensePhotoBackUrl = null,
-        licenseExpiresAt = null,
-        insurancePhotoUrl = null,
-        revenueLicensePhotoUrl = null,
-        status = 'pending',
-        isOnline = false,
-        registrationComplete = false,
-        insuranceExpiresAt = null,
-        revenueLicenseExpiresAt = null,
-        rating = 0,
-        ratingCount = 0,
-        acceptsPassengerRides = true,
-        cashInHandLkr = 0,
-        cashOwedToAdminLkr = 0,
-        cashPendingSettlementLkr = 0,
-        cashAdvanceCreditLkr = 0,
-        cashHoldActive = false;
+    : uid = '',
+      fullName = 'Rider',
+      email = '',
+      phone = '',
+      nicNumber = '',
+      city = '',
+      vehicleType = RiderVehicleType.bike,
+      vehicleNumber = '',
+      profilePhotoUrl = null,
+      licensePhotoUrl = null,
+      licensePhotoBackUrl = null,
+      licenseExpiresAt = null,
+      insurancePhotoUrl = null,
+      revenueLicensePhotoUrl = null,
+      status = 'pending',
+      isOnline = false,
+      registrationComplete = false,
+      insuranceExpiresAt = null,
+      revenueLicenseExpiresAt = null,
+      rating = 0,
+      ratingCount = 0,
+      acceptsPassengerRides = true,
+      peakAlertsEnabled = true,
+      cashInHandLkr = 0,
+      cashOwedToAdminLkr = 0,
+      cashPendingSettlementLkr = 0,
+      cashAdvanceCreditLkr = 0,
+      cashHoldActive = false;
 
   final String uid;
   final String fullName;
@@ -91,6 +93,9 @@ class RiderProfile {
   /// Whether this rider wants to see new passenger-ride offers. Defaults to
   /// true (opt-out preference — missing field means enabled).
   final bool acceptsPassengerRides;
+
+  /// Peak-hour "go online" pushes (riders/{uid}.peakAlertsEnabled).
+  final bool peakAlertsEnabled;
 
   /// Collected cash the rider has not handed over yet — cash ride fares plus
   /// cash-on-delivery collections. Server-maintained (functions/riderCash.ts).
@@ -167,7 +172,8 @@ class RiderProfile {
       phone: (data['phone'] as String?)?.trim() ?? '',
       nicNumber: (data['nicNumber'] as String?)?.trim() ?? '',
       city: (data['city'] as String?)?.trim() ?? '',
-      vehicleType: RiderVehicleType.fromFirestore(data['vehicleType'] as String?) ??
+      vehicleType:
+          RiderVehicleType.fromFirestore(data['vehicleType'] as String?) ??
           RiderVehicleType.bike,
       vehicleNumber: (data['vehicleNumber'] as String?)?.trim() ?? '',
       profilePhotoUrl: (data['profilePhotoUrl'] as String?)?.trim(),
@@ -175,8 +181,8 @@ class RiderProfile {
       licensePhotoBackUrl: (data['licensePhotoBackUrl'] as String?)?.trim(),
       licenseExpiresAt: _asDateTime(data['licenseExpiresAt']),
       insurancePhotoUrl: (data['insurancePhotoUrl'] as String?)?.trim(),
-      revenueLicensePhotoUrl:
-          (data['revenueLicensePhotoUrl'] as String?)?.trim(),
+      revenueLicensePhotoUrl: (data['revenueLicensePhotoUrl'] as String?)
+          ?.trim(),
       status: (data['status'] as String?)?.trim() ?? 'pending',
       isOnline: data['online'] == true,
       registrationComplete: data['registrationComplete'] == true,
@@ -185,6 +191,7 @@ class RiderProfile {
       rating: _asDouble(data['rating']),
       ratingCount: _asInt(data['ratingCount']),
       acceptsPassengerRides: data['acceptsPassengerRides'] != false,
+      peakAlertsEnabled: data['peakAlertsEnabled'] != false,
       cashInHandLkr: _asInt(data['cashInHandLkr']),
       cashOwedToAdminLkr: _asInt(data['cashOwedToAdminLkr']),
       cashPendingSettlementLkr: _asInt(data['cashPendingSettlementLkr']),
