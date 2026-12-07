@@ -1,4 +1,4 @@
-import {FieldValue, Timestamp, getFirestore} from "firebase-admin/firestore";
+import {Timestamp, getFirestore} from "firebase-admin/firestore";
 import {getMessaging} from "firebase-admin/messaging";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
@@ -82,7 +82,7 @@ async function loadSupply(): Promise<GeoItem[]> {
   return snap.docs.map((d) => ({lat: coord(d.data().latitude), lng: coord(d.data().longitude)}));
 }
 
-async function loadOfflineRiders(): Promise<RiderAlertCandidate[]> {
+export async function loadOfflineRiders(): Promise<RiderAlertCandidate[]> {
   const db = getFirestore();
   const snap = await db.collection("riders")
     .where("status", "in", ["approved", "active"]).get();
@@ -139,6 +139,65 @@ async function writeZoneStats(stats: CellStat[], nowMs: number): Promise<void> {
   }
 }
 
+/**
+ * Sends one peak_alert push, then records per-rider state (cooldown, daily
+ * count, lastLogId for conversion tracking) and a peak_alert_logs row.
+ */
+export async function sendPeakPush(args: {
+  rider: {riderId: string; dayKey?: string; dayCount?: number};
+  token: string;
+  text: {title: string; body: string};
+  zoneId: string;
+  lat: number;
+  lng: number;
+  nowMs: number;
+  log: Record<string, unknown>;
+}): Promise<boolean> {
+  const db = getFirestore();
+  const {rider, text, zoneId} = args;
+  try {
+    await getMessaging().send({
+      token: args.token,
+      notification: {title: text.title, body: text.body},
+      data: {
+        type: "peak_alert",
+        zoneId,
+        lat: String(args.lat),
+        lng: String(args.lng),
+        title: text.title,
+        body: text.body,
+      },
+      android: {priority: "high"},
+      apns: {payload: {aps: {sound: "default"}}},
+    });
+  } catch (err) {
+    logger.warn("peak alert FCM failed", {err, riderId: rider.riderId, zoneId});
+    return false;
+  }
+  const next = nextRiderState(rider, args.nowMs);
+  const logRef = db.collection("peak_alert_logs").doc();
+  const batch = db.batch();
+  batch.set(db.collection("peak_alert_state").doc(rider.riderId), {
+    lastSentAt: Timestamp.fromMillis(next.lastSentAtMs),
+    dayKey: next.dayKey,
+    dayCount: next.dayCount,
+    lastZoneId: zoneId,
+    lastLogId: logRef.id,
+  });
+  batch.set(logRef, {
+    riderId: rider.riderId,
+    zoneId,
+    ...args.log,
+    sentAt: Timestamp.fromMillis(args.nowMs),
+  });
+  try {
+    await batch.commit();
+  } catch (err) {
+    logger.error("peak alert sent but log/state write failed", {err, riderId: rider.riderId});
+  }
+  return true;
+}
+
 export async function runPeakAlerts(nowMs: number = Date.now()): Promise<{
   cells: number; peakCells: number; sent: number; failed: number;
 }> {
@@ -162,46 +221,24 @@ export async function runPeakAlerts(nowMs: number = Date.now()): Promise<{
   let sent = 0;
   let failed = 0;
   for (const p of plan) {
-    const {title, body} = peakAlertText(p.cell.label);
-    const zoneId = p.cell.cell.id;
-    try {
-      await getMessaging().send({
-        token: tokenOf.get(p.riderId) ?? "",
-        notification: {title, body},
-        data: {
-          type: "peak_alert",
-          zoneId,
-          lat: String(p.cell.cell.centerLat),
-          lng: String(p.cell.cell.centerLng),
-          title,
-          body,
-        },
-        android: {priority: "high"},
-        apns: {payload: {aps: {sound: "default"}}},
-      });
-      const next = nextRiderState(stateOf.get(p.riderId) ?? {}, nowMs);
-      const batch = db.batch();
-      batch.set(db.collection("peak_alert_state").doc(p.riderId), {
-        lastSentAt: Timestamp.fromMillis(next.lastSentAtMs),
-        dayKey: next.dayKey,
-        dayCount: next.dayCount,
-        lastZoneId: zoneId,
-      });
-      batch.set(db.collection("peak_alert_logs").doc(), {
-        riderId: p.riderId,
-        zoneId,
+    const ok = await sendPeakPush({
+      rider: stateOf.get(p.riderId) ?? {riderId: p.riderId},
+      token: tokenOf.get(p.riderId) ?? "",
+      text: peakAlertText(p.cell.label),
+      zoneId: p.cell.cell.id,
+      lat: p.cell.cell.centerLat,
+      lng: p.cell.cell.centerLng,
+      nowMs,
+      log: {
+        source: "auto",
         distanceKm: Math.round(p.distanceKm * 100) / 100,
         demand: p.cell.demand,
         supply: p.cell.supply,
         ratio: Math.round(p.cell.ratio * 100) / 100,
-        sentAt: FieldValue.serverTimestamp(),
-      });
-      await batch.commit();
-      sent += 1;
-    } catch (err) {
-      failed += 1;
-      logger.warn("peak alert FCM failed", {err, riderId: p.riderId, zoneId});
-    }
+      },
+    });
+    if (ok) sent += 1;
+    else failed += 1;
   }
   return {cells: stats.length, peakCells: peaks.length, sent, failed};
 }

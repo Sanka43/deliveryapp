@@ -150,3 +150,9 @@ export {
   adminApproveRider,
 } from "./adminOrders";
 export {sendPeakAlerts} from "./peakAlerts";
+export {
+  getNearbyPeakZones,
+  getPeakAlertStats,
+  sendManualPeakAlert,
+  onRiderOnlinePeakConversion,
+} from "./peakAlertsAdmin";

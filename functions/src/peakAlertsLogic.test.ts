@@ -92,3 +92,79 @@ test("planAlerts: one alert per rider, nearest cell, none in quiet hours", () =>
   assert.equal(planAlerts([rider()], stats, Date.UTC(2026, 11, 7, 18), C).length, 0);
   assert.equal(planAlerts([rider()], stats, NOON, {...C, enabled: false}).length, 0);
 });
+
+// ---- Phase 2 ----
+import {
+  nearbyPeakZones, isConversion, summarizePeakLogs, parseManualBroadcast,
+  planManualBroadcast, ZoneStatRow,
+} from "./peakAlertsLogic";
+
+const zone = (o: Partial<ZoneStatRow>): ZoneStatRow => ({
+  cellId: "c", centerLat: NUGEGODA.lat, centerLng: NUGEGODA.lng, demand: 5, supply: 0,
+  ratio: 5, peak: true, label: "Nugegoda", updatedAtMs: NOON - 60_000, ...o,
+});
+
+test("nearbyPeakZones: fresh, peak, within range, nearest first", () => {
+  const rows = [
+    zone({cellId: "far", centerLat: 7.2906, centerLng: 80.6337}), // Kandy
+    zone({cellId: "stale", updatedAtMs: NOON - 20 * 60_000}),
+    zone({cellId: "notpeak", peak: false}),
+    zone({cellId: "near2", centerLat: 6.90, centerLng: 79.90}),
+    zone({cellId: "near1"}),
+  ];
+  const z = nearbyPeakZones(rows, 6.865, 79.90, NOON, 15);
+  assert.deepEqual(z.map((x) => x.cellId), ["near1", "near2"]);
+  assert.deepEqual(nearbyPeakZones(rows, NaN, 79.9, NOON, 15), []);
+});
+
+test("isConversion: 30 min window, not before send", () => {
+  assert.equal(isConversion(NOON, NOON + 29 * 60_000), true);
+  assert.equal(isConversion(NOON, NOON + 31 * 60_000), false);
+  assert.equal(isConversion(NOON, NOON - 1000), false);
+});
+
+test("summarizePeakLogs: today vs 7d, conversion rate, manual count", () => {
+  const day = 86_400_000;
+  const s = summarizePeakLogs([
+    {riderId: "a", sentAtMs: NOON - 3_600_000, wentOnlineAtMs: NOON - 3_000_000},
+    {riderId: "a", sentAtMs: NOON - 60_000, source: "manual"},
+    {riderId: "b", sentAtMs: NOON - 2 * day, wentOnlineAtMs: NOON - 2 * day + 45 * 60_000},
+    {riderId: "c", sentAtMs: NOON - 3 * day, wentOnlineAtMs: NOON - 3 * day + 60_000},
+    {riderId: "d", sentAtMs: NOON - 9 * day},
+  ], NOON);
+  assert.deepEqual(s.today, {sent: 2, converted: 1, conversionRate: 0.5, uniqueRiders: 1, manual: 1});
+  assert.equal(s.last7d.sent, 4);
+  assert.equal(s.last7d.converted, 2);
+  assert.equal(s.last7d.uniqueRiders, 3);
+  assert.equal(s.daily.length, 7);
+  assert.equal(s.daily[6].dayKey, "2026-12-07");
+  assert.equal(summarizePeakLogs([], NOON).today.conversionRate, null);
+});
+
+test("parseManualBroadcast: validates input", () => {
+  assert.throws(() => parseManualBroadcast({lat: "x", lng: 1}, C));
+  assert.throws(() => parseManualBroadcast({lat: 6.8, lng: 79.9, radiusKm: 99}, C));
+  assert.throws(() => parseManualBroadcast({lat: 6.8, lng: 79.9, body: "x".repeat(181)}, C));
+  const ok = parseManualBroadcast({lat: 6.8, lng: 79.9, label: " Nugegoda ", title: ""}, C);
+  assert.equal(ok.radiusKm, C.radiusKm);
+  assert.equal(ok.label, "Nugegoda");
+  assert.equal(ok.title, undefined);
+});
+
+test("planManualBroadcast: skips opted-out/capped, ignores cooldown + quiet hours", () => {
+  const base: RiderAlertCandidate = {
+    riderId: "r", lat: NUGEGODA.lat, lng: NUGEGODA.lng, online: false, status: "approved",
+    cashHoldActive: false, peakAlertsEnabled: true, hasToken: true,
+  };
+  const MIDNIGHT = Date.UTC(2026, 11, 7, 18, 30); // 00:00 Colombo (quiet)
+  const dk = colomboClock(MIDNIGHT).dayKey;
+  const riders = [
+    {...base, riderId: "ok", lastSentAtMs: MIDNIGHT - 60_000},
+    {...base, riderId: "optout", peakAlertsEnabled: false},
+    {...base, riderId: "capped", dayKey: dk, dayCount: C.dailyCap},
+    {...base, riderId: "far", lat: 7.29, lng: 80.63},
+    {...base, riderId: "online", online: true},
+  ];
+  const plan = planManualBroadcast(riders, {...NUGEGODA, radiusKm: 5}, MIDNIGHT, C);
+  assert.deepEqual(plan.map((p) => p.riderId), ["ok"]);
+});

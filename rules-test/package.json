@@ -2,7 +2,11 @@
   "name": "mnd-rules-test",
   "private": true,
   "scripts": {
-    "test": "firebase --config ../firebase.rulestest.json emulators:exec --only firestore --project demo-mnd \"node --test orders.rules.test.js\""
+    "test": "firebase --config ../firebase.rulestest.json emulators:exec --only firestore --project demo-mnd \"node --test orders.rules.test.js\"",
+    "test:peak": "firebase --config ../firebase.rulestest.json emulators:exec --only firestore --project demo-mnd \"node --test peakAlerts.rules.test.js\""
   },
-  "devDependencies": { "@firebase/rules-unit-testing": "^5.0.0", "firebase": "^12.0.0" }
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.0.0"
+  }
 }

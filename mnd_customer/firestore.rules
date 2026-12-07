@@ -438,6 +438,8 @@ service cloud.firestore {
     // current form keeps working.
     // Peak-hour alerts (functions/src/peakAlerts.ts). Server-written only;
     // config lives in platform_config/peak_alerts.
+    // Riders see nearby peak cells only through the getNearbyPeakZones
+    // callable (scoped by distance), never the whole demand map.
     match /zone_stats/{cellId} {
       allow read: if isAdmin();
       allow write: if false;
@@ -880,6 +882,14 @@ service cloud.firestore {
             || request.resource.data.acceptsPassengerRides is bool);
       }
 
+      // Peak-hour alerts opt-in/out (rider app Settings toggle).
+      function validRiderPeakAlertsPatch() {
+        let c = request.resource.data.diff(resource.data).affectedKeys();
+        return (c.hasOnly(['peakAlertsEnabled', 'updatedAt'])
+            || c.hasOnly(['peakAlertsEnabled']))
+          && request.resource.data.peakAlertsEnabled is bool;
+      }
+
       function validRiderSelfUpdate() {
         return request.resource.data.uid == resource.data.get('uid', riderId)
           && request.resource.data.role == resource.data.get('role', 'rider')
@@ -895,6 +905,7 @@ service cloud.firestore {
                 || validRiderLocationPatch()
                 || validRiderFcmPatch()
                 || validRiderPreferencesPatch()
+                || validRiderPeakAlertsPatch()
               )
             )
           );

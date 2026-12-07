@@ -272,3 +272,188 @@ export function peakAlertText(label: string | undefined): {title: string; body: 
     body: "Online වෙන්න — දැන් ළඟින්ම jobs ලැබෙනවා.",
   };
 }
+
+// ---------------------------------------------------------------------------
+// Phase 2: rider-facing nearby zones, admin stats/conversion, manual broadcast
+// ---------------------------------------------------------------------------
+
+/** A rider counts as "converted" if they go online within this window. */
+export const CONVERSION_WINDOW_MIN = 30;
+/** zone_stats older than this are ignored by the rider app. */
+export const ZONE_FRESH_MIN = 15;
+
+export interface ZoneStatRow {
+  cellId: string;
+  centerLat: number;
+  centerLng: number;
+  demand: number;
+  supply: number;
+  ratio: number;
+  peak: boolean;
+  label?: string | null;
+  updatedAtMs: number;
+}
+
+export interface NearbyZone {
+  cellId: string;
+  lat: number;
+  lng: number;
+  label: string | null;
+  demand: number;
+  ratio: number;
+  distanceKm: number;
+}
+
+/** Fresh peak cells within maxKm of the rider, nearest first. */
+export function nearbyPeakZones(
+  rows: ZoneStatRow[],
+  lat: number,
+  lng: number,
+  nowMs: number,
+  maxKm: number,
+  limit = 10,
+): NearbyZone[] {
+  if (!validPoint({lat, lng})) return [];
+  const out: NearbyZone[] = [];
+  for (const r of rows) {
+    if (!r.peak) continue;
+    if (!(nowMs - r.updatedAtMs <= ZONE_FRESH_MIN * 60_000) || r.updatedAtMs > nowMs + 60_000) continue;
+    const d = haversineKm(lat, lng, r.centerLat, r.centerLng);
+    if (d > maxKm) continue;
+    out.push({
+      cellId: r.cellId, lat: r.centerLat, lng: r.centerLng, label: r.label ?? null,
+      demand: r.demand, ratio: r.ratio, distanceKm: Math.round(d * 10) / 10,
+    });
+  }
+  out.sort((a, b) => a.distanceKm - b.distanceKm);
+  return out.slice(0, limit);
+}
+
+export function isConversion(sentAtMs: number, onlineAtMs: number,
+  windowMin = CONVERSION_WINDOW_MIN): boolean {
+  return onlineAtMs >= sentAtMs && onlineAtMs - sentAtMs <= windowMin * 60_000;
+}
+
+export interface PeakLogRow {
+  sentAtMs: number;
+  wentOnlineAtMs?: number;
+  source?: string;
+  riderId: string;
+}
+
+export interface PeakStatsBucket {
+  sent: number;
+  converted: number;
+  /** 0..1, or null when nothing was sent. */
+  conversionRate: number | null;
+  uniqueRiders: number;
+  manual: number;
+}
+
+export interface PeakStatsSummary {
+  today: PeakStatsBucket;
+  last7d: PeakStatsBucket;
+  /** Per Colombo day (oldest first), 7 entries. */
+  daily: Array<{dayKey: string; sent: number; converted: number}>;
+}
+
+/** Aggregates logs into today / last-7-days numbers (Asia/Colombo days). */
+export function summarizePeakLogs(logs: PeakLogRow[], nowMs: number): PeakStatsSummary {
+  const today = colomboClock(nowMs).dayKey;
+  const days: string[] = [];
+  for (let i = 6; i >= 0; i--) days.push(colomboClock(nowMs - i * 86_400_000).dayKey);
+  const daySet = new Set(days);
+  const mk = () => ({sent: 0, converted: 0, riders: new Set<string>(), manual: 0});
+  const t = mk();
+  const w = mk();
+  const perDay = new Map(days.map((d) => [d, {sent: 0, converted: 0}]));
+  for (const l of logs) {
+    const dk = colomboClock(l.sentAtMs).dayKey;
+    if (!daySet.has(dk)) continue;
+    const conv = l.wentOnlineAtMs !== undefined && isConversion(l.sentAtMs, l.wentOnlineAtMs);
+    const manual = l.source === "manual";
+    for (const b of dk === today ? [t, w] : [w]) {
+      b.sent += 1;
+      if (conv) b.converted += 1;
+      if (manual) b.manual += 1;
+      b.riders.add(l.riderId);
+    }
+    const pd = perDay.get(dk)!;
+    pd.sent += 1;
+    if (conv) pd.converted += 1;
+  }
+  const fin = (b: ReturnType<typeof mk>): PeakStatsBucket => ({
+    sent: b.sent,
+    converted: b.converted,
+    conversionRate: b.sent > 0 ? Math.round((b.converted / b.sent) * 1000) / 1000 : null,
+    uniqueRiders: b.riders.size,
+    manual: b.manual,
+  });
+  return {
+    today: fin(t),
+    last7d: fin(w),
+    daily: days.map((d) => ({dayKey: d, ...perDay.get(d)!})),
+  };
+}
+
+export interface ManualBroadcastInput {
+  lat: number;
+  lng: number;
+  radiusKm: number;
+  label?: string;
+  title?: string;
+  body?: string;
+}
+
+/** Validates the admin's manual broadcast request; throws Error(message). */
+export function parseManualBroadcast(raw: unknown, cfg: PeakAlertConfig): ManualBroadcastInput {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  const lat = Number(r.lat);
+  const lng = Number(r.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 ||
+    lng < -180 || lng > 180 || (lat === 0 && lng === 0)) {
+    throw new Error("Valid lat/lng required.");
+  }
+  const radiusKm = r.radiusKm === undefined || r.radiusKm === null || r.radiusKm === "" ?
+    cfg.radiusKm : Number(r.radiusKm);
+  if (!Number.isFinite(radiusKm) || radiusKm < 0.5 || radiusKm > 30) {
+    throw new Error("radiusKm must be 0.5–30.");
+  }
+  const str = (v: unknown, max: number, name: string) => {
+    if (v === undefined || v === null) return undefined;
+    const s = String(v).trim();
+    if (!s) return undefined;
+    if (s.length > max) throw new Error(`${name} too long (max ${max}).`);
+    return s;
+  };
+  return {
+    lat, lng, radiusKm,
+    label: str(r.label, 40, "label"),
+    title: str(r.title, 80, "title"),
+    body: str(r.body, 180, "body"),
+  };
+}
+
+/**
+ * Manual broadcast targeting: same eligibility as auto alerts (offline,
+ * approved, no cash hold, opted in, has token, within radius, daily cap) but
+ * the cooldown and quiet hours are skipped because an admin chose to send.
+ */
+export function planManualBroadcast(
+  riders: RiderAlertCandidate[],
+  input: ManualBroadcastInput,
+  nowMs: number,
+  cfg: PeakAlertConfig,
+): Array<{riderId: string; distanceKm: number}> {
+  const cell = {...cellFor(input.lat, input.lng), centerLat: input.lat, centerLng: input.lng};
+  const out: Array<{riderId: string; distanceKm: number}> = [];
+  for (const r of riders) {
+    const why = skipReason(r, cell, nowMs, {
+      radiusKm: input.radiusKm, cooldownMin: 0, dailyCap: cfg.dailyCap,
+    });
+    if (why !== null) continue;
+    out.push({riderId: r.riderId, distanceKm: haversineKm(r.lat, r.lng, input.lat, input.lng)});
+  }
+  out.sort((a, b) => a.distanceKm - b.distanceKm);
+  return out.slice(0, cfg.maxSendsPerRun);
+}
