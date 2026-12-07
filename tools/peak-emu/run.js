@@ -1,0 +1,22 @@
+process.env.FIRESTORE_EMULATOR_HOST="127.0.0.1:8099";process.env.GCLOUD_PROJECT="demo-brum";
+const path=require("path");const fn=require("module").createRequire(path.resolve(__dirname,"../../functions/package.json"));
+const admin=fn("firebase-admin/app");admin.initializeApp({projectId:"demo-brum"});
+const msg=fn("firebase-admin/messaging");const sent=[];
+msg.Messaging.prototype.send=async function(x){sent.push(x);return "fake-id"};
+const {getFirestore,Timestamp}=fn("firebase-admin/firestore");
+(async()=>{const db=getFirestore();
+// 10:30 Colombo = 05:00Z
+const now=Date.parse("2026-12-07T05:00:00Z");const t=Timestamp.fromMillis(now-60000);
+for(let i=0;i<3;i++)await db.collection("trips").doc("t"+i).set({createdAt:t,pickup:{lat:6.8721+i*0.001,lng:79.8885,address:"Nugegoda, Colombo"}});
+const r=(id,o)=>db.collection("riders").doc(id).set({status:"approved",online:false,fcmToken:"tok-"+id,latitude:6.88,longitude:79.89,...o});
+await r("near",{});await r("far",{latitude:7.29,longitude:80.63});await r("hold",{cashHoldActive:true});
+await r("optout",{peakAlertsEnabled:false});await r("online",{online:true});
+const {runPeakAlerts}=require(path.resolve(__dirname,"../../functions/lib/peakAlerts.js"));
+console.log("run1",await runPeakAlerts(now));
+console.log("sentTo",sent.map(s=>s.token),JSON.stringify(sent[0]?.data),sent[0]?.notification?.body);
+console.log("run2(cooldown)",await runPeakAlerts(now+10*60000));
+console.log("run3(after 50m)",await runPeakAlerts(now+50*60000));
+console.log("quiet 23:30",await runPeakAlerts(Date.parse("2026-12-07T18:00:00Z")));
+const z=await db.collection("zone_stats").where("peak","==",true).get();console.log("peakZones",z.docs.map(d=>d.data().label+" d="+d.data().demand+" s="+d.data().supply));
+console.log("logs",(await db.collection("peak_alert_logs").get()).size,"state",JSON.stringify((await db.collection("peak_alert_state").doc("near").get()).data()?.dayCount));
+process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});
