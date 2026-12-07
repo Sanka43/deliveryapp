@@ -1,5 +1,12 @@
 # Release Notes — BRUM Customer App
 
+## 2026-12-07 (v1.0.8+14)
+
+### What's New & Improvements
+- Ride waiting charges shown clearly for pickup and mid-ride stops.
+- More accurate ride fare estimates.
+- Stability and performance improvements.
+
 ## 2026-11-23 (v1.0.7+13)
 
 ### What's New & Improvements

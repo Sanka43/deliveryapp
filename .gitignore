@@ -64,3 +64,4 @@ mnd_customer/lib/l10n/generated/
 # Local scratch files (never commit/serve)
 temp_*
 *.mobileconfig
+release/

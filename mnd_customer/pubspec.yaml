@@ -1,7 +1,7 @@
 name: mnd_delivery_app
 description: BRUM Delivery App built with Clean Architecture.
 publish_to: "none"
-version: 1.0.7+13
+version: 1.0.8+14
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
