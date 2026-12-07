@@ -125,6 +125,10 @@
             Ongoing riders
             <span id="nav-ongoing-riders" class="nav-badge" hidden>0</span>
           </button>
+          <button type="button" class="nav-btn" data-nav="peak-alerts" data-hub="operations">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>
+            Peak alerts
+          </button>
           <p class="nav-group-label">Finance</p>
           <button type="button" class="nav-btn" data-nav="cash-flow" data-hub="finance">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/><circle cx="12" cy="12" r="10" stroke-dasharray="1 3"/></svg>
@@ -536,6 +540,38 @@
                   <tbody></tbody>
                 </table>
               </div>
+            </div>
+          </section>
+
+          <section data-view="peak-alerts" class="view" hidden>
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Peak alert stats</h3>
+                <button type="button" id="btn-peak-stats-refresh" class="btn btn-ghost btn-sm" style="width: auto">Refresh</button>
+              </div>
+              <p class="panel-sub" style="margin-top: -8px">Pushes sent to offline riders near busy areas, and how many went online within 30 minutes.</p>
+              <div id="peak-stats"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><h3>Settings</h3></div>
+              <form id="form-peak-config">
+                <label class="field" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="peak-cfg-enabled" /> <span>Automatic peak alerts enabled</span></label>
+                <div id="peak-config-fields" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px"></div>
+                <button type="submit" class="btn btn-primary" style="width:auto;margin-top:12px">Save settings</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><h3>Manual broadcast</h3></div>
+              <p class="panel-sub" style="margin-top: -8px">Alerts eligible offline riders near a point. Opt-outs and the daily cap still apply; cooldown and quiet hours do not. Every send is logged.</p>
+              <form id="form-peak-broadcast" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+                <label class="field"><span>Latitude</span><input type="number" step="any" id="peak-bc-lat" placeholder="6.8649" required /></label>
+                <label class="field"><span>Longitude</span><input type="number" step="any" id="peak-bc-lng" placeholder="79.8997" required /></label>
+                <label class="field"><span>Radius km (0.5–30)</span><input type="number" step="0.5" min="0.5" max="30" id="peak-bc-radius" placeholder="config default" /></label>
+                <label class="field"><span>Area name</span><input type="text" maxlength="40" id="peak-bc-label" placeholder="Nugegoda" /></label>
+                <label class="field"><span>Title (optional)</span><input type="text" maxlength="80" id="peak-bc-title" /></label>
+                <label class="field"><span>Message (optional)</span><input type="text" maxlength="180" id="peak-bc-body" /></label>
+                <div><button type="submit" id="btn-peak-bc-send" class="btn btn-primary" style="width:auto">Send alert</button></div>
+              </form>
             </div>
           </section>
 
@@ -1878,6 +1914,7 @@
     <script src="js/views/dashboard.js?v=bento-v41"></script>
     <script src="js/views/cashflow.js?v=cashflow-chart-v33"></script>
     <script src="js/views/payhereLog.js?v=dashboard-redesign-v32"></script>
+    <script src="js/views/peakAlerts.js?v=peak-alerts-v1"></script>
     <script src="js/views/orders.js?v=dashboard-redesign-v32"></script>
     <script src="js/views/rides.js?v=dashboard-redesign-v32"></script>
     <script src="js/views/catalog.js?v=products-v2"></script>

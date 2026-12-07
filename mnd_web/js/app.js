@@ -1135,6 +1135,7 @@
     rides: "Rides",
     "cash-flow": "Cash Flow",
     "payhere-log": "PayHere Payments",
+    "peak-alerts": "Peak alerts",
     vendors: "Vendors",
     products: "Products",
     banners: "Banners",
@@ -1667,6 +1668,7 @@
       await window.startCashFlowListeners();
     }
     if (name === "payhere-log" && window.loadPayHereLog) await window.loadPayHereLog();
+    if (name === "peak-alerts" && window.loadPeakAlerts) await window.loadPeakAlerts();
     if (name === "vendors" || name === "approvals") {
       await loadVendors();
     }
