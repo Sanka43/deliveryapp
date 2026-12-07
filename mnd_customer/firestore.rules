@@ -436,6 +436,21 @@ service cloud.firestore {
     // TODO(H3): tighten writes to server-only (adminUpdatePlatformFees callable)
     // once mnd_web's Fees form is wired to it. Left admin-writable for now so the
     // current form keeps working.
+    // Peak-hour alerts (functions/src/peakAlerts.ts). Server-written only;
+    // config lives in platform_config/peak_alerts.
+    match /zone_stats/{cellId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /peak_alert_state/{riderId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /peak_alert_logs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     match /platform_config/{docId} {
       allow read: if isSignedIn();
       allow create, update, delete: if isAdmin();

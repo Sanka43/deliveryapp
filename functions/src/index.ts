@@ -149,3 +149,4 @@ export {
   adminUpdatePlatformFees,
   adminApproveRider,
 } from "./adminOrders";
+export {sendPeakAlerts} from "./peakAlerts";
