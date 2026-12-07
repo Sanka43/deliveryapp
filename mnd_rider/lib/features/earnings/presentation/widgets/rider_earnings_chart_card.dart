@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:mnd_rider/core/constants/app_colors.dart';
+import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/features/earnings/domain/rider_earnings_chart_point.dart';
 
 class RiderEarningsChartCard extends StatelessWidget {
@@ -43,7 +43,7 @@ class RiderEarningsChartCard extends StatelessWidget {
               toY: points[i].earningsLkr,
               width: 14,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
-              color: AppColors.primaryBlue,
+              color: cs.primary,
             ),
           ],
         ),
@@ -52,7 +52,7 @@ class RiderEarningsChartCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: cs.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         border: Border.all(color: cs.outlineVariant),
       ),
       child: Padding(
@@ -97,6 +97,9 @@ class RiderEarningsChartCard extends StatelessWidget {
                             _compactLkr(value),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
+                              fontFeatures: const <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           );
                         },

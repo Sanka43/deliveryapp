@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/route_paths.dart';
 import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
 import 'package:mnd_rider/features/auth/presentation/providers/rider_phone_auth_provider.dart';
@@ -20,9 +21,9 @@ class RiderRegisterSubmittingPage extends ConsumerStatefulWidget {
 
 class _RiderRegisterSubmittingPageState
     extends ConsumerState<RiderRegisterSubmittingPage> {
-  static const Color _ink = Color(0xFF0A0A0A);
-  static const Color _bg = Color(0xFFF5F5F5);
-  static const Color _muted = Color(0xFF6B7280);
+  static const Color _ink = AppColors.textCharcoal;
+  static const Color _bg = AppColors.canvas;
+  static const Color _muted = AppColors.textMuted;
 
   bool _started = false;
 
@@ -88,7 +89,7 @@ class _RiderRegisterSubmittingPageState
                           height: 40,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.8,
-                            color: _ink,
+                            color: AppColors.brandPrimary,
                           ),
                         ),
                         const SizedBox(height: 28),

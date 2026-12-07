@@ -97,9 +97,13 @@ class _RiderSlideToConfirmState extends State<RiderSlideToConfirm>
   @override
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color trackColor = _enabled
-        ? widget.color.withValues(alpha: 0.12)
+        ? widget.color.withValues(alpha: isDark ? 0.18 : 0.11)
         : cs.surfaceContainerHighest;
+    final Color borderColor = _enabled
+        ? widget.color.withValues(alpha: isDark ? 0.42 : 0.28)
+        : cs.outlineVariant;
     final Color thumbColor = _enabled ? widget.color : cs.outlineVariant;
     final Color labelColor = _enabled ? widget.color : cs.onSurfaceVariant;
 
@@ -107,6 +111,8 @@ class _RiderSlideToConfirmState extends State<RiderSlideToConfirm>
       builder: (BuildContext context, BoxConstraints constraints) {
         _trackWidth = constraints.maxWidth;
         final double progress = _maxDrag == 0 ? 0 : _dragPixels / _maxDrag;
+        final double fillWidth = (_dragPixels + _thumbSize + 8)
+            .clamp(0.0, constraints.maxWidth);
 
         return Semantics(
           button: true,
@@ -118,36 +124,56 @@ class _RiderSlideToConfirmState extends State<RiderSlideToConfirm>
             decoration: BoxDecoration(
               color: trackColor,
               borderRadius: BorderRadius.circular(widget.height / 2),
+              border: Border.all(color: borderColor, width: 1.5),
             ),
+            clipBehavior: Clip.antiAlias,
             child: Stack(
               alignment: Alignment.centerLeft,
               children: <Widget>[
+                if (_enabled && _dragPixels > 0)
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: fillWidth,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: widget.color.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(widget.height / 2),
+                      ),
+                    ),
+                  ),
                 Positioned.fill(
                   child: Opacity(
                     opacity: (1 - progress * 1.6).clamp(0, 1),
                     child: Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(
-                            widget.label,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(
-                                  color: labelColor,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: labelColor,
-                            size: 20,
-                          ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: labelColor.withValues(alpha: 0.5),
-                            size: 20,
-                          ),
-                        ],
+                      child: Padding(
+                        padding: EdgeInsets.only(left: _thumbSize * 0.45),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              widget.label,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(
+                                    color: labelColor,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.1,
+                                  ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: labelColor,
+                              size: 20,
+                            ),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: labelColor.withValues(alpha: 0.45),
+                              size: 20,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -163,6 +189,15 @@ class _RiderSlideToConfirmState extends State<RiderSlideToConfirm>
                       decoration: BoxDecoration(
                         color: thumbColor,
                         shape: BoxShape.circle,
+                        boxShadow: _enabled
+                            ? <BoxShadow>[
+                                BoxShadow(
+                                  color: widget.color.withValues(alpha: 0.35),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ]
+                            : null,
                       ),
                       child: Center(
                         child: widget.busy

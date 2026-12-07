@@ -358,7 +358,7 @@ class _RiderLiveTripMapState extends ConsumerState<RiderLiveTripMap> {
       lines.add(
         Polyline(
           polylineId: const PolylineId('active_route_casing'),
-          color: Colors.white,
+          color: AppColors.onBrand,
           width: 9,
           jointType: JointType.round,
           startCap: Cap.roundCap,
@@ -369,7 +369,7 @@ class _RiderLiveTripMapState extends ConsumerState<RiderLiveTripMap> {
       lines.add(
         Polyline(
           polylineId: const PolylineId('active_route'),
-          color: Colors.black,
+          color: AppColors.brandPrimary,
           width: 5,
           jointType: JointType.round,
           startCap: Cap.roundCap,

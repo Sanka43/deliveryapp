@@ -45,7 +45,7 @@ class RiderMapMarkers {
   /// has completed once for this vehicle type.
   static BitmapDescriptor iconFor(RiderVehicleType type) =>
       _cache[type] ??
-      BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure);
+      BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange);
 
   /// Loads (and caches) the top-down icon for [type].
   static Future<BitmapDescriptor> load(RiderVehicleType type) {
@@ -74,7 +74,7 @@ class RiderMapMarkers {
       );
     } catch (e, st) {
       debugPrint('RiderMapMarkers: failed to load $asset for $type: $e\n$st');
-      return BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure);
+      return BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange);
     }
   }
 

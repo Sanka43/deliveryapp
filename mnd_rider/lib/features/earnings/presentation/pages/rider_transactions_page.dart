@@ -22,7 +22,7 @@ class RiderTransactionsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Transaction history')),
       body: RefreshIndicator(
-        color: AppColors.primaryBlue,
+        color: Theme.of(context).colorScheme.primary,
         onRefresh: () async {
           ref.invalidate(riderTransactionsProvider);
         },
@@ -101,7 +101,10 @@ class _TransactionCard extends StatelessWidget {
 
     return Material(
       color: cs.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        side: BorderSide(color: cs.outlineVariant),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
@@ -141,6 +144,9 @@ class _TransactionCard extends StatelessWidget {
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: amountColor,
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures(),
+                    ],
                   ),
                 ),
                 Text(_txnStatusLabel(txn), style: theme.textTheme.labelSmall),

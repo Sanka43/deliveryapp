@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mnd_rider/core/constants/app_colors.dart';
+import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/constants/route_paths.dart';
 import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/core/widgets/rider_empty_state.dart';
@@ -97,10 +97,17 @@ class RiderNotificationsPage extends ConsumerWidget {
               return Material(
                 color: n.read
                     ? cs.surface
-                    : AppColors.primaryBlue.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(14),
+                    : cs.primary.withValues(alpha: 0.08),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+                  side: BorderSide(
+                    color: n.read
+                        ? cs.outlineVariant
+                        : cs.primary.withValues(alpha: 0.35),
+                  ),
+                ),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                   onTap: () async {
                     if (!n.read) {
                       await ref
@@ -126,9 +133,18 @@ class RiderNotificationsPage extends ConsumerWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Icon(
-                          _iconFor(n.type),
-                          color: AppColors.primaryBlue,
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: cs.primary.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            _iconFor(n.type),
+                            color: cs.primary,
+                            size: 20,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -167,8 +183,8 @@ class RiderNotificationsPage extends ConsumerWidget {
                             width: 8,
                             height: 8,
                             margin: const EdgeInsets.only(top: 6),
-                            decoration: const BoxDecoration(
-                              color: AppColors.primaryBlue,
+                            decoration: BoxDecoration(
+                              color: cs.primary,
                               shape: BoxShape.circle,
                             ),
                           ),

@@ -24,11 +24,11 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
   final TextEditingController _phone = TextEditingController();
   final FocusNode _phoneFocus = FocusNode();
 
-  static const Color _ink = Color(0xFF0A0A0A);
-  static const Color _bg = Color(0xFFF5F5F5);
-  static const Color _field = Color(0xFFFFFFFF);
-  static const Color _muted = Color(0xFF6B7280);
-  static const Color _accent = AppColors.primaryBlue;
+  static const Color _ink = AppColors.textCharcoal;
+  static const Color _bg = AppColors.canvas;
+  static const Color _field = AppColors.surface;
+  static const Color _muted = AppColors.textMuted;
+  static const Color _accent = AppColors.brandPrimary;
 
   @override
   void dispose() {
@@ -148,7 +148,7 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
                                       AppSpacing.buttonRadius,
                                     ),
                                     border: Border.all(
-                                      color: const Color(0xFFE5E7EB),
+                                      color: AppColors.borderLight,
                                     ),
                                   ),
                                   child: Text(
@@ -314,7 +314,7 @@ class _LoginBrandBackground extends StatelessWidget {
             Object error,
             StackTrace? stackTrace,
           ) {
-            return const ColoredBox(color: Color(0xFFF5F5F5));
+            return const ColoredBox(color: AppColors.canvas);
           },
         ),
         const DecoratedBox(
@@ -323,9 +323,9 @@ class _LoginBrandBackground extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: <Color>[
-                Color(0xB3F5F5F5),
-                Color(0xE6F5F5F5),
-                Color(0xF5F5F5F5),
+                Color(0xB3FFFBF0),
+                Color(0xE6FFFBF0),
+                Color(0xF5FFFBF0),
               ],
               stops: <double>[0.0, 0.45, 1.0],
             ),
@@ -338,7 +338,7 @@ class _LoginBrandBackground extends StatelessWidget {
 
 OutlineInputBorder _fieldBorder({Color? color}) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-      borderSide: BorderSide(color: color ?? const Color(0xFFE5E7EB)),
+      borderSide: BorderSide(color: color ?? AppColors.borderLight),
     );
 
 InputDecoration _fieldDecoration({
@@ -348,7 +348,7 @@ InputDecoration _fieldDecoration({
   return InputDecoration(
     hintText: hint,
     hintStyle: GoogleFonts.plusJakartaSans(
-      color: const Color(0xFF9CA3AF),
+      color: AppColors.textMuted.withValues(alpha: 0.7),
       fontWeight: FontWeight.w400,
       fontSize: 15,
     ),
@@ -358,7 +358,7 @@ InputDecoration _fieldDecoration({
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     border: _fieldBorder(),
     enabledBorder: _fieldBorder(),
-    focusedBorder: _fieldBorder(color: AppColors.primaryBlue),
+    focusedBorder: _fieldBorder(color: AppColors.brandPrimary),
     errorBorder: _fieldBorder(color: AppColors.errorRed),
     focusedErrorBorder: _fieldBorder(color: AppColors.errorRed),
     errorStyle: GoogleFonts.plusJakartaSans(
@@ -370,7 +370,7 @@ InputDecoration _fieldDecoration({
 
 TextStyle _fieldTextStyle({double letterSpacing = 0}) =>
     GoogleFonts.plusJakartaSans(
-      color: const Color(0xFF0A0A0A),
+      color: AppColors.textCharcoal,
       fontSize: 15,
       fontWeight: FontWeight.w600,
       letterSpacing: letterSpacing,
@@ -415,7 +415,7 @@ class _LoginHeader extends StatelessWidget {
                       child: Icon(
                         Icons.two_wheeler_rounded,
                         size: 64,
-                        color: Color(0xFF0A0A0A),
+                        color: AppColors.onBrand,
                       ),
                     ),
                   );
@@ -429,7 +429,7 @@ class _LoginHeader extends StatelessWidget {
           'Sign in to start earning',
           textAlign: TextAlign.center,
           style: GoogleFonts.plusJakartaSans(
-            color: const Color(0xFF6B7280),
+            color: AppColors.textMuted,
             fontSize: 15,
             fontWeight: FontWeight.w500,
           ),

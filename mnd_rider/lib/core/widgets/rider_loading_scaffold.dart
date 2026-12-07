@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mnd_rider/core/constants/app_colors.dart';
 
 /// In-app loading scaffold — brand mark + message (trip/ride routes).
 class RiderLoadingScaffold extends StatelessWidget {
@@ -48,7 +47,7 @@ class RiderLoadingScaffold extends StatelessWidget {
                     StackTrace? stackTrace,
                   ) {
                     return ColoredBox(
-                      color: AppColors.primaryBlue,
+                      color: cs.primary,
                       child: Icon(
                         Icons.two_wheeler_rounded,
                         color: cs.onPrimary,

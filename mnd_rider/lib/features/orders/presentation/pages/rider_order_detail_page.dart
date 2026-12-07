@@ -121,7 +121,7 @@ class _Body extends StatelessWidget {
     final Color statusColor = switch (order.status) {
       'delivered' => AppColors.onlineGreen,
       'cancelled' => cs.error,
-      _ => AppColors.primaryBlue,
+      _ => cs.primary,
     };
 
     return ListView(
@@ -221,11 +221,13 @@ class _Body extends StatelessWidget {
                         size: 18,
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        'Emergency order — customer requested a rush delivery',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.errorRed,
-                          fontWeight: FontWeight.w700,
+                      Expanded(
+                        child: Text(
+                          'Emergency order — customer requested a rush delivery',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.errorRed,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -241,27 +243,29 @@ class _Body extends StatelessWidget {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                    color: cs.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(
                       AppSpacing.buttonRadius,
                     ),
                     border: Border.all(
-                      color: AppColors.primaryBlue.withValues(alpha: 0.3),
+                      color: cs.primary.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
                     children: <Widget>[
-                      const Icon(
+                      Icon(
                         Icons.schedule_rounded,
-                        color: AppColors.primaryBlue,
+                        color: cs.primary,
                         size: 18,
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        'Scheduled for ${formatScheduledFor(order.scheduledFor!)}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.primaryBlue,
-                          fontWeight: FontWeight.w700,
+                      Expanded(
+                        child: Text(
+                          'Scheduled for ${formatScheduledFor(order.scheduledFor!)}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: cs.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -339,7 +343,10 @@ class _Body extends StatelessWidget {
                       LkrFormat.money(order.collectAmountLkr()),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primaryBlue,
+                        color: cs.primary,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
                       ),
                     ),
                   ],
@@ -454,7 +461,8 @@ class _Body extends StatelessWidget {
           RiderPrimaryCta(
             label: 'Continue trip',
             icon: Icons.navigation_rounded,
-            color: AppColors.primaryBlue,
+            color: cs.primary,
+            foregroundColor: cs.onPrimary,
             height: AppSpacing.ctaHeight,
             onPressed: onContinueTrip,
           ),
@@ -471,9 +479,13 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
     return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(16),
+      color: cs.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        side: BorderSide(color: cs.outlineVariant),
+      ),
       child: Padding(padding: const EdgeInsets.all(16), child: child),
     );
   }
@@ -508,6 +520,7 @@ class _MoneyRow extends StatelessWidget {
             style: theme.textTheme.bodyMedium?.copyWith(
               color: cs.onSurface,
               fontWeight: FontWeight.w600,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
         ],

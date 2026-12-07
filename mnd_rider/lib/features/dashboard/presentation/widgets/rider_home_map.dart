@@ -32,7 +32,7 @@ class _RiderHomeMapState extends ConsumerState<RiderHomeMap> {
   GoogleMapController? _controller;
   LatLng? _lastTarget;
   BitmapDescriptor _selfIcon =
-      BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure);
+      BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange);
 
   static const LatLng _defaultCenter = LatLng(6.9271, 79.8612);
 

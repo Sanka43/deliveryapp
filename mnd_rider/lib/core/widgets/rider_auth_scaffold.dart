@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
 
 /// Branded auth layout with hero header.
@@ -52,19 +51,19 @@ class RiderAuthScaffold extends StatelessWidget {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: AppColors.primaryBlue,
-                        borderRadius: BorderRadius.circular(16),
+                        color: cs.primary,
+                        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                         boxShadow: <BoxShadow>[
                           BoxShadow(
-                            color: AppColors.primaryBlue.withValues(alpha: 0.35),
+                            color: cs.primary.withValues(alpha: 0.35),
                             blurRadius: 16,
                             offset: const Offset(0, 6),
                           ),
                         ],
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.two_wheeler_rounded,
-                        color: Colors.white,
+                        color: cs.onPrimary,
                         size: 30,
                       ),
                     ),

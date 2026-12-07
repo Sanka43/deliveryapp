@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/widgets/rider_primary_cta.dart';
 import 'package:mnd_rider/core/widgets/rider_sheet_scaffold.dart';
 import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
@@ -67,6 +66,7 @@ class _RiderWithdrawSheetState extends ConsumerState<_RiderWithdrawSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
     final RiderWallet wallet =
         ref.watch(riderWalletProvider).valueOrNull ?? const RiderWallet.empty();
 
@@ -87,7 +87,10 @@ class _RiderWithdrawSheetState extends ConsumerState<_RiderWithdrawSheet> {
             Text(
               'Available: Rs. ${wallet.balanceLkr.round()} · Min Rs. ${RiderEarningsRepository.minWithdrawalLkr.round()}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                color: cs.onSurfaceVariant,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
               ),
             ),
             const SizedBox(height: 20),
@@ -146,7 +149,8 @@ class _RiderWithdrawSheetState extends ConsumerState<_RiderWithdrawSheet> {
             const SizedBox(height: 20),
             RiderPrimaryCta(
               label: 'Submit request',
-              color: AppColors.primaryBlue,
+              color: cs.primary,
+              foregroundColor: cs.onPrimary,
               busy: _busy,
               onPressed: _submit,
             ),

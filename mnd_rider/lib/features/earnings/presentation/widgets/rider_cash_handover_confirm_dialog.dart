@@ -230,8 +230,8 @@ class _RiderCashHandoverConfirmDialogState
                       child: FilledButton(
                         onPressed: _submit,
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
-                          foregroundColor: Colors.white,
+                          backgroundColor: cs.primary,
+                          foregroundColor: cs.onPrimary,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
@@ -337,6 +337,9 @@ class _OwedCard extends StatelessWidget {
               style: theme.textTheme.displaySmall?.copyWith(
                 color: cs.onSurface,
                 fontWeight: FontWeight.w800,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
               ),
             ),
           ),
@@ -360,6 +363,9 @@ class _OwedCard extends StatelessWidget {
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: cs.onSurface,
                         fontWeight: FontWeight.w700,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
                       ),
                     ),
                   ],
@@ -401,6 +407,9 @@ class _KeepBand extends StatelessWidget {
             style: theme.textTheme.titleMedium?.copyWith(
               color: AppColors.onlineGreen,
               fontWeight: FontWeight.w800,
+              fontFeatures: const <FontFeature>[
+                FontFeature.tabularFigures(),
+              ],
             ),
           ),
         ],

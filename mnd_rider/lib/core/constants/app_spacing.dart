@@ -10,16 +10,18 @@ class AppSpacing {
   static const double xl = 32;
   static const double xxl = 48;
 
-  static const double screenPadding = 20;
-  static const double cardRadius = 12;
-  static const double statRadius = 12;
+  static const double screenPadding = 16;
+  static const double cardRadius = 14;
+  static const double statRadius = 14;
   static const double buttonRadius = 12;
-  static const double sheetRadius = 16;
-  static const double sectionGap = 24;
-  static const double itemGap = 12;
+  static const double sheetRadius = 22;
+  static const double hudRadius = 16;
+  static const double pillRadius = 999;
+  static const double sectionGap = 18;
+  static const double itemGap = 10;
 
   /// Primary driving CTAs.
-  static const double ctaHeight = 56;
-  static const double ctaHeightLg = 64;
+  static const double ctaHeight = 50;
+  static const double ctaHeightLg = 54;
   static const double touchMin = 48;
 }

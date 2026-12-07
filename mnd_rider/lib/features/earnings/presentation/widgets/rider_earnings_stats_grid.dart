@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
+import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/features/earnings/domain/rider_delivery_stats.dart';
 
@@ -53,7 +54,7 @@ class RiderEarningsStatsGrid extends StatelessWidget {
               caption: 'vs last week',
               accent: weekGrowthPercent >= 0
                   ? AppColors.onlineGreen
-                  : const Color(0xFFDC2626),
+                  : AppColors.errorRed,
             ),
           ],
         );
@@ -81,13 +82,13 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
-    final Color highlight = accent ?? AppColors.primaryBlue;
+    final Color highlight = accent ?? cs.primary;
 
     return DecoratedBox(
       decoration: BoxDecoration(
         color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: highlight.withValues(alpha: 0.12)),
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -109,6 +110,9 @@ class _StatTile extends StatelessWidget {
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: highlight,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
               ),
             ),
             Text(

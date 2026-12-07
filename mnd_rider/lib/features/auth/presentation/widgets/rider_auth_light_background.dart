@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mnd_rider/core/constants/app_colors.dart';
 
 /// Soft photo wash + light overlay — same chrome as rider login.
 class RiderAuthLightBackground extends StatelessWidget {
@@ -18,7 +19,7 @@ class RiderAuthLightBackground extends StatelessWidget {
             Object error,
             StackTrace? stackTrace,
           ) {
-            return const ColoredBox(color: Color(0xFFF5F5F5));
+            return const ColoredBox(color: AppColors.canvas);
           },
         ),
         const DecoratedBox(
@@ -27,9 +28,9 @@ class RiderAuthLightBackground extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: <Color>[
-                Color(0xB3F5F5F5),
-                Color(0xE6F5F5F5),
-                Color(0xF5F5F5F5),
+                Color(0xB3FFFBF0),
+                Color(0xE6FFFBF0),
+                Color(0xF5FFFBF0),
               ],
               stops: <double>[0.0, 0.45, 1.0],
             ),

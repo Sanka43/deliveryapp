@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
+import 'package:mnd_rider/core/widgets/rider_primary_cta.dart';
 import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
 import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
 import 'package:mnd_rider/features/auth/presentation/widgets/rider_photo_picker_tile.dart';
@@ -95,6 +96,7 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
       riderProfileEditProvider(_seed),
     );
     final ThemeData theme = Theme.of(context);
+    final ColorScheme cs = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -108,7 +110,10 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Save'),
+                : const Text(
+                    'Save',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
           ),
         ],
       ),
@@ -120,135 +125,210 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
           32 + MediaQuery.paddingOf(context).bottom,
         ),
         children: <Widget>[
-          if (_profileBytes == null)
-            Center(
-              child: CircleAvatar(
-                radius: 44,
-                backgroundImage:
-                    (widget.initialProfile.profilePhotoUrl?.isNotEmpty ?? false)
-                    ? NetworkImage(widget.initialProfile.profilePhotoUrl!)
-                    : null,
-                child:
-                    (widget.initialProfile.profilePhotoUrl?.isNotEmpty ?? false)
-                    ? null
-                    : const Icon(Icons.person, size: 44),
-              ),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+              border: Border.all(color: cs.outlineVariant),
             ),
-          const SizedBox(height: 12),
-          RiderPhotoPickerTile(
-            label: 'Profile photo',
-            hint: 'Tap to change from gallery or camera',
-            bytes: _profileBytes,
-            icon: Icons.person_outline,
-            onPicked: (Uint8List data) => setState(() => _profileBytes = data),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'Personal details',
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _name,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: 'Full name',
-              errorText: _fieldError('fullName'),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: <Widget>[
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Text(
-                  '+94',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextFormField(
-                  controller: _phone,
-                  readOnly: true,
-                  enableInteractiveSelection: false,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    labelText: 'Mobile (verified)',
-                    hintText: '771234567',
-                    suffixIcon: Icon(
-                      Icons.lock_outline_rounded,
-                      size: 18,
-                      color: theme.colorScheme.onSurfaceVariant,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (_profileBytes == null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: Center(
+                      child: Container(
+                        width: 88,
+                        height: 88,
+                        padding: const EdgeInsets.all(2.5),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: cs.primary, width: 2),
+                        ),
+                        child: CircleAvatar(
+                          backgroundColor: cs.primaryContainer,
+                          backgroundImage:
+                              (widget.initialProfile.profilePhotoUrl?.isNotEmpty ??
+                                      false)
+                                  ? NetworkImage(
+                                      widget.initialProfile.profilePhotoUrl!,
+                                    )
+                                  : null,
+                          child:
+                              (widget.initialProfile.profilePhotoUrl?.isNotEmpty ??
+                                      false)
+                                  ? null
+                                  : Icon(
+                                      Icons.person_rounded,
+                                      size: 40,
+                                      color: cs.primary,
+                                    ),
+                        ),
+                      ),
                     ),
-                    helperText: 'Phone can only change with a new OTP sign-in.',
-                    helperMaxLines: 2,
-                    errorText: _fieldError('phone'),
+                  ),
+                RiderPhotoPickerTile(
+                  label: 'Profile photo',
+                  hint: 'Tap to change from gallery or camera',
+                  bytes: _profileBytes,
+                  icon: Icons.person_outline,
+                  onPicked: (Uint8List data) =>
+                      setState(() => _profileBytes = data),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+              border: Border.all(color: cs.outlineVariant),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  'Personal details',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _nic,
-            textCapitalization: TextCapitalization.characters,
-            decoration: InputDecoration(
-              labelText: 'NIC number',
-              errorText: _fieldError('nicNumber'),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _name,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    labelText: 'Full name',
+                    errorText: _fieldError('fullName'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: <Widget>[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: cs.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Text(
+                        '+94',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _phone,
+                        readOnly: true,
+                        enableInteractiveSelection: false,
+                        keyboardType: TextInputType.phone,
+                        decoration: InputDecoration(
+                          labelText: 'Mobile (verified)',
+                          hintText: '771234567',
+                          suffixIcon: Icon(
+                            Icons.lock_outline_rounded,
+                            size: 18,
+                            color: cs.onSurfaceVariant,
+                          ),
+                          helperText:
+                              'Phone can only change with a new OTP sign-in.',
+                          helperMaxLines: 2,
+                          errorText: _fieldError('phone'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _nic,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: InputDecoration(
+                    labelText: 'NIC number',
+                    errorText: _fieldError('nicNumber'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _city,
+                  decoration: InputDecoration(
+                    labelText: 'City',
+                    errorText: _fieldError('city'),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _city,
-            decoration: InputDecoration(
-              labelText: 'City',
-              errorText: _fieldError('city'),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+              border: Border.all(color: cs.outlineVariant),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  'Vehicle details',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: RiderVehicleType.values.map((RiderVehicleType type) {
+                    final bool selected = _vehicleType == type;
+                    return ChoiceChip(
+                      label: Text(
+                        type.label,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: selected ? cs.onPrimary : cs.onSurface,
+                        ),
+                      ),
+                      selected: selected,
+                      selectedColor: cs.primary,
+                      backgroundColor: cs.surfaceContainerLow,
+                      side: BorderSide(
+                        color: selected ? cs.primary : cs.outlineVariant,
+                      ),
+                      onSelected: (_) => setState(() => _vehicleType = type),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _vehicleNumber,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: InputDecoration(
+                    labelText: 'Vehicle number',
+                    errorText: _fieldError('vehicleNumber'),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 24),
-          Text(
-            'Vehicle details',
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: RiderVehicleType.values.map((RiderVehicleType type) {
-              return FilterChip(
-                label: Text(type.label),
-                selected: _vehicleType == type,
-                onSelected: (_) => setState(() => _vehicleType = type),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _vehicleNumber,
-            textCapitalization: TextCapitalization.characters,
-            decoration: InputDecoration(
-              labelText: 'Vehicle number',
-              errorText: _fieldError('vehicleNumber'),
-            ),
-          ),
-          const SizedBox(height: 28),
-          FilledButton(
+          RiderPrimaryCta(
+            label: editState.isLoading ? 'Saving…' : 'Save changes',
+            icon: Icons.check_rounded,
+            busy: editState.isLoading,
+            color: cs.primary,
+            foregroundColor: cs.onPrimary,
+            height: AppSpacing.touchMin,
             onPressed: editState.isLoading ? null : _save,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Text(editState.isLoading ? 'Saving…' : 'Save changes'),
-            ),
           ),
         ],
       ),

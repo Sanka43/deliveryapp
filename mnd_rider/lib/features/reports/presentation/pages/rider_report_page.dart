@@ -85,7 +85,7 @@ class _RiderReportPageState extends ConsumerState<RiderReportPage> {
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Report')),
       body: RefreshIndicator(
-        color: AppColors.primaryBlue,
+        color: theme.colorScheme.primary,
         onRefresh: () async {
           ref.invalidate(riderReportDataProvider(range));
         },
@@ -218,7 +218,7 @@ class _PresetChip extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
     return Material(
-      color: selected ? AppColors.primaryBlue : Colors.transparent,
+      color: selected ? cs.primary : Colors.transparent,
       borderRadius: BorderRadius.circular(AppSpacing.buttonRadius - 2),
       child: InkWell(
         onTap: onTap,
@@ -230,7 +230,7 @@ class _PresetChip extends StatelessWidget {
             textAlign: TextAlign.center,
             style: theme.textTheme.labelLarge?.copyWith(
               fontWeight: FontWeight.w700,
-              color: selected ? Colors.white : cs.onSurfaceVariant,
+              color: selected ? cs.onPrimary : cs.onSurfaceVariant,
             ),
           ),
         ),
@@ -456,7 +456,7 @@ class _HistoryTile extends StatelessWidget {
     final ColorScheme cs = theme.colorScheme;
     final Color accent = entry.isRide
         ? AppColors.brandSecondary
-        : AppColors.primaryBlue;
+        : cs.primary;
 
     return RiderLargeCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -508,6 +508,7 @@ class _HistoryTile extends StatelessWidget {
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: cs.onSurface,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -542,6 +543,7 @@ class _ReportRow extends StatelessWidget {
             value,
             style: theme.textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w700,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
         ],

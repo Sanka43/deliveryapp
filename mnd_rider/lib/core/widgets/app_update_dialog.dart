@@ -67,8 +67,8 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     final String body = (widget.message != null && widget.message!.isNotEmpty)
         ? widget.message!
         : (widget.forced
-            ? 'A required update is available. Please update to keep using BRUM Rider.'
-            : 'A new version of BRUM Rider is available with improvements and fixes.');
+            ? 'A required update is available. Please update to keep using Brum Driver.'
+            : 'A new version of Brum Driver is available with improvements and fixes.');
 
     return Dialog(
       backgroundColor: Colors.transparent,

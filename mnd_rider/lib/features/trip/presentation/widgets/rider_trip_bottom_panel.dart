@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
+import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/core/widgets/rider_drive_sheet.dart';
 import 'package:mnd_rider/core/widgets/rider_slide_to_confirm.dart';
@@ -9,7 +10,8 @@ import 'package:mnd_rider/features/orders/domain/rider_order_detail.dart';
 import 'package:mnd_rider/features/trip/domain/rider_trip_phase.dart';
 import 'package:mnd_rider/features/trip/presentation/providers/rider_trip_tracking_provider.dart';
 
-/// Compact driving panel: giant ETA, one destination line, one primary CTA.
+/// Compact driving panel: leg stepper, giant ETA, destination card, COD/prepaid
+/// badge, and slide-to-confirm CTA.
 class RiderTripBottomPanel extends ConsumerWidget {
   const RiderTripBottomPanel({
     super.key,
@@ -77,7 +79,7 @@ class RiderTripBottomPanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           _LegStepper(vendorLeg: vendorLeg, legColor: legColor),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
@@ -88,10 +90,13 @@ class RiderTripBottomPanel extends ConsumerWidget {
                     Text(
                       eta.durationText,
                       style: theme.textTheme.displaySmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                         color: cs.onSurface,
                         letterSpacing: -0.5,
                         height: 1,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -99,6 +104,10 @@ class RiderTripBottomPanel extends ConsumerWidget {
                       '${eta.label} · ${eta.distanceText}',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
                       ),
                     ),
                   ],
@@ -115,109 +124,161 @@ class RiderTripBottomPanel extends ConsumerWidget {
               _OutlineIconButton(
                 icon: Icons.navigation_rounded,
                 tooltip: vendorLeg ? 'Navigate to store' : 'Open Maps',
+                highlight: true,
                 onPressed: busy ? null : onOpenMaps,
               ),
             ],
           ),
-          const SizedBox(height: 18),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Divider(height: 1, color: cs.outlineVariant),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: cs.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: cs.outlineVariant),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: legColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    vendorLeg
+                        ? Icons.storefront_rounded
+                        : Icons.person_pin_circle_rounded,
+                    size: 18,
+                    color: legColor,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              destinationTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: cs.onSurface,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          if (order.referenceForDisplay != '—') ...<Widget>[
+                            const SizedBox(width: 8),
+                            Text(
+                              order.referenceForDisplay,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        destinationLine,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          height: 1.35,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      destinationTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: cs.onSurface,
+          if (liveDeliveryFeeLkr != null && liveCollectLkr != null) ...<Widget>[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.authMist,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.brandPrimary.withValues(alpha: 0.4),
+                ),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      liveTraveledKm != null
+                          ? 'Trip ${liveTraveledKm!.toStringAsFixed(1)} km · '
+                                'Fee ${LkrFormat.money(liveDeliveryFeeLkr!)}'
+                          : order.productsPaid
+                          ? 'Delivery fee · products paid'
+                          : 'Delivery ${LkrFormat.money(liveDeliveryFeeLkr!)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.onBrand.withValues(alpha: 0.78),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      destinationLine,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        height: 1.3,
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Collect ${LkrFormat.money(liveCollectLkr!)}',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: AppColors.onBrand,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              if (order.referenceForDisplay != '—') ...<Widget>[
-                const SizedBox(width: 12),
-                Text(
-                  order.referenceForDisplay,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-              ],
-            ],
-          ),
-          if (liveDeliveryFeeLkr != null && liveCollectLkr != null) ...<Widget>[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Divider(height: 1, color: cs.outlineVariant),
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    liveTraveledKm != null
-                        ? 'Trip ${liveTraveledKm!.toStringAsFixed(1)} km · '
-                              'Delivery ${LkrFormat.money(liveDeliveryFeeLkr!)}'
-                        : order.productsPaid
-                        ? 'Delivery fee · products already paid'
-                        : 'Delivery ${LkrFormat.money(liveDeliveryFeeLkr!)}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                Text(
-                  'Collect ${LkrFormat.money(liveCollectLkr!)}',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: AppColors.onlineGreen,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
             ),
           ] else if (showPrepaidNote) ...<Widget>[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Divider(height: 1, color: cs.outlineVariant),
-            ),
-            Row(
-              children: <Widget>[
-                Icon(
-                  Icons.check_circle_rounded,
-                  size: 16,
-                  color: cs.onSurfaceVariant,
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(
+                color: AppColors.onlineGreen.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.onlineGreen.withValues(alpha: 0.3),
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  'Paid online — nothing to collect',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
+              ),
+              child: Row(
+                children: <Widget>[
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    size: 16,
+                    color: AppColors.onlineGreen,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Paid online — nothing to collect',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.onlineGreen,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           _PrimaryAction(
             phase: phase,
             busy: busy,
@@ -230,8 +291,7 @@ class RiderTripBottomPanel extends ConsumerWidget {
   }
 }
 
-/// Store → Customer progress — plain caps labels, current leg bold and
-/// colored, the other muted, joined by a thin neutral rule.
+/// 2-step Store → Customer progress pill bar.
 class _LegStepper extends StatelessWidget {
   const _LegStepper({required this.vendorLeg, required this.legColor});
 
@@ -243,49 +303,88 @@ class _LegStepper extends StatelessWidget {
     final ColorScheme cs = Theme.of(context).colorScheme;
     final ThemeData theme = Theme.of(context);
 
-    TextStyle? style(bool active) => theme.textTheme.labelSmall?.copyWith(
-      color: active ? legColor : cs.onSurfaceVariant,
-      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-      letterSpacing: 0.3,
-    );
+    Widget step(String label, bool active, bool completed) {
+      final Color fg = active
+          ? legColor
+          : (completed ? AppColors.onlineGreen : cs.onSurfaceVariant);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: active || completed ? fg : cs.outlineVariant,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: fg,
+              fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
+      );
+    }
 
     return Row(
       children: <Widget>[
-        Text('STORE', style: style(vendorLeg)),
+        step('1 · STORE', vendorLeg, !vendorLeg),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Divider(height: 1, color: cs.outlineVariant),
+          child: Container(
+            height: 2,
+            margin: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: vendorLeg ? cs.outlineVariant : AppColors.onlineGreen,
+              borderRadius: BorderRadius.circular(99),
+            ),
           ),
         ),
-        Text('CUSTOMER', style: style(!vendorLeg)),
+        step('2 · CUSTOMER', !vendorLeg, false),
       ],
     );
   }
 }
 
-/// Plain outlined icon button — a thin border and a dark glyph, no fill.
 class _OutlineIconButton extends StatelessWidget {
   const _OutlineIconButton({
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.highlight = false,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
     return Material(
-      color: Colors.transparent,
-      shape: CircleBorder(side: BorderSide(color: cs.outlineVariant)),
-      child: IconButton(
-        tooltip: tooltip,
-        onPressed: onPressed,
-        icon: Icon(icon, color: cs.onSurface),
+      color: highlight ? cs.primaryContainer : cs.surfaceContainerLow,
+      shape: CircleBorder(
+        side: BorderSide(
+          color: highlight ? cs.primary.withValues(alpha: 0.4) : cs.outlineVariant,
+        ),
+      ),
+      child: SizedBox(
+        width: AppSpacing.touchMin,
+        height: AppSpacing.touchMin,
+        child: IconButton(
+          tooltip: tooltip,
+          onPressed: onPressed,
+          icon: Icon(
+            icon,
+            color: highlight ? cs.onPrimaryContainer : cs.onSurface,
+            size: 22,
+          ),
+        ),
       ),
     );
   }
@@ -312,15 +411,12 @@ class _PrimaryAction extends StatelessWidget {
     late final IconData icon;
 
     switch (phase) {
-      // One tap covers both "arrived" and "picked up" — arrival has no
-      // separate backend state, so a confirmation step for it is just noise.
       case RiderTripPhase.navigateToVendor:
       case RiderTripPhase.atVendor:
         label = 'Picked up';
         onPressed = busy ? null : onOrderPickedUp;
         bg = AppColors.onlineGreen;
         icon = Icons.shopping_bag_rounded;
-      // Stop legs only apply to passenger rides, never delivery orders.
       case RiderTripPhase.navigateToStop1:
       case RiderTripPhase.atStop1:
       case RiderTripPhase.navigateToStop2:

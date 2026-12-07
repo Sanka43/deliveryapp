@@ -22,36 +22,49 @@ class RiderDriveSheet extends StatelessWidget {
     final ColorScheme cs = Theme.of(context).colorScheme;
     final bool dark = Theme.of(context).brightness == Brightness.dark;
 
-    return Material(
-      elevation: dark ? 12 : 8,
-      shadowColor: Colors.black.withValues(alpha: dark ? 0.4 : 0.12),
-      color: cs.surface,
-      borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(AppSpacing.sheetRadius),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.sheetRadius),
+        ),
+        border: Border(
+          top: BorderSide(color: cs.outlineVariant),
+        ),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withValues(alpha: dark ? 0.42 : 0.10),
+            blurRadius: 24,
+            offset: const Offset(0, -6),
+          ),
+        ],
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: padding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              if (showHandle) ...<Widget>[
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: cs.outlineVariant,
-                      borderRadius: BorderRadius.circular(99),
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: padding,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (showHandle) ...<Widget>[
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: cs.outlineVariant,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 14),
+                  const SizedBox(height: 14),
+                ],
+                child,
               ],
-              child,
-            ],
+            ),
           ),
         ),
       ),

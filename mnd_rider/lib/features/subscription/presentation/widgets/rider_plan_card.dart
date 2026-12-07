@@ -54,105 +54,112 @@ class RiderPlanCard extends StatelessWidget {
     final Color borderColor = isCurrentPlan
         ? AppColors.successGreen
         : isSelected
-            ? AppColors.primaryBlue
-            : cs.outlineVariant.withValues(alpha: 0.55);
+            ? cs.primary
+            : cs.outlineVariant.withValues(alpha: 0.7);
 
     final Color cardBg = isCurrentPlan
-        ? AppColors.successGreen.withValues(alpha: 0.05)
+        ? AppColors.successGreen.withValues(alpha: 0.06)
         : isSelected
-            ? AppColors.primaryBlue.withValues(alpha: 0.04)
+            ? cs.primary.withValues(alpha: 0.06)
             : cs.surface;
 
+    final String durationTag = '${plan.durationDays}D';
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 9),
       decoration: BoxDecoration(
         color: cardBg,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: borderColor,
-          width: (isSelected || isCurrentPlan) ? 2.0 : 1.0,
+          width: (isSelected || isCurrentPlan) ? 1.8 : 1.0,
         ),
         boxShadow: <BoxShadow>[
           if (isSelected)
             BoxShadow(
-              color: AppColors.primaryBlue.withValues(alpha: 0.10),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            )
-          else
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.025),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              color: cs.primary.withValues(alpha: 0.10),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
             ),
         ],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           onTap: (!isEnabled || isLoading) ? null : onSelect,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             child: Row(
               children: <Widget>[
-                // Custom Selection Radio / Active Indicator
-                _buildRadioIndicator(context),
+                // Crisp left duration badge
+                _DurationBadge(
+                  label: durationTag,
+                  isSelected: isSelected,
+                  isCurrentPlan: isCurrentPlan,
+                ),
 
-                const SizedBox(width: 14),
+                const SizedBox(width: 10),
 
-                // Plan info (Duration, per-day rate, and badges)
+                // Plan info (Name, badges, and duration subtitle)
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Row(
+                      Wrap(
+                        spacing: 5,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: <Widget>[
                           Text(
                             plan.displayName,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14.5,
                               letterSpacing: -0.2,
                             ),
                           ),
-                          if (isBestValue) ...<Widget>[
-                            const SizedBox(width: 8),
+                          if (isBestValue)
                             _buildPill(
                               label: 'BEST VALUE',
-                              bg: const Color(0xFF0F172A),
-                              fg: Colors.white,
+                              bg: AppColors.onBrand,
+                              fg: AppColors.brandSecondary,
                               icon: Icons.star_rounded,
-                            ),
-                          ] else if (isPopular) ...<Widget>[
-                            const SizedBox(width: 8),
+                            )
+                          else if (isPopular)
                             _buildPill(
                               label: 'POPULAR',
-                              bg: AppColors.primaryBlue.withValues(alpha: 0.12),
-                              fg: AppColors.primaryBlue,
+                              bg: cs.primaryContainer,
+                              fg: cs.onPrimaryContainer,
                               icon: Icons.local_fire_department_rounded,
-                            ),
-                          ] else if (isCurrentPlan) ...<Widget>[
-                            const SizedBox(width: 8),
+                            )
+                          else if (isCurrentPlan)
                             _buildPill(
                               label: 'ACTIVE',
                               bg: AppColors.successGreen.withValues(alpha: 0.14),
                               fg: AppColors.successGreen,
                               icon: Icons.check_circle_rounded,
                             ),
-                          ],
+                          if (savingsBadge != null && !isCurrentPlan)
+                            _buildPill(
+                              label: savingsBadge,
+                              bg: AppColors.successGreen.withValues(alpha: 0.12),
+                              fg: AppColors.successGreen,
+                            ),
                         ],
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Text(
-                        perDayLkr != null
-                            ? 'Rs. $perDayLkr / day · $durationSub'
-                            : durationSub,
+                        durationSub,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
-                          fontSize: 12,
+                          fontSize: 11.5,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -160,83 +167,48 @@ class RiderPlanCard extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
 
-                // Price and optional savings tag
+                // Right-aligned tabular LKR price + per-day subtitle
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     Text(
                       LkrFormat.money(plan.priceLkr),
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w800,
-                        fontSize: 17,
-                        color: isSelected ? AppColors.primaryBlue : cs.onSurface,
+                        fontSize: 15.5,
+                        color: isSelected
+                            ? (theme.brightness == Brightness.dark
+                                ? cs.primary
+                                : AppColors.brandPrimaryDark)
+                            : cs.onSurface,
                         letterSpacing: -0.3,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
                       ),
                     ),
-                    if (savingsBadge != null && !isCurrentPlan) ...<Widget>[
-                      const SizedBox(height: 3),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: AppColors.successGreen.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          savingsBadge,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: AppColors.successGreen,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 10,
-                          ),
-                        ),
+                    const SizedBox(height: 2),
+                    Text(
+                      perDayLkr != null
+                          ? 'LKR $perDayLkr/day'
+                          : '24h pass',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRadioIndicator(BuildContext context) {
-    if (isCurrentPlan) {
-      return Container(
-        width: 22,
-        height: 22,
-        decoration: const BoxDecoration(
-          color: AppColors.successGreen,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(Icons.check_rounded, size: 14, color: Colors.white),
-      );
-    }
-
-    if (isSelected) {
-      return Container(
-        width: 22,
-        height: 22,
-        decoration: const BoxDecoration(
-          color: AppColors.primaryBlue,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(Icons.check_rounded, size: 14, color: Colors.white),
-      );
-    }
-
-    return Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.8),
-          width: 1.6,
         ),
       ),
     );
@@ -271,6 +243,53 @@ class RiderPlanCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DurationBadge extends StatelessWidget {
+  const _DurationBadge({
+    required this.label,
+    required this.isSelected,
+    required this.isCurrentPlan,
+  });
+
+  final String label;
+  final bool isSelected;
+  final bool isCurrentPlan;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
+    final Color bg = isCurrentPlan
+        ? AppColors.successGreen
+        : isSelected
+            ? cs.primary
+            : cs.surfaceContainerHighest;
+    final Color fg = isCurrentPlan
+        ? Colors.white
+        : isSelected
+            ? cs.onPrimary
+            : cs.onSurface;
+
+    return Container(
+      width: 42,
+      height: 42,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          color: fg,
+          fontWeight: FontWeight.w900,
+          fontSize: 13,
+          letterSpacing: -0.2,
+          fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+        ),
       ),
     );
   }

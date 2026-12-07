@@ -72,7 +72,7 @@ class _RiderActivePlanCountdownCardState
 
     final Color accentColor = isExpiringSoon
         ? AppColors.warningAmber
-        : (plan.isFreeTrial ? const Color(0xFF0284C7) : AppColors.successGreen);
+        : (plan.isFreeTrial ? AppColors.brandPrimaryDark : AppColors.successGreen);
 
     // Compute progress ratio (remaining / total) safely
     double progress = 1.0;
@@ -102,21 +102,14 @@ class _RiderActivePlanCountdownCardState
       margin: widget.margin,
       decoration: BoxDecoration(
         color: cs.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: accentColor.withValues(alpha: 0.35),
-          width: 1.5,
+          width: 1.25,
         ),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: accentColor.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -351,21 +344,14 @@ class _RiderActivePlanCountdownCardState
       margin: widget.margin,
       decoration: BoxDecoration(
         color: cs.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: AppColors.errorRed.withValues(alpha: 0.35),
-          width: 1.5,
+          width: 1.25,
         ),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -436,19 +422,19 @@ class _RiderActivePlanCountdownCardState
             const SizedBox(height: 14),
             SizedBox(
               width: double.infinity,
-              height: 46,
+              height: 48,
               child: FilledButton.icon(
                 onPressed: () => context.push(RoutePaths.riderPlans),
                 icon: const Icon(Icons.flash_on_rounded, size: 18),
                 label: const Text(
                   'Choose a Subscription Plan',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(fontWeight: FontWeight.w800),
                 ),
                 style: FilledButton.styleFrom(
                   backgroundColor: cs.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: cs.onPrimary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),

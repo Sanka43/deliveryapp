@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
+import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/core/widgets/rider_empty_state.dart';
 import 'package:mnd_rider/core/widgets/rider_skeleton.dart';
@@ -108,11 +109,22 @@ class _HistoryFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
     return SegmentedButton<RiderHistoryFilter>(
       style: SegmentedButton.styleFrom(
         visualDensity: VisualDensity.compact,
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        textStyle: Theme.of(context).textTheme.labelMedium,
+        textStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+        selectedBackgroundColor: cs.primary,
+        selectedForegroundColor: cs.onPrimary,
+        backgroundColor: cs.surface,
+        foregroundColor: cs.onSurfaceVariant,
+        side: BorderSide(color: cs.outlineVariant),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+        ),
       ),
       segments: const <ButtonSegment<RiderHistoryFilter>>[
         ButtonSegment<RiderHistoryFilter>(
@@ -181,7 +193,10 @@ class _HistoryCard extends StatelessWidget {
 
     return Material(
       color: cs.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        side: BorderSide(color: cs.outlineVariant),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -222,8 +237,11 @@ class _HistoryCard extends StatelessWidget {
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: item.completed
-                            ? AppColors.primaryBlue
+                            ? cs.primary
                             : theme.colorScheme.onSurfaceVariant,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -285,7 +303,9 @@ class _KindIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isRide = kind == RiderHistoryKind.ride;
-    final Color tint = isRide ? AppColors.primaryBlue : AppColors.onlineGreen;
+    final Color tint = isRide
+        ? Theme.of(context).colorScheme.primary
+        : AppColors.onlineGreen;
     return Container(
       width: 38,
       height: 38,

@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mnd_rider/core/constants/route_paths.dart';
 import 'package:mnd_rider/app/providers/theme_mode_provider.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
+import 'package:mnd_rider/core/constants/route_paths.dart';
+import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/core/widgets/rider_error_state.dart';
 import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
-import 'package:mnd_rider/core/utils/user_facing_error.dart';
-import 'package:mnd_rider/features/auth/presentation/providers/rider_approval_provider.dart';
-import 'package:mnd_rider/features/dashboard/presentation/providers/rider_dashboard_provider.dart';
 import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
 import 'package:mnd_rider/features/profile/domain/rider_notification_settings.dart';
 import 'package:mnd_rider/features/profile/domain/rider_profile.dart';
@@ -20,8 +18,6 @@ class RiderSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bool isOnline = ref.watch(riderDashboardProvider).isOnline;
-    final bool canGoOnline = ref.watch(riderIsApprovedToDriveProvider);
     final RiderProfile? profile =
         ref.watch(riderProfileStreamProvider).valueOrNull;
     final AsyncValue<RiderNotificationSettings> notifications =
@@ -39,27 +35,7 @@ class RiderSettingsPage extends ConsumerWidget {
           32 + MediaQuery.paddingOf(context).bottom,
         ),
         children: <Widget>[
-          const RiderSettingsSectionHeader(title: 'Availability'),
-          RiderSettingsTile(
-            icon: Icons.wifi_tethering_rounded,
-            title: 'Online for deliveries',
-            subtitle: canGoOnline
-                ? (isOnline ? 'You are visible for new jobs' : 'You are offline')
-                : 'Available after admin approval',
-            trailing: Switch.adaptive(
-              value: isOnline,
-              onChanged: canGoOnline
-                  ? (bool v) async {
-                      final String? err = await ref
-                          .read(riderDashboardProvider.notifier)
-                          .setOnline(v);
-                      if (context.mounted && err != null) {
-                        showRiderSnackBar(context, err);
-                      }
-                    }
-                  : null,
-            ),
-          ),
+          const RiderSettingsSectionHeader(title: 'Driving & Pass'),
           if (profile != null)
             RiderSettingsTile(
               icon: Icons.directions_car_outlined,

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
 
-/// Floating bottom nav — soft selected pill, rider-focused icons.
+/// Floating bottom nav — crisp driver dock with warm Brum selection pill.
 class RiderFloatingNavBar extends StatelessWidget {
   const RiderFloatingNavBar({
     required this.selectedIndex,
@@ -13,8 +14,8 @@ class RiderFloatingNavBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
 
-  static const double barHeight = 64;
-  static const double bottomGap = 10;
+  static const double barHeight = 60;
+  static const double bottomGap = 8;
 
   static const List<({IconData icon, IconData selectedIcon, String label})>
       _items = <({IconData icon, IconData selectedIcon, String label})>[
@@ -34,9 +35,9 @@ class RiderFloatingNavBar extends StatelessWidget {
       label: 'Earnings',
     ),
     (
-      icon: Icons.settings_outlined,
-      selectedIcon: Icons.settings_rounded,
-      label: 'Settings',
+      icon: Icons.person_outline_rounded,
+      selectedIcon: Icons.person_rounded,
+      label: 'Profile',
     ),
   ];
 
@@ -58,12 +59,12 @@ class RiderFloatingNavBar extends StatelessWidget {
           color: cs.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: cs.outlineVariant.withValues(alpha: dark ? 0.85 : 1),
+            color: cs.outlineVariant.withValues(alpha: dark ? 0.9 : 1),
           ),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: dark ? 0.32 : 0.07),
-              blurRadius: 20,
+              color: Colors.black.withValues(alpha: dark ? 0.36 : 0.10),
+              blurRadius: 22,
               offset: const Offset(0, 6),
             ),
           ],
@@ -114,19 +115,30 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
-    final Color fg = selected ? cs.primary : cs.onSurfaceVariant;
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
+    final Color pillColor = selected
+        ? (dark ? cs.primary.withValues(alpha: 0.18) : AppColors.onBrand)
+        : Colors.transparent;
+    final Color fg = selected
+        ? (dark ? cs.primary : AppColors.brandSecondary)
+        : cs.onSurfaceVariant;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        splashColor: cs.primary.withValues(alpha: 0.08),
-        highlightColor: cs.primary.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(18),
+        splashColor: cs.primary.withValues(alpha: 0.1),
+        highlightColor: cs.primary.withValues(alpha: 0.05),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           margin: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+          decoration: BoxDecoration(
+            color: pillColor,
+            borderRadius: BorderRadius.circular(18),
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
@@ -134,7 +146,7 @@ class _NavItem extends StatelessWidget {
                 scale: selected ? 1.06 : 1,
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                child: Icon(icon, size: 22, color: fg),
+                child: Icon(icon, size: 21, color: fg),
               ),
               const SizedBox(height: 3),
               AnimatedDefaultTextStyle(
@@ -142,9 +154,9 @@ class _NavItem extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 style: Theme.of(context).textTheme.labelSmall!.copyWith(
                       color: fg,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      fontSize: 10.5,
-                      height: 1,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      fontSize: 11,
+                      height: 1.05,
                       letterSpacing: selected ? 0.1 : 0,
                     ),
                 child: Text(

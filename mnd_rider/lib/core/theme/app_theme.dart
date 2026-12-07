@@ -34,12 +34,12 @@ class AppTheme {
             onError: AppColors.darkOnPrimary,
           )
         : const ColorScheme.light(
-            primary: AppColors.primaryBlue,
-            onPrimary: Colors.white,
+            primary: AppColors.brandPrimary,
+            onPrimary: AppColors.onBrand,
             primaryContainer: AppColors.primaryContainerLight,
             onPrimaryContainer: AppColors.onPrimaryContainerLight,
             secondary: AppColors.brandSecondary,
-            onSecondary: Colors.white,
+            onSecondary: AppColors.onBrand,
             surface: AppColors.surface,
             surfaceContainerLowest: AppColors.canvas,
             surfaceContainerLow: AppColors.surfaceMuted,
@@ -148,7 +148,9 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         modalBackgroundColor: scheme.surface,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppSpacing.sheetRadius),
+          ),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -212,7 +214,7 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: scheme.primary,
+          foregroundColor: isDark ? scheme.primary : AppColors.brandPrimaryDark,
           textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
       ),

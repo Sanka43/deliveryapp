@@ -20,7 +20,8 @@ import 'package:mnd_rider/features/shell/presentation/widgets/rider_floating_nav
 
 enum _EarningsPeriod { daily, weekly, monthly }
 
-/// Wallet + period activity — one scroll, no nested tabs/stats clutter.
+/// Modern driver earnings hub: hero wallet, cash-in-hand meter, unified
+/// performance card, and recent trips & deliveries feed.
 class RiderEarningsPage extends ConsumerStatefulWidget {
   const RiderEarningsPage({super.key});
 
@@ -45,6 +46,7 @@ class _RiderEarningsPageState extends ConsumerState<RiderEarningsPage> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme cs = theme.colorScheme;
     final RiderEarningsAnalytics analytics = ref.watch(
       riderEarningsAnalyticsProvider,
     );
@@ -69,7 +71,7 @@ class _RiderEarningsPageState extends ConsumerState<RiderEarningsPage> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: RefreshIndicator(
-        color: AppColors.primaryBlue,
+        color: cs.primary,
         onRefresh: () async {
           ref.invalidate(riderWalletProvider);
           ref.invalidate(riderWithdrawalsProvider);
@@ -85,12 +87,26 @@ class _RiderEarningsPageState extends ConsumerState<RiderEarningsPage> {
             SliverAppBar(
               pinned: true,
               automaticallyImplyLeading: false,
-              title: const Text('Earnings'),
+              title: Text(
+                'Earnings',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                  color: cs.onSurface,
+                ),
+              ),
               centerTitle: false,
               actions: <Widget>[
-                TextButton(
-                  onPressed: () => context.push(RoutePaths.transactions),
-                  child: const Text('History'),
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: IconButton.outlined(
+                    tooltip: 'Transactions & ledger',
+                    onPressed: () => context.push(RoutePaths.transactions),
+                    style: IconButton.styleFrom(
+                      side: BorderSide(color: cs.outlineVariant),
+                    ),
+                    icon: const Icon(Icons.receipt_long_rounded, size: 20),
+                  ),
                 ),
               ],
             ),
@@ -122,11 +138,24 @@ class _RiderEarningsPageState extends ConsumerState<RiderEarningsPage> {
                   const RiderCashAccountCard(),
                   _WithdrawalsSection(async: withdrawalsAsync),
                   const SizedBox(height: AppSpacing.sectionGap),
-                  Text(
-                    'Activity',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          'Performance',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        snapshot.rangeTitle,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   _PeriodSwitcher(
@@ -142,15 +171,32 @@ class _RiderEarningsPageState extends ConsumerState<RiderEarningsPage> {
                     RiderEarningsChartCard(points: analytics.last7DaysChart),
                     const SizedBox(height: AppSpacing.md),
                   ],
-                  Text(
-                    'Activity',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          'Recent trips & deliveries',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      if (snapshot.lineItems.isNotEmpty)
+                        Text(
+                          '${snapshot.lineItems.length}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   if (snapshot.lineItems.isEmpty)
-                    _EmptyDeliveries(
+                    const _EmptyDeliveries(
                       message: 'No completed deliveries or rides in this period.',
                     )
                   else
@@ -182,7 +228,7 @@ class _PeriodSwitcher extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: cs.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: cs.outlineVariant),
       ),
       child: Padding(
@@ -223,20 +269,26 @@ class _PeriodChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
+    final bool dark = theme.brightness == Brightness.dark;
     return Material(
-      color: selected ? AppColors.primaryBlue : Colors.transparent,
-      borderRadius: BorderRadius.circular(AppSpacing.buttonRadius - 2),
+      color: selected
+          ? (dark ? cs.primary : AppColors.onBrand)
+          : Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.buttonRadius - 2),
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: selected ? Colors.white : cs.onSurfaceVariant,
+              fontWeight: FontWeight.w800,
+              fontSize: 12.5,
+              color: selected
+                  ? (dark ? AppColors.onBrand : Colors.white)
+                  : cs.onSurfaceVariant,
             ),
           ),
         ),
@@ -254,6 +306,8 @@ class _PeriodSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
+    final double avg =
+        snapshot.tripCount > 0 ? snapshot.netTotal / snapshot.tripCount : 0;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -262,72 +316,121 @@ class _PeriodSummaryCard extends StatelessWidget {
         border: Border.all(color: cs.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              snapshot.rangeTitle,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              snapshot.rangeSubtitle,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 16),
             Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Net earnings',
-                        style: theme.textTheme.labelMedium?.copyWith(
+                        snapshot.rangeSubtitle,
+                        style: theme.textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         LkrFormat.moneyDecimal(snapshot.netTotal),
                         style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: cs.onSurface,
-                          letterSpacing: 0,
+                          letterSpacing: -0.3,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(99),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
+                  decoration: BoxDecoration(
+                    color: AppColors.onlineGreen.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                  ),
+                  child: Text(
+                    '0% Fee',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.onlineGreen,
                     ),
-                    child: Text(
-                      '${snapshot.tripCount} trips',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: cs.onSurface,
-                      ),
-                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: _MiniStat(
+                    label: 'Completed trips',
+                    value: '${snapshot.tripCount}',
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _MiniStat(
+                    label: 'Avg per trip',
+                    value: LkrFormat.moneyDecimal(avg),
                   ),
                 ),
               ],
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme cs = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: cs.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: cs.onSurface,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -342,6 +445,7 @@ class _DeliveryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
+    final bool isRide = item.kind == RiderEarningsItemKind.ride;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -357,15 +461,23 @@ class _DeliveryTile extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppColors.primaryBlue.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
+                color: isRide
+                    ? AppColors.onlineGreen.withValues(alpha: 0.14)
+                    : (theme.brightness == Brightness.dark
+                        ? cs.primary.withValues(alpha: 0.16)
+                        : cs.primaryContainer),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
-                item.kind == RiderEarningsItemKind.ride
+                isRide
                     ? Icons.directions_car_outlined
                     : Icons.local_shipping_outlined,
                 size: 20,
-                color: AppColors.primaryBlue,
+                color: isRide
+                    ? AppColors.onlineGreen
+                    : (theme.brightness == Brightness.dark
+                        ? cs.primary
+                        : cs.onPrimaryContainer),
               ),
             ),
             const SizedBox(width: 12),
@@ -397,8 +509,11 @@ class _DeliveryTile extends StatelessWidget {
             Text(
               LkrFormat.moneyDecimal(item.amount),
               style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
                 color: cs.onSurface,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
               ),
             ),
           ],
@@ -484,9 +599,7 @@ class _WithdrawalsSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          ...rows
-              .take(8)
-              .map(
+          ...rows.take(8).map(
                 (RiderWithdrawal w) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(
@@ -516,7 +629,6 @@ class _WithdrawalsSection extends StatelessWidget {
   }
 }
 
-/// Compact tinted banner for a warning that isn't worth a full error state.
 class _InlineAlert extends StatelessWidget {
   const _InlineAlert({required this.message});
 
@@ -526,15 +638,12 @@ class _InlineAlert extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final Color color = AppColors.warningAmber;
-    // Same flat, borderless banner style as the cash-in-hand card's pending/
-    // credit banners (RiderCashAccountCard) — one visual language for every
-    // "heads up, nothing to do yet" notice on the earnings page.
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: <Widget>[

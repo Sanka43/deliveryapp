@@ -44,7 +44,7 @@ class RiderOrderTypeBadges extends StatelessWidget {
           _Pill(
             icon: Icons.schedule_rounded,
             label: 'Scheduled ${formatScheduledFor(scheduledFor!)}',
-            color: AppColors.primaryBlue,
+            color: Theme.of(context).colorScheme.primary,
           ),
       ],
     );

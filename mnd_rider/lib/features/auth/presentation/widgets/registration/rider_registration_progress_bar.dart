@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
 
 /// Segmented step-progress bar for the registration wizard. Hand-rolled
@@ -16,6 +15,7 @@ class RiderRegistrationProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color primary = Theme.of(context).colorScheme.primary;
     return Row(
       children: List<Widget>.generate(stepCount, (int i) {
         final bool done = i <= currentStep;
@@ -30,8 +30,8 @@ class RiderRegistrationProgressBar extends StatelessWidget {
               height: 4,
               decoration: BoxDecoration(
                 color: done
-                    ? AppColors.primaryBlue
-                    : AppColors.primaryBlue.withValues(alpha: 0.15),
+                    ? primary
+                    : primary.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(99),
               ),
             ),

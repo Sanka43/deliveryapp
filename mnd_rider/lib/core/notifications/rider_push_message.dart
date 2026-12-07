@@ -120,7 +120,7 @@ class RiderPushMessage {
       RiderPushType.documentsExpiring => 'Document expiring soon',
       RiderPushType.documentsExpired => 'Document expired',
       RiderPushType.walletUpdate => 'Wallet update',
-      RiderPushType.unknown => 'BRUM Rider',
+      RiderPushType.unknown => 'Brum Driver',
     };
   }
 

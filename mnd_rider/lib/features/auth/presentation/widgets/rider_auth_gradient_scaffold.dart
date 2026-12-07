@@ -24,9 +24,9 @@ class RiderAuthGradientScaffold extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: <Color>[
-              Color(0xFF1E3A8A),
-              AppColors.primaryBlue,
-              Color(0xFF3B82F6),
+              AppColors.brandPrimaryDark,
+              AppColors.brandPrimary,
+              AppColors.brandPrimaryLight,
             ],
           ),
         ),

@@ -170,10 +170,10 @@ class _RiderSplashPageState extends ConsumerState<RiderSplashPage>
     final double bottom = MediaQuery.paddingOf(context).bottom;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: AppColors.heroNavyDeep,
-        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: AppColors.surface,
+        systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
         body: Stack(
@@ -201,10 +201,10 @@ class _RiderSplashPageState extends ConsumerState<RiderSplashPage>
                         child: Column(
                           children: <Widget>[
                             Text(
-                              'BRUM Rider',
+                              'Brum Driver',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white,
+                                color: AppColors.onBrand,
                                 fontSize: 34,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.6,
@@ -216,7 +216,7 @@ class _RiderSplashPageState extends ConsumerState<RiderSplashPage>
                               'Deliver nearby. Earn every trip.',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white.withValues(alpha: 0.78),
+                                color: AppColors.textMuted,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,
                                 height: 1.35,
@@ -240,10 +240,10 @@ class _RiderSplashPageState extends ConsumerState<RiderSplashPage>
                             Object error,
                             StackTrace? stackTrace,
                           ) {
-                            return Icon(
+                            return const Icon(
                               Icons.two_wheeler_rounded,
                               size: 56,
-                              color: Colors.white.withValues(alpha: 0.85),
+                              color: AppColors.brandPrimary,
                             );
                           },
                         ),
@@ -273,12 +273,12 @@ class _SplashBackdrop extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: <Color>[
-            AppColors.heroNavyDeep,
-            AppColors.heroNavy,
-            AppColors.primaryBlue,
+            AppColors.splashTop,
+            AppColors.splashMid,
+            AppColors.surface,
           ],
           stops: <double>[0, 0.48, 1],
         ),
@@ -294,7 +294,7 @@ class _SplashBackdrop extends StatelessWidget {
               height: 260,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.brandSecondary.withValues(alpha: 0.12),
+                color: AppColors.brandSecondary.withValues(alpha: 0.18),
               ),
             ),
           ),
@@ -306,7 +306,7 @@ class _SplashBackdrop extends StatelessWidget {
               height: 300,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.06),
+                color: AppColors.brandPrimary.withValues(alpha: 0.08),
               ),
             ),
           ),
@@ -318,7 +318,7 @@ class _SplashBackdrop extends StatelessWidget {
               height: 160,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.primaryBlue.withValues(alpha: 0.22),
+                color: AppColors.brandPrimaryLight.withValues(alpha: 0.12),
               ),
             ),
           ),
@@ -341,7 +341,7 @@ class _SplashBrandMark extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.22),
+            color: AppColors.onBrand.withValues(alpha: 0.12),
             blurRadius: 28,
             offset: const Offset(0, 12),
           ),
@@ -358,11 +358,11 @@ class _SplashBrandMark extends StatelessWidget {
           StackTrace? stackTrace,
         ) {
           return const ColoredBox(
-            color: AppColors.primaryBlue,
+            color: AppColors.brandPrimary,
             child: Icon(
               Icons.two_wheeler_rounded,
               size: 52,
-              color: Colors.white,
+              color: AppColors.onBrand,
             ),
           );
         },
@@ -388,7 +388,7 @@ class _SplashProgress extends StatelessWidget {
               height: 3,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(99),
-                color: Colors.white.withValues(alpha: 0.18),
+                color: AppColors.onBrand.withValues(alpha: 0.12),
               ),
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
@@ -397,25 +397,25 @@ class _SplashProgress extends StatelessWidget {
               ),
             );
           },
-          child: DecoratedBox(
+          child: const DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(99),
+              borderRadius: BorderRadius.all(Radius.circular(99)),
               gradient: LinearGradient(
                 colors: <Color>[
-                  Colors.white.withValues(alpha: 0.55),
-                  Colors.white,
-                  AppColors.brandSecondary.withValues(alpha: 0.95),
+                  AppColors.brandPrimaryDark,
+                  AppColors.brandPrimary,
+                  AppColors.brandSecondary,
                 ],
               ),
             ),
-            child: const SizedBox.expand(),
+            child: SizedBox.expand(),
           ),
         ),
         const SizedBox(height: 14),
         Text(
           'Getting ready…',
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white.withValues(alpha: 0.7),
+            color: AppColors.textMuted,
             fontSize: 13,
             fontWeight: FontWeight.w500,
             letterSpacing: 0.2,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
+import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/features/earnings/domain/rider_wallet.dart';
 import 'package:mnd_rider/features/earnings/presentation/providers/rider_earnings_from_orders_provider.dart';
@@ -41,74 +42,86 @@ class _RiderPlanPaymentMethodSheet extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         color: cs.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.sheetRadius),
+        ),
       ),
       padding: EdgeInsets.fromLTRB(
-        20,
-        14,
-        20,
-        MediaQuery.paddingOf(context).bottom + 20,
+        16,
+        12,
+        16,
+        MediaQuery.paddingOf(context).bottom + 14,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // Drag Handle
           Center(
             child: Container(
-              width: 44,
+              width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: cs.onSurface.withValues(alpha: 0.15),
+                color: cs.onSurface.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
-          const SizedBox(height: 18),
-
-          // Title & Selected Plan Summary
+          const SizedBox(height: 14),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                'Choose Payment',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 20,
-                  letterSpacing: -0.3,
+              Expanded(
+                child: Text(
+                  'Choose Payment',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryBlue.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '${plan.displayName} • ${LkrFormat.money(plan.priceLkr)}',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: AppColors.primaryBlue,
-                    fontWeight: FontWeight.w800,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                  ),
+                  child: Text(
+                    '${plan.displayName} • ${LkrFormat.money(plan.priceLkr)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: cs.onPrimaryContainer,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             'Select how you would like to pay for your subscription.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: cs.onSurfaceVariant,
+              fontSize: 12,
             ),
           ),
-          const SizedBox(height: 20),
-
-          // Option 1: In-App Wallet Balance
+          const SizedBox(height: 14),
           _PaymentOptionCard(
             title: 'Wallet Balance',
             subtitle: hasSufficientWalletBalance
-                ? 'Available: ${LkrFormat.money(wallet.balanceLkr.round())} · Instant 1-tap activation'
-                : 'Insufficient balance (Available: ${LkrFormat.money(wallet.balanceLkr.round())})',
+                ? 'Available: ${LkrFormat.money(wallet.balanceLkr.round())} · Instant 1-tap'
+                : 'Insufficient balance (${LkrFormat.money(wallet.balanceLkr.round())})',
             icon: Icons.account_balance_wallet_rounded,
             iconBg: hasSufficientWalletBalance
                 ? AppColors.successGreen.withValues(alpha: 0.12)
@@ -121,40 +134,33 @@ class _RiderPlanPaymentMethodSheet extends ConsumerWidget {
             isEnabled: hasSufficientWalletBalance,
             onTap: () => Navigator.of(context).pop(RiderPlanPaymentChoice.wallet),
           ),
-
-          const SizedBox(height: 12),
-
-          // Option 2: Card / Online Payment (PayHere)
+          const SizedBox(height: 8),
           _PaymentOptionCard(
             title: 'Card Payment (Online)',
-            subtitle: 'Visa, Mastercard, Genie, eZ Cash · Instant activation',
+            subtitle: 'Visa, Mastercard, Genie, eZ Cash · Instant',
             icon: Icons.credit_card_rounded,
-            iconBg: AppColors.primaryBlue.withValues(alpha: 0.1),
-            iconColor: AppColors.primaryBlue,
+            iconBg: cs.primaryContainer,
+            iconColor: cs.onPrimaryContainer,
             tag: 'PAYHERE',
-            tagColor: AppColors.primaryBlue,
+            tagColor: AppColors.brandPrimaryDark,
             isEnabled: true,
             onTap: () => Navigator.of(context).pop(RiderPlanPaymentChoice.card),
           ),
-
-          const SizedBox(height: 12),
-
-          // Option 3: Bank Transfer (Deposit Slip Upload)
+          const SizedBox(height: 8),
           _PaymentOptionCard(
             title: 'Bank Transfer / CDM',
-            subtitle: 'Deposit to bank account & upload slip · Admin verified',
+            subtitle: 'Deposit to bank & upload slip · Admin verified',
             icon: Icons.account_balance_rounded,
-            iconBg: const Color(0xFFF59E0B).withValues(alpha: 0.12),
-            iconColor: const Color(0xFFD97706),
+            iconBg: AppColors.warningAmber.withValues(alpha: 0.12),
+            iconColor: AppColors.brandPrimaryDark,
             tag: 'SLIP UPLOAD',
-            tagColor: const Color(0xFFD97706),
+            tagColor: AppColors.brandPrimaryDark,
             isEnabled: true,
-            onTap: () => Navigator.of(context).pop(RiderPlanPaymentChoice.bankTransfer),
+            onTap: () => Navigator.of(context).pop(
+              RiderPlanPaymentChoice.bankTransfer,
+            ),
           ),
-
-          const SizedBox(height: 16),
-
-          // Cancel Button
+          const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.of(context).pop(null),
             child: Text(
@@ -201,34 +207,36 @@ class _PaymentOptionCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: isEnabled ? cs.surface : cs.surfaceContainerHighest.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(16),
+        color: isEnabled
+            ? cs.surface
+            : cs.surfaceContainerHighest.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         border: Border.all(
           color: isEnabled
-              ? cs.outlineVariant.withValues(alpha: 0.6)
-              : cs.outlineVariant.withValues(alpha: 0.25),
+              ? cs.outlineVariant.withValues(alpha: 0.85)
+              : cs.outlineVariant.withValues(alpha: 0.35),
         ),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
           onTap: isEnabled ? onTap : null,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             child: Row(
               children: <Widget>[
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
                     color: iconBg,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(icon, color: iconColor, size: 24),
+                  child: Icon(icon, color: iconColor, size: 20),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 11),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,20 +244,30 @@ class _PaymentOptionCard extends StatelessWidget {
                     children: <Widget>[
                       Row(
                         children: <Widget>[
-                          Text(
-                            title,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
-                              color: isEnabled ? cs.onSurface : cs.onSurface.withValues(alpha: 0.5),
+                          Flexible(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                                color: isEnabled
+                                    ? cs.onSurface
+                                    : cs.onSurface.withValues(alpha: 0.5),
+                              ),
                             ),
                           ),
                           if (tag != null) ...<Widget>[
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color: (tagColor ?? cs.primary).withValues(alpha: 0.12),
+                                color: (tagColor ?? cs.primary)
+                                    .withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
@@ -257,28 +275,35 @@ class _PaymentOptionCard extends StatelessWidget {
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: tagColor ?? cs.primary,
                                   fontWeight: FontWeight.w800,
-                                  fontSize: 9.5,
+                                  fontSize: 9,
                                 ),
                               ),
                             ),
                           ],
                         ],
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Text(
                         subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: isEnabled ? cs.onSurfaceVariant : cs.onSurfaceVariant.withValues(alpha: 0.5),
+                          color: isEnabled
+                              ? cs.onSurfaceVariant
+                              : cs.onSurfaceVariant.withValues(alpha: 0.5),
                           fontSize: 11.5,
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 4),
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: isEnabled ? cs.onSurfaceVariant : cs.onSurfaceVariant.withValues(alpha: 0.3),
-                  size: 20,
+                  color: isEnabled
+                      ? cs.onSurfaceVariant
+                      : cs.onSurfaceVariant.withValues(alpha: 0.3),
+                  size: 19,
                 ),
               ],
             ),

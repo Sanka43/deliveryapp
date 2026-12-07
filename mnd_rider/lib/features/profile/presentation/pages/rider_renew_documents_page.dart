@@ -134,11 +134,11 @@ class _RenewDocCardState extends ConsumerState<_RenewDocCard> {
     final bool canSubmit =
         _newPhotoBytes != null && _newExpiresAt != null && !_submitting;
 
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surface,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6)),
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -151,7 +151,7 @@ class _RenewDocCardState extends ConsumerState<_RenewDocCard> {
                   child: Text(
                     status.kind.label,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
@@ -173,7 +173,7 @@ class _RenewDocCardState extends ConsumerState<_RenewDocCard> {
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
                   widget.currentPhotoUrl!,
-                  height: 100,
+                  height: 110,
                   width: double.infinity,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -197,15 +197,28 @@ class _RenewDocCardState extends ConsumerState<_RenewDocCard> {
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
+              height: AppSpacing.touchMin,
               child: FilledButton(
                 onPressed: canSubmit ? _submit : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: cs.primary,
+                  foregroundColor: cs.onPrimary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.buttonRadius,
+                    ),
+                  ),
+                ),
                 child: _submitting
                     ? const SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Save renewal'),
+                    : const Text(
+                        'Save renewal',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
               ),
             ),
           ],

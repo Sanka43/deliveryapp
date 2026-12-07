@@ -49,8 +49,8 @@ class RiderStatusPill extends StatelessWidget {
           fg: Colors.white,
         ),
       RiderStatusPillTone.info => (
-          bg: AppColors.accentBlue,
-          fg: Colors.white,
+          bg: AppColors.brandPrimary,
+          fg: AppColors.onBrand,
         ),
     };
 

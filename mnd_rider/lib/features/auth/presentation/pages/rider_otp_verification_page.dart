@@ -28,10 +28,10 @@ class RiderOtpVerificationPage extends ConsumerStatefulWidget {
 class _RiderOtpVerificationPageState extends ConsumerState<RiderOtpVerificationPage> {
   static const int _otpLength = 6;
   static const int _resendSeconds = 45;
-  static const Color _ink = Color(0xFF0A0A0A);
-  static const Color _bg = Color(0xFFF5F5F5);
-  static const Color _muted = Color(0xFF6B7280);
-  static const Color _accent = AppColors.primaryBlue;
+  static const Color _ink = AppColors.textCharcoal;
+  static const Color _bg = AppColors.canvas;
+  static const Color _muted = AppColors.textMuted;
+  static const Color _accent = AppColors.brandPrimary;
 
   final List<TextEditingController> _digitControllers =
       List<TextEditingController>.generate(_otpLength, (_) => TextEditingController());
@@ -528,7 +528,7 @@ class _OtpBoxes extends StatelessWidget {
   final bool hasError;
   final void Function(int index, String value) onChanged;
 
-  static const Color _border = Color(0xFFE5E7EB);
+  static const Color _border = AppColors.borderLight;
 
   @override
   Widget build(BuildContext context) {
@@ -540,7 +540,7 @@ class _OtpBoxes extends StatelessWidget {
         if (hasError) {
           borderColor = AppColors.errorRed;
         } else if (isFocused) {
-          borderColor = AppColors.primaryBlue;
+          borderColor = AppColors.brandPrimary;
         } else {
           borderColor = _border;
         }
@@ -570,12 +570,12 @@ class _OtpBoxes extends StatelessWidget {
                   textAlign: TextAlign.center,
                   textAlignVertical: TextAlignVertical.center,
                   style: GoogleFonts.plusJakartaSans(
-                    color: const Color(0xFF0A0A0A),
+                    color: AppColors.textCharcoal,
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     height: 1.2,
                   ),
-                  cursorColor: AppColors.primaryBlue,
+                  cursorColor: AppColors.brandPrimary,
                   cursorWidth: 1.5,
                   inputFormatters: <TextInputFormatter>[
                     FilteringTextInputFormatter.digitsOnly,

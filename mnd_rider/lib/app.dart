@@ -17,7 +17,7 @@ class MndRiderApp extends ConsumerWidget {
     final ThemeMode themeMode = themeAsync.valueOrNull ?? ThemeMode.light;
 
     return MaterialApp.router(
-      title: 'BRUM Rider',
+      title: 'Brum Driver',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

@@ -175,7 +175,7 @@ class RiderLocationService {
         accuracy: LocationAccuracy.high,
         distanceFilter: 12,
         foregroundNotificationConfig: const ForegroundNotificationConfig(
-          notificationTitle: 'BRUM Rider — active delivery',
+          notificationTitle: 'Brum Driver — active delivery',
           notificationText: 'Sharing your location for live tracking',
           enableWakeLock: true,
         ),
@@ -205,7 +205,7 @@ class RiderLocationService {
         distanceFilter: 25,
         intervalDuration: const Duration(seconds: 15),
         foregroundNotificationConfig: const ForegroundNotificationConfig(
-          notificationTitle: 'BRUM Rider — online',
+          notificationTitle: 'Brum Driver — online',
           notificationText: 'Waiting for delivery offers nearby',
         ),
       );

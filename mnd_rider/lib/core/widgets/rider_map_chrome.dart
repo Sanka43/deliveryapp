@@ -7,7 +7,7 @@ class RiderMapChrome extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
     this.onTap,
-    this.borderRadius = 12,
+    this.borderRadius = 16,
   });
 
   final Widget child;
@@ -21,14 +21,16 @@ class RiderMapChrome extends StatelessWidget {
     final bool dark = Theme.of(context).brightness == Brightness.dark;
     final Widget content = DecoratedBox(
       decoration: BoxDecoration(
-        color: cs.surface.withValues(alpha: dark ? 0.88 : 0.94),
+        color: cs.surface.withValues(alpha: dark ? 0.92 : 0.96),
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: dark ? 0.8 : 1)),
+        border: Border.all(
+          color: cs.outlineVariant.withValues(alpha: dark ? 0.9 : 1),
+        ),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? 0.35 : 0.1),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: dark ? 0.38 : 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -41,6 +43,8 @@ class RiderMapChrome extends StatelessWidget {
 
     return Material(
       color: Colors.transparent,
+      borderRadius: BorderRadius.circular(borderRadius),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(borderRadius),

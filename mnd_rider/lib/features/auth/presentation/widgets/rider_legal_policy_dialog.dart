@@ -39,8 +39,8 @@ class _RiderLegalPolicyDialog extends StatelessWidget {
 
   final RiderLegalPolicyType type;
 
-  static const Color _ink = Color(0xFF0A0A0A);
-  static const Color _muted = Color(0xFF6B7280);
+  static const Color _ink = AppColors.textCharcoal;
+  static const Color _muted = AppColors.textMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +61,7 @@ class _RiderLegalPolicyDialog extends StatelessWidget {
             isPrivacy
                 ? Icons.privacy_tip_outlined
                 : Icons.description_outlined,
-            color: AppColors.primaryBlue,
+            color: Theme.of(context).colorScheme.primary,
             size: 24,
           ),
           const SizedBox(width: 10),
@@ -163,7 +163,7 @@ const List<_PolicySection> _privacySections = <_PolicySection>[
   _PolicySection(
     heading: '1. Introduction',
     body:
-        'BRUM Delivery ("BRUM", "we", "us") operates the BRUM Rider app. '
+        'BRUM Delivery ("BRUM", "we", "us") operates the Brum Driver app. '
         'This Privacy Policy explains how we collect, use, store, and protect '
         'information when you register and use the rider platform.',
   ),
@@ -204,12 +204,12 @@ const List<_PolicySection> _privacySections = <_PolicySection>[
     body:
         'You may request access to, correction of, or deletion of your account '
         'information, subject to legal and operational retention needs. Contact '
-        'BRUM Rider support to submit a request.',
+        'Brum Driver support to submit a request.',
   ),
   _PolicySection(
     heading: '7. Contact',
     body:
-        'For privacy questions about the BRUM Rider app, contact BRUM Delivery '
+        'For privacy questions about the Brum Driver app, contact BRUM Delivery '
         'support through the in-app support option.',
   ),
 ];
@@ -218,7 +218,7 @@ const List<_PolicySection> _termsSections = <_PolicySection>[
   _PolicySection(
     heading: '1. Acceptance',
     body:
-        'By creating a rider account or signing in to BRUM Rider, you agree to '
+        'By creating a rider account or signing in to Brum Driver, you agree to '
         'these Terms of Service and all related platform policies, including the '
         'Privacy Policy. If you do not agree, do not use the app.',
   ),
@@ -268,7 +268,7 @@ const List<_PolicySection> _termsSections = <_PolicySection>[
   _PolicySection(
     heading: '8. Changes',
     body:
-        'We may update these terms from time to time. Continued use of BRUM Rider '
+        'We may update these terms from time to time. Continued use of Brum Driver '
         'after changes means you accept the updated terms.',
   ),
   _PolicySection(

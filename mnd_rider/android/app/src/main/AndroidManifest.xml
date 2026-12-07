@@ -16,7 +16,7 @@
         android:name="android.hardware.camera"
         android:required="false" />
     <application
-        android:label="BRUM Rider"
+        android:label="Brum Driver"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <meta-data

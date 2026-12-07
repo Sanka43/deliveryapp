@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 
-/// Night navy auth backdrop shared by login + register.
+/// Warm espresso night auth backdrop shared by login + register.
 class RiderAuthNightBackground extends StatelessWidget {
   const RiderAuthNightBackground({super.key});
 
@@ -18,10 +18,10 @@ class RiderAuthNightBackground extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: <Color>[
-                AppColors.heroNavy,
-                AppColors.heroNavyDeep,
-                Color(0xFF081822),
-                Color(0xFF050E16),
+                AppColors.onBrand,
+                AppColors.darkCanvas,
+                Color(0xFF140702),
+                Color(0xFF0D0401),
               ],
               stops: <double>[0.0, 0.32, 0.62, 1.0],
             ),
@@ -40,7 +40,7 @@ class RiderAuthNightBackground extends StatelessWidget {
                   radius: 0.85,
                   colors: <Color>[
                     AppColors.brandSecondary.withValues(alpha: 0.22),
-                    AppColors.primaryBlue.withValues(alpha: 0.1),
+                    AppColors.brandPrimary.withValues(alpha: 0.1),
                     Colors.transparent,
                   ],
                   stops: const <double>[0.0, 0.45, 1.0],
@@ -62,8 +62,8 @@ class RiderAuthNightBackground extends StatelessWidget {
                   end: Alignment.bottomCenter,
                   colors: <Color>[
                     Colors.transparent,
-                    const Color(0xFF040A10).withValues(alpha: 0.55),
-                    const Color(0xFF03070C).withValues(alpha: 0.92),
+                    const Color(0xFF100501).withValues(alpha: 0.55),
+                    const Color(0xFF0A0300).withValues(alpha: 0.92),
                   ],
                   stops: const <double>[0.0, 0.45, 1.0],
                 ),
@@ -82,7 +82,7 @@ class RiderAuthNightBackground extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: <Color>[
-                    AppColors.primaryBlue.withValues(alpha: 0.1),
+                    AppColors.brandPrimary.withValues(alpha: 0.1),
                     Colors.transparent,
                   ],
                 ),

@@ -11,13 +11,13 @@ import 'package:mnd_rider/features/dashboard/presentation/providers/rider_home_s
 import 'package:mnd_rider/features/dashboard/presentation/providers/rider_map_location_provider.dart';
 import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_home_map.dart';
 import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_home_profile_header.dart';
+import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_home_stats_panel.dart';
 import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_pending_approval_panel.dart';
 import 'package:mnd_rider/features/earnings/presentation/widgets/rider_cash_hold_banner.dart';
 import 'package:mnd_rider/features/shell/presentation/widgets/rider_floating_nav_bar.dart';
 import 'package:mnd_rider/features/subscription/data/rider_plan_repository.dart';
 import 'package:mnd_rider/features/subscription/presentation/providers/rider_active_plan_provider.dart';
 import 'package:mnd_rider/features/subscription/presentation/widgets/rider_plan_required_bottom_sheet.dart';
-import 'package:mnd_rider/features/subscription/presentation/widgets/rider_plan_status_banner.dart';
 
 /// Map-first home — full-bleed map with floating earnings + online controls.
 class RiderHomeDashboardPage extends ConsumerStatefulWidget {
@@ -31,6 +31,22 @@ class RiderHomeDashboardPage extends ConsumerStatefulWidget {
 class _RiderHomeDashboardPageState
     extends ConsumerState<RiderHomeDashboardPage> {
   GoogleMapController? _mapController;
+  final GlobalKey _bottomDockKey = GlobalKey();
+  double _bottomDockHeight = 190;
+
+  void _measureBottomDock() {
+    final BuildContext? ctx = _bottomDockKey.currentContext;
+    if (ctx == null) {
+      return;
+    }
+    final RenderBox? box = ctx.findRenderObject() as RenderBox?;
+    if (box != null && box.hasSize) {
+      final double h = box.size.height;
+      if ((h - _bottomDockHeight).abs() > 2) {
+        setState(() => _bottomDockHeight = h);
+      }
+    }
+  }
 
   Future<void> _recenter() async {
     final LatLng? pos = ref.read(riderMapLocationProvider).valueOrNull?.latLng;
@@ -56,10 +72,11 @@ class _RiderHomeDashboardPageState
     final bool approved = ref.watch(riderIsApprovedToDriveProvider);
     final bool rejected = profile?.isRejected ?? false;
     final MediaQueryData mq = MediaQuery.of(context);
-    final double topPad = mq.padding.top + 64;
+    final double topPad = mq.padding.top + 72;
     final double navInset = riderFloatingNavTotalHeight(context);
-    // Dock sits above floating nav; map padding leaves room for bottom banner or pending panel.
-    final double bottomPad = (approved ? 56 : 200) + navInset;
+    final double bottomPad = _bottomDockHeight + navInset + 8;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measureBottomDock());
 
     ref.listen<AsyncValue<RiderProfileDocument?>>(riderAuthProfileProvider, (
       AsyncValue<RiderProfileDocument?>? _,
@@ -103,59 +120,63 @@ class _RiderHomeDashboardPageState
             child: Align(
               alignment: Alignment.topCenter,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     RiderHomeProfileHeader(
                       isOnline: approved && dash.isOnline,
                       todayEarningsLkr: stats.todayEarningsLkr,
-                      onOnlineChanged: approved
-                          ? (bool value) async {
-                              final String? err = await ctrl.setOnline(value);
-                              if (err != null && context.mounted) {
-                                if (value && !ref.read(riderHasActivePlanProvider)) {
-                                  showRiderPlanRequiredSheet(context);
-                                } else {
-                                  showRiderSnackBar(context, err);
-                                }
-                              }
-                            }
-                          : null,
                     ),
                     const RiderCashHoldBanner(
-                      margin: EdgeInsets.only(top: 8),
+                      margin: EdgeInsets.only(top: 10),
                     ),
                   ],
                 ),
               ),
             ),
           ),
-          Positioned(
-            right: 16,
-            bottom: bottomPad + 8,
-            child: _RecenterFab(onPressed: _recenter),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(14, 0, 14, navInset + 6),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: _RecenterFab(onPressed: _recenter),
+                  ),
+                  const SizedBox(height: 12),
+                  KeyedSubtree(
+                    key: _bottomDockKey,
+                    child: approved
+                        ? RiderHomeStatsPanel(
+                            stats: stats,
+                            isOnline: approved && dash.isOnline,
+                            onOnlineChanged: (bool value) async {
+                              final String? err = await ctrl.setOnline(value);
+                              if (err != null && context.mounted) {
+                                if (value &&
+                                    !ref.read(riderHasActivePlanProvider)) {
+                                  showRiderPlanRequiredSheet(context);
+                                } else {
+                                  showRiderSnackBar(context, err);
+                                }
+                              }
+                            },
+                          )
+                        : RiderPendingApprovalPanel(
+                            key: const ValueKey<String>('pending'),
+                            profile: profile,
+                            rejected: rejected,
+                          ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          if (approved)
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(14, 0, 14, navInset + 6),
-                child: const RiderPlanStatusBanner(),
-              ),
-            ),
-          if (!approved)
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: EdgeInsets.only(bottom: navInset),
-                child: RiderPendingApprovalPanel(
-                  key: const ValueKey<String>('pending'),
-                  profile: profile,
-                  rejected: rejected,
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -170,24 +191,39 @@ class _RecenterFab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
-    return Material(
-      color: cs.surface,
-      elevation: 2,
-      shadowColor: Colors.black26,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onPressed,
-        child: Semantics(
-          button: true,
-          label: 'Recenter map on your location',
-          child: SizedBox(
-            width: 56,
-            height: 56,
-            child: Icon(
-              Icons.my_location_rounded,
-              color: cs.onSurface,
-              size: 24,
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.surface.withValues(alpha: dark ? 0.94 : 0.98),
+        shape: BoxShape.circle,
+        border: Border.all(color: cs.outlineVariant),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withValues(alpha: dark ? 0.36 : 0.12),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: Semantics(
+            button: true,
+            label: 'Recenter map on your location',
+            child: SizedBox(
+              width: 50,
+              height: 50,
+              child: Icon(
+                Icons.my_location_rounded,
+                color: cs.onSurface,
+                size: 22,
+              ),
             ),
           ),
         ),

@@ -69,7 +69,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
         context,
         title: 'Photo access needed',
         message:
-            'BRUM Rider needs permission to read photos for registration. '
+            'Brum Driver needs permission to read photos for registration. '
             'Open Settings, tap Permissions, then allow Photos (or Files and media).',
       );
       return false;
@@ -93,7 +93,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
           context,
           title: 'Photo access needed',
           message:
-              'BRUM Rider needs permission to read photos for registration. '
+              'Brum Driver needs permission to read photos for registration. '
               'Open Settings, tap Permissions, then allow Photos (or Files and media).',
         );
         return false;
@@ -108,7 +108,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
         context,
         title: 'Photo access needed',
         message:
-            'BRUM Rider needs permission to read photos for registration. '
+            'Brum Driver needs permission to read photos for registration. '
             'Open Settings, tap Permissions, then allow Photos (or Files and media).',
       );
       return false;
@@ -135,7 +135,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
         context,
         title: 'Camera access needed',
         message:
-            'BRUM Rider needs camera access to capture registration documents. '
+            'Brum Driver needs camera access to capture registration documents. '
             'Open Settings, tap Permissions, then allow Camera.',
       );
       return false;
@@ -154,7 +154,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
         context,
         title: 'Camera access needed',
         message:
-            'BRUM Rider needs camera access to capture registration documents. '
+            'Brum Driver needs camera access to capture registration documents. '
             'Open Settings, tap Permissions, then allow Camera.',
       );
       return false;
@@ -326,7 +326,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
                 ListTile(
                   leading: Icon(
                     Icons.photo_camera_rounded,
-                    color: dark ? AppColors.primaryBlue : cs.primary,
+                    color: dark ? AppColors.brandPrimary : cs.primary,
                   ),
                   title: Text(
                     'Take photo',
@@ -344,7 +344,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
                 ListTile(
                   leading: Icon(
                     Icons.photo_library_rounded,
-                    color: dark ? AppColors.primaryBlue : cs.primary,
+                    color: dark ? AppColors.brandPrimary : cs.primary,
                   ),
                   title: Text(
                     'Choose from gallery',
@@ -394,7 +394,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
         ? AppColors.authMist.withValues(alpha: 0.55)
         : cs.onSurfaceVariant;
     final Color placeholderFill = dark
-        ? const Color(0xFF121A28)
+        ? AppColors.darkSurfaceLow
         : cs.surfaceContainerHighest;
     final Color iconColor = dark
         ? AppColors.authMist.withValues(alpha: 0.45)

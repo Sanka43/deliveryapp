@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/app/providers/firebase_providers.dart';
-import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/core/widgets/rider_primary_cta.dart';
@@ -110,10 +109,10 @@ class _RiderBankTransferSheetState
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       padding: EdgeInsets.fromLTRB(
-        20,
-        14,
-        20,
-        MediaQuery.paddingOf(context).bottom + 20,
+        16,
+        12,
+        16,
+        MediaQuery.paddingOf(context).bottom + 14,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -135,27 +134,38 @@ class _RiderBankTransferSheetState
 
             // Header
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Text(
-                  'Bank Transfer',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 20,
-                    letterSpacing: -0.3,
+                Expanded(
+                  child: Text(
+                    'Bank Transfer',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    '${widget.plan.displayName} • ${LkrFormat.money(widget.plan.priceLkr)}',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: const Color(0xFFD97706),
-                      fontWeight: FontWeight.w800,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${widget.plan.displayName} • ${LkrFormat.money(widget.plan.priceLkr)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: const Color(0xFFD97706),
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
@@ -208,14 +218,16 @@ class _RiderBankTransferSheetState
                   _bankDetailRow(theme, 'Account Name', accountName),
                   const SizedBox(height: 8),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Text(
-                        'Account Number',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
+                      Expanded(
+                        child: Text(
+                          'Account Number',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       InkWell(
                         onTap: _copyAccountNumber,
                         borderRadius: BorderRadius.circular(8),
@@ -225,7 +237,7 @@ class _RiderBankTransferSheetState
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                            color: cs.primaryContainer,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
@@ -235,15 +247,15 @@ class _RiderBankTransferSheetState
                                 accountNumber,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.primaryBlue,
+                                  color: cs.onPrimaryContainer,
                                   letterSpacing: 0.5,
                                 ),
                               ),
                               const SizedBox(width: 5),
-                              const Icon(
+                              Icon(
                                 Icons.copy_rounded,
                                 size: 14,
-                                color: AppColors.primaryBlue,
+                                color: cs.onPrimaryContainer,
                               ),
                             ],
                           ),
@@ -257,20 +269,22 @@ class _RiderBankTransferSheetState
                   const Divider(height: 1),
                   const SizedBox(height: 10),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Text(
-                        'Total Payable',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                      Expanded(
+                        child: Text(
+                          'Total Payable',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         LkrFormat.money(widget.plan.priceLkr),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: const Color(0xFFD97706),
-                          fontSize: 17,
+                          fontSize: 16,
                         ),
                       ),
                     ],
@@ -381,7 +395,6 @@ class _RiderBankTransferSheetState
 
   Widget _bankDetailRow(ThemeData theme, String label, String value) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Text(
           label,
@@ -389,10 +402,16 @@ class _RiderBankTransferSheetState
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        Text(
-          value,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],

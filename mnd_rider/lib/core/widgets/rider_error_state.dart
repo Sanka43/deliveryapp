@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/widgets/rider_primary_cta.dart';
 
 /// Icon + message + retry action for a failed load. Use this instead of a
@@ -29,7 +28,15 @@ class RiderErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(icon, size: 56, color: cs.error.withValues(alpha: 0.6)),
+          Container(
+            width: 68,
+            height: 68,
+            decoration: BoxDecoration(
+              color: cs.error.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 32, color: cs.error),
+          ),
           const SizedBox(height: 16),
           Text(
             message,
@@ -40,9 +47,10 @@ class RiderErrorState extends StatelessWidget {
             const SizedBox(height: 20),
             RiderPrimaryCta(
               label: retryLabel,
-              icon: Icons.refresh,
+              icon: Icons.refresh_rounded,
               onPressed: onRetry,
-              color: AppColors.primaryBlue,
+              color: cs.primary,
+              foregroundColor: cs.onPrimary,
               expanded: false,
             ),
           ],

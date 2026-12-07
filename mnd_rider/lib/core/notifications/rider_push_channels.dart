@@ -1,7 +1,7 @@
 /// Android notification channel identifiers for rider push.
 abstract final class RiderPushChannels {
   static const String defaultChannelId = 'mnd_rider_default';
-  static const String defaultChannelName = 'BRUM Rider';
+  static const String defaultChannelName = 'Brum Driver';
   static const String defaultChannelDescription =
       'Delivery requests, order updates, and earnings';
 

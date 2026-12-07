@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
 
 /// Branded confirm dialog: flat, rounded, matches the app's card language
@@ -62,8 +61,9 @@ class RiderBrandedDialog extends StatelessWidget {
                   child: FilledButton(
                     onPressed: () => Navigator.pop(context, true),
                     style: FilledButton.styleFrom(
-                      backgroundColor: isDestructive ? cs.error : AppColors.primaryBlue,
-                      foregroundColor: isDestructive ? cs.onError : Colors.white,
+                      backgroundColor: isDestructive ? cs.error : cs.primary,
+                      foregroundColor: isDestructive ? cs.onError : cs.onPrimary,
+                      minimumSize: const Size.fromHeight(AppSpacing.touchMin),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),

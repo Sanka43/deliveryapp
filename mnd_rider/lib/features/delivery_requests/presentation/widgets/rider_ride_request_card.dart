@@ -58,24 +58,29 @@ class RiderRideRequestCard extends StatelessWidget {
           Row(
             children: <Widget>[
               Container(
-                width: 30,
-                height: 30,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.primaryBlue.withValues(alpha: 0.12),
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? cs.primary.withValues(alpha: 0.16)
+                      : cs.primaryContainer,
                 ),
                 child: Icon(
                   Icons.sports_motorsports_rounded,
-                  size: 16,
-                  color: AppColors.primaryBlue,
+                  size: 17,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? cs.primary
+                      : cs.onPrimaryContainer,
                 ),
               ),
               const SizedBox(width: 10),
               Text(
-                'New ride offer',
-                style: theme.textTheme.labelLarge?.copyWith(
+                'NEW RIDE OFFER',
+                style: theme.textTheme.labelMedium?.copyWith(
                   color: cs.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.5,
                 ),
               ),
               const Spacer(),
@@ -95,18 +100,34 @@ class RiderRideRequestCard extends StatelessWidget {
                 Text(
                   LkrFormat.money(trip.estimatedFareLkr),
                   style: theme.textTheme.displaySmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     color: cs.onSurface,
-                    letterSpacing: 0,
+                    letterSpacing: -0.5,
                     height: 1,
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures(),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  trip.isOnlinePayment ? 'Paid online' : 'Cash on trip',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
+                const SizedBox(height: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: trip.isOnlinePayment
+                        ? AppColors.onlineGreen.withValues(alpha: 0.12)
+                        : AppColors.authMist,
+                    borderRadius:
+                        BorderRadius.circular(AppSpacing.pillRadius),
+                  ),
+                  child: Text(
+                    trip.isOnlinePayment ? 'Paid online' : 'Cash on trip',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: trip.isOnlinePayment
+                          ? AppColors.onlineGreen
+                          : AppColors.onBrand,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -225,16 +246,16 @@ class _CountdownRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color ringColor = urgent ? AppColors.warningAmber : AppColors.primaryBlue;
+    final Color ringColor = urgent ? AppColors.errorRed : cs.primary;
     return SizedBox(
-      width: 34,
-      height: 34,
+      width: 36,
+      height: 36,
       child: Stack(
         alignment: Alignment.center,
         children: <Widget>[
           SizedBox(
-            width: 34,
-            height: 34,
+            width: 36,
+            height: 36,
             child: CircularProgressIndicator(
               value: progress,
               strokeWidth: 3,
@@ -245,8 +266,9 @@ class _CountdownRing extends StatelessWidget {
           Text(
             '$secondsRemaining',
             style: theme.textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: cs.onSurface,
+              fontWeight: FontWeight.w800,
+              color: urgent ? AppColors.errorRed : cs.onSurface,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
         ],

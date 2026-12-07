@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
+import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
@@ -151,20 +152,33 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
 
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
-    final Color accent = held ? AppColors.errorRed : AppColors.warningAmber;
     final double ratio =
         maxLkr <= 0 ? 0 : (cashInHand / maxLkr).clamp(0.0, 1.0).toDouble();
+    final Color meterColor = (held || ratio >= 1.0)
+        ? AppColors.errorRed
+        : ratio >= 0.65
+            ? AppColors.warningAmber
+            : AppColors.onlineGreen;
+    final String statusLabel = held
+        ? 'CASH HOLD'
+        : ratio >= 0.75
+            ? 'NEAR LIMIT'
+            : 'ACTIVE';
 
     final bool hasCollected = entries.isNotEmpty || cashInHand > 0;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: 12),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: cs.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: accent.withValues(alpha: 0.35)),
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+          border: Border.all(
+            color: held
+                ? AppColors.errorRed.withValues(alpha: 0.45)
+                : cs.outlineVariant,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,38 +187,88 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 36,
+                  height: 36,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
+                    color: meterColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
                     Icons.account_balance_wallet_outlined,
-                    color: accent,
-                    size: 20,
+                    color: meterColor,
+                    size: 18,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
-                        'Cash in hand',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: cs.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      Row(
+                        children: <Widget>[
+                          Flexible(
+                            child: Text(
+                              'Cash in hand',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: cs.onSurface,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: meterColor.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.pillRadius,
+                              ),
+                            ),
+                            child: Text(
+                              statusLabel,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: meterColor,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 9.5,
+                                letterSpacing: 0.4,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        LkrFormat.money(cashInHand),
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: accent,
-                        ),
+                      const SizedBox(height: 3),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        children: <Widget>[
+                          Text(
+                            LkrFormat.money(cashInHand),
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 20,
+                              color: meterColor,
+                              fontFeatures: const <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            '/ ${LkrFormat.money(maxLkr)} limit',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -214,23 +278,24 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
             ),
             const SizedBox(height: 14),
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
               child: LinearProgressIndicator(
                 value: ratio,
-                minHeight: 6,
+                minHeight: 10,
                 backgroundColor: cs.surfaceContainerHighest,
-                valueColor: AlwaysStoppedAnimation<Color>(accent),
+                valueColor: AlwaysStoppedAnimation<Color>(meterColor),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               held
                   ? 'Over the ${LkrFormat.money(maxLkr)} limit — no new rides '
                       'or deliveries until Admin confirms your handover.'
-                  : 'Limit ${LkrFormat.money(maxLkr)}. New jobs stop once you '
+                  : 'Limit ${LkrFormat.money(maxLkr)}. New jobs pause once you '
                       'go above it.',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: held ? accent : cs.onSurfaceVariant,
+                color: held ? AppColors.errorRed : cs.onSurfaceVariant,
+                fontWeight: held ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
             if (entries.isNotEmpty) ...<Widget>[
@@ -260,22 +325,36 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
               const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
+                height: 44,
                 child: FilledButton.icon(
                   onPressed: (_busy || entries.isEmpty)
                       ? null
                       : () => _requestSettlement(
                           owed, yourEarning, owedBreakdown, oldestOpenOwedLkr),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: held ? AppColors.errorRed : cs.primary,
+                    foregroundColor: held ? Colors.white : cs.onPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.buttonRadius,
+                      ),
+                    ),
+                  ),
                   icon: _busy
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: held ? Colors.white : cs.onPrimary,
+                          ),
                         )
                       : const Icon(Icons.upload_outlined, size: 18),
                   label: Text(
                     owed > 0
-                        ? 'Hand over ${LkrFormat.money(owed)}'
-                        : 'Settle collected cash',
+                        ? 'Handover Cash · ${LkrFormat.money(owed)}'
+                        : 'Handover Cash',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -313,7 +392,10 @@ class _SourceSplit extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               LkrFormat.money(amountLkr),
-              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+              ),
             ),
           ],
         ),
@@ -374,7 +456,10 @@ class _OwedBreakdown extends StatelessWidget {
             ),
             Text(
               value,
-              style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+              ),
             ),
           ],
         ),
@@ -409,6 +494,9 @@ class _OwedBreakdown extends StatelessWidget {
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: color,
                   fontWeight: FontWeight.w800,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
                 ),
               ),
             ],
@@ -430,9 +518,9 @@ class _OwedBreakdown extends StatelessWidget {
         ],
         Row(
           children: <Widget>[
-            tile(label: 'OWED TO ADMIN', amountLkr: owed, color: AppColors.warningAmber),
+            tile(label: 'TO ADMIN', amountLkr: owed, color: AppColors.warningAmber),
             const SizedBox(width: 10),
-            tile(label: 'YOUR EARNING', amountLkr: yourEarningLkr, color: AppColors.onlineGreen),
+            tile(label: 'YOUR KEEP', amountLkr: yourEarningLkr, color: AppColors.onlineGreen),
           ],
         ),
       ],

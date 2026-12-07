@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
+import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/constants/route_paths.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/core/utils/user_facing_error.dart';
@@ -266,58 +267,6 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
     );
   }
 
-  Widget _buildBenefitRow({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required ThemeData theme,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: <Widget>[
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppColors.primaryBlue.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              icon,
-              size: 20,
-              color: AppColors.primaryBlue,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  title,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontSize: 11.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -450,7 +399,9 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                           label: 'Get ${selectedPlan.displayName} — ${LkrFormat.money(selectedPlan.priceLkr)}',
                           icon: Icons.bolt_rounded,
                           busy: _loadingPlanKey != null,
-                          color: AppColors.primaryBlue,
+                          height: AppSpacing.ctaHeight,
+                          color: cs.primary,
+                          foregroundColor: cs.onPrimary,
                           onPressed: _loadingPlanKey != null
                               ? null
                               : () => _handleGetPlan(selectedPlan),
@@ -465,12 +416,17 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                               color: cs.onSurfaceVariant.withValues(alpha: 0.8),
                             ),
                             const SizedBox(width: 5),
-                            Text(
-                              'Encrypted PayHere Checkout · 0% Platform Commission',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
+                            Flexible(
+                              child: Text(
+                                'Encrypted PayHere Checkout · 0% Platform Commission',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ],
@@ -615,88 +571,86 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                 ),
               ],
 
-              // Premium Hero Header
+              // Compact Dark Espresso Brum Pass Hero Card
               Container(
-                margin: const EdgeInsets.only(bottom: 20),
-                padding: const EdgeInsets.all(18),
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: cs.surface,
-                  borderRadius: BorderRadius.circular(20),
+                  color: AppColors.onBrand,
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: cs.outlineVariant.withValues(alpha: 0.4),
+                    color: AppColors.brandPrimary.withValues(alpha: 0.35),
                   ),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.025),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryBlue.withValues(alpha: 0.09),
-                        borderRadius: BorderRadius.circular(20),
+                        color: AppColors.brandSecondary,
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          const Icon(Icons.bolt_rounded, size: 14, color: AppColors.primaryBlue),
-                          const SizedBox(width: 5),
+                          const Icon(
+                            Icons.bolt_rounded,
+                            size: 12,
+                            color: AppColors.onBrand,
+                          ),
+                          const SizedBox(width: 4),
                           Text(
-                            'BRUM RIDER PASS',
+                            '0% COMMISSION',
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: AppColors.primaryBlue,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.6,
-                              fontSize: 10.5,
+                              color: AppColors.onBrand,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.5,
+                              fontSize: 9.5,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Text(
-                      'Drive Without Limits',
-                      style: theme.textTheme.headlineSmall?.copyWith(
+                      'Keep 100% of every fare',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
-                        fontSize: 22,
+                        fontSize: 18,
+                        letterSpacing: -0.3,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
-                      'Keep 100% of your trip fares and delivery fees. Zero platform cuts on every job.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        fontSize: 13,
-                        height: 1.4,
+                      'Zero platform cuts on rides and deliveries.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.mutedOnNavy,
+                        fontSize: 12,
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    const Divider(height: 1),
-                    const SizedBox(height: 14),
-                    _buildBenefitRow(
-                      icon: Icons.percent_rounded,
-                      title: '0% Platform Commission',
-                      subtitle: 'Keep every rupee customer pays',
-                      theme: theme,
-                    ),
-                    _buildBenefitRow(
-                      icon: Icons.all_inclusive_rounded,
-                      title: 'Unlimited Rides & Deliveries',
-                      subtitle: 'Accept as many trips as you want',
-                      theme: theme,
-                    ),
-                    _buildBenefitRow(
-                      icon: Icons.flash_on_rounded,
-                      title: 'Instant Online Activation',
-                      subtitle: 'Start driving immediately upon checkout',
-                      theme: theme,
+                    const SizedBox(height: 10),
+                    const Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: <Widget>[
+                        _HeroPerkChip(
+                          icon: Icons.percent_rounded,
+                          label: '0% Cut',
+                        ),
+                        _HeroPerkChip(
+                          icon: Icons.all_inclusive_rounded,
+                          label: 'Unlimited Jobs',
+                        ),
+                        _HeroPerkChip(
+                          icon: Icons.flash_on_rounded,
+                          label: 'Instant',
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -704,24 +658,34 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
 
               // Section Header
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: 10),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
-                    Text(
-                      'Select a Plan',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 17,
-                        letterSpacing: -0.2,
+                    Flexible(
+                      child: Text(
+                        'Select a Plan',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
-                    Text(
-                      'All plans include 0% cut',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'All plans include 0% cut',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
@@ -783,6 +747,45 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
           ),
         );
       },
+    );
+  }
+}
+
+class _HeroPerkChip extends StatelessWidget {
+  const _HeroPerkChip({
+    required this.icon,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.14),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, size: 12, color: AppColors.brandSecondary),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              fontSize: 10.5,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

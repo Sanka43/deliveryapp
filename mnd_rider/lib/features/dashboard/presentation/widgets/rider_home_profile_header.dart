@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/core/widgets/rider_map_chrome.dart';
 import 'package:mnd_rider/features/shell/presentation/providers/rider_shell_tab_provider.dart';
 
-/// Top-of-map chrome: online trigger · today's earnings.
+/// Top-of-map chrome: compact Driver Identity/Status pill + Today's Earnings HUD.
+///
+/// Going online/offline lives exclusively in the bottom Driver Command Sheet so
+/// there are never duplicate online switches across the screen.
 class RiderHomeProfileHeader extends ConsumerWidget {
   const RiderHomeProfileHeader({
     super.key,
@@ -18,189 +20,175 @@ class RiderHomeProfileHeader extends ConsumerWidget {
   final bool isOnline;
   final double todayEarningsLkr;
 
-  /// When null, the online button is display-only (e.g. pending approval).
+  /// Kept for backwards-compatibility with callers; toggle lives in the bottom sheet.
   final ValueChanged<bool>? onOnlineChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
+    final bool isDark = theme.brightness == Brightness.dark;
 
     return Row(
       children: <Widget>[
-        _OnlineTriggerButton(
-          isOnline: isOnline,
-          onPressed: onOnlineChanged == null
-              ? null
-              : () {
-                  HapticFeedback.mediumImpact();
-                  onOnlineChanged!(!isOnline);
-                },
-        ),
-        const Spacer(),
         Semantics(
           button: true,
-          label:
-              "Today's earnings, ${LkrFormat.moneyDecimal(todayEarningsLkr)}. Tap to view earnings details",
+          label: 'Driver profile and status',
           child: RiderMapChrome(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            borderRadius: 24,
+            padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
             onTap: () {
-              ref.read(riderShellTabIndexProvider.notifier).state = 2;
+              ref.read(riderShellTabIndexProvider.notifier).state = 3;
             },
-            child: Column(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
-                Text(
-                  'TODAY',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.4,
-                    color: cs.onSurfaceVariant,
-                    fontSize: 8.5,
-                  ),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: <Widget>[
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? cs.primary.withValues(alpha: 0.18)
+                            : AppColors.onBrand,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.two_wheeler_rounded,
+                        size: 18,
+                        color: isDark ? cs.primary : AppColors.brandSecondary,
+                      ),
+                    ),
+                    Positioned(
+                      right: -1,
+                      bottom: -1,
+                      child: Container(
+                        width: 11,
+                        height: 11,
+                        decoration: BoxDecoration(
+                          color: isOnline
+                              ? AppColors.onlineGreen
+                              : AppColors.offlineGrey,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: cs.surface,
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 1),
-                Text(
-                  LkrFormat.moneyDecimal(todayEarningsLkr),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: cs.onSurface,
-                    letterSpacing: 0,
-                    height: 1.05,
-                    fontSize: 15,
-                  ),
+                const SizedBox(width: 9),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Brum Driver',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: cs.onSurface,
+                        fontSize: 12.5,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      isOnline ? 'Online' : 'Offline',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: isOnline
+                            ? AppColors.onlineGreen
+                            : cs.onSurfaceVariant,
+                        fontSize: 10.5,
+                        height: 1.1,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-/// Sliding pill trigger: Offline ←→ Online.
-class _OnlineTriggerButton extends StatelessWidget {
-  const _OnlineTriggerButton({
-    required this.isOnline,
-    required this.onPressed,
-  });
-
-  final bool isOnline;
-  final VoidCallback? onPressed;
-
-  static const double _width = 80;
-  static const double _height = 32;
-  static const double _pad = 2;
-  static const double _thumb = 24;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme cs = Theme.of(context).colorScheme;
-    final bool enabled = onPressed != null;
-    final Color track = isOnline
-        ? AppColors.onlineGreen
-        : cs.surface.withValues(alpha: 0.94);
-    final Color border =
-        isOnline ? AppColors.onlineGreen : cs.outlineVariant;
-    final Color labelColor =
-        isOnline ? Colors.white.withValues(alpha: 0.95) : cs.onSurfaceVariant;
-
-    final Widget thumb = Container(
-      width: _thumb,
-      height: _thumb,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: isOnline ? Colors.white : cs.surfaceContainerLow,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
-          ),
-        ],
-      ),
-      child: Icon(
-        isOnline
-            ? Icons.power_settings_new_rounded
-            : Icons.power_off_rounded,
-        size: 14,
-        color: isOnline ? AppColors.onlineGreen : AppColors.offlineGrey,
-      ),
-    );
-
-    final Widget label = Expanded(
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: isOnline ? 5 : 3,
-          right: isOnline ? 3 : 5,
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: isOnline ? Alignment.centerLeft : Alignment.centerRight,
-          child: Text(
-            isOnline ? 'ONLINE' : 'OFFLINE',
-            maxLines: 1,
-            softWrap: false,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.15,
-              color: labelColor,
-              height: 1,
-            ),
-          ),
-        ),
-      ),
-    );
-
-    return Tooltip(
-      message: enabled
-          ? (isOnline
-              ? 'Online — tap to go offline'
-              : 'Offline — tap to go online')
-          : 'Waiting for approval',
-      child: Material(
-        color: Colors.transparent,
-        elevation: 1,
-        shadowColor: Colors.black26,
-        borderRadius: BorderRadius.circular(_height / 2),
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(_height / 2),
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 200),
-            opacity: enabled ? 1 : 0.55,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
-              width: _width,
-              height: _height,
-              padding: const EdgeInsets.all(_pad),
-              decoration: BoxDecoration(
-                color: track,
-                borderRadius: BorderRadius.circular(_height / 2),
-                border: Border.all(color: border, width: 1.5),
-              ),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (Widget child, Animation<double> anim) {
-                  return FadeTransition(opacity: anim, child: child);
+        const SizedBox(width: 10),
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Semantics(
+              button: true,
+              label:
+                  "Today's earnings, ${LkrFormat.moneyDecimal(todayEarningsLkr)}. Tap to view earnings details",
+              child: RiderMapChrome(
+                borderRadius: 24,
+                padding: const EdgeInsets.fromLTRB(8, 6, 14, 6),
+                onTap: () {
+                  ref.read(riderShellTabIndexProvider.notifier).state = 2;
                 },
                 child: Row(
-                  key: ValueKey<bool>(isOnline),
-                  children: isOnline
-                      ? <Widget>[label, thumb]
-                      : <Widget>[thumb, label],
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? cs.primary.withValues(alpha: 0.18)
+                            : cs.primaryContainer,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.account_balance_wallet_rounded,
+                        size: 17,
+                        color: isDark
+                            ? cs.primary
+                            : AppColors.onPrimaryContainerLight,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: <Widget>[
+                          Text(
+                            'TODAY',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.7,
+                              color: cs.onSurfaceVariant,
+                              fontSize: 10,
+                              height: 1.1,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            LkrFormat.moneyDecimal(todayEarningsLkr),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: cs.onSurface,
+                              letterSpacing: 0,
+                              height: 1.1,
+                              fontSize: 15,
+                              fontFeatures: const <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

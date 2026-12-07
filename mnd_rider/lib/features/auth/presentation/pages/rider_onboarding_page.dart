@@ -26,7 +26,7 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
   static const List<_OnboardingSlide> _slides = <_OnboardingSlide>[
     _OnboardingSlide(
       imageAsset: 'assets/images/onboarding/deliver.jpg',
-      title: 'Deliver with BRUM',
+      title: 'Deliver with Brum',
       body:
           'Accept nearby jobs, navigate pickups and dropoffs, and earn on every trip.',
     ),
@@ -118,7 +118,7 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
                   filterQuality: FilterQuality.medium,
                   errorBuilder:
                       (BuildContext context, Object error, StackTrace? stack) {
-                    return const ColoredBox(color: AppColors.heroNavyDeep);
+                    return const ColoredBox(color: AppColors.darkCanvas);
                   },
                 );
               },
@@ -173,9 +173,9 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'BRUM RIDER',
+                              'BRUM DRIVER',
                               style: GoogleFonts.plusJakartaSans(
-                                color: AppColors.primaryBlue,
+                                color: AppColors.brandSecondary,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 12,
                                 letterSpacing: 2.4,
@@ -219,7 +219,7 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
                           height: 8,
                           decoration: BoxDecoration(
                             color: active
-                                ? AppColors.primaryBlue
+                                ? AppColors.brandPrimary
                                 : Colors.white.withValues(alpha: 0.28),
                             borderRadius: BorderRadius.circular(99),
                           ),
@@ -233,8 +233,8 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
                       child: FilledButton(
                         onPressed: _next,
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
-                          foregroundColor: Colors.white,
+                          backgroundColor: AppColors.brandPrimary,
+                          foregroundColor: AppColors.onBrand,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
