@@ -6,6 +6,7 @@ import 'package:mnd_rider/core/widgets/rider_drive_sheet.dart';
 import 'package:mnd_rider/core/widgets/rider_primary_cta.dart';
 import 'package:mnd_rider/features/delivery_requests/domain/rider_delivery_request.dart';
 import 'package:mnd_rider/features/orders/presentation/widgets/rider_order_type_badges.dart';
+import 'package:mnd_rider/features/subscription/presentation/widgets/rider_fee_line.dart';
 
 /// Offer sheet — fare hero, countdown bar, connected pickup→dropoff route,
 /// and thumb-zone Reject/Accept actions.
@@ -141,12 +142,16 @@ class RiderOrderRequestCard extends StatelessWidget {
                       ? (request.productsPaid
                           ? 'Collect delivery only · paid products'
                           : 'Collect products + delivery')
-                      : 'Estimated earnings',
+                      : 'Delivery fee',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: cs.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
                   ),
+                ),
+                RiderFeeLine.delivery(
+                  feeLkr:
+                      request.feeAfterTrip ? 0 : request.estimatedEarningsLkr,
                 ),
                 const SizedBox(height: 10),
                 Wrap(

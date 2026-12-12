@@ -68,7 +68,7 @@ class RiderCashHoldBanner extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Jobs paused · Cash limit reached',
+                          'Jobs paused · Handover needed',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,

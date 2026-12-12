@@ -4,6 +4,7 @@ import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/core/widgets/rider_drive_sheet.dart';
 import 'package:mnd_rider/core/widgets/rider_primary_cta.dart';
+import 'package:mnd_rider/features/subscription/presentation/widgets/rider_fee_line.dart';
 import 'package:mnd_rider/features/trips/data/rider_trips_repository.dart';
 
 /// Offer sheet for a passenger ride — same shell as [RiderOrderRequestCard]
@@ -129,6 +130,10 @@ class RiderRideRequestCard extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+                ),
+                RiderFeeLine.ride(
+                  fareLkr: trip.estimatedFareLkr,
+                  isCash: !trip.isOnlinePayment,
                 ),
                 const SizedBox(height: 10),
                 Container(

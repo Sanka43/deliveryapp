@@ -18,8 +18,6 @@ import 'package:mnd_rider/features/dashboard/presentation/widgets/rider_pending_
 import 'package:mnd_rider/features/earnings/presentation/widgets/rider_cash_hold_banner.dart';
 import 'package:mnd_rider/features/shell/presentation/widgets/rider_floating_nav_bar.dart';
 import 'package:mnd_rider/features/subscription/data/rider_plan_repository.dart';
-import 'package:mnd_rider/features/subscription/presentation/providers/rider_active_plan_provider.dart';
-import 'package:mnd_rider/features/subscription/presentation/widgets/rider_plan_required_bottom_sheet.dart';
 
 /// Map-first home — full-bleed map with floating earnings + online controls.
 class RiderHomeDashboardPage extends ConsumerStatefulWidget {
@@ -100,12 +98,6 @@ class _RiderHomeDashboardPageState
       }
     });
 
-    ref.listen<bool>(riderHasActivePlanProvider, (_, bool hasPlan) {
-      if (!hasPlan && dash.isOnline) {
-        ctrl.setOnline(false);
-      }
-    });
-
     return Scaffold(
       backgroundColor: cs.surfaceContainerLowest,
       body: Stack(
@@ -172,12 +164,7 @@ class _RiderHomeDashboardPageState
                             onOnlineChanged: (bool value) async {
                               final String? err = await ctrl.setOnline(value);
                               if (err != null && context.mounted) {
-                                if (value &&
-                                    !ref.read(riderHasActivePlanProvider)) {
-                                  showRiderPlanRequiredSheet(context);
-                                } else {
-                                  showRiderSnackBar(context, err);
-                                }
+                                showRiderSnackBar(context, err);
                               }
                             },
                           )

@@ -84,8 +84,8 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
         ref.watch(riderOutstandingCashProvider);
     final RiderCashSettlement? pending =
         ref.watch(riderPendingCashSettlementProvider).valueOrNull;
-    final int maxLkr = ref.watch(riderMaxCashInHandProvider).valueOrNull ??
-        kDefaultMaxCashInHandLkr;
+    final int maxLkr = ref.watch(riderMaxCashOwedProvider).valueOrNull ??
+        kDefaultMaxCashOwedLkr;
 
     if (entriesAsync.hasError) {
       return Padding(
@@ -141,7 +141,7 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
       if (shopAmount > 0)
         RiderCashBreakdownLine(label: 'Shop product cost', amountLkr: shopAmount),
       if (commission > 0)
-        RiderCashBreakdownLine(label: 'Rider commission', amountLkr: commission),
+        RiderCashBreakdownLine(label: 'BRUM fee', amountLkr: commission),
     ];
 
     // Nothing collected, nothing pending, and no credit to show — don't take
@@ -153,7 +153,7 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
     final double ratio =
-        maxLkr <= 0 ? 0 : (cashInHand / maxLkr).clamp(0.0, 1.0).toDouble();
+        maxLkr <= 0 ? 0 : (owed / maxLkr).clamp(0.0, 1.0).toDouble();
     final Color meterColor = (held || ratio >= 1.0)
         ? AppColors.errorRed
         : ratio >= 0.65
@@ -209,7 +209,7 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
                         children: <Widget>[
                           Flexible(
                             child: Text(
-                              'Cash in hand',
+                              'You owe BRUM',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.titleSmall?.copyWith(
@@ -248,7 +248,7 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
                         spacing: 6,
                         children: <Widget>[
                           Text(
-                            LkrFormat.money(cashInHand),
+                            LkrFormat.money(owed),
                             style: theme.textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w800,
                               fontSize: 20,
@@ -258,16 +258,17 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
                               ],
                             ),
                           ),
-                          Text(
-                            '/ ${LkrFormat.money(maxLkr)} limit',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
-                              fontFeatures: const <FontFeature>[
-                                FontFeature.tabularFigures(),
-                              ],
+                          if (maxLkr > 0)
+                            Text(
+                              '/ ${LkrFormat.money(maxLkr)} limit',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: const <FontFeature>[
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ],
@@ -276,23 +277,27 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
                 if (advanceCredit > 0) _CreditPill(creditLkr: advanceCredit),
               ],
             ),
-            const SizedBox(height: 14),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
-              child: LinearProgressIndicator(
-                value: ratio,
-                minHeight: 10,
-                backgroundColor: cs.surfaceContainerHighest,
-                valueColor: AlwaysStoppedAnimation<Color>(meterColor),
+            if (maxLkr > 0) ...<Widget>[
+              const SizedBox(height: 14),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                child: LinearProgressIndicator(
+                  value: ratio,
+                  minHeight: 10,
+                  backgroundColor: cs.surfaceContainerHighest,
+                  valueColor: AlwaysStoppedAnimation<Color>(meterColor),
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: 8),
             Text(
               held
                   ? 'Over the ${LkrFormat.money(maxLkr)} limit — no new rides '
                       'or deliveries until Admin confirms your handover.'
-                  : 'Limit ${LkrFormat.money(maxLkr)}. New jobs pause once you '
-                      'go above it.',
+                  : maxLkr <= 0
+                      ? 'Cash in hand ${LkrFormat.money(cashInHand)}.'
+                      : 'Cash in hand ${LkrFormat.money(cashInHand)}. New jobs '
+                          'pause once you owe more than ${LkrFormat.money(maxLkr)}.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: held ? AppColors.errorRed : cs.onSurfaceVariant,
                 fontWeight: held ? FontWeight.w600 : FontWeight.w400,
@@ -513,7 +518,7 @@ class _OwedBreakdown extends StatelessWidget {
       children: <Widget>[
         if (shopAmount > 0 || rideCommissionLkr > 0) ...<Widget>[
           if (shopAmount > 0) itemLine('Shop product cost', LkrFormat.money(shopAmount)),
-          if (rideCommissionLkr > 0) itemLine('Rider commission', LkrFormat.money(rideCommissionLkr)),
+          if (rideCommissionLkr > 0) itemLine('BRUM fee', LkrFormat.money(rideCommissionLkr)),
           const SizedBox(height: 6),
         ],
         Row(

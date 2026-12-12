@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
 import 'package:mnd_rider/features/profile/domain/rider_profile.dart';
 
-/// True while the rider is holding more collected cash than
-/// `platform_config/fees.maxRiderCashInHandLkr` allows.
+/// True while the rider owes BRUM more than
+/// `platform_config/fees.maxRiderCashOwedLkr` allows.
 ///
 /// Firestore rules are what actually block a claim (`riderCashHoldActive()`);
 /// this provider exists so the app can hide offers and explain why, instead

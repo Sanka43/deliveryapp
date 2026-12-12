@@ -15,6 +15,7 @@ import 'package:mnd_rider/features/earnings/domain/rider_cash_hold_message.dart'
 import 'package:mnd_rider/features/earnings/presentation/providers/rider_cash_hold_provider.dart';
 import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
 import 'package:mnd_rider/features/profile/domain/rider_profile.dart';
+import 'package:mnd_rider/features/subscription/domain/rider_fee.dart';
 
 final Provider<RiderTripsRepository> riderTripsRepositoryProvider =
     Provider<RiderTripsRepository>((Ref ref) {
@@ -95,7 +96,11 @@ class RiderPassengerTrip {
     this.waitingFareLkr = 0,
     this.midRideWaitingFareLkr = 0,
     this.dispatchRadiusKm,
+    this.riderFee,
   });
+
+  /// BRUM fee the server locked when this ride was accepted; null while open.
+  final RiderFee? riderFee;
 
   /// Current tiered-dispatch ring (2 → 5 → 10 km) set by the server.
   /// Null on older jobs; the list then uses the outer 10 km ring.
@@ -220,6 +225,11 @@ class RiderPassengerTrip {
       midRideWaitingFareLkr:
           (data['midRideWaitingFareLkr'] as num?)?.toInt() ?? 0,
       dispatchRadiusKm: (data['dispatchRadiusKm'] as num?)?.toDouble(),
+      riderFee: RiderFee.fromLocked(
+        data['riderFee'],
+        riderId: ((data['riderId'] ?? data['assignedRiderId']) as String?)
+            ?.trim(),
+      ),
     );
   }
 }

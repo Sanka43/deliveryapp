@@ -6,9 +6,9 @@ import 'package:mnd_rider/core/utils/lkr_format.dart';
 String cashHoldClaimMessage(Map<String, dynamic>? riderData) {
   final num? owed = riderData?['cashOwedToAdminLkr'] as num?;
   if (owed == null || owed <= 0) {
-    return 'You are over the cash limit. Hand your collected cash to admin '
+    return 'You are over the limit you can owe BRUM. Hand your collected cash to admin '
         'to start accepting jobs again.';
   }
-  return 'You are over the cash limit. Hand ${LkrFormat.money(owed.round())} '
+  return 'You owe BRUM more than the limit. Hand ${LkrFormat.money(owed.round())} '
       'to admin to start accepting jobs again.';
 }

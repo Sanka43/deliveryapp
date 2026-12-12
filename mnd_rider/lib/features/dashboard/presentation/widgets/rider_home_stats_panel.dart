@@ -9,6 +9,7 @@ import 'package:mnd_rider/features/dashboard/presentation/providers/rider_home_s
 import 'package:mnd_rider/features/shell/presentation/providers/rider_shell_tab_provider.dart';
 import 'package:mnd_rider/features/subscription/domain/rider_active_plan.dart';
 import 'package:mnd_rider/features/subscription/presentation/providers/rider_active_plan_provider.dart';
+import 'package:mnd_rider/features/subscription/presentation/providers/rider_fee_provider.dart';
 
 /// Unified Driver Command Sheet docked at the bottom of the Home map.
 ///
@@ -108,7 +109,7 @@ class RiderHomeStatsPanel extends ConsumerWidget {
                     child: Text(
                       isOnline
                           ? (hasOpen
-                              ? '$openJobsLabel(stats.openJobsCount) nearby'
+                              ? '${openJobsLabel(stats.openJobsCount)} nearby'
                               : 'Searching for offers')
                           : 'You\'re offline',
                       maxLines: 1,
@@ -161,7 +162,8 @@ class RiderHomeStatsPanel extends ConsumerWidget {
               ),
               if (!hasActivePlan) ...<Widget>[
                 const SizedBox(height: 10),
-                _NoPassStrip(
+                _PayPerRideStrip(
+                  rates: ref.watch(riderFeeRatesProvider).valueOrNull?.summary,
                   onTap: () => context.push(RoutePaths.riderPlans),
                 ),
               ],
@@ -169,7 +171,6 @@ class RiderHomeStatsPanel extends ConsumerWidget {
               // Single hero Go Online / Go Offline control
               _HeroOnlineButton(
                 isOnline: isOnline,
-                hasActivePlan: hasActivePlan,
                 onPressed: onOnlineChanged == null
                     ? null
                     : () {
@@ -212,7 +213,7 @@ class _PassChip extends StatelessWidget {
       bg = AppColors.onBrand;
       fg = AppColors.brandSecondary;
       icon = Icons.bolt_rounded;
-      label = 'Get Pass';
+      label = 'Pay per ride';
     } else if (isTrial) {
       bg = AppColors.brandPrimary.withValues(alpha: 0.14);
       fg = AppColors.brandPrimaryDark;
@@ -324,9 +325,12 @@ class _KpiPill extends StatelessWidget {
   }
 }
 
-class _NoPassStrip extends StatelessWidget {
-  const _NoPassStrip({required this.onTap});
+/// Riders without a plan pay per job; the plan is an optional way out of it.
+class _PayPerRideStrip extends StatelessWidget {
+  const _PayPerRideStrip({required this.rates, required this.onTap});
 
+  /// Null until the rates load.
+  final String? rates;
   final VoidCallback onTap;
 
   @override
@@ -358,8 +362,8 @@ class _NoPassStrip extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Activate a 0% commission pass to drive',
-                  maxLines: 1,
+                  rates ?? 'Pay per ride',
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: Colors.white,
@@ -388,12 +392,10 @@ class _NoPassStrip extends StatelessWidget {
 class _HeroOnlineButton extends StatelessWidget {
   const _HeroOnlineButton({
     required this.isOnline,
-    required this.hasActivePlan,
     required this.onPressed,
   });
 
   final bool isOnline;
-  final bool hasActivePlan;
   final VoidCallback? onPressed;
 
   @override
@@ -477,7 +479,7 @@ class _HeroOnlineButton extends StatelessWidget {
           ),
         ),
         icon: const Icon(Icons.power_settings_new_rounded, size: 20),
-        label: Text(hasActivePlan ? 'GO ONLINE' : 'GO ONLINE'),
+        label: const Text('GO ONLINE'),
       ),
     );
   }

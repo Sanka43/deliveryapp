@@ -386,7 +386,7 @@ class _RiderActivePlanCountdownCardState
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        'Plan required to go online & accept rides',
+                        'You are on pay per ride. A plan is optional.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                           fontSize: 11,
@@ -413,7 +413,7 @@ class _RiderActivePlanCountdownCardState
             ),
             const SizedBox(height: 14),
             Text(
-              'Purchase a 1, 7, 14, or 30-day plan to go online and accept unlimited rides with zero commission cuts.',
+              'You can go online without a plan and pay BRUM a fee per job. With a 1, 7, 14 or 30-day plan you pay no fee per job.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: cs.onSurfaceVariant,
                 height: 1.4,

@@ -10,6 +10,7 @@ import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
 import 'package:mnd_rider/features/orders/presentation/providers/rider_active_order_provider.dart';
 import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
 import 'package:mnd_rider/features/profile/domain/rider_profile.dart';
+import 'package:mnd_rider/features/subscription/presentation/widgets/rider_fee_line.dart';
 import 'package:mnd_rider/features/trips/data/rider_trips_repository.dart';
 
 /// Passenger ride offers + active trip progress controls.
@@ -476,6 +477,11 @@ class _RideCard extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            RiderFeeLine.ride(
+              fareLkr: fareLkr,
+              isCash: !isOnlinePayment,
+              textAlign: TextAlign.start,
             ),
             const SizedBox(height: 12),
             // Middle: vertical route spine

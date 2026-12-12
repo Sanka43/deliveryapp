@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mnd_rider/features/subscription/presentation/providers/rider_active_plan_provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
@@ -297,13 +298,13 @@ class _PeriodChip extends StatelessWidget {
   }
 }
 
-class _PeriodSummaryCard extends StatelessWidget {
+class _PeriodSummaryCard extends ConsumerWidget {
   const _PeriodSummaryCard({required this.snapshot});
 
   final RiderEarningsPeriodSnapshot snapshot;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
     final double avg =
@@ -348,23 +349,24 @@ class _PeriodSummaryCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.onlineGreen.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
-                  ),
-                  child: Text(
-                    '0% Fee',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.onlineGreen,
+                if (ref.watch(riderHasActivePlanProvider))
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.onlineGreen.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                    ),
+                    child: Text(
+                      '0% Fee',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.onlineGreen,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: 14),

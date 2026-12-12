@@ -22,6 +22,7 @@ import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
 import 'package:mnd_rider/features/trip/domain/rider_trip_phase.dart';
 import 'package:mnd_rider/features/trip/presentation/providers/rider_trip_tracking_provider.dart';
 import 'package:mnd_rider/features/trip/presentation/widgets/rider_live_trip_map.dart';
+import 'package:mnd_rider/features/subscription/presentation/widgets/rider_fee_line.dart';
 import 'package:mnd_rider/features/trips/data/rider_trips_repository.dart';
 import 'package:mnd_rider/features/trips/presentation/widgets/rider_ride_summary_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -752,6 +753,12 @@ class _RiderRideNavigationPageState
                             : cs.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
                       ),
+                    ),
+                    RiderFeeLine.ride(
+                      fareLkr: _trip.estimatedFareLkr,
+                      isCash: !_trip.isOnlinePayment,
+                      locked: _trip.riderFee,
+                      textAlign: TextAlign.start,
                     ),
                     if (isInProgress && (isWaiting || _trip.midRideWaitingSec > 0)) ...<Widget>[
                       const SizedBox(height: 12),

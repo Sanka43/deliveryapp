@@ -3,6 +3,7 @@ import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/core/widgets/rider_primary_cta.dart';
+import 'package:mnd_rider/features/subscription/presentation/widgets/rider_fee_line.dart';
 import 'package:mnd_rider/features/trips/data/rider_trips_repository.dart';
 
 /// Shown in place of the driving CTA once a ride's final leg completes —
@@ -133,6 +134,12 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
               ),
             ),
           ],
+        ),
+        RiderFeeLine.ride(
+          fareLkr: trip.estimatedFareLkr,
+          isCash: cash,
+          locked: trip.riderFee,
+          textAlign: TextAlign.start,
         ),
         const SizedBox(height: 16),
         _RouteRow(
