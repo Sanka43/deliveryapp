@@ -6,12 +6,11 @@
  *
  * Reads platform_daily_cashflow/{dateKey}, a server-maintained daily
  * aggregate of REALIZED (settled) money events — order commission/IPG fee
- * earned, refunds paid, COD cash settled to shops, ride commission,
+ * earned, refunds paid, COD cash settled to shops, ride and delivery commission,
  * rider/vendor payouts paid, monthly vendor invoices paid — written by
  * functions/src/platformCashFlow.ts (live, going forward) and seeded for
  * history by the one-time backfillPlatformCashFlow callable. See
- * platformCashFlowLogic.ts for exactly what's counted and what isn't yet
- * (orderRiderCommissionLkr is deliberately excluded — see that file).
+ * platformCashFlowLogic.ts for exactly what's counted.
  *
  * "Pending" balances (not yet settled) are a separate, lighter one-shot
  * read on view-open — they're what the dedicated Withdrawals / Vendor
@@ -247,6 +246,7 @@
       breakdownRow("Order commission", f["income.orderCommissionLkr"] || 0, "orders"),
       breakdownRow("IPG gateway fee recovered", f["income.ipgFeeLkr"] || 0, "platform-fees"),
       breakdownRow("Ride commission", f["income.rideCommissionLkr"] || 0, "ride-fares"),
+      breakdownRow("Delivery commission", f["income.deliveryCommissionLkr"] || 0, "platform-fees"),
       breakdownRow("Monthly vendor invoices paid", f["income.monthlyInvoiceLkr"] || 0, "platform-fees"),
       breakdownRow("Rider withdrawals paid", f["outgoing.riderWithdrawalsPaidLkr"] || 0, "withdrawals"),
       breakdownRow("Vendor payouts paid", f["outgoing.vendorPayoutsPaidLkr"] || 0, "vendor-payouts"),

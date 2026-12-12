@@ -56,6 +56,24 @@
     return `LKR ${Math.round(n)}`;
   }
 
+  /** Platform income from an order: shop commission plus the rider's delivery fee. */
+  function orderFeeOf(o) {
+    return (Number(o.orderCommissionLkr) || 0) + (Number(o.riderFeeChargedLkr) || 0);
+  }
+
+  /**
+   * What the platform earned on a trip. The server stamps the charged amount;
+   * trips from before that stamp used today's flat ride commission.
+   */
+  function rideFeeOf(t) {
+    if (String(t.status || "").toLowerCase() !== "completed") return 0;
+    if (t.riderFeeChargedLkr != null) return Number(t.riderFeeChargedLkr) || 0;
+    if (t.riderFee) return 0; // locked, earnings not processed yet
+    return Number((cache.platformFees || {}).rideCommissionLkr) || 0;
+  }
+
+  const sumRideFees = (trips) => trips.reduce((s, t) => s + rideFeeOf(t), 0);
+
   function goNav(el) {
     window.MndRouter.navigate(el.getAttribute("data-go-nav"));
     const tab = el.getAttribute("data-go-tab");
@@ -228,13 +246,12 @@
         const d = tsToDate(o.createdAt);
         return d && d >= monthStart;
       })
-      .reduce((s, o) => s + (Number(o.orderCommissionLkr) || 0), 0);
-    const completedTripsMonth = (cache.trips || []).filter((t) => {
+      .reduce((s, o) => s + orderFeeOf(o), 0);
+    const rideFeesMonth = sumRideFees((cache.trips || []).filter((t) => {
       const d = tsToDate(t.createdAt);
-      return String(t.status || "").toLowerCase() === "completed" && d && d >= monthStart;
-    }).length;
-    const rideRate = Number((cache.platformFees || {}).rideCommissionLkr) || 0;
-    const platformFeesMonth = orderFeesMonth + completedTripsMonth * rideRate;
+      return d && d >= monthStart;
+    }));
+    const platformFeesMonth = orderFeesMonth + rideFeesMonth;
 
     const approvedRiders = (cache.riders || []).filter((r) => riderIsApproved(r));
     const onlineRiders = (cache.riders || []).filter((r) => riderIsOnline(r));
@@ -400,10 +417,9 @@
       const sum = points.reduce((s, p) => s + p.value, 0);
       totalLabel = `${sum} rides`;
     } else if (bentoFlowMode === "fees") {
-      const rideRate = Number((cache.platformFees || {}).rideCommissionLkr) || 0;
-      const orderFees = bucketByDaySum(cache.orders, days, "createdAt", (o) => Number(o.orderCommissionLkr) || 0);
+      const orderFees = bucketByDaySum(cache.orders, days, "createdAt", orderFeeOf);
       const completedTrips = (cache.trips || []).filter((t) => String(t.status || "").toLowerCase() === "completed");
-      const rideFees = bucketByDaySum(completedTrips, days, "createdAt", () => rideRate);
+      const rideFees = bucketByDaySum(completedTrips, days, "createdAt", rideFeeOf);
       points = orderFees.map((p, i) => ({ label: p.label, value: p.value + rideFees[i].value }));
       const sum = points.reduce((s, p) => s + p.value, 0);
       totalLabel = fmtMoney(sum);
@@ -441,10 +457,8 @@
     const legendEl = document.getElementById("bento-split-legend");
     if (!donutEl || !legendEl || !window.MndCharts) return;
 
-    const rideRate = Number((cache.platformFees || {}).rideCommissionLkr) || 0;
-    const orderFees = cache.orders.reduce((s, o) => s + (Number(o.orderCommissionLkr) || 0), 0);
-    const completedTrips = (cache.trips || []).filter((t) => String(t.status || "").toLowerCase() === "completed").length;
-    const rideFees = completedTrips * rideRate;
+    const orderFees = cache.orders.reduce((s, o) => s + orderFeeOf(o), 0);
+    const rideFees = sumRideFees(cache.trips || []);
     const withdrawals = (cache.withdrawals || []).reduce((s, w) => s + (Number(w.amountLkr) || 0), 0);
     const payouts = (cache.vendorPayouts || []).reduce((s, p) => s + (Number(p.amountLkr) || 0), 0);
 
@@ -548,10 +562,9 @@
     const label = document.getElementById("dashboard-money-range-label");
     if (label) label.textContent = String(days);
 
-    const rideRate = Number((cache.platformFees || {}).rideCommissionLkr) || 0;
-    const orderIncome = bucketByDaySum(cache.orders, days, "createdAt", (o) => Number(o.orderCommissionLkr) || 0);
+    const orderIncome = bucketByDaySum(cache.orders, days, "createdAt", orderFeeOf);
     const completedTrips = (cache.trips || []).filter((t) => String(t.status || "").toLowerCase() === "completed");
-    const rideIncome = bucketByDaySum(completedTrips, days, "createdAt", () => rideRate);
+    const rideIncome = bucketByDaySum(completedTrips, days, "createdAt", rideFeeOf);
     const incomePoints = orderIncome.map((p, i) => ({ label: p.label, value: p.value + rideIncome[i].value }));
 
     const withdrawalOut = bucketByDaySum(
@@ -690,10 +703,8 @@
     const withdrawalsSum = (cache.withdrawals || []).reduce((s, w) => s + (Number(w.amountLkr) || 0), 0);
     const payoutsSum = (cache.vendorPayouts || []).reduce((s, p) => s + (Number(p.amountLkr) || 0), 0);
     const delivered = cache.orders.filter((o) => String(o.status || "").toLowerCase() === "delivered");
-    const orderFees = delivered.reduce((s, o) => s + (Number(o.orderCommissionLkr) || 0), 0);
-    const rideRate = Number((cache.platformFees || {}).rideCommissionLkr) || 0;
-    const rideFees =
-      (cache.trips || []).filter((t) => String(t.status || "").toLowerCase() === "completed").length * rideRate;
+    const orderFees = delivered.reduce((s, o) => s + orderFeeOf(o), 0);
+    const rideFees = sumRideFees(cache.trips || []);
 
     const items = [
       { label: "Order fees", value: orderFees, color: "var(--cyan)" },

@@ -45,16 +45,19 @@
 
   const PLATFORM_FEES_DEFAULTS = {
     serviceChargePercent: 5,
-    // Flat cut the platform keeps per completed passenger ride. Mirrors
-    // DEFAULT_RIDE_COMMISSION_LKR in functions/src/riderCashLogic.ts.
+    // What a pay-per-ride rider owes BRUM per completed ride: a flat amount
+    // or a percentage of the fare. Riders on an active plan owe nothing.
+    // Mirrors functions/src/riderFeeLogic.ts.
+    rideCommissionType: "fixed",
     rideCommissionLkr: 0,
-    // Flat cut the platform keeps out of the delivery fee per delivered
-    // order. Mirrors DEFAULT_ORDER_RIDER_COMMISSION_LKR in
-    // functions/src/riderCashLogic.ts.
+    rideCommissionPercent: 0,
+    // Same for deliveries; the percentage is of the delivery fee.
+    orderRiderCommissionType: "fixed",
     orderRiderCommissionLkr: 0,
-    // Cash a rider may hold before new jobs stop being claimable. Mirrors
-    // DEFAULT_MAX_CASH_IN_HAND_LKR in functions/src/riderCashLogic.ts.
-    maxRiderCashInHandLkr: 7000,
+    orderRiderCommissionPercent: 0,
+    // What a rider may owe before new jobs stop. 0 = no limit. Mirrors
+    // DEFAULT_MAX_CASH_OWED_LKR in functions/src/riderCashLogic.ts.
+    maxRiderCashOwedLkr: 7000,
     minDeliveryFeeLkr: 120,
     pricePerKmLkr: 42,
     shopMonthlyCommissionPercent: 1,
@@ -67,6 +70,29 @@
     // functions/src/platformConfig.ts.
     emergencyFeeLkr: 200,
   };
+
+  /** platform_config/fees document -> cache.platformFees. */
+  function parsePlatformFees(d) {
+    const D = PLATFORM_FEES_DEFAULTS;
+    const num = (v, fallback) => (v == null || !Number.isFinite(Number(v)) ? fallback : Number(v));
+    const type = (v) => (v === "percent" ? "percent" : "fixed");
+    return {
+      serviceChargePercent: num(d.serviceChargePercent, D.serviceChargePercent),
+      rideCommissionType: type(d.rideCommissionType),
+      rideCommissionLkr: num(d.rideCommissionLkr, 0),
+      rideCommissionPercent: num(d.rideCommissionPercent, 0),
+      orderRiderCommissionType: type(d.orderRiderCommissionType),
+      orderRiderCommissionLkr: num(d.orderRiderCommissionLkr, 0),
+      orderRiderCommissionPercent: num(d.orderRiderCommissionPercent, 0),
+      // Older configs only have the cash-in-hand number; the server falls back to it too.
+      maxRiderCashOwedLkr: num(d.maxRiderCashOwedLkr, num(d.maxRiderCashInHandLkr, D.maxRiderCashOwedLkr)),
+      minDeliveryFeeLkr: Number(d.minDeliveryFeeLkr) || D.minDeliveryFeeLkr,
+      pricePerKmLkr: Number(d.pricePerKmLkr) || D.pricePerKmLkr,
+      shopMonthlyCommissionPercent: num(d.shopMonthlyCommissionPercent, D.shopMonthlyCommissionPercent),
+      ipgFeePercent: num(d.ipgFeePercent, D.ipgFeePercent),
+      emergencyFeeLkr: num(d.emergencyFeeLkr, D.emergencyFeeLkr),
+    };
+  }
 
   const DEFAULT_RIDE_FARES = {
     bike: {
@@ -1606,22 +1632,7 @@
           cache.platformFees = { ...PLATFORM_FEES_DEFAULTS };
           return;
         }
-        const d = snap.data() || {};
-        cache.platformFees = {
-          serviceChargePercent:
-            d.serviceChargePercent == null ? PLATFORM_FEES_DEFAULTS.serviceChargePercent : Number(d.serviceChargePercent),
-          rideCommissionLkr: Number(d.rideCommissionLkr) || 0,
-          orderRiderCommissionLkr: Number(d.orderRiderCommissionLkr) || 0,
-          maxRiderCashInHandLkr:
-            Number(d.maxRiderCashInHandLkr) > 0 ? Number(d.maxRiderCashInHandLkr) : PLATFORM_FEES_DEFAULTS.maxRiderCashInHandLkr,
-          minDeliveryFeeLkr: Number(d.minDeliveryFeeLkr) || PLATFORM_FEES_DEFAULTS.minDeliveryFeeLkr,
-          pricePerKmLkr: Number(d.pricePerKmLkr) || PLATFORM_FEES_DEFAULTS.pricePerKmLkr,
-          shopMonthlyCommissionPercent:
-            d.shopMonthlyCommissionPercent == null
-              ? PLATFORM_FEES_DEFAULTS.shopMonthlyCommissionPercent
-              : Number(d.shopMonthlyCommissionPercent),
-          ipgFeePercent: d.ipgFeePercent == null ? PLATFORM_FEES_DEFAULTS.ipgFeePercent : Number(d.ipgFeePercent),
-        };
+        cache.platformFees = parsePlatformFees(snap.data() || {});
       })
     );
 
@@ -1739,6 +1750,7 @@
     if (name === "ratings") renderRatings();
     if (name === "platform-fees") {
       renderPlatformFeesForm();
+      loadPlatformFeesHistory();
       renderMonthlyInvoices();
     }
   }
@@ -5242,7 +5254,7 @@
     ].map((d) => ({ ...d, state: rpExpiryState(d.expiry) }));
     const alerts = [];
     if (rejectionNote) alerts.push(["danger", `Rejected: ${rejectionNote}`]);
-    if (onHold) alerts.push(["danger", `Not accepting jobs — over the cash limit since ${fmtTs(r.cashHoldSince)}`]);
+    if (onHold) alerts.push(["danger", `Not accepting jobs — over the owed limit since ${fmtTs(r.cashHoldSince)}`]);
     if (r.registrationComplete !== true) alerts.push(["warn", "Registration not finished in the rider app"]);
     docs.forEach((d) => {
       if (d.state.key === "expired") alerts.push(["danger", `${d.label} expired on ${fmtDate(d.expiry)}`]);
@@ -5281,7 +5293,7 @@
           <div class="rp-kpi"><span>Cash in hand</span><strong>${escapeHtml(fmtMoney(cashInHand))}</strong><small>Collected, unsettled</small></div>
           <div class="rp-kpi ${owed > 0 ? "rp-kpi--warn" : ""}"><span>Owed to admin</span><strong>${escapeHtml(fmtMoney(owed))}</strong><small>${advance > 0 ? `Advance credit ${escapeHtml(fmtMoney(advance))}` : "To be handed over"}</small></div>
           <div class="rp-kpi"><span>Awaiting confirm</span><strong>${escapeHtml(fmtMoney(pending))}</strong><small>Handover pending</small></div>
-          <div class="rp-kpi ${onHold ? "rp-kpi--danger" : "rp-kpi--ok"}"><span>Accepting jobs</span><strong>${onHold ? "No" : "Yes"}</strong><small>${onHold ? "Over cash limit" : "Within cash limit"}</small></div>
+          <div class="rp-kpi ${onHold ? "rp-kpi--danger" : "rp-kpi--ok"}"><span>Accepting jobs</span><strong>${onHold ? "No" : "Yes"}</strong><small>${onHold ? "Over owed limit" : "Within owed limit"}</small></div>
         </div>
 
         <div class="rp-grid">
@@ -7347,12 +7359,12 @@
 
   function renderRiderCash() {
     const limit = Number(
-      (cache.platformFees || PLATFORM_FEES_DEFAULTS).maxRiderCashInHandLkr
+      (cache.platformFees || PLATFORM_FEES_DEFAULTS).maxRiderCashOwedLkr
     );
     const limitEl = document.getElementById("rider-cash-limit");
     if (limitEl) {
       limitEl.textContent = limit > 0
-        ? `Limit ${fmtMoney(limit)} per rider`
+        ? `Riders stop getting jobs above ${fmtMoney(limit)} owed`
         : "No limit set — riders are never blocked.";
     }
 
@@ -8123,35 +8135,7 @@
         cache.platformFees = { ...PLATFORM_FEES_DEFAULTS };
         return;
       }
-      const d = snap.data() || {};
-      cache.platformFees = {
-        serviceChargePercent:
-          d.serviceChargePercent == null
-            ? PLATFORM_FEES_DEFAULTS.serviceChargePercent
-            : Number(d.serviceChargePercent),
-        rideCommissionLkr: Number(d.rideCommissionLkr) || 0,
-        orderRiderCommissionLkr: Number(d.orderRiderCommissionLkr) || 0,
-        maxRiderCashInHandLkr:
-          Number(d.maxRiderCashInHandLkr) > 0
-            ? Number(d.maxRiderCashInHandLkr)
-            : PLATFORM_FEES_DEFAULTS.maxRiderCashInHandLkr,
-        minDeliveryFeeLkr:
-          Number(d.minDeliveryFeeLkr) || PLATFORM_FEES_DEFAULTS.minDeliveryFeeLkr,
-        pricePerKmLkr:
-          Number(d.pricePerKmLkr) || PLATFORM_FEES_DEFAULTS.pricePerKmLkr,
-        shopMonthlyCommissionPercent:
-          d.shopMonthlyCommissionPercent == null
-            ? PLATFORM_FEES_DEFAULTS.shopMonthlyCommissionPercent
-            : Number(d.shopMonthlyCommissionPercent),
-        ipgFeePercent:
-          d.ipgFeePercent == null
-            ? PLATFORM_FEES_DEFAULTS.ipgFeePercent
-            : Number(d.ipgFeePercent),
-        emergencyFeeLkr:
-          Number(d.emergencyFeeLkr) >= 0 && d.emergencyFeeLkr != null
-            ? Number(d.emergencyFeeLkr)
-            : PLATFORM_FEES_DEFAULTS.emergencyFeeLkr,
-      };
+      cache.platformFees = parsePlatformFees(snap.data() || {});
     } catch (e) {
       cache.platformFees = { ...PLATFORM_FEES_DEFAULTS };
       console.warn("loadPlatformFees", e);
@@ -8160,27 +8144,53 @@
 
   const PF_FIELDS = {
     serviceChargePercent: ["fee-service-charge-pct", "Service charge"],
-    rideCommissionLkr: ["fee-ride-commission", "Ride commission"],
-    orderRiderCommissionLkr: ["fee-order-rider-commission", "Delivery rider commission"],
-    maxRiderCashInHandLkr: ["fee-max-cash-in-hand", "Max cash in hand"],
+    rideCommissionLkr: ["fee-ride-commission", "Fee per ride"],
+    rideCommissionPercent: ["fee-ride-commission-pct", "Ride fee percentage"],
+    orderRiderCommissionLkr: ["fee-order-rider-commission", "Fee per delivery"],
+    orderRiderCommissionPercent: ["fee-order-rider-commission-pct", "Delivery fee percentage"],
+    maxRiderCashOwedLkr: ["fee-max-cash-owed", "Max owed to BRUM"],
     minDeliveryFeeLkr: ["fee-min-delivery", "Minimum delivery fee"],
     pricePerKmLkr: ["fee-per-km", "Per km fee"],
     shopMonthlyCommissionPercent: ["fee-shop-monthly-pct", "Shop monthly commission"],
     ipgFeePercent: ["fee-ipg-pct", "Bank processing fee"],
     emergencyFeeLkr: ["fee-emergency-lkr", "Emergency fee"],
   };
+  /** Fixed / percent switches: key -> [radio group name, label]. */
+  const PF_TYPES = {
+    rideCommissionType: ["fee-ride-type", "Ride fee type"],
+    orderRiderCommissionType: ["fee-order-type", "Delivery fee type"],
+  };
+  const pfType = (name) =>
+    document.querySelector(`input[name="${name}"]:checked`)?.value === "percent" ? "percent" : "fixed";
+  /** Same maths as computeRiderFeeLkr in functions/src/riderFeeLogic.ts. */
+  function pfRiderFee(amount, typeName, fixedId, pctId) {
+    const raw = pfType(typeName) === "percent" ? Math.round((amount * pfNum(pctId)) / 100) : pfNum(fixedId);
+    return Math.min(Math.max(0, raw), Math.max(0, amount));
+  }
   const pfNum = (id) => Number(document.getElementById(id)?.value) || 0;
   const pfLkr = (n) => "LKR " + Math.round(n).toLocaleString("en-LK");
 
   function pfUpdate() {
     const f = cache.platformFees || PLATFORM_FEES_DEFAULTS;
     let dirty = false;
+    document.querySelectorAll(".pf-field.is-changed").forEach((el) => el.classList.remove("is-changed"));
     for (const [key, [id]] of Object.entries(PF_FIELDS)) {
       const el = document.getElementById(id);
-      if (!el) continue;
-      const changed = String(el.value).trim() !== String(f[key] ?? "");
-      el.closest(".pf-field")?.classList.toggle("is-changed", changed);
-      dirty = dirty || changed;
+      if (!el || String(el.value).trim() === String(f[key] ?? "")) continue;
+      el.closest(".pf-field")?.classList.add("is-changed");
+      dirty = true;
+    }
+    for (const [key, [name]] of Object.entries(PF_TYPES)) {
+      const type = pfType(name);
+      const field = document.querySelector(`input[name="${name}"]`)?.closest(".pf-field");
+      if (!field) continue;
+      field.querySelectorAll("[data-pf-type]").forEach((el) => {
+        el.hidden = el.getAttribute("data-pf-type") !== type;
+      });
+      if (type !== f[key]) {
+        field.classList.add("is-changed");
+        dirty = true;
+      }
     }
     const d = document.getElementById("pf-dirty");
     if (d) d.hidden = !dirty;
@@ -8199,7 +8209,7 @@
     const pre = sub + service + delivery + emergency;
     const bank = online ? Math.floor((pre * pfNum("fee-ipg-pct")) / 100) : 0;
     const total = pre + bank;
-    const platform = service + Math.min(delivery, pfNum("fee-order-rider-commission"));
+    const riderFee = pfRiderFee(delivery, "fee-order-type", "fee-order-rider-commission", "fee-order-rider-commission-pct");
     const row = (l, v, cls = "") => `<div class="pf-row ${cls}"><span>${l}</span><b>${v}</b></div>`;
     out.innerHTML =
       row("Subtotal", pfLkr(sub)) +
@@ -8208,7 +8218,19 @@
       (emg ? row("Emergency", pfLkr(emergency)) : "") +
       (online ? row("Bank fee", pfLkr(bank)) : "") +
       row("Customer pays", pfLkr(total), "pf-row--total") +
-      row("Platform keeps", pfLkr(platform), "pf-row--keep");
+      row("Platform keeps", pfLkr(service + riderFee), "pf-row--keep") +
+      row("If the rider has a plan", pfLkr(service));
+
+    const rideOut = document.getElementById("pf-ride-out");
+    if (!rideOut) return;
+    const fare = pfNum("pf-s-fare");
+    const fee = pfRiderFee(fare, "fee-ride-type", "fee-ride-commission", "fee-ride-commission-pct");
+    rideOut.innerHTML =
+      row("Cash: rider collects", pfLkr(fare)) +
+      row("Rider hands over to BRUM", pfLkr(fee), "pf-row--keep") +
+      row("Rider keeps", pfLkr(fare - fee), "pf-row--total") +
+      row("Paid online: added to rider wallet", pfLkr(fare - fee)) +
+      row("Rider with an active plan hands over", pfLkr(0));
   }
 
   function renderPlatformFeesForm() {
@@ -8216,6 +8238,10 @@
     for (const [key, [id]] of Object.entries(PF_FIELDS)) {
       const el = document.getElementById(id);
       if (el) el.value = f[key];
+    }
+    for (const [key, [name]] of Object.entries(PF_TYPES)) {
+      const el = document.querySelector(`input[name="${name}"][value="${f[key] === "percent" ? "percent" : "fixed"}"]`);
+      if (el) el.checked = true;
     }
     const view = document.querySelector('[data-view="platform-fees"]');
     if (view && !view.dataset.pfBound) {
@@ -8229,8 +8255,55 @@
     pfUpdate();
   }
 
+  const PF_HISTORY_LABELS = {
+    ...Object.fromEntries(Object.entries({ ...PF_FIELDS, ...PF_TYPES }).map(([k, v]) => [k, v[1]])),
+    maxRiderCashInHandLkr: "Max cash in hand",
+  };
+
+  function pfHistoryValue(key, v) {
+    if (v == null || v === "") return "not set";
+    if (key.endsWith("Type")) return v === "percent" ? "Percentage" : "Fixed amount";
+    return key.endsWith("Percent") ? `${v}%` : pfLkr(Number(v));
+  }
+
+  async function loadPlatformFeesHistory() {
+    const el = document.getElementById("pf-history");
+    if (!el) return;
+    try {
+      // Equality only, sorted here, so no composite index is needed.
+      const snap = await db.collection("admin_audit_log").where("targetId", "==", "fees").get(FS_GET_SERVER);
+      const ms = (r) => r.createdAt?.toMillis?.() || 0;
+      const rows = snap.docs
+        .map((x) => x.data())
+        .filter((r) => r.targetType === "platform_config")
+        .sort((a, b) => ms(b) - ms(a))
+        .slice(0, 20);
+      if (!rows.length) {
+        el.innerHTML = '<p class="pf-hist__empty">No rate changes recorded yet.</p>';
+        return;
+      }
+      el.innerHTML = rows
+        .map((r) => {
+          const before = r.before || {};
+          const after = r.after || {};
+          const changes = Object.keys(after)
+            .filter((k) => PF_HISTORY_LABELS[k] && before[k] !== after[k])
+            .map(
+              (k) =>
+                `<li>${escapeHtml(PF_HISTORY_LABELS[k])}: ${escapeHtml(pfHistoryValue(k, before[k]))} → <b>${escapeHtml(pfHistoryValue(k, after[k]))}</b></li>`
+            )
+            .join("");
+          return `<div class="pf-hist__row"><div class="pf-hist__when">${escapeHtml(fmtTs(r.createdAt))}<small>Admin ${escapeHtml(String(r.actorUid || "").slice(0, 8))}</small></div><div><ul>${changes}</ul><p>${escapeHtml(r.reason || "")}</p></div></div>`;
+        })
+        .join("");
+    } catch (e) {
+      console.warn("loadPlatformFeesHistory", e);
+      el.innerHTML = '<p class="pf-hist__empty">Could not load the change history.</p>';
+    }
+  }
+
   async function savePlatformFeesFromForm() {
-    const percent = ["serviceChargePercent", "shopMonthlyCommissionPercent", "ipgFeePercent"];
+    const percent = Object.keys(PF_FIELDS).filter((k) => k.endsWith("Percent"));
     const positive = ["minDeliveryFeeLkr", "pricePerKmLkr"];
     const fees = {};
     for (const [key, [elId, label]] of Object.entries(PF_FIELDS)) {
@@ -8250,6 +8323,7 @@
       }
       fees[key] = n;
     }
+    for (const [key, [name]] of Object.entries(PF_TYPES)) fees[key] = pfType(name);
     const reasonEl = document.getElementById("fee-reason");
     const reason = (reasonEl?.value || "").trim();
     if (reason.length < 3) {
@@ -8265,6 +8339,7 @@
     cache.platformFees = { ...cache.platformFees, ...fees };
     pfUpdate();
     toast("Platform fees saved", "success");
+    loadPlatformFeesHistory();
   }
 
   function seedInvoiceMonthInput() {
