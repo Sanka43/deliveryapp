@@ -8,7 +8,7 @@ import {
   evaluateCashHold,
   readLkrConfig,
   selectEntriesForSettlement,
-  DEFAULT_MAX_CASH_IN_HAND_LKR,
+  DEFAULT_MAX_CASH_OWED_LKR,
 } from "./riderCashLogic";
 
 const counters = {
@@ -21,28 +21,28 @@ const counters = {
 describe("evaluateCashHold", () => {
   it("leaves a rider clear while below the limit", () => {
     assert.equal(
-      evaluateCashHold({cashInHandLkr: 6999, maxCashInHandLkr: 7000}),
+      evaluateCashHold({cashOwedLkr: 6999, maxCashOwedLkr: 7000}),
       false,
     );
   });
 
   it("leaves a rider clear sitting exactly on the limit", () => {
     assert.equal(
-      evaluateCashHold({cashInHandLkr: 7000, maxCashInHandLkr: 7000}),
+      evaluateCashHold({cashOwedLkr: 7000, maxCashOwedLkr: 7000}),
       false,
     );
   });
 
   it("holds one rupee above the limit", () => {
     assert.equal(
-      evaluateCashHold({cashInHandLkr: 7001, maxCashInHandLkr: 7000}),
+      evaluateCashHold({cashOwedLkr: 7001, maxCashOwedLkr: 7000}),
       true,
     );
   });
 
   it("never holds when the limit is disabled", () => {
     assert.equal(
-      evaluateCashHold({cashInHandLkr: 999999, maxCashInHandLkr: 0}),
+      evaluateCashHold({cashOwedLkr: 999999, maxCashOwedLkr: 0}),
       false,
     );
   });
@@ -50,7 +50,7 @@ describe("evaluateCashHold", () => {
 
 describe("readLkrConfig", () => {
   it("keeps a valid whole-rupee value", () => {
-    assert.equal(readLkrConfig(7000, DEFAULT_MAX_CASH_IN_HAND_LKR), 7000);
+    assert.equal(readLkrConfig(7000, DEFAULT_MAX_CASH_OWED_LKR), 7000);
   });
 
   it("falls back on missing, negative, and absurd values", () => {
@@ -273,11 +273,25 @@ describe("applyCashEntry", () => {
         owedLkr: 50,
         breakdown: {productCashLkr: 0, serviceChargeLkr: 0, rideCommissionLkr: 50},
       },
-      maxCashInHandLkr: 7000,
+      maxCashOwedLkr: 900,
     });
     assert.equal(result.counters.cashInHandLkr, 7250);
     assert.equal(result.counters.cashOwedToAdminLkr, 950);
     assert.equal(result.holdActive, true);
+  });
+
+  it("never holds a rider for their own share of the cash", () => {
+    const result = applyCashEntry({
+      counters: {...counters, cashInHandLkr: 50000, cashOwedToAdminLkr: 800},
+      entry: {
+        cashLkr: 1000,
+        owedLkr: 100,
+        breakdown: {productCashLkr: 0, serviceChargeLkr: 0, rideCommissionLkr: 100},
+      },
+      maxCashOwedLkr: 1000,
+    });
+    assert.equal(result.counters.cashInHandLkr, 51000);
+    assert.equal(result.holdActive, false);
   });
 
   it("stays clear while the running total is under the limit", () => {
@@ -293,7 +307,7 @@ describe("applyCashEntry", () => {
         owedLkr: 50,
         breakdown: {productCashLkr: 50, serviceChargeLkr: 0, rideCommissionLkr: 0},
       },
-      maxCashInHandLkr: 7000,
+      maxCashOwedLkr: 7000,
     });
     assert.equal(result.counters.cashInHandLkr, 300);
     assert.equal(result.holdActive, false);
@@ -312,7 +326,7 @@ describe("applyCashEntry", () => {
         owedLkr: 1070,
         breakdown: {productCashLkr: 1000, serviceChargeLkr: 50, rideCommissionLkr: 20},
       },
-      maxCashInHandLkr: 7000,
+      maxCashOwedLkr: 7000,
     });
     // Full cash still lands in cashInHand; owed nets down by the credit,
     // taken from commission (20) then service charge (50) then product cost
@@ -340,7 +354,7 @@ describe("applyCashEntry", () => {
         owedLkr: 50,
         breakdown: {productCashLkr: 0, serviceChargeLkr: 0, rideCommissionLkr: 50},
       },
-      maxCashInHandLkr: 7000,
+      maxCashOwedLkr: 7000,
     });
     assert.equal(result.counters.cashOwedToAdminLkr, 0);
     assert.equal(result.counters.cashAdvanceCreditLkr, 450);
@@ -414,7 +428,7 @@ describe("applyCashSettlement", () => {
       amountLkr: 950,
       cashCoveredLkr: 7250,
       counters: held,
-      maxCashInHandLkr: 7000,
+      maxCashOwedLkr: 7000,
     });
     assert.equal(result.alreadyDone, false);
     assert.equal(result.nextStatus, "confirmed");
@@ -437,7 +451,7 @@ describe("applyCashSettlement", () => {
         cashPendingSettlementLkr: 950,
         cashAdvanceCreditLkr: 0,
       },
-      maxCashInHandLkr: 7000,
+      maxCashOwedLkr: 7000,
     });
     assert.equal(result.counters.cashInHandLkr, 400);
     assert.equal(result.counters.cashOwedToAdminLkr, 50);
@@ -459,7 +473,7 @@ describe("applyCashSettlement", () => {
         cashPendingSettlementLkr: 702,
         cashAdvanceCreditLkr: 0,
       },
-      maxCashInHandLkr: 7000,
+      maxCashOwedLkr: 7000,
     });
     assert.equal(result.counters.cashOwedToAdminLkr, 0);
     assert.equal(result.counters.cashAdvanceCreditLkr, 98);
@@ -474,7 +488,7 @@ describe("applyCashSettlement", () => {
       cashCoveredLkr: 7250,
       declaredAmountLkr: 950,
       counters: held,
-      maxCashInHandLkr: 7000,
+      maxCashOwedLkr: 7000,
     });
     assert.equal(result.counters.cashAdvanceCreditLkr, 0);
     assert.equal(result.creditAddedLkr, 0);
@@ -487,7 +501,7 @@ describe("applyCashSettlement", () => {
       amountLkr: 950,
       cashCoveredLkr: 7250,
       counters: held,
-      maxCashInHandLkr: 7000,
+      maxCashOwedLkr: 900,
     });
     assert.equal(result.nextStatus, "rejected");
     assert.equal(result.counters.cashInHandLkr, 7250);
@@ -508,7 +522,7 @@ describe("applyCashSettlement", () => {
       amountLkr: 950,
       cashCoveredLkr: 7250,
       counters: settled,
-      maxCashInHandLkr: 7000,
+      maxCashOwedLkr: 7000,
     });
     assert.equal(result.alreadyDone, true);
     assert.deepEqual(result.counters, settled);
@@ -523,7 +537,7 @@ describe("applyCashSettlement", () => {
           amountLkr: 950,
           cashCoveredLkr: 7250,
           counters: held,
-          maxCashInHandLkr: 7000,
+          maxCashOwedLkr: 7000,
         }),
       /Cannot mark confirmed from "rejected"/,
     );
@@ -538,7 +552,7 @@ describe("applyCashSettlement", () => {
           amountLkr: 0,
           cashCoveredLkr: 0,
           counters: held,
-          maxCashInHandLkr: 7000,
+          maxCashOwedLkr: 7000,
         }),
       /Invalid settlement amount/,
     );

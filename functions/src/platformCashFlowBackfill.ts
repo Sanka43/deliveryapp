@@ -3,7 +3,8 @@ import {HttpsError, onCall} from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import {assertAdmin} from "./adminAuth";
 import {discountCostField, nestDottedFields, readNumber} from "./platformCashFlowLogic";
-import {loadPlatformFeeConfig} from "./platformConfig";
+import {DEFAULT_RIDE_COMMISSION_LKR, readLkrConfig} from "./riderCashLogic";
+import {computeRiderFeeLkr} from "./riderFeeLogic";
 import {dayKey} from "./vendorStatsLogic";
 
 const REGION = "asia-south1";
@@ -53,8 +54,7 @@ function add(
  * Deliberately reuses only single-field-equality queries (no orderBy) so
  * it needs no new composite indexes — this runs once, so extra reads are
  * an acceptable trade for not blocking on an index build. Same event set
- * as platformCashFlowLogic.ts; see that file for what's covered and why
- * orderRiderCommissionLkr is excluded.
+ * as platformCashFlowLogic.ts; see that file for what's covered.
  */
 export const backfillPlatformCashFlow = onCall(
   {region: REGION, timeoutSeconds: 540, memory: "512MiB"},
@@ -109,6 +109,7 @@ export const backfillPlatformCashFlow = onCall(
         add(totals, d, "income.orderCommissionLkr", readNumber(o.orderCommissionLkr));
         add(totals, d, "income.ipgFeeLkr", readNumber(o.ipgFeeLkr));
         add(totals, d, discountCostField(o), readNumber(o.discount));
+        add(totals, d, "income.deliveryCommissionLkr", readNumber(o.riderFeeChargedLkr));
       }
       return snap.size;
     });
@@ -142,7 +143,11 @@ export const backfillPlatformCashFlow = onCall(
     });
 
     await step("completedTrips", async () => {
-      const {rideCommissionLkr} = await loadPlatformFeeConfig();
+      const feesSnap = await db.doc("platform_config/fees").get();
+      const legacyFlatLkr = readLkrConfig(
+        feesSnap.data()?.rideCommissionLkr,
+        DEFAULT_RIDE_COMMISSION_LKR,
+      );
       const snap = await db.collection("trips").where("status", "==", "completed").get();
       for (const doc of snap.docs) {
         const t = doc.data();
@@ -153,7 +158,11 @@ export const backfillPlatformCashFlow = onCall(
         if (fareLkr <= 0) {
           continue;
         }
-        const commissionLkr = Math.min(fareLkr, Math.max(0, rideCommissionLkr));
+        // Trips paid out before the fee was stamped fall back to the flat
+        // rate, the only kind that existed then.
+        const commissionLkr = t.riderFeeChargedLkr != null ?
+          readNumber(t.riderFeeChargedLkr) :
+          computeRiderFeeLkr({type: "fixed", value: legacyFlatLkr}, fareLkr);
         const at = t.updatedAt ?? t.createdAt;
         add(totals, dayKey(toDate(at, now)), "income.rideCommissionLkr", commissionLkr);
       }

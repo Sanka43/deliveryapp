@@ -1,5 +1,6 @@
 import {FieldValue, getFirestore} from "firebase-admin/firestore";
 import {HttpsError, onCall} from "firebase-functions/v2/https";
+import * as logger from "firebase-functions/logger";
 import {assertAdmin} from "./adminAuth";
 import {writeAdminAudit} from "./adminAudit";
 import {
@@ -11,6 +12,8 @@ import {
   requireReason,
 } from "./adminOrdersLogic";
 import {assertOrderCanBeMarkedDelivered} from "./orderDelivery";
+import {loadPlatformFeeConfig} from "./platformConfig";
+import {refreshCashHolds} from "./riderCash";
 
 const REGION = "asia-south1";
 
@@ -278,12 +281,16 @@ export const adminRestoreOrder = onCall({region: REGION}, async (request) => {
 
 /**
  * Validated partial fee update for platform_config/fees.
- * data: {fees: {serviceChargePercent?, rideCommissionLkr?,
- * orderRiderCommissionLkr?, maxRiderCashInHandLkr?, minDeliveryFeeLkr?,
+ * data: {fees: {serviceChargePercent?, rideCommissionType?,
+ * rideCommissionLkr?, rideCommissionPercent?, orderRiderCommissionType?,
+ * orderRiderCommissionLkr?, orderRiderCommissionPercent?,
+ * maxRiderCashOwedLkr?, maxRiderCashInHandLkr? (legacy), minDeliveryFeeLkr?,
  * pricePerKmLkr?, shopMonthlyCommissionPercent?, ipgFeePercent?,
  * emergencyFeeLkr?}, reason}
  * -> {changed: boolean, changes: {before, after}}.
  * Blank/NaN/out-of-range is an error (never coerced to 0). Percents 0-100;
+ * commission types are "fixed" or "percent"; changing the owed limit also
+ * refreshes every affected rider's hold flag.
  * LKR whole numbers; minDeliveryFeeLkr/pricePerKmLkr must be >= 1.
  */
 export const adminUpdatePlatformFees = onCall(
@@ -294,7 +301,7 @@ export const adminUpdatePlatformFees = onCall(
     const reason = requireReason(request.data?.reason);
     const db = getFirestore();
     const ref = db.collection("platform_config").doc("fees");
-    return await db.runTransaction(async (tx) => {
+    const result = await db.runTransaction(async (tx) => {
       const snap = await tx.get(ref);
       const cur = snap.data() ?? {};
       const changes = diffFields(cur, fees as Record<string, unknown>);
@@ -324,6 +331,19 @@ export const adminUpdatePlatformFees = onCall(
       });
       return {changed: true, changes};
     });
+    if (
+      "maxRiderCashOwedLkr" in result.changes.after ||
+      "maxRiderCashInHandLkr" in result.changes.after
+    ) {
+      try {
+        const {maxRiderCashOwedLkr} = await loadPlatformFeeConfig();
+        await refreshCashHolds(maxRiderCashOwedLkr);
+      } catch (err) {
+        // The limit is saved; a failed refresh must not report it as lost.
+        logger.error("Could not refresh rider cash holds", err);
+      }
+    }
+    return result;
   },
 );
 

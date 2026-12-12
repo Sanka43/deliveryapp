@@ -89,6 +89,20 @@ describe("parseFeeUpdate", () => {
     const f = parseFeeUpdate({serviceChargePercent: "5.5", minDeliveryFeeLkr: 150, emergencyFeeLkr: 0});
     assert.deepEqual(f, {serviceChargePercent: 5.5, minDeliveryFeeLkr: 150, emergencyFeeLkr: 0});
   });
+  it("accepts a fixed or percent rider commission and nothing else", () => {
+    const fees = {
+      rideCommissionType: "percent",
+      rideCommissionPercent: "12.5",
+      orderRiderCommissionType: "fixed",
+      orderRiderCommissionLkr: 20,
+      maxRiderCashOwedLkr: 1000,
+    };
+    assert.deepEqual(parseFeeUpdate(fees), {...fees, rideCommissionPercent: 12.5});
+    bad(() => parseFeeUpdate({rideCommissionType: "Percent"}));
+    bad(() => parseFeeUpdate({orderRiderCommissionType: ""}));
+    bad(() => parseFeeUpdate({rideCommissionPercent: 100.1}));
+    bad(() => parseFeeUpdate({rideCommissionLkr: "10%"}));
+  });
 });
 
 describe("misc", () => {

@@ -1084,7 +1084,7 @@ service cloud.firestore {
         let c = o.diff(resource.data).affectedKeys();
         return isRider()
           && riderIsApproved()
-          // Over the cash-in-hand limit: no new jobs until admin confirms a
+          // Over the owed-to-BRUM limit: no new jobs until admin confirms a
           // handover. Deliberately absent from the progress rules below so a
           // rider who crosses the limit mid-delivery can still finish it.
           && !riderCashHoldActive()
@@ -1148,7 +1148,8 @@ service cloud.firestore {
             'storeName', 'trackingNumber', 'productCashLkr',
             'productCashStatus', 'productCashRiderId', 'deliveredAt',
             'deliveredBy', 'refundRequestStatus', 'refundStatus',
-            'refundAmountLkr', 'deletedAt', 'deletedBy', 'deleteReason'
+            'refundAmountLkr', 'deletedAt', 'deletedBy', 'deleteReason',
+            'riderFee', 'riderFeeChargedLkr'
           ]);
       }
 

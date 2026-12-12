@@ -16,6 +16,7 @@ import {
   applyCashSettlement,
   CashEntryAmounts,
   CashSettlementAction,
+  evaluateCashHold,
   MAX_SETTLEMENT_ENTRIES,
   RiderCashCounters,
   selectEntriesForSettlement,
@@ -117,14 +118,14 @@ export function stageCashEntry(
     subtitle: string;
     tripId?: string;
     orderId?: string;
-    maxCashInHandLkr: number;
+    maxCashOwedLkr: number;
   },
 ): {holdActivated: boolean; counters: RiderCashCounters} {
   const wasHeld = args.riderData?.cashHoldActive === true;
   const {counters, holdActive, entry} = applyCashEntry({
     counters: readCashCounters(args.riderData),
     entry: args.entry,
-    maxCashInHandLkr: args.maxCashInHandLkr,
+    maxCashOwedLkr: args.maxCashOwedLkr,
   });
   // Whatever advance credit covered gets folded straight into what's owed
   // for display — record it only so the entry's own numbers are honest
@@ -159,17 +160,18 @@ export function stageCashEntry(
 /** Rider push + inbox for the moment new jobs stop being claimable. */
 export async function notifyCashHoldStarted(input: {
   riderId: string;
-  cashInHandLkr: number;
+  /** Earning that tipped the rider over, so a later hold notifies again. */
+  entryId: string;
   owedLkr: number;
 }): Promise<void> {
   await notifyRider({
     riderId: input.riderId,
-    notificationId: `cash_hold_${input.cashInHandLkr}`,
+    notificationId: `cash_hold_${input.entryId}`,
     type: "cash_hold_started",
     title: "Cash limit reached",
     body:
-      `You are holding Rs. ${input.cashInHandLkr}. Hand over Rs. ` +
-      `${input.owedLkr} to admin to start receiving jobs again.`,
+      `You owe BRUM Rs. ${input.owedLkr}. Hand it over to admin to start ` +
+      "receiving jobs again.",
     amountLkr: input.owedLkr,
   });
 }
@@ -358,7 +360,7 @@ async function settleCashRequest(args: {
   settlementId: string;
   action: CashSettlementAction;
   reason?: string;
-  maxCashInHandLkr: number;
+  maxCashOwedLkr: number;
 }): Promise<{
   alreadyDone: boolean;
   amountLkr: number;
@@ -409,7 +411,7 @@ async function settleCashRequest(args: {
           null :
           toWholeLkr(settlement.declaredAmountLkr),
         counters: readCashCounters(riderSnap.data()),
-        maxCashInHandLkr: args.maxCashInHandLkr,
+        maxCashOwedLkr: args.maxCashOwedLkr,
       });
     } catch (e) {
       const code = (e as {code?: string}).code;
@@ -502,9 +504,50 @@ async function settleCashRequest(args: {
   });
 }
 
-async function loadMaxCashInHandLkr(): Promise<number> {
+async function loadMaxCashOwedLkr(): Promise<number> {
   const cfg = await loadPlatformFeeConfig();
-  return cfg.maxRiderCashInHandLkr;
+  return cfg.maxRiderCashOwedLkr;
+}
+
+/**
+ * Re-evaluates the hold flag after the admin moves the limit. Without this a
+ * held rider stays blocked until their next handover, and one now over the
+ * limit keeps taking jobs until their next cash job.
+ */
+export async function refreshCashHolds(maxCashOwedLkr: number): Promise<number> {
+  const db = getFirestore();
+  const riders = db.collection("riders");
+  const [held, over] = await Promise.all([
+    riders.where("cashHoldActive", "==", true).get(),
+    maxCashOwedLkr > 0 ?
+      riders.where("cashOwedToAdminLkr", ">", maxCashOwedLkr).get() :
+      null,
+  ]);
+  const refs = new Map(
+    [...held.docs, ...(over?.docs ?? [])].map((d) => [d.id, d.ref]),
+  );
+  let changed = 0;
+  for (const ref of refs.values()) {
+    const flipped = await db.runTransaction(async (tx) => {
+      const data = (await tx.get(ref)).data();
+      if (!data) {
+        return false;
+      }
+      const wasHeld = data.cashHoldActive === true;
+      const counters = readCashCounters(data);
+      const holdActive = evaluateCashHold({
+        cashOwedLkr: counters.cashOwedToAdminLkr,
+        maxCashOwedLkr,
+      });
+      if (holdActive === wasHeld) {
+        return false;
+      }
+      tx.set(ref, counterPatch(counters, holdActive, wasHeld), {merge: true});
+      return true;
+    });
+    changed += flipped ? 1 : 0;
+  }
+  return changed;
 }
 
 /**
@@ -533,7 +576,7 @@ export const adminConfirmCashSettlement = onCall(
       riderId,
       settlementId,
       action: "confirmed",
-      maxCashInHandLkr: await loadMaxCashInHandLkr(),
+      maxCashOwedLkr: await loadMaxCashOwedLkr(),
     });
 
     if (!result.alreadyDone) {
@@ -586,7 +629,7 @@ export const adminRejectCashSettlement = onCall(
       settlementId,
       action: "rejected",
       reason,
-      maxCashInHandLkr: await loadMaxCashInHandLkr(),
+      maxCashOwedLkr: await loadMaxCashOwedLkr(),
     });
 
     if (!result.alreadyDone) {

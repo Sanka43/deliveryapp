@@ -16,8 +16,8 @@ export const DEFAULT_RIDE_COMMISSION_LKR = 0;
 /** Flat LKR the platform keeps per delivered food order, out of the delivery fee. */
 export const DEFAULT_ORDER_RIDER_COMMISSION_LKR = 0;
 
-/** Cash a rider may hold before new jobs stop being claimable. */
-export const DEFAULT_MAX_CASH_IN_HAND_LKR = 7000;
+/** What a rider may owe admin before new jobs stop being claimable. */
+export const DEFAULT_MAX_CASH_OWED_LKR = 7000;
 
 /** Upper bound accepted from admin config, matching the fare-config caps. */
 export const MAX_CONFIGURABLE_LKR = 1000000;
@@ -53,9 +53,8 @@ export type CashOwedBreakdown = {
   /** Service charge collected but owed back to the platform (orders only; 0 for rides). */
   serviceChargeLkr: number;
   /**
-   * Platform's cut of what the rider collected: the flat per-ride commission
-   * for passenger trips, or the flat per-order delivery commission for food
-   * orders. Named for its ride origin, but shared by both job types — the
+   * Platform's cut of what the rider collected: the per-ride fee for
+   * passenger trips, or the per-order delivery fee cut for food orders. Named for its ride origin, but shared by both job types — the
    * settlement math (riderRequestCashSettlement) and the rider app already
    * sum it generically across entry types.
    */
@@ -107,19 +106,21 @@ export function readLkrConfig(raw: unknown, fallback: number): number {
 }
 
 /**
- * True once the rider is holding more cash than the configured ceiling.
- * Strictly greater than: a rider sitting exactly on the limit is still clear.
+ * True once the rider owes admin more than the configured ceiling. Their own
+ * earnings in hand don't count: a cash ride they keep 90% of must not block
+ * them for the 90%. Strictly greater than: a rider sitting exactly on the
+ * limit is still clear.
  */
 export function evaluateCashHold(args: {
-  cashInHandLkr: number;
-  maxCashInHandLkr: number;
+  cashOwedLkr: number;
+  maxCashOwedLkr: number;
 }): boolean {
-  const cash = toWholeLkr(args.cashInHandLkr);
-  const max = toWholeLkr(args.maxCashInHandLkr);
+  const owed = toWholeLkr(args.cashOwedLkr);
+  const max = toWholeLkr(args.maxCashOwedLkr);
   if (max <= 0) {
     return false;
   }
-  return cash > max;
+  return owed > max;
 }
 
 /**
@@ -164,7 +165,7 @@ export function cashEntryForOrder(args: {
   productCashLkr: unknown;
   serviceChargeLkr: unknown;
   paymentStatus: unknown;
-  /** Platform's flat delivery commission, out of the delivery fee. Defaults to 0. */
+  /** Platform's delivery commission for this order, out of the delivery fee. Defaults to 0. */
   riderCommissionLkr?: unknown;
 }): CashEntryAmounts | null {
   const paid = String(args.paymentStatus ?? "").trim().toLowerCase() === "paid";
@@ -242,7 +243,7 @@ function applyCreditToEntry(
 export function applyCashEntry(args: {
   counters: RiderCashCounters;
   entry: CashEntryAmounts;
-  maxCashInHandLkr: number;
+  maxCashOwedLkr: number;
 }): {counters: RiderCashCounters; holdActive: boolean; entry: CashEntryAmounts} {
   const availableCreditLkr = clampNonNegative(
     toWholeLkr(args.counters.cashAdvanceCreditLkr),
@@ -267,8 +268,8 @@ export function applyCashEntry(args: {
   return {
     counters,
     holdActive: evaluateCashHold({
-      cashInHandLkr: counters.cashInHandLkr,
-      maxCashInHandLkr: args.maxCashInHandLkr,
+      cashOwedLkr: counters.cashOwedToAdminLkr,
+      maxCashOwedLkr: args.maxCashOwedLkr,
     }),
     entry: netEntry,
   };
@@ -329,7 +330,7 @@ export function applyCashSettlement(args: {
    */
   declaredAmountLkr?: number | null;
   counters: RiderCashCounters;
-  maxCashInHandLkr: number;
+  maxCashOwedLkr: number;
 }): {
   alreadyDone: boolean;
   nextStatus: CashSettlementAction;
@@ -356,8 +357,8 @@ export function applyCashSettlement(args: {
   };
   const holdFor = (counters: RiderCashCounters): boolean =>
     evaluateCashHold({
-      cashInHandLkr: counters.cashInHandLkr,
-      maxCashInHandLkr: args.maxCashInHandLkr,
+      cashOwedLkr: counters.cashOwedToAdminLkr,
+      maxCashOwedLkr: args.maxCashOwedLkr,
     });
 
   if (status === args.action) {

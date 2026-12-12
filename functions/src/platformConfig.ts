@@ -2,11 +2,12 @@ import {getFirestore} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
 import {DEFAULT_DELIVERY_FEE_CONFIG, DeliveryFeeConfig} from "./deliveryFee";
 import {
-  DEFAULT_MAX_CASH_IN_HAND_LKR,
+  DEFAULT_MAX_CASH_OWED_LKR,
   DEFAULT_ORDER_RIDER_COMMISSION_LKR,
   DEFAULT_RIDE_COMMISSION_LKR,
   readLkrConfig,
 } from "./riderCashLogic";
+import {RiderFeeRate, resolveFeeRate} from "./riderFeeLogic";
 import {SERVICE_CHARGE_PERCENT} from "./serviceCharge";
 import {IPG_FEE_PERCENT} from "./ipgFee";
 
@@ -15,11 +16,12 @@ import {IPG_FEE_PERCENT} from "./ipgFee";
  * (`platform_config/fees`): `minDeliveryFeeLkr` / `pricePerKmLkr` feed the
  * delivery-fee curve, `serviceChargePercent` is the "Order commission" field
  * (which is the platform service charge shown to customers, not a separate
- * per-order commission), `rideCommissionLkr` is the flat cut the platform
- * keeps per completed passenger ride, `orderRiderCommissionLkr` is the flat
- * cut the platform keeps out of the delivery fee per delivered food order,
- * and `maxRiderCashInHandLkr` is how much cash a rider may hold before new
- * jobs stop being claimable. `ipgFeePercent` is the payment-gateway
+ * per-order commission). `rideCommissionType` ("fixed" | "percent") picks
+ * whether a rider without a plan pays `rideCommissionLkr` or
+ * `rideCommissionPercent` of the fare per ride; the `orderRiderCommission*`
+ * trio does the same out of the delivery fee. `maxRiderCashOwedLkr` is how
+ * much a rider may owe the platform before new jobs stop being claimable; until
+ * the admin sets it, the older `maxRiderCashInHandLkr` number is used. `ipgFeePercent` is the payment-gateway
  * processing fee added to the total only when paying online via PayHere.
  * includedKm / maxFee / flatFallback aren't exposed
  * there and stay fixed at their code defaults. Missing doc, missing fields,
@@ -32,9 +34,9 @@ export const DEFAULT_EMERGENCY_FEE_LKR = 200;
 export type PlatformFeeConfig = {
   delivery: DeliveryFeeConfig;
   serviceChargePercent: number;
-  rideCommissionLkr: number;
-  orderRiderCommissionLkr: number;
-  maxRiderCashInHandLkr: number;
+  rideFeeRate: RiderFeeRate;
+  deliveryFeeRate: RiderFeeRate;
+  maxRiderCashOwedLkr: number;
   ipgFeePercent: number;
   emergencyFeeLkr: number;
 };
@@ -42,9 +44,9 @@ export type PlatformFeeConfig = {
 const DEFAULT_PLATFORM_FEE_CONFIG: PlatformFeeConfig = {
   delivery: DEFAULT_DELIVERY_FEE_CONFIG,
   serviceChargePercent: SERVICE_CHARGE_PERCENT,
-  rideCommissionLkr: DEFAULT_RIDE_COMMISSION_LKR,
-  orderRiderCommissionLkr: DEFAULT_ORDER_RIDER_COMMISSION_LKR,
-  maxRiderCashInHandLkr: DEFAULT_MAX_CASH_IN_HAND_LKR,
+  rideFeeRate: {type: "fixed", value: DEFAULT_RIDE_COMMISSION_LKR},
+  deliveryFeeRate: {type: "fixed", value: DEFAULT_ORDER_RIDER_COMMISSION_LKR},
+  maxRiderCashOwedLkr: DEFAULT_MAX_CASH_OWED_LKR,
   ipgFeePercent: IPG_FEE_PERCENT,
   emergencyFeeLkr: DEFAULT_EMERGENCY_FEE_LKR,
 };
@@ -81,17 +83,22 @@ export async function loadPlatformFeeConfig(): Promise<PlatformFeeConfig> {
         serviceChargePercent <= 100
           ? serviceChargePercent
           : SERVICE_CHARGE_PERCENT,
-      rideCommissionLkr: readLkrConfig(
-        d.rideCommissionLkr,
-        DEFAULT_RIDE_COMMISSION_LKR,
-      ),
-      orderRiderCommissionLkr: readLkrConfig(
-        d.orderRiderCommissionLkr,
-        DEFAULT_ORDER_RIDER_COMMISSION_LKR,
-      ),
-      maxRiderCashInHandLkr: readLkrConfig(
-        d.maxRiderCashInHandLkr,
-        DEFAULT_MAX_CASH_IN_HAND_LKR,
+      rideFeeRate: resolveFeeRate({
+        type: d.rideCommissionType,
+        fixedLkr: readLkrConfig(d.rideCommissionLkr, DEFAULT_RIDE_COMMISSION_LKR),
+        percent: d.rideCommissionPercent,
+      }),
+      deliveryFeeRate: resolveFeeRate({
+        type: d.orderRiderCommissionType,
+        fixedLkr: readLkrConfig(
+          d.orderRiderCommissionLkr,
+          DEFAULT_ORDER_RIDER_COMMISSION_LKR,
+        ),
+        percent: d.orderRiderCommissionPercent,
+      }),
+      maxRiderCashOwedLkr: readLkrConfig(
+        d.maxRiderCashOwedLkr ?? d.maxRiderCashInHandLkr,
+        DEFAULT_MAX_CASH_OWED_LKR,
       ),
       ipgFeePercent:
         Number.isFinite(ipgFeePercent) &&

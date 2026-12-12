@@ -136,27 +136,36 @@ test("re-settling (already settled_to_shop) does not double-count", () => {
   assert.deepEqual(mutationsForOrderUpdated(before, after, fixedDate), []);
 });
 
-test("trip completed+paid counts ride commission capped at the fare", () => {
-  const before = {status: "completed", paymentStatus: "pending"};
-  const after = {
+test("trip income is the rider fee actually charged, once it is stamped", () => {
+  const paid = {
     status: "completed",
     paymentStatus: "paid",
     estimatedFareLkr: 350,
     createdAt: {toDate: () => new Date("2026-07-14T00:00:00.000Z")},
   };
+  const stamped = {...paid, riderFeeChargedLkr: 35};
 
-  const mutations = mutationsForTripUpdated(before, after, 400, fixedDate);
-
-  assert.deepEqual(mutations, [
-    {docId: "2026-07-14", increments: {"income.rideCommissionLkr": 350}},
+  assert.deepEqual(mutationsForTripUpdated({status: "completed"}, paid, fixedDate), []);
+  assert.deepEqual(mutationsForTripUpdated(paid, stamped, fixedDate), [
+    {docId: "2026-07-14", increments: {"income.rideCommissionLkr": 35}},
   ]);
+  assert.deepEqual(mutationsForTripUpdated(stamped, {...stamped, rating: 5}, fixedDate), []);
 });
 
-test("trip already completed+paid does not fire again", () => {
-  const before = {status: "completed", paymentStatus: "paid", estimatedFareLkr: 350};
-  const after = {status: "completed", paymentStatus: "paid", estimatedFareLkr: 350};
+test("subscription trip (fee 0) adds no income", () => {
+  assert.deepEqual(
+    mutationsForTripUpdated({}, {riderFeeChargedLkr: 0}, fixedDate),
+    [],
+  );
+});
 
-  assert.deepEqual(mutationsForTripUpdated(before, after, 400, fixedDate), []);
+test("order delivery commission counts once, when stamped", () => {
+  const before = order({status: "delivered"});
+  const after = {...before, riderFeeChargedLkr: 20};
+  const mutations = mutationsForOrderUpdated(before, after, fixedDate);
+  assert.equal(mutations.length, 1);
+  assert.deepEqual(mutations[0].increments, {"income.deliveryCommissionLkr": 20});
+  assert.deepEqual(mutationsForOrderUpdated(after, after, fixedDate), []);
 });
 
 test("withdrawal marked paid counts the amount as an outgoing", () => {

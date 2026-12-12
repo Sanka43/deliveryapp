@@ -6,6 +6,8 @@ import {assertAdmin} from "./adminAuth";
 import {loadPlatformFeeConfig} from "./platformConfig";
 import {notifyCashHoldStarted, stageCashEntry} from "./riderCash";
 import {cashEntryForOrder, cashEntryForTrip} from "./riderCashLogic";
+import {riderFeeForCompletedJob} from "./riderFee";
+import {computeRiderFeeLkr} from "./riderFeeLogic";
 import {
   sendPushToRider,
   writeRiderInboxNotification,
@@ -78,7 +80,8 @@ function periodKeys(at: Date): {daily: string; weekly: string; monthly: string} 
 /**
  * Server-authoritative delivery payout. Credits the assigned rider exactly
  * once when an order transitions to `delivered`, using the order's own
- * `deliveryFee` minus the platform's flat `orderRiderCommissionLkr`. Clients
+ * `deliveryFee` minus the rider fee locked when they took the job (zero on a
+ * subscription plan, otherwise fixed or percent; see riderFeeLogic.ts). Clients
  * can no longer write wallet/earnings docs, so this is the only earnings
  * source of truth.
  *
@@ -110,15 +113,22 @@ export const onOrderDeliveredCreditRider = onDocumentUpdated(
       return;
     }
     const amount = Math.round(Number(after.deliveryFee ?? 0));
-    const {orderRiderCommissionLkr, maxRiderCashInHandLkr} =
-      await loadPlatformFeeConfig();
+    const at = event.data?.after.updateTime?.toDate() ?? new Date();
+    const [{maxRiderCashOwedLkr}, fee] = await Promise.all([
+      loadPlatformFeeConfig(),
+      riderFeeForCompletedJob(after, riderId, "delivery", at),
+    ]);
+    // Commission comes out of the delivery fee regardless of who collected
+    // it — a PayHere order credits the net to the wallet, a cash order marks
+    // the same slice owed to admin via cashEntry.
+    const commissionLkr = computeRiderFeeLkr(fee, amount);
     const cashEntry = cashEntryForOrder({
       amountDueFromCustomerLkr: after.amountDueFromCustomer,
       totalLkr: after.total,
       productCashLkr: after.productCashLkr,
       serviceChargeLkr: after.serviceCharge,
       paymentStatus: after.paymentStatus,
-      riderCommissionLkr: orderRiderCommissionLkr,
+      riderCommissionLkr: commissionLkr,
     });
     if ((!Number.isFinite(amount) || amount <= 0) && cashEntry == null) {
       logger.info("Delivered order has no fee and no cash; nothing to record", {
@@ -128,20 +138,12 @@ export const onOrderDeliveredCreditRider = onDocumentUpdated(
       return;
     }
 
-    // Commission comes out of the delivery fee regardless of who collected
-    // it — a PayHere order credits the net to the wallet, a cash order marks
-    // the same slice owed to admin via cashEntry above.
-    const commissionLkr = Math.min(
-      Math.max(amount, 0),
-      Math.max(0, orderRiderCommissionLkr),
-    );
     const netEarningLkr = Math.max(amount, 0) - commissionLkr;
 
     const db = getFirestore();
     const riderRef = db.collection("riders").doc(riderId);
     const txnRef = riderRef.collection("transactions").doc(`earning_${orderId}`);
     const walletRef = riderRef.collection("wallet").doc("summary");
-    const at = event.data?.after.updateTime?.toDate() ?? new Date();
     const keys = periodKeys(at);
     const storeName = String(after.storeName ?? "Delivery");
     const reference = String(after.trackingNumber ?? orderId);
@@ -161,12 +163,15 @@ export const onOrderDeliveredCreditRider = onDocumentUpdated(
         amountLkr: netEarningLkr,
         feeLkr: amount,
         commissionLkr,
+        riderFee: {type: fee.type, value: fee.value, source: fee.source},
         collectedInCash: cashEntry != null,
         orderId,
         title: storeName,
         subtitle: reference,
         createdAt: FieldValue.serverTimestamp(),
       });
+      // The real amount taken, for the admin reports (platformCashFlow.ts).
+      tx.update(event.data!.after.ref, {riderFeeChargedLkr: commissionLkr});
 
       // Cash orders paid the rider at the door — crediting the withdrawable
       // balance too would pay the delivery fee out twice.
@@ -216,7 +221,7 @@ export const onOrderDeliveredCreditRider = onDocumentUpdated(
         title: storeName,
         subtitle: reference,
         orderId,
-        maxCashInHandLkr: maxRiderCashInHandLkr,
+        maxCashOwedLkr: maxRiderCashOwedLkr,
       });
     });
 
@@ -232,7 +237,7 @@ export const onOrderDeliveredCreditRider = onDocumentUpdated(
     if (outcome?.holdActivated) {
       await notifyCashHoldStarted({
         riderId,
-        cashInHandLkr: outcome.counters.cashInHandLkr,
+        entryId: `order_${orderId}`,
         owedLkr: outcome.counters.cashOwedToAdminLkr,
       });
     }
@@ -243,8 +248,8 @@ export const onOrderDeliveredCreditRider = onDocumentUpdated(
  * Credits the assigned rider once a passenger trip is both `completed` AND
  * paid. Idempotent via earning_trip_{id}.
  *
- * The rider earns `estimatedFareLkr` minus the flat `rideCommissionLkr` the
- * platform keeps. Where that money sits depends on who collected it: a
+ * The rider earns `estimatedFareLkr` minus the rider fee locked when they
+ * accepted (zero on a subscription plan, otherwise fixed or percent). Where that money sits depends on who collected it: a
  * PayHere fare reached the platform, so the net lands in the withdrawable
  * wallet; a cash fare went straight into the rider's pocket, so nothing is
  * credited and instead the full fare goes on their cash ledger with the
@@ -290,13 +295,16 @@ export const onTripCompletedCreditRider = onDocumentUpdated(
       return;
     }
 
-    const {rideCommissionLkr, maxRiderCashInHandLkr} =
-      await loadPlatformFeeConfig();
-    const commissionLkr = Math.min(fareLkr, Math.max(0, rideCommissionLkr));
+    const at = event.data?.after.updateTime?.toDate() ?? new Date();
+    const [{maxRiderCashOwedLkr}, fee] = await Promise.all([
+      loadPlatformFeeConfig(),
+      riderFeeForCompletedJob(after, riderId, "ride", at),
+    ]);
+    const commissionLkr = computeRiderFeeLkr(fee, fareLkr);
     const netEarningLkr = fareLkr - commissionLkr;
     const cashEntry = cashEntryForTrip({
       fareLkr,
-      commissionLkr: rideCommissionLkr,
+      commissionLkr,
       paymentMethod: after.paymentMethod,
     });
 
@@ -304,7 +312,6 @@ export const onTripCompletedCreditRider = onDocumentUpdated(
     const riderRef = db.collection("riders").doc(riderId);
     const txnRef = riderRef.collection("transactions").doc(`earning_trip_${tripId}`);
     const walletRef = riderRef.collection("wallet").doc("summary");
-    const at = event.data?.after.updateTime?.toDate() ?? new Date();
     const keys = periodKeys(at);
     const pickupLabel = String(
       (after.pickup as {label?: string} | undefined)?.label ?? "Ride",
@@ -325,12 +332,15 @@ export const onTripCompletedCreditRider = onDocumentUpdated(
         amountLkr: netEarningLkr,
         fareLkr,
         commissionLkr,
+        riderFee: {type: fee.type, value: fee.value, source: fee.source},
         collectedInCash: cashEntry != null,
         tripId,
         title: pickupLabel,
         subtitle: String(after.vehicleType ?? tripId),
         createdAt: FieldValue.serverTimestamp(),
       });
+      // The real amount taken, for the admin reports (platformCashFlow.ts).
+      tx.update(event.data!.after.ref, {riderFeeChargedLkr: commissionLkr});
 
       // Cash fares never touch the withdrawable balance — the rider was paid
       // in full at the kerb and owes the commission back to admin.
@@ -378,7 +388,7 @@ export const onTripCompletedCreditRider = onDocumentUpdated(
         title: pickupLabel,
         subtitle: String(after.vehicleType ?? tripId),
         tripId,
-        maxCashInHandLkr: maxRiderCashInHandLkr,
+        maxCashOwedLkr: maxRiderCashOwedLkr,
       });
     });
 
@@ -393,7 +403,7 @@ export const onTripCompletedCreditRider = onDocumentUpdated(
     if (outcome?.holdActivated) {
       await notifyCashHoldStarted({
         riderId,
-        cashInHandLkr: outcome.counters.cashInHandLkr,
+        entryId: `ride_${tripId}`,
         owedLkr: outcome.counters.cashOwedToAdminLkr,
       });
     }

@@ -1,6 +1,5 @@
 import {FieldValue, getFirestore} from "firebase-admin/firestore";
 import {onDocumentUpdated} from "firebase-functions/v2/firestore";
-import {loadPlatformFeeConfig} from "./platformConfig";
 import {
   type CashFlowMutation,
   mutationsForMonthlyInvoiceUpdated,
@@ -19,8 +18,7 @@ const REGION = "asia-south1";
  * triggers that only ever READ the settlement/order documents these events
  * fire on, never write back to them. A bug here can produce a wrong number
  * on the Cash Flow tab; it cannot break an actual withdrawal, payout, or
- * order (see platformCashFlowLogic.ts for what each event tracks and why
- * orderRiderCommissionLkr is deliberately left out of Phase 1).
+ * order (see platformCashFlowLogic.ts for what each event tracks).
  */
 async function applyMutations(mutations: CashFlowMutation[]): Promise<void> {
   if (mutations.length === 0) {
@@ -69,10 +67,7 @@ export const onTripUpdatedCashFlow = onDocumentUpdated(
     if (!before || !after) {
       return;
     }
-    const {rideCommissionLkr} = await loadPlatformFeeConfig();
-    await applyMutations(
-      mutationsForTripUpdated(before, after, rideCommissionLkr, new Date()),
-    );
+    await applyMutations(mutationsForTripUpdated(before, after, new Date()));
   },
 );
 

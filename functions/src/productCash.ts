@@ -37,7 +37,7 @@ export const adminMarkProductCashRemitted = onCall(
 
     const db = getFirestore();
     const ref = db.collection("orders").doc(orderId);
-    const maxCashInHandLkr = (await loadPlatformFeeConfig()).maxRiderCashInHandLkr;
+    const maxCashOwedLkr = (await loadPlatformFeeConfig()).maxRiderCashOwedLkr;
 
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(ref);
@@ -90,8 +90,8 @@ export const adminMarkProductCashRemitted = onCall(
             cashAdvanceCreditLkr: current.cashAdvanceCreditLkr,
           };
           const holdActive = evaluateCashHold({
-            cashInHandLkr: counters.cashInHandLkr,
-            maxCashInHandLkr,
+            cashOwedLkr: counters.cashOwedToAdminLkr,
+            maxCashOwedLkr,
           });
           tx.update(ledgerRef!, {
             status: "settled",

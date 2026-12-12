@@ -1,4 +1,5 @@
 import {HttpsError} from "firebase-functions/v2/https";
+import {isRiderFeeType, RiderFeeType} from "./riderFeeLogic";
 
 /** Pure validation for the admin money/status callables (unit-tested). */
 
@@ -177,8 +178,13 @@ export function computeOrderMoney(
 
 export type FeeKey =
   | "serviceChargePercent"
+  | "rideCommissionType"
   | "rideCommissionLkr"
+  | "rideCommissionPercent"
+  | "orderRiderCommissionType"
   | "orderRiderCommissionLkr"
+  | "orderRiderCommissionPercent"
+  | "maxRiderCashOwedLkr"
   | "maxRiderCashInHandLkr"
   | "minDeliveryFeeLkr"
   | "pricePerKmLkr"
@@ -190,10 +196,17 @@ const PERCENT_KEYS: FeeKey[] = [
   "serviceChargePercent",
   "shopMonthlyCommissionPercent",
   "ipgFeePercent",
+  "rideCommissionPercent",
+  "orderRiderCommissionPercent",
+];
+const FEE_TYPE_KEYS: FeeKey[] = [
+  "rideCommissionType",
+  "orderRiderCommissionType",
 ];
 const LKR_KEYS: FeeKey[] = [
   "rideCommissionLkr",
   "orderRiderCommissionLkr",
+  "maxRiderCashOwedLkr",
   "maxRiderCashInHandLkr",
   "emergencyFeeLkr",
 ];
@@ -201,13 +214,19 @@ const LKR_KEYS: FeeKey[] = [
 const POSITIVE_LKR_KEYS: FeeKey[] = ["minDeliveryFeeLkr", "pricePerKmLkr"];
 
 /** Validates a partial fee update. Blank/invalid is an error, never 0. */
-export function parseFeeUpdate(raw: unknown): Partial<Record<FeeKey, number>> {
+export function parseFeeUpdate(raw: unknown): Partial<Record<FeeKey, number | RiderFeeType>> {
   if (!isRecord(raw)) {
     throw new HttpsError("invalid-argument", "fees is required.");
   }
-  const out: Partial<Record<FeeKey, number>> = {};
+  const out: Partial<Record<FeeKey, number | RiderFeeType>> = {};
   for (const k of Object.keys(raw)) {
-    if (PERCENT_KEYS.includes(k as FeeKey)) {
+    if (FEE_TYPE_KEYS.includes(k as FeeKey)) {
+      const type = raw[k];
+      if (!isRiderFeeType(type)) {
+        throw new HttpsError("invalid-argument", `${k} must be "fixed" or "percent".`);
+      }
+      out[k as FeeKey] = type;
+    } else if (PERCENT_KEYS.includes(k as FeeKey)) {
       const v = typeof raw[k] === "string" ? String(raw[k]).trim() : raw[k];
       if (v === "" || v === null || v === undefined) {
         throw new HttpsError("invalid-argument", `${k} is required.`);

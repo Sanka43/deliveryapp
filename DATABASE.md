@@ -354,7 +354,7 @@ Rider self-write of `licensePhotoUrl`/`licenseExpiresAt`/`insurancePhotoUrl`/`in
 | `cashInHandLkr` | int | Collected cash the rider has not handed over: cash ride fares + COD `amountDueFromCustomer` |
 | `cashOwedToAdminLkr` | int | The slice of the above that must reach admin: shop product cash + service charge + ride/delivery commission |
 | `cashPendingSettlementLkr` | int | Locked in a handover waiting for admin confirmation |
-| `cashHoldActive` | bool | `true` once `cashInHandLkr` goes **above** `platform_config/fees.maxRiderCashInHandLkr` |
+| `cashHoldActive` | bool | `true` once `cashOwedToAdminLkr` goes **above** `platform_config/fees.maxRiderCashOwedLkr` |
 | `cashHoldSince` | timestamp\|null | Stamped when the hold starts, cleared when it lifts |
 | `cashUpdatedAt` | timestamp | Last cash-counter write |
 
@@ -369,7 +369,7 @@ One row per cash job. Written only by `onTripCompletedCreditRider` / `onOrderDel
 | `type` | `'ride_cash'` \| `'order_cash'` | |
 | `cashLkr` | int | Cash the rider took from the customer |
 | `owedLkr` | int | Of that, what must reach admin (ride commission, or the order's `productCashLkr` + `serviceCharge` + delivery commission) |
-| `breakdown` | map | `{productCashLkr, serviceChargeLkr, rideCommissionLkr}` — component split of `owedLkr`; `rideCommissionLkr` holds the flat commission for both ride and order entries (`platform_config/fees.rideCommissionLkr` / `.orderRiderCommissionLkr`). Absent on entries written before this field existed, in which case `owedLkr` is inferred as 100% `productCashLkr` (order) or 100% `rideCommissionLkr` (ride) |
+| `breakdown` | map | `{productCashLkr, serviceChargeLkr, rideCommissionLkr}` — component split of `owedLkr`; `rideCommissionLkr` holds the BRUM fee for both ride and order entries (the job's `riderFeeChargedLkr`). Absent on entries written before this field existed, in which case `owedLkr` is inferred as 100% `productCashLkr` (order) or 100% `rideCommissionLkr` (ride) |
 | `status` | `'open'` → `'pending_settlement'` → `'settled'` | Reject sends it back to `'open'` |
 | `settlementId` | string? | Set while pending/settled |
 | `tripId` / `orderId` | string? | Whichever applies |
@@ -473,7 +473,7 @@ Lookup helper: callable `lookupVendorOrderCustomer` (vendor auth) returns found/
 
 Completion helper: callable `completeDeliveryOrder` (assigned rider) takes `orderId` + `traveledKm`, writes fee/total/`amountDueFromCustomer` / product-cash ledger, sets `status: delivered`.
 
-**Rider earnings and commission (`onOrderDeliveredCreditRider`, fires on `status: delivered`):** the rider earns `deliveryFee − platform_config/fees.orderRiderCommissionLkr` (commission is capped at the fee). Where that money sits depends on who collected it — same split as passenger rides (see 5.2): online-paid orders credit the net to `wallet/summary.balanceLkr`; COD orders credit nothing and instead write an `order_{orderId}` `cash_ledger` entry with `cashLkr` = `amountDueFromCustomer` and `owedLkr` = `productCashLkr` + `serviceCharge` + commission.
+**Rider earnings and commission (`onOrderDeliveredCreditRider`, fires on `status: delivered`):** the rider earns `deliveryFee − commission`, where commission comes from the order's locked `riderFee` (see 'Rider fee' under `platform_config/fees`; capped at the delivery fee, 0 on a plan). Where that money sits depends on who collected it — same split as passenger rides (see 5.2): online-paid orders credit the net to `wallet/summary.balanceLkr`; COD orders credit nothing and instead write an `order_{orderId}` `cash_ledger` entry with `cashLkr` = `amountDueFromCustomer` and `owedLkr` = `productCashLkr` + `serviceCharge` + commission.
 
 Product cash admin helpers: `adminMarkProductCashRemitted` (`owed` → `remitted_to_admin`), `adminMarkProductCashSettledToShop` (`remitted_to_admin` → `settled_to_shop`).
 
@@ -741,10 +741,16 @@ Admin-editable knobs from the **Fees & commissions** page in `mnd_web`. Read ser
 | `minDeliveryFeeLkr` | int | 120 | Delivery-fee curve (first 1.5 km) |
 | `pricePerKmLkr` | int | 42 | Delivery-fee curve (after 1.5 km) |
 | `shopMonthlyCommissionPercent` | number 0–100 | 1 | Monthly shop invoices (admin-generated) |
-| `rideCommissionLkr` | int | 0 | Flat platform cut per completed passenger ride |
-| `orderRiderCommissionLkr` | int | 0 | Flat platform cut out of the delivery fee per delivered food order |
-| `maxRiderCashInHandLkr` | int | 7000 | Cash a rider may hold before new jobs stop being claimable |
+| `rideCommissionType` | `fixed` \| `percent` | `fixed` | How riders without a plan are charged per passenger ride |
+| `rideCommissionLkr` | int | 0 | Fixed fee per completed passenger ride |
+| `rideCommissionPercent` | number 0–100 | – | Percent of the fare; used when the type is `percent`. Missing or invalid falls back to the fixed fee |
+| `orderRiderCommissionType` | `fixed` \| `percent` | `fixed` | Same choice for food deliveries |
+| `orderRiderCommissionLkr` | int | 0 | Fixed fee out of the delivery fee per delivered food order |
+| `orderRiderCommissionPercent` | number 0–100 | – | Percent of `deliveryFee` |
+| `maxRiderCashOwedLkr` | int | 7000 | Amount a rider may owe BRUM before new jobs stop being claimable; 0 = no limit. Falls back to the legacy `maxRiderCashInHandLkr` |
 | `ipgFeePercent` | number 0–100 | 3.3 | Payment-gateway processing fee, added to the total only on orders paid online via PayHere (never on Cash on Delivery) |
+
+**Rider fee (server-written on `trips/{id}` and `orders/{id}`):** `onTripRiderFeeLock` / `onOrderRiderFeeLock` write `riderFee: {type: fixed|percent, value, source: per_ride|subscription, riderId, lockedAt}` when a rider accepts, so later rate changes do not affect a job already taken. A rider with an active plan locks at 0 (`source: subscription`). The earnings transaction stamps the amount actually charged as `riderFeeChargedLkr` (int). Clients must not write either field.
 
 `riderCommissionLkr` and `orderCommissionLkr` are legacy fields that were never read by anything; the fees page deletes both on save.
 
@@ -818,14 +824,14 @@ Written only by Cloud Function `quoteRideFare` / `quoteRideFares` (Admin SDK). C
 | `cash` | Rider (explicit "Payment received" tap in `mnd_rider`, after seeing the ride summary) | `confirmCashRidePayment` — rider-only, requires `status == 'completed' && paymentMethod == 'cash'`, sets `paymentStatus: 'paid'`, `paymentProvider: 'cash'`, `paidAt`. Idempotent. |
 | `payhere` | Customer (pays online after the ride, from the "Pay now" prompt) | `createPayHereCheckoutForTrip` / `markTripPaidAfterCompletion` (existing, unchanged) |
 
-**Rider earnings and commission (`onTripCompletedCreditRider`, fires on `completed` + `paid`):** the rider earns `estimatedFareLkr − platform_config/fees.rideCommissionLkr` (commission is capped at the fare). Where that money sits depends on who collected it:
+**Rider earnings and commission (`onTripCompletedCreditRider`, fires on `completed` + `paid`):** the rider earns `estimatedFareLkr − commission`, where commission comes from the trip's locked `riderFee` (capped at the fare, 0 on a plan). Where that money sits depends on who collected it:
 
 | Payment method | `riders/{id}/wallet/summary.balanceLkr` | `riders/{id}/cash_ledger` |
 |---|---|---|
 | `payhere` | credited with fare − commission | untouched — the platform holds the cash |
 | `cash` | **not credited** — the rider was paid in full at the kerb | `ride_{tripId}` entry: `cashLkr` = fare, `owedLkr` = commission |
 
-`earnings_aggregates` is incremented by fare − commission either way, so the rider's earnings charts show what they actually earned. The same rule applies to deliveries in `onOrderDeliveredCreditRider`: a COD order records an `order_{orderId}` cash entry (`cashLkr` = `amountDueFromCustomer` or `total`, `owedLkr` = `productCashLkr` + `serviceCharge`) and skips the wallet credit, while an online-paid order credits `deliveryFee` as before. The invariant is that `wallet.balanceLkr` only ever holds money the **platform** owes the rider.
+`earnings_aggregates` is incremented by fare − commission either way, so the rider's earnings charts show what they actually earned. The same rule applies to deliveries in `onOrderDeliveredCreditRider`: a COD order records an `order_{orderId}` cash entry (`cashLkr` = `amountDueFromCustomer` or `total`, `owedLkr` = `productCashLkr` + `serviceCharge` + commission) and skips the wallet credit, while an online-paid order credits `deliveryFee − commission`. The invariant is that `wallet.balanceLkr` only ever holds money the **platform** owes the rider.
 
 The rider app shows a ride-summary sheet on completion (fare, distance, route) instead of exiting immediately; for cash trips it stays until the rider confirms, or they can tap "Done" without confirming. The customer's live-tracking screen reflects the unconfirmed state as "Waiting for the driver to confirm cash payment" rather than assuming payment collected.
 

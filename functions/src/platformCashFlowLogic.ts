@@ -115,12 +115,9 @@ export function discountCostField(order: Record<string, unknown>): string {
  *  - COD settlement (productCashStatus -> settled_to_shop): outgoing =
  *    productCashLkr, the cash a rider collected that the platform has now
  *    paid on to the shop.
- * Deliberately does NOT include orderRiderCommissionLkr (the platform's
- * cut of the delivery fee, credited in riderEarnings.ts) — that amount is
- * capped by the actual delivery fee inside a computation this module would
- * have to duplicate to get right, and getting it wrong would silently
- * misstate income. Left for a later pass once that logic is shared instead
- * of re-derived.
+ *  - Rider fee charged (riderFeeChargedLkr first stamped by
+ *    riderEarnings.ts): income = the platform's actual cut of the delivery
+ *    fee, zero for riders on a subscription plan.
  */
 export function mutationsForOrderUpdated(
   before: Record<string, unknown>,
@@ -166,33 +163,44 @@ export function mutationsForOrderUpdated(
     );
   }
 
+  mutations.push(
+    ...riderFeeMutation(before, after, at, "income.deliveryCommissionLkr", fallbackDate),
+  );
+
   return mutations;
 }
 
 /**
- * Trip reaches completed+paid (same guard as onTripCompletedCreditRider):
- * platform income = the flat rideCommissionLkr rate in effect right now.
- * Rate isn't snapshotted per-trip, so a later rate change reclassifies
- * historical days the same way the existing dashboard estimate already
- * does — a known, pre-existing approximation, not new to this aggregate.
+ * Income from the fee riderEarnings.ts actually took, stamped once on the job
+ * as `riderFeeChargedLkr` after payment. Counting the stamp instead of
+ * re-deriving a rate keeps income right across rate changes and subscriptions.
  */
+function riderFeeMutation(
+  before: Record<string, unknown>,
+  after: Record<string, unknown>,
+  at: unknown,
+  field: string,
+  fallbackDate: Date,
+): CashFlowMutation[] {
+  if (before.riderFeeChargedLkr != null || after.riderFeeChargedLkr == null) {
+    return [];
+  }
+  return single(at, field, readNumber(after.riderFeeChargedLkr), fallbackDate);
+}
+
+/** Platform income from a passenger ride, once the rider's fee is taken. */
 export function mutationsForTripUpdated(
   before: Record<string, unknown>,
   after: Record<string, unknown>,
-  rideCommissionLkr: number,
   fallbackDate: Date,
 ): CashFlowMutation[] {
-  const afterReady = readStatus(after.status) === "completed" && readStatus(after.paymentStatus) === "paid";
-  const beforeReady = readStatus(before.status) === "completed" && readStatus(before.paymentStatus) === "paid";
-  if (!afterReady || beforeReady) {
-    return [];
-  }
-  const fareLkr = readNumber(after.estimatedFareLkr);
-  if (fareLkr <= 0) {
-    return [];
-  }
-  const commissionLkr = Math.min(fareLkr, Math.max(0, rideCommissionLkr));
-  return single(after.updatedAt ?? after.createdAt, "income.rideCommissionLkr", commissionLkr, fallbackDate);
+  return riderFeeMutation(
+    before,
+    after,
+    after.updatedAt ?? after.createdAt,
+    "income.rideCommissionLkr",
+    fallbackDate,
+  );
 }
 
 /** Rider withdrawal settled paid (adminSettleRiderWithdrawal). */
