@@ -21,6 +21,7 @@ class RideBookingDraft {
     this.contactPhone = '',
     this.quote,
     this.paymentMethod = RideConstants.paymentCash,
+    this.keepPickup = false,
   });
 
   final RidePlace? pickup;
@@ -31,6 +32,10 @@ class RideBookingDraft {
   final String contactPhone;
   final RideFareQuote? quote;
   final String paymentMethod;
+
+  /// True when the route was carried over from an earlier ride, so the
+  /// booking page must not replace the pickup with the live GPS position.
+  final bool keepPickup;
 
   bool get canViewVehicles => pickup != null && dropoff != null;
 
@@ -54,6 +59,7 @@ class RideBookingDraft {
       contactPhone: contactPhone ?? this.contactPhone,
       quote: clearQuote ? null : (quote ?? this.quote),
       paymentMethod: paymentMethod ?? this.paymentMethod,
+      keepPickup: keepPickup,
     );
   }
 }
@@ -183,6 +189,21 @@ class RideBookingDraftNotifier extends StateNotifier<RideBookingDraft> {
     state = state.copyWith(quote: quote, vehicleType: quote.vehicleType);
   }
 
+  /// Refills the draft from [trip] so the customer can book the same route
+  /// again with another vehicle.
+  void loadFromTrip(RideTrip trip) {
+    state = RideBookingDraft(
+      pickup: trip.pickup,
+      dropoff: trip.dropoff,
+      stops: trip.stops,
+      vehicleType: trip.vehicleType,
+      driverNote: trip.driverNote ?? '',
+      contactPhone: trip.contactPhone,
+      paymentMethod: trip.paymentMethod,
+      keepPickup: true,
+    );
+  }
+
   void reset() {
     state = const RideBookingDraft();
   }
@@ -193,6 +214,11 @@ final StateNotifierProvider<RideBookingDraftNotifier, RideBookingDraft>
     StateNotifierProvider<RideBookingDraftNotifier, RideBookingDraft>(
   (Ref ref) => RideBookingDraftNotifier(),
 );
+
+/// Trips cancelled from this device. The active-trip stream can still hold a
+/// just-cancelled trip for a moment, and must not send the customer back to it.
+final StateProvider<Set<String>> cancelledRideTripIdsProvider =
+    StateProvider<Set<String>>((Ref ref) => const <String>{});
 
 /// Watches auth so the stream rebinds after sign-in / sign-out.
 final StreamProvider<RideTrip?> activeRideTripProvider =

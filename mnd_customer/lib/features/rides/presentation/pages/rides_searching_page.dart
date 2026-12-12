@@ -12,6 +12,7 @@ import 'package:mnd_delivery_app/features/rides/domain/entities/online_ride_ride
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_place.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
 import 'package:mnd_delivery_app/features/rides/domain/ride_constants.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_quotes_provider.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_route_provider.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/rides_providers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_markers.dart';
@@ -33,6 +34,7 @@ class RidesSearchingPage extends ConsumerStatefulWidget {
 class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
   bool _cancelling = false;
   bool _refinding = false;
+  bool _changingVehicle = false;
   bool _markersReady = false;
   GoogleMapController? _mapController;
 
@@ -64,8 +66,45 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
     }
   }
 
+  bool get _busy => _cancelling || _refinding || _changingVehicle;
+
+  /// Stops stale state from a cancelled trip leaking into the next booking:
+  /// the booking page must not reopen it, and its fare quote is used up.
+  void _forgetCancelledTrip(String tripId) {
+    ref
+        .read(cancelledRideTripIdsProvider.notifier)
+        .update((Set<String> ids) => <String>{...ids, tripId});
+    ref.invalidate(rideFareQuotesProvider);
+  }
+
+  /// Cancel this search and reopen vehicle selection with the same route.
+  Future<void> _changeVehicle(RideTrip trip) async {
+    if (_busy) {
+      return;
+    }
+    setState(() => _changingVehicle = true);
+    // Never cancels a ride a driver has already accepted.
+    final String? err =
+        await ref.read(ridesRepositoryProvider).cancelSearchingTrip(
+              trip.id,
+              reason: 'customer_refind',
+              onlyIfSearching: true,
+            );
+    if (!mounted) {
+      return;
+    }
+    setState(() => _changingVehicle = false);
+    if (err != null) {
+      showMndSnackBar(context, err, variant: MndSnackBarVariant.error);
+      return;
+    }
+    _forgetCancelledTrip(trip.id);
+    ref.read(rideBookingDraftProvider.notifier).loadFromTrip(trip);
+    context.go(AppRoutes.customerRidesVehicle);
+  }
+
   Future<void> _cancel(String tripId) async {
-    if (_cancelling || _refinding) {
+    if (_busy) {
       return;
     }
     setState(() => _cancelling = true);
@@ -79,12 +118,13 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
       showMndSnackBar(context, err);
       return;
     }
+    _forgetCancelledTrip(tripId);
     context.go(AppRoutes.customerRides);
   }
 
   /// Cancel current search and start a new one with the same vehicle.
   Future<void> _refind(RideTrip trip) async {
-    if (_refinding || _cancelling) {
+    if (_busy) {
       return;
     }
     setState(() => _refinding = true);
@@ -127,6 +167,10 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
               variant: MndSnackBarVariant.error);
         }
         return;
+      }
+
+      if (mounted) {
+        _forgetCancelledTrip(trip.id);
       }
 
       // The old search is already cancelled, so retry once on a transient
@@ -321,15 +365,17 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
               ),
               Align(
                 alignment: Alignment.bottomCenter,
-                child: _SearchingSheet(
+                child: RideSearchingSheet(
                   trip: trip,
                   waitingPay: waitingPay,
                   searching: searching,
                   vehicle: vehicle,
                   cancelling: _cancelling,
                   refinding: _refinding,
+                  changingVehicle: _changingVehicle,
                   onCancel: () => _cancel(trip.id),
                   onRefind: () => _refind(trip),
+                  onChangeVehicle: () => _changeVehicle(trip),
                 ),
               ),
             ],
@@ -384,16 +430,20 @@ class _SearchingMap extends StatelessWidget {
   }
 }
 
-class _SearchingSheet extends StatefulWidget {
-  const _SearchingSheet({
+/// Search progress and the actions for a ride no driver has accepted yet.
+class RideSearchingSheet extends StatefulWidget {
+  const RideSearchingSheet({
+    super.key,
     required this.trip,
     required this.waitingPay,
     required this.searching,
     required this.vehicle,
     required this.cancelling,
     required this.refinding,
+    required this.changingVehicle,
     required this.onCancel,
     required this.onRefind,
+    required this.onChangeVehicle,
   });
 
   final RideTrip trip;
@@ -402,14 +452,16 @@ class _SearchingSheet extends StatefulWidget {
   final RideVehicleType vehicle;
   final bool cancelling;
   final bool refinding;
+  final bool changingVehicle;
   final VoidCallback onCancel;
   final VoidCallback onRefind;
+  final VoidCallback onChangeVehicle;
 
   @override
-  State<_SearchingSheet> createState() => _SearchingSheetState();
+  State<RideSearchingSheet> createState() => _RideSearchingSheetState();
 }
 
-class _SearchingSheetState extends State<_SearchingSheet> {
+class _RideSearchingSheetState extends State<RideSearchingSheet> {
   Timer? _ticker;
   int _elapsedSeconds = 0;
 
@@ -420,7 +472,7 @@ class _SearchingSheetState extends State<_SearchingSheet> {
   }
 
   @override
-  void didUpdateWidget(covariant _SearchingSheet oldWidget) {
+  void didUpdateWidget(covariant RideSearchingSheet oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.trip.id != widget.trip.id ||
         oldWidget.searching != widget.searching) {
@@ -462,8 +514,12 @@ class _SearchingSheetState extends State<_SearchingSheet> {
     final _SearchPhase phase = _SearchPhase.fromElapsed(
       widget.searching ? _elapsedSeconds : 0,
     );
-    final bool exhausted = widget.searching && phase == _SearchPhase.exhausted;
-    final bool busy = widget.cancelling || widget.refinding;
+    // Cancelled by the customer, or by the server when nobody accepted it.
+    final bool cancelled = widget.trip.status == RideConstants.statusCancelled;
+    final bool exhausted =
+        cancelled || (widget.searching && phase == _SearchPhase.exhausted);
+    final bool busy =
+        widget.cancelling || widget.refinding || widget.changingVehicle;
     final String vehicleLabel = widget.vehicle.label;
     final bool waitingPay = widget.waitingPay;
     final bool searching = widget.searching;
@@ -479,137 +535,157 @@ class _SearchingSheetState extends State<_SearchingSheet> {
           RidesSheet.outerMargin,
         ),
         child: RidesCard(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: const BoxDecoration(
-                      color: RidesColors.accentSoft,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: exhausted
-                          ? const Icon(
-                              Icons.search_off_rounded,
-                              color: RidesColors.accentDark,
-                              size: 26,
-                            )
-                          : const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 3,
-                                color: RidesColors.accent,
-                              ),
-                            ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          phase.title(waitingPay: waitingPay),
-                          style: textTheme.titleMedium?.copyWith(
-                            color: RidesColors.ink,
-                            fontWeight: FontWeight.w800,
-                            height: 1.15,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          phase.subtitle(waitingPay: waitingPay),
-                          style: textTheme.bodySmall?.copyWith(
-                            color: RidesColors.muted,
-                            height: 1.25,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              if (searching) ...<Widget>[
-                const SizedBox(height: 14),
-                _SearchStepProgress(
-                  activeIndex: phase.progressIndex,
-                  exhausted: exhausted,
-                ),
-              ],
-              const SizedBox(height: 14),
-              RidesTile(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                child: Row(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
                   children: <Widget>[
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      width: 48,
+                      height: 48,
                       decoration: const BoxDecoration(
-                        color: Colors.white,
+                        color: RidesColors.accentSoft,
                         shape: BoxShape.circle,
                       ),
-                      child: RidesVehicleIcon(
-                        type: widget.vehicle,
-                        size: RidesSheet.actionIconSize,
-                        color: RidesColors.accentDark,
+                      child: Center(
+                        child: exhausted
+                            ? const Icon(
+                                Icons.search_off_rounded,
+                                color: RidesColors.accentDark,
+                                size: 26,
+                              )
+                            : const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3,
+                                  color: RidesColors.accent,
+                                ),
+                              ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
-                        vehicleLabel,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: RidesColors.ink,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      'LKR ${trip.estimatedFareLkr}',
-                      style: textTheme.titleSmall?.copyWith(
-                        color: RidesColors.ink,
-                        fontWeight: FontWeight.w900,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            cancelled
+                                ? 'Ride cancelled'
+                                : phase.title(waitingPay: waitingPay),
+                            style: textTheme.titleMedium?.copyWith(
+                              color: RidesColors.ink,
+                              fontWeight: FontWeight.w800,
+                              height: 1.15,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            cancelled
+                                ? 'No driver took this ride. Book it again or choose another vehicle.'
+                                : phase.subtitle(waitingPay: waitingPay),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: RidesColors.muted,
+                              height: 1.25,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 14),
-              RidesRouteTimeline(
-                pickup: trip.pickup.label,
-                dropoff: trip.dropoff.label,
-                stops: <String>[
-                  for (final RidePlace s in trip.stops) s.label,
-                ],
-              ),
-              if (searching || waitingPay) ...<Widget>[
-                const SizedBox(height: 16),
-                if (searching && exhausted) ...<Widget>[
-                  RidesPrimaryButton(
-                    label: 'Refind',
-                    icon: Icons.refresh_rounded,
-                    loading: widget.refinding,
-                    onPressed: busy ? null : widget.onRefind,
+                if (searching) ...<Widget>[
+                  const SizedBox(height: 14),
+                  _SearchStepProgress(
+                    activeIndex: phase.progressIndex,
+                    exhausted: exhausted,
                   ),
-                  const SizedBox(height: RidesSheet.cardGap),
                 ],
-                RidesSecondaryButton(
-                  label: 'Cancel ride',
-                  destructive: true,
-                  loading: widget.cancelling,
-                  onPressed: busy ? null : widget.onCancel,
+                const SizedBox(height: 14),
+                RidesTile(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: RidesVehicleIcon(
+                          type: widget.vehicle,
+                          size: RidesSheet.actionIconSize,
+                          color: RidesColors.accentDark,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          vehicleLabel,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: RidesColors.ink,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        'LKR ${trip.estimatedFareLkr}',
+                        style: textTheme.titleSmall?.copyWith(
+                          color: RidesColors.ink,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(height: 14),
+                RidesRouteTimeline(
+                  pickup: trip.pickup.label,
+                  dropoff: trip.dropoff.label,
+                  stops: <String>[
+                    for (final RidePlace s in trip.stops) s.label,
+                  ],
+                ),
+                if (searching || waitingPay || cancelled) ...<Widget>[
+                  const SizedBox(height: 16),
+                  if (exhausted) ...<Widget>[
+                    RidesPrimaryButton(
+                      label: 'Choose another vehicle',
+                      icon: Icons.swap_horiz_rounded,
+                      loading: widget.changingVehicle,
+                      onPressed: busy ? null : widget.onChangeVehicle,
+                    ),
+                    const SizedBox(height: RidesSheet.cardGap),
+                    RidesSecondaryButton(
+                      label: 'Search again with $vehicleLabel',
+                      loading: widget.refinding,
+                      onPressed: busy ? null : widget.onRefind,
+                    ),
+                    if (!cancelled) const SizedBox(height: RidesSheet.cardGap),
+                  ] else if (searching) ...<Widget>[
+                    RidesSecondaryButton(
+                      label: 'Choose another vehicle',
+                      loading: widget.changingVehicle,
+                      onPressed: busy ? null : widget.onChangeVehicle,
+                    ),
+                    const SizedBox(height: RidesSheet.cardGap),
+                  ],
+                  if (!cancelled)
+                    RidesSecondaryButton(
+                      label: 'Cancel ride',
+                      destructive: true,
+                      loading: widget.cancelling,
+                      onPressed: busy ? null : widget.onCancel,
+                    ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -665,7 +741,7 @@ enum _SearchPhase {
       _SearchPhase.step2 => 'Looking a bit farther for available drivers.',
       _SearchPhase.step3 => 'Almost there — checking more nearby riders.',
       _SearchPhase.exhausted =>
-        'No drivers nearby yet. Tap Refind to search again.',
+        'No driver has taken this ride yet. Try another vehicle or search again.',
     };
   }
 }

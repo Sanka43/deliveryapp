@@ -69,6 +69,23 @@ final FutureProviderFamily<List<RideFareQuote>, RideFareQuotesKey>
   },
 );
 
+/// Quotes in [cached] that can still be booked, or null when they must be
+/// fetched again. A refreshing provider keeps exposing its previous value, and
+/// those quotes may already be used or expired.
+List<RideFareQuote>? bookableFareQuotes(
+  AsyncValue<List<RideFareQuote>> cached, {
+  DateTime? now,
+}) {
+  final List<RideFareQuote>? quotes = cached.asData?.value;
+  if (cached.isLoading || quotes == null || quotes.isEmpty) {
+    return null;
+  }
+  final int nowMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
+  return quotes.every((RideFareQuote q) => q.expiresAtMs > nowMs)
+      ? quotes
+      : null;
+}
+
 /// Warm / watch quotes for the current draft (no-op if incomplete).
 final Provider<AsyncValue<List<RideFareQuote>>?> draftRideFareQuotesProvider =
     Provider<AsyncValue<List<RideFareQuote>>?>((Ref ref) {

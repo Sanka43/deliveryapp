@@ -34,7 +34,7 @@ class RidesBookingPage extends ConsumerStatefulWidget {
 class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
   GoogleMapController? _mapController;
   bool _bootstrapped = false;
-  bool _didRedirectActive = false;
+  String? _redirectedTripId;
   bool _locating = false;
   bool _markersReady = false;
   bool _userManuallyChangedPickup = false;
@@ -52,6 +52,8 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
     } else {
       _markersReady = true;
     }
+    // A route carried over from a cancelled ride keeps its own pickup.
+    _userManuallyChangedPickup = ref.read(rideBookingDraftProvider).keepPickup;
     // Eagerly grab user's live position as the pick-up location when opened from home
     _resolveLivePickup();
   }
@@ -312,10 +314,13 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
   }
 
   void _maybeRedirectActive(RideTrip? trip) {
-    if (_didRedirectActive || trip == null || !mounted) {
+    if (trip == null || !mounted || _redirectedTripId == trip.id) {
       return;
     }
-    _didRedirectActive = true;
+    if (ref.read(cancelledRideTripIdsProvider).contains(trip.id)) {
+      return;
+    }
+    _redirectedTripId = trip.id;
     if (trip.status == RideConstants.statusSearching ||
         trip.status == RideConstants.statusDraftPayment) {
       context.go(AppRoutes.customerRideTrip(trip.id));

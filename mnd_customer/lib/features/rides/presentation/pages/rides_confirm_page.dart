@@ -40,6 +40,7 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
   final Map<String, RideFareQuote> _quotes = <String, RideFareQuote>{};
   bool _loadingQuotes = false;
   bool _submitting = false;
+  bool _booked = false;
   bool _didFitBounds = false;
   bool _didFitRoadBounds = false;
   String? _error;
@@ -62,11 +63,12 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
     if (quotesKey != null) {
       final AsyncValue<List<RideFareQuote>> cached =
           ref.read(rideFareQuotesProvider(quotesKey));
-      if (cached.hasValue && (cached.value?.isNotEmpty ?? false)) {
+      final List<RideFareQuote>? bookable = bookableFareQuotes(cached);
+      if (bookable != null) {
         // Local map only — never mutate providers during initState.
-        _mergeQuotesLocal(cached.value!);
+        _mergeQuotesLocal(bookable);
         _loadingQuotes = false;
-      } else if (cached.isLoading || !cached.hasValue) {
+      } else {
         _loadingQuotes = !_quotesConfirmed;
       }
     }
@@ -172,18 +174,20 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
     if (!forceRefresh) {
       final AsyncValue<List<RideFareQuote>> cached =
           ref.read(rideFareQuotesProvider(key));
-      if (cached.hasValue) {
-        final List<RideFareQuote>? quotes = cached.value;
-        if (quotes != null && quotes.isNotEmpty) {
-          _applyServerQuotes(quotes);
-          if (mounted) {
-            setState(() {
-              _loadingQuotes = false;
-              _error = null;
-            });
-          }
-          return;
+      final List<RideFareQuote>? quotes = bookableFareQuotes(cached);
+      if (quotes != null) {
+        _applyServerQuotes(quotes);
+        if (mounted) {
+          setState(() {
+            _loadingQuotes = false;
+            _error = null;
+          });
         }
+        return;
+      }
+      if (!cached.isLoading) {
+        // Expired or failed earlier — fetch again instead of reusing it.
+        ref.invalidate(rideFareQuotesProvider(key));
       }
     } else {
       ref.invalidate(rideFareQuotesProvider(key));
@@ -293,6 +297,60 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
     );
   }
 
+  /// A customer can have only one live ride. When an earlier one is still
+  /// looking for a driver, offer to replace it. Returns false to stop booking.
+  Future<bool> _replaceSearchingRide() async {
+    final RideTrip? active = ref.read(activeRideTripProvider).asData?.value;
+    if (active == null ||
+        active.status != RideConstants.statusSearching ||
+        ref.read(cancelledRideTripIdsProvider).contains(active.id)) {
+      return true;
+    }
+    final String current = active.vehicle?.label ?? active.vehicleType;
+    final bool? replace = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('Replace your current ride?'),
+        content: Text(
+          'Your $current ride is still looking for a driver. '
+          'Cancel it and book this one instead?',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Keep it'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Cancel it and book'),
+          ),
+        ],
+      ),
+    );
+    if (replace != true || !mounted) {
+      return false;
+    }
+    setState(() => _submitting = true);
+    final String? err =
+        await ref.read(ridesRepositoryProvider).cancelSearchingTrip(
+              active.id,
+              reason: 'customer_refind',
+              onlyIfSearching: true,
+            );
+    if (!mounted) {
+      return false;
+    }
+    if (err != null) {
+      setState(() => _submitting = false);
+      showMndSnackBar(context, err, variant: MndSnackBarVariant.error);
+      return false;
+    }
+    ref
+        .read(cancelledRideTripIdsProvider.notifier)
+        .update((Set<String> ids) => <String>{...ids, active.id});
+    return true;
+  }
+
   Future<void> _confirm() async {
     final user = ref.read(firebaseAuthProvider).currentUser;
     if (user == null) {
@@ -322,6 +380,17 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
       return;
     }
 
+    if (quote.expiresAtMs <= DateTime.now().millisecondsSinceEpoch) {
+      showMndSnackBar(
+          context, 'Fares were refreshed. Check the fare and confirm again.',
+          variant: MndSnackBarVariant.warning);
+      await _loadQuotes(forceRefresh: true);
+      return;
+    }
+
+    if (!await _replaceSearchingRide() || !mounted) {
+      return;
+    }
     ref.read(rideBookingDraftProvider.notifier).setQuote(quote);
     setState(() => _submitting = true);
     final RidesRepository repo = ref.read(ridesRepositoryProvider);
@@ -339,6 +408,7 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
       if (!mounted) {
         return;
       }
+      _booked = true;
       ref.read(rideBookingDraftProvider.notifier).reset();
       context.go(AppRoutes.customerRideTrip(tripId));
     } catch (e) {
@@ -370,7 +440,8 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
     final RideBookingDraft draft = ref.watch(rideBookingDraftProvider);
     if (draft.pickup == null || draft.dropoff == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) {
+        // After a booking the draft is empty on purpose; the trip page opens.
+        if (context.mounted && !_booked) {
           context.go(AppRoutes.customerRides);
         }
       });
