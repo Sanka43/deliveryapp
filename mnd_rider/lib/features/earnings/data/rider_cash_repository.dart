@@ -8,11 +8,7 @@ import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
 import 'package:mnd_rider/core/services/firebase/firebase_storage_service.dart';
 import 'package:mnd_rider/core/utils/user_facing_error.dart';
-
-/// Default mirrored from `DEFAULT_MAX_CASH_OWED_LKR` in
-/// functions/src/riderCashLogic.ts — used only until `platform_config/fees`
-/// loads, so the limit bar never renders against a nonsense ceiling.
-const int kDefaultMaxCashOwedLkr = 7000;
+import 'package:mnd_rider/features/earnings/domain/rider_cash_limits.dart';
 
 final Provider<RiderCashRepository> riderCashRepositoryProvider =
     Provider<RiderCashRepository>((Ref ref) {
@@ -246,23 +242,16 @@ class RiderCashRepository {
     });
   }
 
-  /// How much the rider may owe BRUM before new jobs stop, from
-  /// `platform_config/fees`. 0 means no limit. Configs saved before the owed
-  /// limit existed only carry the cash-in-hand number.
-  Stream<int> watchMaxCashOwedLkr() {
+  /// How much the rider may owe before new jobs stop.
+  Stream<RiderCashLimits> watchCashLimits() {
     return _firestore
         .collection(FirebaseCollections.platformConfig)
         .doc(FirebaseCollections.platformFeesDocId)
         .snapshots()
-        .map((DocumentSnapshot<Map<String, dynamic>> snap) {
-      final Map<String, dynamic>? d = snap.data();
-      final num? raw =
-          (d?['maxRiderCashOwedLkr'] ?? d?['maxRiderCashInHandLkr']) as num?;
-      if (raw == null || raw < 0) {
-        return kDefaultMaxCashOwedLkr;
-      }
-      return raw.round();
-    });
+        .map(
+          (DocumentSnapshot<Map<String, dynamic>> snap) =>
+              RiderCashLimits.fromFees(snap.data()),
+        );
   }
 
   /// Uploads a handover reference photo (e.g. a bank deposit slip) to this
@@ -334,8 +323,7 @@ final StreamProvider<RiderCashSettlement?> riderPendingCashSettlementProvider =
   return ref.watch(riderCashRepositoryProvider).watchPendingSettlement();
 });
 
-final StreamProvider<int> riderMaxCashOwedProvider = StreamProvider<int>((
-  Ref ref,
-) {
-  return ref.watch(riderCashRepositoryProvider).watchMaxCashOwedLkr();
+final StreamProvider<RiderCashLimits> riderCashLimitsProvider =
+    StreamProvider<RiderCashLimits>((Ref ref) {
+  return ref.watch(riderCashRepositoryProvider).watchCashLimits();
 });

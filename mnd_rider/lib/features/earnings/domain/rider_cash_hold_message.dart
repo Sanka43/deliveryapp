@@ -9,6 +9,6 @@ String cashHoldClaimMessage(Map<String, dynamic>? riderData) {
     return 'You are over the limit you can owe BRUM. Hand your collected cash to admin '
         'to start accepting jobs again.';
   }
-  return 'You owe BRUM more than the limit. Hand ${LkrFormat.money(owed.round())} '
+  return 'You are over the limit you can owe. Hand ${LkrFormat.money(owed.round())} '
       'to admin to start accepting jobs again.';
 }

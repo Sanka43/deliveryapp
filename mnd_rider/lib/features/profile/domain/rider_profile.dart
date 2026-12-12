@@ -29,6 +29,7 @@ class RiderProfile {
     this.peakAlertsEnabled = true,
     this.cashInHandLkr = 0,
     this.cashOwedToAdminLkr = 0,
+    this.cashOwedShopLkr,
     this.cashPendingSettlementLkr = 0,
     this.cashAdvanceCreditLkr = 0,
     this.cashHoldActive = false,
@@ -60,6 +61,7 @@ class RiderProfile {
       peakAlertsEnabled = true,
       cashInHandLkr = 0,
       cashOwedToAdminLkr = 0,
+      cashOwedShopLkr = null,
       cashPendingSettlementLkr = 0,
       cashAdvanceCreditLkr = 0,
       cashHoldActive = false;
@@ -105,6 +107,10 @@ class RiderProfile {
   /// service charge, plus the platform's ride/delivery commission.
   final int cashOwedToAdminLkr;
 
+  /// Shop product cash inside [cashOwedToAdminLkr]; the rest is BRUM fees and
+  /// service charge. Null until the server has stored the split.
+  final int? cashOwedShopLkr;
+
   /// Locked in a handover that is waiting for admin confirmation.
   final int cashPendingSettlementLkr;
 
@@ -113,7 +119,7 @@ class RiderProfile {
   /// as a credit and automatically netted off what a future job owes.
   final int cashAdvanceCreditLkr;
 
-  /// Set once cash in hand goes above the admin-configured limit. While true,
+  /// Set once BRUM fees or shop money owed goes above its limit. While true,
   /// Firestore rules reject any attempt to claim a new ride or delivery.
   final bool cashHoldActive;
 
@@ -194,6 +200,9 @@ class RiderProfile {
       peakAlertsEnabled: data['peakAlertsEnabled'] != false,
       cashInHandLkr: _asInt(data['cashInHandLkr']),
       cashOwedToAdminLkr: _asInt(data['cashOwedToAdminLkr']),
+      cashOwedShopLkr: data['cashOwedShopLkr'] == null
+          ? null
+          : _asInt(data['cashOwedShopLkr']),
       cashPendingSettlementLkr: _asInt(data['cashPendingSettlementLkr']),
       cashAdvanceCreditLkr: _asInt(data['cashAdvanceCreditLkr']),
       cashHoldActive: data['cashHoldActive'] == true,

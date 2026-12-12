@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
@@ -6,6 +8,7 @@ import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
 import 'package:mnd_rider/features/earnings/data/rider_cash_repository.dart';
+import 'package:mnd_rider/features/earnings/domain/rider_cash_limits.dart';
 import 'package:mnd_rider/features/earnings/presentation/widgets/rider_cash_handover_confirm_dialog.dart';
 import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
 import 'package:mnd_rider/features/profile/domain/rider_profile.dart';
@@ -84,8 +87,9 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
         ref.watch(riderOutstandingCashProvider);
     final RiderCashSettlement? pending =
         ref.watch(riderPendingCashSettlementProvider).valueOrNull;
-    final int maxLkr = ref.watch(riderMaxCashOwedProvider).valueOrNull ??
-        kDefaultMaxCashOwedLkr;
+    final RiderCashLimits limits =
+        ref.watch(riderCashLimitsProvider).valueOrNull ??
+            const RiderCashLimits();
 
     if (entriesAsync.hasError) {
       return Padding(
@@ -134,14 +138,17 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
       serviceCharge += e.serviceChargeLkr;
       commission += e.rideCommissionLkr;
     }
-    // Service charge is folded into the shop product cost line — both are
-    // money that ends up with the shop/platform, not a separate rider concern.
-    final int shopAmount = productCash + serviceCharge;
+    // Same split as the two owed limits: shop money, and everything that is
+    // BRUM's own (ride/delivery fee + service charge).
+    final int brumAmount = serviceCharge + commission;
+    final int shopOwed =
+        (profile?.cashOwedShopLkr ?? productCash).clamp(0, owed);
+    final int brumOwed = owed - shopOwed;
     final List<RiderCashBreakdownLine> owedBreakdown = <RiderCashBreakdownLine>[
-      if (shopAmount > 0)
-        RiderCashBreakdownLine(label: 'Shop product cost', amountLkr: shopAmount),
-      if (commission > 0)
-        RiderCashBreakdownLine(label: 'BRUM fee', amountLkr: commission),
+      if (productCash > 0)
+        RiderCashBreakdownLine(label: 'Shop money', amountLkr: productCash),
+      if (brumAmount > 0)
+        RiderCashBreakdownLine(label: 'BRUM fees', amountLkr: brumAmount),
     ];
 
     // Nothing collected, nothing pending, and no credit to show — don't take
@@ -152,13 +159,12 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
 
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
-    final double ratio =
-        maxLkr <= 0 ? 0 : (owed / maxLkr).clamp(0.0, 1.0).toDouble();
-    final Color meterColor = (held || ratio >= 1.0)
-        ? AppColors.errorRed
-        : ratio >= 0.65
-            ? AppColors.warningAmber
-            : AppColors.onlineGreen;
+    final double ratio = math.max(
+      RiderCashLimits.ratio(brumOwed, limits.brumLkr),
+      RiderCashLimits.ratio(shopOwed, limits.shopLkr),
+    );
+    final Color meterColor =
+        held ? AppColors.errorRed : _meterColorFor(ratio);
     final String statusLabel = held
         ? 'CASH HOLD'
         : ratio >= 0.75
@@ -258,17 +264,6 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
                               ],
                             ),
                           ),
-                          if (maxLkr > 0)
-                            Text(
-                              '/ ${LkrFormat.money(maxLkr)} limit',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
-                                fontFeatures: const <FontFeature>[
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
                         ],
                       ),
                     ],
@@ -277,27 +272,31 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
                 if (advanceCredit > 0) _CreditPill(creditLkr: advanceCredit),
               ],
             ),
-            if (maxLkr > 0) ...<Widget>[
+            if (limits.brumLkr > 0) ...<Widget>[
               const SizedBox(height: 14),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
-                child: LinearProgressIndicator(
-                  value: ratio,
-                  minHeight: 10,
-                  backgroundColor: cs.surfaceContainerHighest,
-                  valueColor: AlwaysStoppedAnimation<Color>(meterColor),
-                ),
+              _OwedMeter(
+                label: 'BRUM fees',
+                owedLkr: brumOwed,
+                limitLkr: limits.brumLkr,
               ),
             ],
-            const SizedBox(height: 8),
+            if (limits.shopLkr > 0) ...<Widget>[
+              const SizedBox(height: 12),
+              _OwedMeter(
+                label: 'Shop money',
+                owedLkr: shopOwed,
+                limitLkr: limits.shopLkr,
+              ),
+            ],
+            const SizedBox(height: 10),
             Text(
               held
-                  ? 'Over the ${LkrFormat.money(maxLkr)} limit — no new rides '
-                      'or deliveries until Admin confirms your handover.'
-                  : maxLkr <= 0
+                  ? 'Over the limit. No new rides or deliveries until Admin '
+                      'confirms your handover.'
+                  : limits.brumLkr <= 0 && limits.shopLkr <= 0
                       ? 'Cash in hand ${LkrFormat.money(cashInHand)}.'
                       : 'Cash in hand ${LkrFormat.money(cashInHand)}. New jobs '
-                          'pause once you owe more than ${LkrFormat.money(maxLkr)}.',
+                          'pause once you go over a limit.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: held ? AppColors.errorRed : cs.onSurfaceVariant,
                 fontWeight: held ? FontWeight.w600 : FontWeight.w400,
@@ -371,6 +370,66 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
   }
 }
 
+Color _meterColorFor(double ratio) => ratio >= 1.0
+    ? AppColors.errorRed
+    : ratio >= 0.65
+        ? AppColors.warningAmber
+        : AppColors.onlineGreen;
+
+/// One owed amount against its own limit.
+class _OwedMeter extends StatelessWidget {
+  const _OwedMeter({
+    required this.label,
+    required this.owedLkr,
+    required this.limitLkr,
+  });
+
+  final String label;
+  final int owedLkr;
+  final int limitLkr;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme cs = theme.colorScheme;
+    final double ratio = RiderCashLimits.ratio(owedLkr, limitLkr);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+            Text(
+              '${LkrFormat.money(owedLkr)} / ${LkrFormat.money(limitLkr)}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+          child: LinearProgressIndicator(
+            value: ratio,
+            minHeight: 8,
+            backgroundColor: cs.surfaceContainerHighest,
+            valueColor: AlwaysStoppedAnimation<Color>(_meterColorFor(ratio)),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Cash in hand split by where it came from — a rider mixing food deliveries
 /// and passenger rides carries one running total, but recognises the two
 /// sources separately.
@@ -425,8 +484,7 @@ class _SourceSplit extends StatelessWidget {
   }
 }
 
-/// The owed breakdown (shop product cost + service charge folded into one
-/// line, rider commission on its own), plus the rider's own kept earning
+/// The owed breakdown (shop money, then BRUM's fee + service charge), plus the rider's own kept earning
 /// shown with equal prominence — not just a caption underneath.
 class _OwedBreakdown extends StatelessWidget {
   const _OwedBreakdown({
@@ -510,15 +568,13 @@ class _OwedBreakdown extends StatelessWidget {
       );
     }
 
-    // Service charge is folded into the shop product cost line — both are
-    // money that ends up with the shop/platform, not a separate rider concern.
-    final int shopAmount = productCashLkr + serviceChargeLkr;
+    final int brumAmount = serviceChargeLkr + rideCommissionLkr;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (shopAmount > 0 || rideCommissionLkr > 0) ...<Widget>[
-          if (shopAmount > 0) itemLine('Shop product cost', LkrFormat.money(shopAmount)),
-          if (rideCommissionLkr > 0) itemLine('BRUM fee', LkrFormat.money(rideCommissionLkr)),
+        if (productCashLkr > 0 || brumAmount > 0) ...<Widget>[
+          if (productCashLkr > 0) itemLine('Shop money', LkrFormat.money(productCashLkr)),
+          if (brumAmount > 0) itemLine('BRUM fees', LkrFormat.money(brumAmount)),
           const SizedBox(height: 6),
         ],
         Row(
