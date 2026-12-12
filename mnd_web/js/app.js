@@ -55,9 +55,11 @@
     orderRiderCommissionType: "fixed",
     orderRiderCommissionLkr: 0,
     orderRiderCommissionPercent: 0,
-    // What a rider may owe before new jobs stop. 0 = no limit. Mirrors
-    // DEFAULT_MAX_CASH_OWED_LKR in functions/src/riderCashLogic.ts.
-    maxRiderCashOwedLkr: 7000,
+    // What a rider may owe before new jobs stop: BRUM fees, and shop money
+    // from COD orders. 0 = no limit. Mirrors DEFAULT_MAX_CASH_OWED_LKR in
+    // functions/src/riderCashLogic.ts.
+    maxRiderBrumOwedLkr: 7000,
+    maxRiderShopOwedLkr: 7000,
     minDeliveryFeeLkr: 120,
     pricePerKmLkr: 42,
     shopMonthlyCommissionPercent: 1,
@@ -76,6 +78,8 @@
     const D = PLATFORM_FEES_DEFAULTS;
     const num = (v, fallback) => (v == null || !Number.isFinite(Number(v)) ? fallback : Number(v));
     const type = (v) => (v === "percent" ? "percent" : "fixed");
+    // Older configs have one limit for everything; the server falls back to it too.
+    const oldLimit = num(d.maxRiderCashOwedLkr, num(d.maxRiderCashInHandLkr, D.maxRiderBrumOwedLkr));
     return {
       serviceChargePercent: num(d.serviceChargePercent, D.serviceChargePercent),
       rideCommissionType: type(d.rideCommissionType),
@@ -84,14 +88,22 @@
       orderRiderCommissionType: type(d.orderRiderCommissionType),
       orderRiderCommissionLkr: num(d.orderRiderCommissionLkr, 0),
       orderRiderCommissionPercent: num(d.orderRiderCommissionPercent, 0),
-      // Older configs only have the cash-in-hand number; the server falls back to it too.
-      maxRiderCashOwedLkr: num(d.maxRiderCashOwedLkr, num(d.maxRiderCashInHandLkr, D.maxRiderCashOwedLkr)),
+      maxRiderBrumOwedLkr: num(d.maxRiderBrumOwedLkr, oldLimit),
+      maxRiderShopOwedLkr: num(d.maxRiderShopOwedLkr, oldLimit),
       minDeliveryFeeLkr: Number(d.minDeliveryFeeLkr) || D.minDeliveryFeeLkr,
       pricePerKmLkr: Number(d.pricePerKmLkr) || D.pricePerKmLkr,
       shopMonthlyCommissionPercent: num(d.shopMonthlyCommissionPercent, D.shopMonthlyCommissionPercent),
       ipgFeePercent: num(d.ipgFeePercent, D.ipgFeePercent),
       emergencyFeeLkr: num(d.emergencyFeeLkr, D.emergencyFeeLkr),
     };
+  }
+
+  /** "Shops LKR x · BRUM LKR y", or "" until the server has stored the split. */
+  function riderOwedSplitText(r) {
+    const owed = Number(r.cashOwedToAdminLkr) || 0;
+    if (owed <= 0 || r.cashOwedShopLkr == null) return "";
+    const shop = Math.min(owed, Number(r.cashOwedShopLkr) || 0);
+    return `BRUM ${fmtMoney(owed - shop)} · Shops ${fmtMoney(shop)}`;
   }
 
   const DEFAULT_RIDE_FARES = {
@@ -5254,7 +5266,7 @@
     ].map((d) => ({ ...d, state: rpExpiryState(d.expiry) }));
     const alerts = [];
     if (rejectionNote) alerts.push(["danger", `Rejected: ${rejectionNote}`]);
-    if (onHold) alerts.push(["danger", `Not accepting jobs — over the owed limit since ${fmtTs(r.cashHoldSince)}`]);
+    if (onHold) alerts.push(["danger", `Not accepting jobs — over an owed limit since ${fmtTs(r.cashHoldSince)}`]);
     if (r.registrationComplete !== true) alerts.push(["warn", "Registration not finished in the rider app"]);
     docs.forEach((d) => {
       if (d.state.key === "expired") alerts.push(["danger", `${d.label} expired on ${fmtDate(d.expiry)}`]);
@@ -5291,9 +5303,9 @@
 
         <div class="rp-kpis">
           <div class="rp-kpi"><span>Cash in hand</span><strong>${escapeHtml(fmtMoney(cashInHand))}</strong><small>Collected, unsettled</small></div>
-          <div class="rp-kpi ${owed > 0 ? "rp-kpi--warn" : ""}"><span>Owed to admin</span><strong>${escapeHtml(fmtMoney(owed))}</strong><small>${advance > 0 ? `Advance credit ${escapeHtml(fmtMoney(advance))}` : "To be handed over"}</small></div>
+          <div class="rp-kpi ${owed > 0 ? "rp-kpi--warn" : ""}"><span>Owed to admin</span><strong>${escapeHtml(fmtMoney(owed))}</strong><small>${advance > 0 ? `Advance credit ${escapeHtml(fmtMoney(advance))}` : escapeHtml(riderOwedSplitText(r) || "To be handed over")}</small></div>
           <div class="rp-kpi"><span>Awaiting confirm</span><strong>${escapeHtml(fmtMoney(pending))}</strong><small>Handover pending</small></div>
-          <div class="rp-kpi ${onHold ? "rp-kpi--danger" : "rp-kpi--ok"}"><span>Accepting jobs</span><strong>${onHold ? "No" : "Yes"}</strong><small>${onHold ? "Over owed limit" : "Within owed limit"}</small></div>
+          <div class="rp-kpi ${onHold ? "rp-kpi--danger" : "rp-kpi--ok"}"><span>Accepting jobs</span><strong>${onHold ? "No" : "Yes"}</strong><small>${onHold ? "Over an owed limit" : "Within both limits"}</small></div>
         </div>
 
         <div class="rp-grid">
@@ -7358,13 +7370,15 @@
   }
 
   function renderRiderCash() {
-    const limit = Number(
-      (cache.platformFees || PLATFORM_FEES_DEFAULTS).maxRiderCashOwedLkr
-    );
+    const fees = cache.platformFees || PLATFORM_FEES_DEFAULTS;
+    const limits = [
+      [Number(fees.maxRiderBrumOwedLkr), "in BRUM fees"],
+      [Number(fees.maxRiderShopOwedLkr), "of shop money"],
+    ].filter(([n]) => n > 0);
     const limitEl = document.getElementById("rider-cash-limit");
     if (limitEl) {
-      limitEl.textContent = limit > 0
-        ? `Riders stop getting jobs above ${fmtMoney(limit)} owed`
+      limitEl.textContent = limits.length
+        ? `Riders stop getting jobs above ${limits.map(([n, what]) => `${fmtMoney(n)} ${what}`).join(" or ")}`
         : "No limit set — riders are never blocked.";
     }
 
@@ -7419,7 +7433,7 @@
         <td data-label="Rider">${escapeHtml(riderDisplayName(r))}</td>
         <td data-label="Phone">${escapeHtml(r.phoneNumber || r.phone || "—")}</td>
         <td data-label="Cash in hand"><strong>${escapeHtml(fmtMoney(riderCashInHand(r)))}</strong></td>
-        <td data-label="Owed to admin">${escapeHtml(fmtMoney(r.cashOwedToAdminLkr))}</td>
+        <td data-label="Owed to admin">${escapeHtml(fmtMoney(r.cashOwedToAdminLkr))}<div style="color:var(--muted);font-size:12px">${escapeHtml(riderOwedSplitText(r))}</div></td>
         <td data-label="Awaiting confirm">${escapeHtml(fmtMoney(r.cashPendingSettlementLkr))}</td>
         <td data-label="State">${held ? '<span class="badge badge-out">On hold</span>' : '<span class="badge">Accepting jobs</span>'}</td>
         <td class="row-actions" data-label="Actions">
@@ -8148,7 +8162,8 @@
     rideCommissionPercent: ["fee-ride-commission-pct", "Ride fee percentage"],
     orderRiderCommissionLkr: ["fee-order-rider-commission", "Fee per delivery"],
     orderRiderCommissionPercent: ["fee-order-rider-commission-pct", "Delivery fee percentage"],
-    maxRiderCashOwedLkr: ["fee-max-cash-owed", "Max owed to BRUM"],
+    maxRiderBrumOwedLkr: ["fee-max-brum-owed", "Max BRUM fees owed"],
+    maxRiderShopOwedLkr: ["fee-max-shop-owed", "Max shop money owed"],
     minDeliveryFeeLkr: ["fee-min-delivery", "Minimum delivery fee"],
     pricePerKmLkr: ["fee-per-km", "Per km fee"],
     shopMonthlyCommissionPercent: ["fee-shop-monthly-pct", "Shop monthly commission"],
@@ -8257,6 +8272,7 @@
 
   const PF_HISTORY_LABELS = {
     ...Object.fromEntries(Object.entries({ ...PF_FIELDS, ...PF_TYPES }).map(([k, v]) => [k, v[1]])),
+    maxRiderCashOwedLkr: "Max owed (single limit)",
     maxRiderCashInHandLkr: "Max cash in hand",
   };
 

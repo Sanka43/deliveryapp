@@ -1444,7 +1444,7 @@
                 <div>
                   <h3>Riders holding cash</h3>
                   <p class="panel-sub">
-                    Collected ride fares and COD cash not yet handed over. Riders above the limit
+                    Collected ride fares and COD cash not yet handed over. Riders above a limit
                     stop receiving new rides and deliveries.
                   </p>
                 </div>
@@ -1707,7 +1707,8 @@
                   <div class="pf-card__h"><span class="pf-ico">🛵</span><div><h3>Pay per ride (riders without a plan)</h3><p>Riders on an active plan pay 0. On cash jobs the rider hands this over</p></div></div>
                   <div class="pf-field pf-field--rate"><div class="pf-rate__l"><span class="pf-rate__t">Per completed ride</span><small data-pf-type="fixed">Same amount for every ride</small><small data-pf-type="percent">Percentage of the ride fare</small></div><div class="pf-rate__c"><div class="pf-seg" role="radiogroup" aria-label="Per completed ride type"><label><input type="radio" name="fee-ride-type" value="fixed" checked><span>Fixed</span></label><label><input type="radio" name="fee-ride-type" value="percent"><span>%</span></label></div><span class="pf-in" data-pf-type="fixed"><input type="number" id="fee-ride-commission" min="0" step="1" aria-label="Per completed ride, fixed amount"><i>LKR</i></span><span class="pf-in" data-pf-type="percent"><input type="number" id="fee-ride-commission-pct" min="0" max="100" step="0.1" aria-label="Per completed ride, percentage"><i>%</i></span></div></div>
                   <div class="pf-field pf-field--rate"><div class="pf-rate__l"><span class="pf-rate__t">Per delivered order</span><small data-pf-type="fixed">Same amount for every delivery</small><small data-pf-type="percent">Percentage of the delivery fee</small></div><div class="pf-rate__c"><div class="pf-seg" role="radiogroup" aria-label="Per delivered order type"><label><input type="radio" name="fee-order-type" value="fixed" checked><span>Fixed</span></label><label><input type="radio" name="fee-order-type" value="percent"><span>%</span></label></div><span class="pf-in" data-pf-type="fixed"><input type="number" id="fee-order-rider-commission" min="0" step="1" aria-label="Per delivered order, fixed amount"><i>LKR</i></span><span class="pf-in" data-pf-type="percent"><input type="number" id="fee-order-rider-commission-pct" min="0" max="100" step="0.1" aria-label="Per delivered order, percentage"><i>%</i></span></div></div>
-                  <div class="pf-field pf-field--warn"><label for="fee-max-cash-owed">Max owed to BRUM<small>Above this, the rider gets no new jobs until a handover is confirmed. Shop money from cash orders counts too. 0 = no limit</small></label><span class="pf-in"><input type="number" id="fee-max-cash-owed" min="0" step="1"><i>LKR</i></span></div>
+                  <div class="pf-field pf-field--warn"><label for="fee-max-brum-owed">Max BRUM fees owed<small>Ride and delivery fees plus service charge. Above this, no new jobs until a handover is confirmed. 0 = no limit</small></label><span class="pf-in"><input type="number" id="fee-max-brum-owed" min="0" step="1"><i>LKR</i></span></div>
+                  <div class="pf-field pf-field--warn"><label for="fee-max-shop-owed">Max shop money owed<small>Food money from cash orders. Above this, no new jobs until a handover is confirmed. 0 = no limit</small></label><span class="pf-in"><input type="number" id="fee-max-shop-owed" min="0" step="1"><i>LKR</i></span></div>
                 </section>
 
                 <section class="pf-card">
@@ -1923,7 +1924,7 @@
     <script src="js/core/focus-trap.js?v=bento-v41"></script>
     <script src="js/core/pagination.js?v=bento-v41"></script>
     <script src="js/core/charts.js?v=bento-v41"></script>
-    <script src="js/app.js?v=bento-v48"></script>
+    <script src="js/app.js?v=bento-v49"></script>
     <script src="js/views/dashboard.js?v=bento-v42"></script>
     <script src="js/views/cashflow.js?v=cashflow-chart-v34"></script>
     <script src="js/views/payhereLog.js?v=dashboard-redesign-v32"></script>
