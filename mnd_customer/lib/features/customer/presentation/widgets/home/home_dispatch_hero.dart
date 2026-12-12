@@ -300,6 +300,7 @@ class _BannerSnapPhysics extends ScrollPhysics {
     ScrollMetrics position,
     double velocity,
   ) {
+    final Tolerance tolerance = toleranceFor(position);
     final double target = _targetPixels(position, velocity);
     if ((target - position.pixels).abs() < tolerance.distance) {
       return null;

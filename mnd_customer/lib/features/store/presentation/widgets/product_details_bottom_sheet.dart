@@ -132,9 +132,8 @@ class _ProductDetailsSheet extends StatefulWidget {
 }
 
 class _TypeSelection {
-  _TypeSelection({this.sizeIndex = 0, this.quantity = 1});
-  int sizeIndex;
-  int quantity;
+  int sizeIndex = 0;
+  int quantity = 1;
 }
 
 class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
@@ -777,33 +776,24 @@ class _OptionPill extends StatelessWidget {
   const _OptionPill({
     required this.label,
     required this.selected,
-    this.enabled = true,
     this.onTap,
   });
 
   final String label;
   final bool selected;
-  final bool enabled;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final Color bg = !enabled
-        ? AppColors.homeMutedFill.withValues(alpha: 0.55)
-        : selected
-            ? AppColors.brandPrimary
-            : AppColors.homeMutedFill;
-    final Color fg = !enabled
-        ? AppColors.textSecondary.withValues(alpha: 0.45)
-        : selected
-            ? Colors.white
-            : AppColors.textPrimary;
+    final Color bg =
+        selected ? AppColors.brandPrimary : AppColors.homeMutedFill;
+    final Color fg = selected ? Colors.white : AppColors.textPrimary;
 
     return Material(
       color: bg,
       borderRadius: BorderRadius.circular(11),
       child: InkWell(
-        onTap: enabled ? onTap : null,
+        onTap: onTap,
         borderRadius: BorderRadius.circular(11),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),

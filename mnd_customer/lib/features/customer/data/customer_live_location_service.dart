@@ -108,7 +108,7 @@ class CustomerLiveLocationService {
           throw TimeoutException('Location timed out');
         },
       );
-      return labelForPosition(position);
+      return await labelForPosition(position);
     } catch (_) {
       final Position? last = await Geolocator.getLastKnownPosition();
       if (last != null) {

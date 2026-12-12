@@ -17,7 +17,8 @@ String userFacingError(
   // Runtime bugs (null check operator, type cast failures, RangeError, …)
   // are never safe to show verbatim — they're implementation details, not
   // exception subtypes caught by the specific branches below.
-  if (error is Error) {
+  // StateError is the exception: repositories throw it with customer-ready copy.
+  if (error is Error && error is! StateError) {
     return fallback;
   }
 

@@ -81,11 +81,17 @@ class _CancelOrderSheetState extends ConsumerState<_CancelOrderSheet> {
       if (widget.sheetContext.mounted) {
         Navigator.of(widget.sheetContext).pop();
       }
+      if (!widget.pageContext.mounted) {
+        return;
+      }
       showMndSnackBar(widget.pageContext, 'Your order has been cancelled.',
           variant: MndSnackBarVariant.success);
       return;
     }
 
+    if (!widget.pageContext.mounted) {
+      return;
+    }
     showMndSnackBar(
         widget.pageContext, result.errorMessage ?? 'Could not cancel order.',
         variant: MndSnackBarVariant.error);

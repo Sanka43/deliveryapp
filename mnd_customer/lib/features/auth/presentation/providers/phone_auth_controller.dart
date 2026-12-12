@@ -219,7 +219,7 @@ class PhoneAuthController extends StateNotifier<PhoneAuthState> {
         }
       }
       if (sessionId == null || sessionId.isEmpty) {
-        throw StateError('requestPhoneOtp missing sessionId');
+        throw StateError('Could not send the code. Please try again.');
       }
 
       _sessionId = sessionId;
@@ -307,7 +307,7 @@ class PhoneAuthController extends StateNotifier<PhoneAuthState> {
         }
       }
       if (customToken == null) {
-        throw StateError('verifyPhoneOtp missing customToken');
+        throw StateError('Could not verify the code. Please try again.');
       }
 
       final Stopwatch sw = Stopwatch()..start();

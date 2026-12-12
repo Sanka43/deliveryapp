@@ -67,6 +67,9 @@ class _RequestRefundSheetState extends ConsumerState<_RequestRefundSheet> {
     if (widget.sheetContext.mounted) {
       Navigator.of(widget.sheetContext).pop();
     }
+    if (!widget.pageContext.mounted) {
+      return;
+    }
 
     if (!result.isSuccess) {
       showMndSnackBar(

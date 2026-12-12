@@ -1116,6 +1116,9 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
       city = pickupCity.isNotEmpty ? pickupCity : 'Pickup';
     }
 
+    if (!context.mounted) {
+      return;
+    }
     setState(() => _placingOrder = true);
     try {
       final OrderPlacementRepository repo =
@@ -1256,6 +1259,9 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
       switch (result.status) {
         case PayHereNativeStatus.completed:
           await PendingCheckoutStore.clear();
+          if (!context.mounted) {
+            return;
+          }
           ref.read(cartProvider.notifier).clear();
           showMndSnackBar(
             context,
@@ -1283,6 +1289,9 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
           break;
         case PayHereNativeStatus.dismissed:
           await PendingCheckoutStore.clear();
+          if (!context.mounted) {
+            return;
+          }
           showMndSnackBar(
             context,
             AppLocalizations.of(context).checkoutPaymentCancelledMessage,
@@ -1294,6 +1303,9 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
           // resume — drop the snapshot saved just above so a later visit
           // doesn't show a stale "resumed" note for it.
           await PendingCheckoutStore.clear();
+          if (!context.mounted) {
+            return;
+          }
           showMndSnackBar(
             context,
             result.errorMessage ??
