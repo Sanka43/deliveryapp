@@ -353,8 +353,9 @@ Rider self-write of `licensePhotoUrl`/`licenseExpiresAt`/`insurancePhotoUrl`/`in
 |-------|------|--------|
 | `cashInHandLkr` | int | Collected cash the rider has not handed over: cash ride fares + COD `amountDueFromCustomer` |
 | `cashOwedToAdminLkr` | int | The slice of the above that must reach admin: shop product cash + service charge + ride/delivery commission |
+| `cashOwedShopLkr` | int | Shop product cash inside `cashOwedToAdminLkr`; the rest is BRUM's (service charge + fees). Missing on riders last written before the split: `readCashCounters` rebuilds it from their unsettled `cash_ledger` entries on the next cash write |
 | `cashPendingSettlementLkr` | int | Locked in a handover waiting for admin confirmation |
-| `cashHoldActive` | bool | `true` once `cashOwedToAdminLkr` goes **above** `platform_config/fees.maxRiderCashOwedLkr` |
+| `cashHoldActive` | bool | `true` once BRUM's part goes **above** `platform_config/fees.maxRiderBrumOwedLkr` or the shop part goes above `maxRiderShopOwedLkr` |
 | `cashHoldSince` | timestamp\|null | Stamped when the hold starts, cleared when it lifts |
 | `cashUpdatedAt` | timestamp | Last cash-counter write |
 
@@ -747,7 +748,8 @@ Admin-editable knobs from the **Fees & commissions** page in `mnd_web`. Read ser
 | `orderRiderCommissionType` | `fixed` \| `percent` | `fixed` | Same choice for food deliveries |
 | `orderRiderCommissionLkr` | int | 0 | Fixed fee out of the delivery fee per delivered food order |
 | `orderRiderCommissionPercent` | number 0–100 | – | Percent of `deliveryFee` |
-| `maxRiderCashOwedLkr` | int | 7000 | Amount a rider may owe BRUM before new jobs stop being claimable; 0 = no limit. Falls back to the legacy `maxRiderCashInHandLkr` |
+| `maxRiderBrumOwedLkr` | int | 7000 | BRUM fees + service charge a rider may owe before new jobs stop being claimable; 0 = no limit. Falls back to the legacy single limit `maxRiderCashOwedLkr`, then `maxRiderCashInHandLkr` |
+| `maxRiderShopOwedLkr` | int | 7000 | Same for shop product cash from COD orders |
 | `ipgFeePercent` | number 0–100 | 3.3 | Payment-gateway processing fee, added to the total only on orders paid online via PayHere (never on Cash on Delivery) |
 
 **Rider fee (server-written on `trips/{id}` and `orders/{id}`):** `onTripRiderFeeLock` / `onOrderRiderFeeLock` write `riderFee: {type: fixed|percent, value, source: per_ride|subscription, riderId, lockedAt}` when a rider accepts, so later rate changes do not affect a job already taken. A rider with an active plan locks at 0 (`source: subscription`). The earnings transaction stamps the amount actually charged as `riderFeeChargedLkr` (int). Clients must not write either field.

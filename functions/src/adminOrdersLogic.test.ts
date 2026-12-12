@@ -95,7 +95,8 @@ describe("parseFeeUpdate", () => {
       rideCommissionPercent: "12.5",
       orderRiderCommissionType: "fixed",
       orderRiderCommissionLkr: 20,
-      maxRiderCashOwedLkr: 1000,
+      maxRiderBrumOwedLkr: 1000,
+      maxRiderShopOwedLkr: 7000,
     };
     assert.deepEqual(parseFeeUpdate(fees), {...fees, rideCommissionPercent: 12.5});
     bad(() => parseFeeUpdate({rideCommissionType: "Percent"}));

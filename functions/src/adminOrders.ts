@@ -5,6 +5,7 @@ import {assertAdmin} from "./adminAuth";
 import {writeAdminAudit} from "./adminAudit";
 import {
   computeOrderMoney,
+  CASH_LIMIT_KEYS,
   diffFields,
   LOCKED_ORDER_STATUSES,
   parseFeeUpdate,
@@ -284,12 +285,13 @@ export const adminRestoreOrder = onCall({region: REGION}, async (request) => {
  * data: {fees: {serviceChargePercent?, rideCommissionType?,
  * rideCommissionLkr?, rideCommissionPercent?, orderRiderCommissionType?,
  * orderRiderCommissionLkr?, orderRiderCommissionPercent?,
- * maxRiderCashOwedLkr?, maxRiderCashInHandLkr? (legacy), minDeliveryFeeLkr?,
+ * maxRiderBrumOwedLkr?, maxRiderShopOwedLkr?, maxRiderCashOwedLkr? and
+ * maxRiderCashInHandLkr? (both legacy single limits), minDeliveryFeeLkr?,
  * pricePerKmLkr?, shopMonthlyCommissionPercent?, ipgFeePercent?,
  * emergencyFeeLkr?}, reason}
  * -> {changed: boolean, changes: {before, after}}.
  * Blank/NaN/out-of-range is an error (never coerced to 0). Percents 0-100;
- * commission types are "fixed" or "percent"; changing the owed limit also
+ * commission types are "fixed" or "percent"; changing an owed limit also
  * refreshes every affected rider's hold flag.
  * LKR whole numbers; minDeliveryFeeLkr/pricePerKmLkr must be >= 1.
  */
@@ -332,12 +334,10 @@ export const adminUpdatePlatformFees = onCall(
       return {changed: true, changes};
     });
     if (
-      "maxRiderCashOwedLkr" in result.changes.after ||
-      "maxRiderCashInHandLkr" in result.changes.after
+      CASH_LIMIT_KEYS.some((key) => key in result.changes.after)
     ) {
       try {
-        const {maxRiderCashOwedLkr} = await loadPlatformFeeConfig();
-        await refreshCashHolds(maxRiderCashOwedLkr);
+        await refreshCashHolds((await loadPlatformFeeConfig()).cashOwedLimits);
       } catch (err) {
         // The limit is saved; a failed refresh must not report it as lost.
         logger.error("Could not refresh rider cash holds", err);

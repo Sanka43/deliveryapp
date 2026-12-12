@@ -237,6 +237,8 @@ export async function processOrder(args: {
     if (missing <= 0) {
       return 0;
     }
+    const riderHasShopSplit =
+      (await tx.get(riderRef)).data()?.cashOwedShopLkr != null;
     const newOwed = toWholeLkr(fe.owedLkr) + missing;
     const newBreakdown = {
       productCashLkr: toWholeLkr(feBreakdown.productCashLkr) + missing,
@@ -248,6 +250,10 @@ export async function processOrder(args: {
       riderRef,
       {
         cashOwedToAdminLkr: FieldValue.increment(missing),
+        // Riders without the split rebuild it from the ledger instead.
+        ...(riderHasShopSplit ?
+          {cashOwedShopLkr: FieldValue.increment(missing)} :
+          {}),
         cashUpdatedAt: FieldValue.serverTimestamp(),
       },
       {merge: true},

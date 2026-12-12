@@ -85,17 +85,61 @@ async function main() {
   assert.equal(o1.riderFeeChargedLkr, 20);
   assert.equal((await data("riders/food")).cashOwedToAdminLkr, 1070);
 
-  // Moving the owed limit re-evaluates riders already over or held.
+  assert.equal((await data("riders/food")).cashOwedShopLkr, 1000);
+
+  // Moving an owed limit re-evaluates riders already over or held.
   await db.doc("customers/admin1").set({role: "admin"});
-  const setLimit = (n: number) => (adminUpdatePlatformFees as any).run({
+  const setLimits = (brum: number, shop: number) => (adminUpdatePlatformFees as any).run({
     auth: {uid: "admin1", token: {}}, rawRequest: {},
-    data: {fees: {maxRiderCashOwedLkr: n}, reason: "limit"},
+    data: {fees: {maxRiderBrumOwedLkr: brum, maxRiderShopOwedLkr: shop}, reason: "limit"},
   });
-  await setLimit(1000);
+  const heldFood = async () => (await data("riders/food")).cashHoldActive;
+  await setLimits(1000, 999);
   assert.equal((await data("riders/food")).cashHoldActive, true);
   assert.equal((await data("riders/payg")).cashHoldActive, false);
-  await setLimit(2000);
-  assert.equal((await data("riders/food")).cashHoldActive, false);
+  await setLimits(100, 1000); // owes 70 in fees and 1000 of shop money
+  assert.equal(await heldFood(), false);
+  await setLimits(69, 1000);
+  assert.equal(await heldFood(), true);
+  await setLimits(0, 0);
+  assert.equal(await heldFood(), false);
+
+  // A rider from before the split: the shop part is rebuilt from the ledger.
+  await db.doc("riders/old").set({
+    status: "approved", cashInHandLkr: 2300, cashOwedToAdminLkr: 2080,
+  });
+  const oldLedger = db.collection("riders/old/cash_ledger");
+  await oldLedger.doc("order_x").set({
+    type: "order_cash", status: "open", cashLkr: 2200, owedLkr: 2070,
+    breakdown: {productCashLkr: 2000, serviceChargeLkr: 50, rideCommissionLkr: 20},
+  });
+  await oldLedger.doc("ride_x").set({
+    type: "ride_cash", status: "pending_settlement", cashLkr: 100, owedLkr: 10,
+  });
+  await oldLedger.doc("order_done").set({
+    type: "order_cash", status: "settled", cashLkr: 5000, owedLkr: 5000,
+  });
+  await setLimits(1000, 7000);
+  assert.notEqual((await data("riders/old")).cashHoldActive, true);
+  await job({path: "trips/t5", rider: "old", seed: cashTrip, finish: paid});
+  const old = await data("riders/old");
+  assert.equal(old.cashOwedShopLkr, 2000);
+  assert.equal(old.cashOwedToAdminLkr, 2180);
+  assert.equal(old.cashHoldActive, false);
+
+  // Handing everything over clears both parts.
+  const {riderRequestCashSettlement, adminConfirmCashSettlement} =
+    await import("../riderCash");
+  const req = await (riderRequestCashSettlement as any).run({
+    auth: {uid: "food", token: {}}, rawRequest: {}, data: {method: "cash"},
+  });
+  await (adminConfirmCashSettlement as any).run({
+    auth: {uid: "admin1", token: {}}, rawRequest: {},
+    data: {riderId: "food", settlementId: req.settlementId},
+  });
+  const food = await data("riders/food");
+  assert.equal(food.cashOwedToAdminLkr, 0);
+  assert.equal(food.cashOwedShopLkr, 0);
 
   console.log("riderFee emulator test passed");
 }

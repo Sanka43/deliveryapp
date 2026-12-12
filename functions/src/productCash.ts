@@ -3,7 +3,7 @@ import {HttpsError, onCall} from "firebase-functions/v2/https";
 import {assertAdmin} from "./adminAuth";
 import {loadPlatformFeeConfig} from "./platformConfig";
 import {counterPatch, readCashCounters, REMITTABLE_PRODUCT_CASH} from "./riderCash";
-import {evaluateCashHold} from "./riderCashLogic";
+import {cashHoldReason, shopCashInEntry} from "./riderCashLogic";
 
 const REGION = "asia-south1";
 
@@ -37,7 +37,7 @@ export const adminMarkProductCashRemitted = onCall(
 
     const db = getFirestore();
     const ref = db.collection("orders").doc(orderId);
-    const maxCashOwedLkr = (await loadPlatformFeeConfig()).maxRiderCashOwedLkr;
+    const limits = (await loadPlatformFeeConfig()).cashOwedLimits;
 
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(ref);
@@ -76,7 +76,11 @@ export const adminMarkProductCashRemitted = onCall(
         if (entryStatus === "open") {
           const entry = ledgerSnap.data() ?? {};
           const wasHeld = riderSnap?.data()?.cashHoldActive === true;
-          const current = readCashCounters(riderSnap?.data());
+          const current = await readCashCounters(
+            tx,
+            riderRef!,
+            riderSnap?.data(),
+          );
           const counters = {
             cashInHandLkr: Math.max(
               0,
@@ -86,13 +90,14 @@ export const adminMarkProductCashRemitted = onCall(
               0,
               current.cashOwedToAdminLkr - Math.round(Number(entry.owedLkr) || 0),
             ),
+            cashOwedShopLkr: Math.max(
+              0,
+              current.cashOwedShopLkr - shopCashInEntry(entry),
+            ),
             cashPendingSettlementLkr: current.cashPendingSettlementLkr,
             cashAdvanceCreditLkr: current.cashAdvanceCreditLkr,
           };
-          const holdActive = evaluateCashHold({
-            cashOwedLkr: counters.cashOwedToAdminLkr,
-            maxCashOwedLkr,
-          });
+          const holdActive = cashHoldReason(counters, limits) !== null;
           tx.update(ledgerRef!, {
             status: "settled",
             settledAt: FieldValue.serverTimestamp(),

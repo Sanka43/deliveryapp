@@ -2,6 +2,7 @@ import {getFirestore} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
 import {DEFAULT_DELIVERY_FEE_CONFIG, DeliveryFeeConfig} from "./deliveryFee";
 import {
+  CashOwedLimits,
   DEFAULT_MAX_CASH_OWED_LKR,
   DEFAULT_ORDER_RIDER_COMMISSION_LKR,
   DEFAULT_RIDE_COMMISSION_LKR,
@@ -19,9 +20,11 @@ import {IPG_FEE_PERCENT} from "./ipgFee";
  * per-order commission). `rideCommissionType` ("fixed" | "percent") picks
  * whether a rider without a plan pays `rideCommissionLkr` or
  * `rideCommissionPercent` of the fare per ride; the `orderRiderCommission*`
- * trio does the same out of the delivery fee. `maxRiderCashOwedLkr` is how
- * much a rider may owe the platform before new jobs stop being claimable; until
- * the admin sets it, the older `maxRiderCashInHandLkr` number is used. `ipgFeePercent` is the payment-gateway
+ * trio does the same out of the delivery fee. `maxRiderBrumOwedLkr`
+ * (fees) and `maxRiderShopOwedLkr` (shop money from COD orders) are how much a
+ * rider may owe before new jobs stop being claimable; until the admin sets
+ * them, the older single limit (`maxRiderCashOwedLkr`, then
+ * `maxRiderCashInHandLkr`) is used for each. `ipgFeePercent` is the payment-gateway
  * processing fee added to the total only when paying online via PayHere.
  * includedKm / maxFee / flatFallback aren't exposed
  * there and stay fixed at their code defaults. Missing doc, missing fields,
@@ -36,7 +39,7 @@ export type PlatformFeeConfig = {
   serviceChargePercent: number;
   rideFeeRate: RiderFeeRate;
   deliveryFeeRate: RiderFeeRate;
-  maxRiderCashOwedLkr: number;
+  cashOwedLimits: CashOwedLimits;
   ipgFeePercent: number;
   emergencyFeeLkr: number;
 };
@@ -46,7 +49,10 @@ const DEFAULT_PLATFORM_FEE_CONFIG: PlatformFeeConfig = {
   serviceChargePercent: SERVICE_CHARGE_PERCENT,
   rideFeeRate: {type: "fixed", value: DEFAULT_RIDE_COMMISSION_LKR},
   deliveryFeeRate: {type: "fixed", value: DEFAULT_ORDER_RIDER_COMMISSION_LKR},
-  maxRiderCashOwedLkr: DEFAULT_MAX_CASH_OWED_LKR,
+  cashOwedLimits: {
+    brumLkr: DEFAULT_MAX_CASH_OWED_LKR,
+    shopLkr: DEFAULT_MAX_CASH_OWED_LKR,
+  },
   ipgFeePercent: IPG_FEE_PERCENT,
   emergencyFeeLkr: DEFAULT_EMERGENCY_FEE_LKR,
 };
@@ -65,6 +71,7 @@ export async function loadPlatformFeeConfig(): Promise<PlatformFeeConfig> {
     const perKmAfterIncludedLkr = Number(d.pricePerKmLkr);
     const serviceChargePercent = Number(d.serviceChargePercent);
     const ipgFeePercent = Number(d.ipgFeePercent);
+    const oldOwedLimit = d.maxRiderCashOwedLkr ?? d.maxRiderCashInHandLkr;
     return {
       delivery: {
         ...DEFAULT_DELIVERY_FEE_CONFIG,
@@ -96,10 +103,16 @@ export async function loadPlatformFeeConfig(): Promise<PlatformFeeConfig> {
         ),
         percent: d.orderRiderCommissionPercent,
       }),
-      maxRiderCashOwedLkr: readLkrConfig(
-        d.maxRiderCashOwedLkr ?? d.maxRiderCashInHandLkr,
-        DEFAULT_MAX_CASH_OWED_LKR,
-      ),
+      cashOwedLimits: {
+        brumLkr: readLkrConfig(
+          d.maxRiderBrumOwedLkr ?? oldOwedLimit,
+          DEFAULT_MAX_CASH_OWED_LKR,
+        ),
+        shopLkr: readLkrConfig(
+          d.maxRiderShopOwedLkr ?? oldOwedLimit,
+          DEFAULT_MAX_CASH_OWED_LKR,
+        ),
+      },
       ipgFeePercent:
         Number.isFinite(ipgFeePercent) &&
         ipgFeePercent >= 0 &&

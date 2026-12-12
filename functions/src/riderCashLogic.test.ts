@@ -5,7 +5,9 @@ import {
   applyCashSettlement,
   cashEntryForOrder,
   cashEntryForTrip,
-  evaluateCashHold,
+  cashHoldReason,
+  shopCashInEntry,
+  splitCashOwed,
   readLkrConfig,
   selectEntriesForSettlement,
   DEFAULT_MAX_CASH_OWED_LKR,
@@ -14,37 +16,56 @@ import {
 const counters = {
   cashInHandLkr: 6800,
   cashOwedToAdminLkr: 900,
+  cashOwedShopLkr: 0,
   cashPendingSettlementLkr: 0,
   cashAdvanceCreditLkr: 0,
 };
 
-describe("evaluateCashHold", () => {
-  it("leaves a rider clear while below the limit", () => {
-    assert.equal(
-      evaluateCashHold({cashOwedLkr: 6999, maxCashOwedLkr: 7000}),
-      false,
-    );
+describe("cashHoldReason", () => {
+  const limits = {brumLkr: 1000, shopLkr: 7000};
+  const owed = (brum: number, shop: number) => ({
+    cashOwedToAdminLkr: brum + shop,
+    cashOwedShopLkr: shop,
   });
 
-  it("leaves a rider clear sitting exactly on the limit", () => {
-    assert.equal(
-      evaluateCashHold({cashOwedLkr: 7000, maxCashOwedLkr: 7000}),
-      false,
-    );
+  it("is clear below and exactly on both limits", () => {
+    assert.equal(cashHoldReason(owed(999, 6999), limits), null);
+    assert.equal(cashHoldReason(owed(1000, 7000), limits), null);
   });
 
-  it("holds one rupee above the limit", () => {
-    assert.equal(
-      evaluateCashHold({cashOwedLkr: 7001, maxCashOwedLkr: 7000}),
-      true,
-    );
+  it("names the limit that is one rupee over", () => {
+    assert.equal(cashHoldReason(owed(1001, 0), limits), "brum");
+    assert.equal(cashHoldReason(owed(0, 7001), limits), "shop");
+    assert.equal(cashHoldReason(owed(1001, 7001), limits), "both");
   });
 
-  it("never holds when the limit is disabled", () => {
-    assert.equal(
-      evaluateCashHold({cashOwedLkr: 999999, maxCashOwedLkr: 0}),
-      false,
+  it("does not count shop money against the BRUM limit", () => {
+    assert.equal(cashHoldReason(owed(80, 6000), limits), null);
+  });
+
+  it("treats 0 as no limit, separately for each", () => {
+    assert.equal(cashHoldReason(owed(999999, 0), {brumLkr: 0, shopLkr: 1}), null);
+    assert.equal(cashHoldReason(owed(0, 999999), {brumLkr: 1, shopLkr: 0}), null);
+  });
+
+  it("never reads more shop money than the total owed", () => {
+    assert.deepEqual(
+      splitCashOwed({cashOwedToAdminLkr: 100, cashOwedShopLkr: 900}),
+      {brumLkr: 0, shopLkr: 100},
     );
+  });
+});
+
+describe("shopCashInEntry", () => {
+  it("uses the stored breakdown", () => {
+    assert.equal(shopCashInEntry({
+      type: "order_cash", owedLkr: 1070, breakdown: {productCashLkr: 1000},
+    }), 1000);
+  });
+
+  it("infers it for entries written before the breakdown", () => {
+    assert.equal(shopCashInEntry({type: "order_cash", owedLkr: 800}), 800);
+    assert.equal(shopCashInEntry({type: "ride_cash", owedLkr: 80}), 0);
   });
 });
 
@@ -273,7 +294,7 @@ describe("applyCashEntry", () => {
         owedLkr: 50,
         breakdown: {productCashLkr: 0, serviceChargeLkr: 0, rideCommissionLkr: 50},
       },
-      maxCashOwedLkr: 900,
+      limits: {brumLkr: 900, shopLkr: 900},
     });
     assert.equal(result.counters.cashInHandLkr, 7250);
     assert.equal(result.counters.cashOwedToAdminLkr, 950);
@@ -288,7 +309,7 @@ describe("applyCashEntry", () => {
         owedLkr: 100,
         breakdown: {productCashLkr: 0, serviceChargeLkr: 0, rideCommissionLkr: 100},
       },
-      maxCashOwedLkr: 1000,
+      limits: {brumLkr: 1000, shopLkr: 1000},
     });
     assert.equal(result.counters.cashInHandLkr, 51000);
     assert.equal(result.holdActive, false);
@@ -299,6 +320,7 @@ describe("applyCashEntry", () => {
       counters: {
         cashInHandLkr: 0,
         cashOwedToAdminLkr: 0,
+        cashOwedShopLkr: 0,
         cashPendingSettlementLkr: 0,
         cashAdvanceCreditLkr: 0,
       },
@@ -307,7 +329,7 @@ describe("applyCashEntry", () => {
         owedLkr: 50,
         breakdown: {productCashLkr: 50, serviceChargeLkr: 0, rideCommissionLkr: 0},
       },
-      maxCashOwedLkr: 7000,
+      limits: {brumLkr: 7000, shopLkr: 7000},
     });
     assert.equal(result.counters.cashInHandLkr, 300);
     assert.equal(result.holdActive, false);
@@ -318,6 +340,7 @@ describe("applyCashEntry", () => {
       counters: {
         cashInHandLkr: 0,
         cashOwedToAdminLkr: 0,
+        cashOwedShopLkr: 0,
         cashPendingSettlementLkr: 0,
         cashAdvanceCreditLkr: 98,
       },
@@ -326,13 +349,14 @@ describe("applyCashEntry", () => {
         owedLkr: 1070,
         breakdown: {productCashLkr: 1000, serviceChargeLkr: 50, rideCommissionLkr: 20},
       },
-      maxCashOwedLkr: 7000,
+      limits: {brumLkr: 7000, shopLkr: 7000},
     });
     // Full cash still lands in cashInHand; owed nets down by the credit,
     // taken from commission (20) then service charge (50) then product cost
     // (28 of the remaining 98-20-50=28).
     assert.equal(result.counters.cashInHandLkr, 1450);
     assert.equal(result.counters.cashOwedToAdminLkr, 972);
+    assert.equal(result.counters.cashOwedShopLkr, 972);
     assert.equal(result.counters.cashAdvanceCreditLkr, 0);
     assert.deepEqual(result.entry, {
       cashLkr: 1450,
@@ -346,6 +370,7 @@ describe("applyCashEntry", () => {
       counters: {
         cashInHandLkr: 0,
         cashOwedToAdminLkr: 0,
+        cashOwedShopLkr: 0,
         cashPendingSettlementLkr: 0,
         cashAdvanceCreditLkr: 500,
       },
@@ -354,7 +379,7 @@ describe("applyCashEntry", () => {
         owedLkr: 50,
         breakdown: {productCashLkr: 0, serviceChargeLkr: 0, rideCommissionLkr: 50},
       },
-      maxCashOwedLkr: 7000,
+      limits: {brumLkr: 7000, shopLkr: 7000},
     });
     assert.equal(result.counters.cashOwedToAdminLkr, 0);
     assert.equal(result.counters.cashAdvanceCreditLkr, 450);
@@ -417,6 +442,7 @@ describe("applyCashSettlement", () => {
   const held = {
     cashInHandLkr: 7250,
     cashOwedToAdminLkr: 950,
+    cashOwedShopLkr: 0,
     cashPendingSettlementLkr: 950,
     cashAdvanceCreditLkr: 0,
   };
@@ -427,8 +453,9 @@ describe("applyCashSettlement", () => {
       status: "requested",
       amountLkr: 950,
       cashCoveredLkr: 7250,
+      shopCashLkr: 0,
       counters: held,
-      maxCashOwedLkr: 7000,
+      limits: {brumLkr: 7000, shopLkr: 7000},
     });
     assert.equal(result.alreadyDone, false);
     assert.equal(result.nextStatus, "confirmed");
@@ -444,14 +471,16 @@ describe("applyCashSettlement", () => {
       status: "requested",
       amountLkr: 950,
       cashCoveredLkr: 7250,
+      shopCashLkr: 0,
       // A ride completed between request and confirm.
       counters: {
         cashInHandLkr: 7650,
         cashOwedToAdminLkr: 1000,
+        cashOwedShopLkr: 0,
         cashPendingSettlementLkr: 950,
         cashAdvanceCreditLkr: 0,
       },
-      maxCashOwedLkr: 7000,
+      limits: {brumLkr: 7000, shopLkr: 7000},
     });
     assert.equal(result.counters.cashInHandLkr, 400);
     assert.equal(result.counters.cashOwedToAdminLkr, 50);
@@ -464,16 +493,18 @@ describe("applyCashSettlement", () => {
       status: "requested",
       amountLkr: 702,
       cashCoveredLkr: 702,
+      shopCashLkr: 0,
       // Rider declared Rs. 800 (their CDM only takes round-hundred notes)
       // though the one covered job only owed 702.
       declaredAmountLkr: 800,
       counters: {
         cashInHandLkr: 702,
         cashOwedToAdminLkr: 702,
+        cashOwedShopLkr: 0,
         cashPendingSettlementLkr: 702,
         cashAdvanceCreditLkr: 0,
       },
-      maxCashOwedLkr: 7000,
+      limits: {brumLkr: 7000, shopLkr: 7000},
     });
     assert.equal(result.counters.cashOwedToAdminLkr, 0);
     assert.equal(result.counters.cashAdvanceCreditLkr, 98);
@@ -486,12 +517,33 @@ describe("applyCashSettlement", () => {
       status: "requested",
       amountLkr: 950,
       cashCoveredLkr: 7250,
+      shopCashLkr: 0,
       declaredAmountLkr: 950,
       counters: held,
-      maxCashOwedLkr: 7000,
+      limits: {brumLkr: 7000, shopLkr: 7000},
     });
     assert.equal(result.counters.cashAdvanceCreditLkr, 0);
     assert.equal(result.creditAddedLkr, 0);
+  });
+
+  it("takes the covered shop money off the shop part", () => {
+    const result = applyCashSettlement({
+      action: "confirmed",
+      status: "requested",
+      amountLkr: 1070,
+      cashCoveredLkr: 1250,
+      shopCashLkr: 1000,
+      counters: {
+        cashInHandLkr: 9250,
+        cashOwedToAdminLkr: 9170,
+        cashOwedShopLkr: 8000,
+        cashPendingSettlementLkr: 1070,
+        cashAdvanceCreditLkr: 0,
+      },
+      limits: {brumLkr: 1200, shopLkr: 7000},
+    });
+    assert.deepEqual(splitCashOwed(result.counters), {brumLkr: 1100, shopLkr: 7000});
+    assert.equal(result.holdActive, false);
   });
 
   it("only releases the pending lock on reject", () => {
@@ -500,8 +552,9 @@ describe("applyCashSettlement", () => {
       status: "requested",
       amountLkr: 950,
       cashCoveredLkr: 7250,
+      shopCashLkr: 0,
       counters: held,
-      maxCashOwedLkr: 900,
+      limits: {brumLkr: 900, shopLkr: 900},
     });
     assert.equal(result.nextStatus, "rejected");
     assert.equal(result.counters.cashInHandLkr, 7250);
@@ -513,6 +566,7 @@ describe("applyCashSettlement", () => {
     const settled = {
       cashInHandLkr: 0,
       cashOwedToAdminLkr: 0,
+      cashOwedShopLkr: 0,
       cashPendingSettlementLkr: 0,
       cashAdvanceCreditLkr: 0,
     };
@@ -521,8 +575,9 @@ describe("applyCashSettlement", () => {
       status: "confirmed",
       amountLkr: 950,
       cashCoveredLkr: 7250,
+      shopCashLkr: 0,
       counters: settled,
-      maxCashOwedLkr: 7000,
+      limits: {brumLkr: 7000, shopLkr: 7000},
     });
     assert.equal(result.alreadyDone, true);
     assert.deepEqual(result.counters, settled);
@@ -536,8 +591,9 @@ describe("applyCashSettlement", () => {
           status: "rejected",
           amountLkr: 950,
           cashCoveredLkr: 7250,
+          shopCashLkr: 0,
           counters: held,
-          maxCashOwedLkr: 7000,
+          limits: {brumLkr: 7000, shopLkr: 7000},
         }),
       /Cannot mark confirmed from "rejected"/,
     );
@@ -551,8 +607,9 @@ describe("applyCashSettlement", () => {
           status: "requested",
           amountLkr: 0,
           cashCoveredLkr: 0,
+          shopCashLkr: 0,
           counters: held,
-          maxCashOwedLkr: 7000,
+          limits: {brumLkr: 7000, shopLkr: 7000},
         }),
       /Invalid settlement amount/,
     );

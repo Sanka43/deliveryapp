@@ -184,6 +184,8 @@ export type FeeKey =
   | "orderRiderCommissionType"
   | "orderRiderCommissionLkr"
   | "orderRiderCommissionPercent"
+  | "maxRiderBrumOwedLkr"
+  | "maxRiderShopOwedLkr"
   | "maxRiderCashOwedLkr"
   | "maxRiderCashInHandLkr"
   | "minDeliveryFeeLkr"
@@ -203,11 +205,17 @@ const FEE_TYPE_KEYS: FeeKey[] = [
   "rideCommissionType",
   "orderRiderCommissionType",
 ];
+/** Changing any of these can start or lift a rider's hold. */
+export const CASH_LIMIT_KEYS: FeeKey[] = [
+  "maxRiderBrumOwedLkr",
+  "maxRiderShopOwedLkr",
+  "maxRiderCashOwedLkr",
+  "maxRiderCashInHandLkr",
+];
 const LKR_KEYS: FeeKey[] = [
   "rideCommissionLkr",
   "orderRiderCommissionLkr",
-  "maxRiderCashOwedLkr",
-  "maxRiderCashInHandLkr",
+  ...CASH_LIMIT_KEYS,
   "emergencyFeeLkr",
 ];
 /** Must be > 0: platformConfig.ts silently falls back to defaults for <= 0. */

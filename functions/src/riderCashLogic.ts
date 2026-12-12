@@ -7,7 +7,9 @@
  * rider, so a job whose money the rider physically pocketed never credits it.
  * Instead the collected cash lands in `cashInHandLkr`, and the slice that must
  * reach admin (shop product cash + service charge + ride commission) lands in
- * `cashOwedToAdminLkr`.
+ * `cashOwedToAdminLkr`. The shop's product cash inside that slice is also
+ * tracked as `cashOwedShopLkr`, because the two parts have separate limits: a
+ * few COD orders carry far more shop money than many rides carry fees.
  */
 
 /** Flat LKR the platform keeps per completed passenger ride. */
@@ -16,7 +18,7 @@ export const DEFAULT_RIDE_COMMISSION_LKR = 0;
 /** Flat LKR the platform keeps per delivered food order, out of the delivery fee. */
 export const DEFAULT_ORDER_RIDER_COMMISSION_LKR = 0;
 
-/** What a rider may owe admin before new jobs stop being claimable. */
+/** Default for both owed limits: BRUM fees, and shop money from COD orders. */
 export const DEFAULT_MAX_CASH_OWED_LKR = 7000;
 
 /** Upper bound accepted from admin config, matching the fare-config caps. */
@@ -36,6 +38,8 @@ export const MAX_SETTLEMENT_ENTRIES = 200;
 export type RiderCashCounters = {
   cashInHandLkr: number;
   cashOwedToAdminLkr: number;
+  /** Shop product cash inside `cashOwedToAdminLkr`; the rest is BRUM's own. */
+  cashOwedShopLkr: number;
   cashPendingSettlementLkr: number;
   /**
    * Rupees the rider has already handed over beyond what they owed at the
@@ -69,6 +73,16 @@ export type CashEntryAmounts = {
   /** Component split of owedLkr. */
   breakdown: CashOwedBreakdown;
 };
+
+/** What a rider may owe before new jobs stop. Each is separate; 0 = no limit. */
+export type CashOwedLimits = {
+  /** Service charge + ride/delivery fees. */
+  brumLkr: number;
+  /** Shop product cash from COD orders. */
+  shopLkr: number;
+};
+
+export type CashHoldReason = "brum" | "shop" | "both";
 
 export type CashSettlementAction = "confirmed" | "rejected";
 
@@ -105,22 +119,57 @@ export function readLkrConfig(raw: unknown, fallback: number): number {
   return Math.round(n);
 }
 
+/** Splits the total owed into BRUM's part and the shops' part. */
+export function splitCashOwed(
+  counters: Pick<RiderCashCounters, "cashOwedToAdminLkr" | "cashOwedShopLkr">,
+): {brumLkr: number; shopLkr: number} {
+  const total = clampNonNegative(toWholeLkr(counters.cashOwedToAdminLkr));
+  const shopLkr = Math.min(
+    total,
+    clampNonNegative(toWholeLkr(counters.cashOwedShopLkr)),
+  );
+  return {brumLkr: total - shopLkr, shopLkr};
+}
+
 /**
- * True once the rider owes admin more than the configured ceiling. Their own
- * earnings in hand don't count: a cash ride they keep 90% of must not block
- * them for the 90%. Strictly greater than: a rider sitting exactly on the
- * limit is still clear.
+ * Which owed limit the rider is over, or null while clear. Their own earnings
+ * in hand don't count: a cash ride they keep 90% of must not block them for
+ * the 90%. Strictly greater than: a rider sitting exactly on a limit is still
+ * clear.
  */
-export function evaluateCashHold(args: {
-  cashOwedLkr: number;
-  maxCashOwedLkr: number;
-}): boolean {
-  const owed = toWholeLkr(args.cashOwedLkr);
-  const max = toWholeLkr(args.maxCashOwedLkr);
-  if (max <= 0) {
-    return false;
+export function cashHoldReason(
+  counters: Pick<RiderCashCounters, "cashOwedToAdminLkr" | "cashOwedShopLkr">,
+  limits: CashOwedLimits,
+): CashHoldReason | null {
+  const owed = splitCashOwed(counters);
+  const over = (value: number, limit: number): boolean =>
+    toWholeLkr(limit) > 0 && value > toWholeLkr(limit);
+  const brum = over(owed.brumLkr, limits.brumLkr);
+  const shop = over(owed.shopLkr, limits.shopLkr);
+  if (brum && shop) {
+    return "both";
   }
-  return owed > max;
+  return brum ? "brum" : shop ? "shop" : null;
+}
+
+/**
+ * Shop product cash in one ledger entry. Entries written before `breakdown`
+ * existed were 100% product cash for orders and 100% commission for rides.
+ */
+export function shopCashInEntry(entry: {
+  type?: unknown;
+  owedLkr?: unknown;
+  breakdown?: unknown;
+}): number {
+  const b = entry.breakdown;
+  if (b && typeof b === "object") {
+    return clampNonNegative(
+      toWholeLkr((b as Record<string, unknown>).productCashLkr ?? 0),
+    );
+  }
+  return entry.type === "order_cash" ?
+    clampNonNegative(toWholeLkr(entry.owedLkr)) :
+    0;
 }
 
 /**
@@ -243,7 +292,7 @@ function applyCreditToEntry(
 export function applyCashEntry(args: {
   counters: RiderCashCounters;
   entry: CashEntryAmounts;
-  maxCashOwedLkr: number;
+  limits: CashOwedLimits;
 }): {counters: RiderCashCounters; holdActive: boolean; entry: CashEntryAmounts} {
   const availableCreditLkr = clampNonNegative(
     toWholeLkr(args.counters.cashAdvanceCreditLkr),
@@ -260,6 +309,10 @@ export function applyCashEntry(args: {
     cashOwedToAdminLkr: clampNonNegative(
       toWholeLkr(args.counters.cashOwedToAdminLkr) + netEntry.owedLkr,
     ),
+    cashOwedShopLkr: clampNonNegative(
+      toWholeLkr(args.counters.cashOwedShopLkr) +
+        netEntry.breakdown.productCashLkr,
+    ),
     cashPendingSettlementLkr: clampNonNegative(
       toWholeLkr(args.counters.cashPendingSettlementLkr),
     ),
@@ -267,10 +320,7 @@ export function applyCashEntry(args: {
   };
   return {
     counters,
-    holdActive: evaluateCashHold({
-      cashOwedLkr: counters.cashOwedToAdminLkr,
-      maxCashOwedLkr: args.maxCashOwedLkr,
-    }),
+    holdActive: cashHoldReason(counters, args.limits) !== null,
     entry: netEntry,
   };
 }
@@ -321,6 +371,8 @@ export function applyCashSettlement(args: {
   status: string;
   amountLkr: number;
   cashCoveredLkr: number;
+  /** Shop product cash inside `amountLkr`. */
+  shopCashLkr: number;
   /**
    * What the rider declared they were bringing when they requested this
    * settlement — may exceed `amountLkr` (the sum of whole jobs it actually
@@ -330,7 +382,7 @@ export function applyCashSettlement(args: {
    */
   declaredAmountLkr?: number | null;
   counters: RiderCashCounters;
-  maxCashOwedLkr: number;
+  limits: CashOwedLimits;
 }): {
   alreadyDone: boolean;
   nextStatus: CashSettlementAction;
@@ -350,16 +402,14 @@ export function applyCashSettlement(args: {
   const current: RiderCashCounters = {
     cashInHandLkr: toWholeLkr(args.counters.cashInHandLkr),
     cashOwedToAdminLkr: toWholeLkr(args.counters.cashOwedToAdminLkr),
+    cashOwedShopLkr: toWholeLkr(args.counters.cashOwedShopLkr),
     cashPendingSettlementLkr: toWholeLkr(args.counters.cashPendingSettlementLkr),
     cashAdvanceCreditLkr: clampNonNegative(
       toWholeLkr(args.counters.cashAdvanceCreditLkr),
     ),
   };
   const holdFor = (counters: RiderCashCounters): boolean =>
-    evaluateCashHold({
-      cashOwedLkr: counters.cashOwedToAdminLkr,
-      maxCashOwedLkr: args.maxCashOwedLkr,
-    });
+    cashHoldReason(counters, args.limits) !== null;
 
   if (status === args.action) {
     return {
@@ -397,6 +447,9 @@ export function applyCashSettlement(args: {
   const counters: RiderCashCounters = {
     cashInHandLkr: clampNonNegative(current.cashInHandLkr - cashCovered),
     cashOwedToAdminLkr: clampNonNegative(current.cashOwedToAdminLkr - amount),
+    cashOwedShopLkr: clampNonNegative(
+      current.cashOwedShopLkr - toWholeLkr(args.shopCashLkr),
+    ),
     cashPendingSettlementLkr: 0,
     cashAdvanceCreditLkr: current.cashAdvanceCreditLkr + creditAddedLkr,
   };

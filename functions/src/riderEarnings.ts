@@ -4,7 +4,11 @@ import {HttpsError, onCall} from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import {assertAdmin} from "./adminAuth";
 import {loadPlatformFeeConfig} from "./platformConfig";
-import {notifyCashHoldStarted, stageCashEntry} from "./riderCash";
+import {
+  notifyCashHoldStarted,
+  readCashCounters,
+  stageCashEntry,
+} from "./riderCash";
 import {cashEntryForOrder, cashEntryForTrip} from "./riderCashLogic";
 import {riderFeeForCompletedJob} from "./riderFee";
 import {computeRiderFeeLkr} from "./riderFeeLogic";
@@ -114,7 +118,7 @@ export const onOrderDeliveredCreditRider = onDocumentUpdated(
     }
     const amount = Math.round(Number(after.deliveryFee ?? 0));
     const at = event.data?.after.updateTime?.toDate() ?? new Date();
-    const [{maxRiderCashOwedLkr}, fee] = await Promise.all([
+    const [{cashOwedLimits}, fee] = await Promise.all([
       loadPlatformFeeConfig(),
       riderFeeForCompletedJob(after, riderId, "delivery", at),
     ]);
@@ -155,7 +159,12 @@ export const onOrderDeliveredCreditRider = onDocumentUpdated(
       }
       const walletSnap = await tx.get(walletRef);
       const w = walletSnap.data() ?? {};
-      const riderSnap = cashEntry == null ? null : await tx.get(riderRef);
+      const riderData = cashEntry == null ?
+        undefined :
+        (await tx.get(riderRef)).data();
+      const counters = cashEntry == null ?
+        null :
+        await readCashCounters(tx, riderRef, riderData);
 
       tx.set(txnRef, {
         type: "delivery_earning",
@@ -209,19 +218,20 @@ export const onOrderDeliveredCreditRider = onDocumentUpdated(
         }
       }
 
-      if (cashEntry == null) {
+      if (cashEntry == null || counters == null) {
         return null;
       }
       return stageCashEntry(tx, {
         riderRef,
-        riderData: riderSnap?.data(),
+        counters,
+        wasHeld: riderData?.cashHoldActive === true,
         entryId: `order_${orderId}`,
         type: "order_cash",
         entry: cashEntry,
         title: storeName,
         subtitle: reference,
         orderId,
-        maxCashOwedLkr: maxRiderCashOwedLkr,
+        limits: cashOwedLimits,
       });
     });
 
@@ -238,7 +248,8 @@ export const onOrderDeliveredCreditRider = onDocumentUpdated(
       await notifyCashHoldStarted({
         riderId,
         entryId: `order_${orderId}`,
-        owedLkr: outcome.counters.cashOwedToAdminLkr,
+        counters: outcome.counters,
+        limits: cashOwedLimits,
       });
     }
   },
@@ -296,7 +307,7 @@ export const onTripCompletedCreditRider = onDocumentUpdated(
     }
 
     const at = event.data?.after.updateTime?.toDate() ?? new Date();
-    const [{maxRiderCashOwedLkr}, fee] = await Promise.all([
+    const [{cashOwedLimits}, fee] = await Promise.all([
       loadPlatformFeeConfig(),
       riderFeeForCompletedJob(after, riderId, "ride", at),
     ]);
@@ -324,7 +335,12 @@ export const onTripCompletedCreditRider = onDocumentUpdated(
       }
       const walletSnap = await tx.get(walletRef);
       const w = walletSnap.data() ?? {};
-      const riderSnap = cashEntry == null ? null : await tx.get(riderRef);
+      const riderData = cashEntry == null ?
+        undefined :
+        (await tx.get(riderRef)).data();
+      const counters = cashEntry == null ?
+        null :
+        await readCashCounters(tx, riderRef, riderData);
 
       tx.set(txnRef, {
         type: "ride_earning",
@@ -376,19 +392,20 @@ export const onTripCompletedCreditRider = onDocumentUpdated(
         );
       }
 
-      if (cashEntry == null) {
+      if (cashEntry == null || counters == null) {
         return null;
       }
       return stageCashEntry(tx, {
         riderRef,
-        riderData: riderSnap?.data(),
+        counters,
+        wasHeld: riderData?.cashHoldActive === true,
         entryId: `ride_${tripId}`,
         type: "ride_cash",
         entry: cashEntry,
         title: pickupLabel,
         subtitle: String(after.vehicleType ?? tripId),
         tripId,
-        maxCashOwedLkr: maxRiderCashOwedLkr,
+        limits: cashOwedLimits,
       });
     });
 
@@ -404,7 +421,8 @@ export const onTripCompletedCreditRider = onDocumentUpdated(
       await notifyCashHoldStarted({
         riderId,
         entryId: `ride_${tripId}`,
-        owedLkr: outcome.counters.cashOwedToAdminLkr,
+        counters: outcome.counters,
+        limits: cashOwedLimits,
       });
     }
   },
