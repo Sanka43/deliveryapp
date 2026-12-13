@@ -56,4 +56,7 @@ class FirebaseCollections {
 
   /// In-flight plan purchases: `rider_plan_purchases/{purchaseId}`
   static const String riderPlanPurchases = 'rider_plan_purchases';
+
+  /// BRUM bank accounts and QR images, managed by the admin.
+  static const String paymentAccounts = 'payment_accounts';
 }

@@ -33,6 +33,9 @@ class RiderNotificationsPage extends ConsumerWidget {
       case 'delivery_completed':
       case 'earnings':
         return Icons.payments_outlined;
+      case 'qr_payment_approved':
+      case 'qr_payment_rejected':
+        return Icons.qr_code_2_rounded;
       case 'ride_update':
         return Icons.two_wheeler_rounded;
       default:

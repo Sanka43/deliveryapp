@@ -113,15 +113,20 @@ class RiderPassengerRidesSection extends ConsumerWidget {
         // yet still need a way back to that step, so this stays tappable.
         ...recentlyCompleted.map((RiderPassengerTrip t) {
           final bool needsCashConfirm =
-              !t.isOnlinePayment && t.status.toLowerCase() == 'completed' && !t.isPaid;
+              !t.isOnlinePayment &&
+                  t.status.toLowerCase() == 'completed' &&
+                  !t.isPaid &&
+                  !t.isQrBeingChecked;
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: _RideTile(
               title: '${t.pickupLabel}  →  ${t.dropoffLabel}',
               vehicleType: t.vehicleType,
               statusLabel: needsCashConfirm
-                  ? 'Confirm cash payment'
-                  : _humanStatus(t.status),
+                  ? (t.isQrRejected ? 'QR payment rejected' : 'Confirm payment')
+                  : t.isQrBeingChecked
+                      ? 'QR payment being checked'
+                      : _humanStatus(t.status),
               fareLabel: LkrFormat.money(t.estimatedFareLkr),
               accentColor: needsCashConfirm ? AppColors.warningAmber : null,
               onTap: () => _openRide(context, t),

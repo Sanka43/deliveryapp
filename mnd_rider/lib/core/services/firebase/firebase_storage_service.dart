@@ -92,6 +92,18 @@ class FirebaseStorageService {
     );
   }
 
+  /// Photo of a customer's QR payment for a ride. Returns the storage path
+  /// (not a URL): the server only accepts a path in this rider's own folder.
+  Future<String> uploadRideQrSlip({
+    required String riderId,
+    required Uint8List bytes,
+  }) async {
+    final String path =
+        'riders/$riderId/ride_slips/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    await _uploadImage(path: path, bytes: bytes);
+    return path;
+  }
+
   Future<String> _uploadImage({
     required String path,
     required Uint8List bytes,

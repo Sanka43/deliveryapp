@@ -4,6 +4,7 @@ import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/features/auth/presentation/widgets/rider_photo_picker_tile.dart';
+import 'package:mnd_rider/features/payments/presentation/widgets/payment_account_details.dart';
 
 /// One line of the owed-amount breakdown shown before a rider hands cash
 /// over — kept local to this feature rather than importing the similarly
@@ -194,6 +195,15 @@ class _RiderCashHandoverConfirmDialogState
                     ),
                   ),
                 ],
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Or deposit it to BRUM',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const BrumBankAccounts(),
                 const SizedBox(height: AppSpacing.md),
                 RiderPhotoPickerTile(
                   label: 'Reference photo (optional)',

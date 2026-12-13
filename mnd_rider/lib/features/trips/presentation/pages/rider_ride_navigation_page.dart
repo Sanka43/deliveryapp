@@ -23,6 +23,7 @@ import 'package:mnd_rider/features/trip/domain/rider_trip_phase.dart';
 import 'package:mnd_rider/features/trip/presentation/providers/rider_trip_tracking_provider.dart';
 import 'package:mnd_rider/features/trip/presentation/widgets/rider_live_trip_map.dart';
 import 'package:mnd_rider/features/subscription/presentation/widgets/rider_fee_line.dart';
+import 'package:mnd_rider/features/payments/presentation/pages/rider_ride_qr_page.dart';
 import 'package:mnd_rider/features/trips/data/rider_trips_repository.dart';
 import 'package:mnd_rider/features/trips/presentation/widgets/rider_ride_summary_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -314,13 +315,27 @@ class _RiderRideNavigationPageState
     return ref.read(riderTripsRepositoryProvider).confirmCashPayment(_trip.id);
   }
 
+  Future<void> _openQrPayment() async {
+    final bool? sent = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (BuildContext ctx) => RiderRideQrPage(
+          tripId: _trip.id,
+          amountLkr: _trip.estimatedFareLkr,
+        ),
+      ),
+    );
+    if (sent == true && mounted) {
+      showRiderSnackBar(context, 'Sent. BRUM is checking the payment.');
+    }
+  }
+
   Future<void> _handleSummaryDone() async {
-    if (!_trip.isOnlinePayment && !_trip.isPaid) {
+    if (!_trip.isOnlinePayment && !_trip.isPaid && !_trip.isQrBeingChecked) {
       final bool leave = await showRiderConfirmDialog(
         context,
         title: 'Payment not confirmed',
         message:
-            "You haven't confirmed receiving cash for this ride yet. "
+            "You haven't confirmed cash or sent a QR payment for this ride yet. "
             "Your earnings wallet will not be credited until payment is confirmed. Leave anyway?",
         confirmLabel: 'Leave anyway',
         cancelLabel: 'Stay & confirm',
@@ -474,6 +489,7 @@ class _RiderRideNavigationPageState
               onConfirmCashPayment: (!_trip.isOnlinePayment && !_trip.isPaid)
                   ? _confirmCashPayment
                   : null,
+              onQrPayment: _openQrPayment,
             ),
           ),
         ),
@@ -648,10 +664,18 @@ class _RiderRideNavigationPageState
               child: RiderDriveSheet(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                 child: _showSummary
-                    ? RiderRideSummarySheet(
-                        trip: _trip,
-                        onConfirmCashPayment: _confirmCashPayment,
-                        onDone: _handleSummaryDone,
+                    ? ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+                        ),
+                        child: SingleChildScrollView(
+                          child: RiderRideSummarySheet(
+                            trip: _trip,
+                            onConfirmCashPayment: _confirmCashPayment,
+                            onQrPayment: _openQrPayment,
+                            onDone: _handleSummaryDone,
+                          ),
+                        ),
                       )
                     : Column(
                   mainAxisSize: MainAxisSize.min,

@@ -7,6 +7,7 @@ import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/core/widgets/rider_primary_cta.dart';
 import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
 import 'package:mnd_rider/features/auth/presentation/widgets/rider_photo_picker_tile.dart';
+import 'package:mnd_rider/features/payments/presentation/widgets/payment_account_details.dart';
 import 'package:mnd_rider/features/subscription/data/rider_plan_repository.dart';
 import 'package:mnd_rider/features/subscription/domain/rider_plan.dart';
 
@@ -38,21 +39,10 @@ class _RiderBankTransferSheetState
   Uint8List? _slipBytes;
   bool _busy = false;
 
-  // Platform bank details (can also be read from platform_config)
-  static const String bankName = 'Commercial Bank of Ceylon';
-  static const String accountName = 'MND (PVT) LTD';
-  static const String accountNumber = '1000123456';
-  static const String branchName = 'Kandy';
-
   @override
   void dispose() {
     _refController.dispose();
     super.dispose();
-  }
-
-  void _copyAccountNumber() {
-    Clipboard.setData(const ClipboardData(text: accountNumber));
-    showRiderSnackBar(context, 'Account number copied to clipboard.');
   }
 
   Future<void> _submit() async {
@@ -213,58 +203,7 @@ class _RiderBankTransferSheetState
                     ],
                   ),
                   const SizedBox(height: 12),
-                  _bankDetailRow(theme, 'Bank', bankName),
-                  const SizedBox(height: 8),
-                  _bankDetailRow(theme, 'Account Name', accountName),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          'Account Number',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      InkWell(
-                        onTap: _copyAccountNumber,
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: cs.primaryContainer,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Text(
-                                accountNumber,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: cs.onPrimaryContainer,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                              const SizedBox(width: 5),
-                              Icon(
-                                Icons.copy_rounded,
-                                size: 14,
-                                color: cs.onPrimaryContainer,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  _bankDetailRow(theme, 'Branch', branchName),
+                  const BrumBankAccounts(),
                   const SizedBox(height: 10),
                   const Divider(height: 1),
                   const SizedBox(height: 10),
@@ -390,31 +329,6 @@ class _RiderBankTransferSheetState
           ],
         ),
       ),
-    );
-  }
-
-  Widget _bankDetailRow(ThemeData theme, String label, String value) {
-    return Row(
-      children: <Widget>[
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

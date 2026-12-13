@@ -87,6 +87,8 @@ class RiderPassengerTrip {
     this.createdAt,
     this.paymentMethod = '',
     this.paymentStatus = '',
+    this.qrStatus = '',
+    this.qrRejectReason = '',
     this.extraFareLkr = 0,
     this.waitingStartedAt,
     this.waitingReason,
@@ -129,11 +131,16 @@ class RiderPassengerTrip {
   final String? driverNote;
   final DateTime? createdAt;
 
-  /// `cash` or `payhere`.
+  /// `cash`, `payhere`, or `bank_qr` once the admin approves a QR payment.
   final String paymentMethod;
 
   /// `pending` | `paid` | `failed` | `refunded`.
   final String paymentStatus;
+
+  /// `submitted` | `approved` | `rejected`, or empty when no QR payment was
+  /// sent for this ride.
+  final String qrStatus;
+  final String qrRejectReason;
 
   /// Extra fare already folded into [estimatedFareLkr] for a drop-off
   /// completed farther than quoted from the pinned location.
@@ -159,10 +166,19 @@ class RiderPassengerTrip {
     return midRideWaitingSec + (delta > 0 ? delta : 0);
   }
 
+  bool get isBankQr => paymentMethod.toLowerCase().trim() == 'bank_qr';
+
+  /// The customer paid by QR and the admin has not checked the bank yet.
+  bool get isQrBeingChecked => !isPaid && qrStatus == 'submitted';
+
+  bool get isQrRejected => !isPaid && qrStatus == 'rejected';
+
   /// PayHere rides are paid *after* the ride ends, not before — so a rider
   /// should never expect to collect cash for one of these regardless of
   /// whether `paymentStatus` has flipped to `paid` yet.
-  bool get isOnlinePayment => paymentMethod.toLowerCase().trim() == 'payhere';
+  /// An approved QR payment counts too: BRUM holds that money, not the rider.
+  bool get isOnlinePayment =>
+      isBankQr || paymentMethod.toLowerCase().trim() == 'payhere';
 
   bool get isPaid => paymentStatus.toLowerCase().trim() == 'paid';
 
@@ -177,6 +193,7 @@ class RiderPassengerTrip {
 
     final Map<String, dynamic> pickup = place('pickup');
     final Map<String, dynamic> dropoff = place('dropoff');
+    final Map<String, dynamic> qrPayment = place('qrPayment');
     DateTime? created;
     final dynamic ts = data['createdAt'];
     if (ts is Timestamp) {
@@ -215,6 +232,8 @@ class RiderPassengerTrip {
       createdAt: created,
       paymentMethod: (data['paymentMethod'] as String?)?.trim() ?? '',
       paymentStatus: (data['paymentStatus'] as String?)?.trim() ?? '',
+      qrStatus: (qrPayment['status'] as String?)?.trim() ?? '',
+      qrRejectReason: (qrPayment['rejectReason'] as String?)?.trim() ?? '',
       extraFareLkr: (data['extraFareLkr'] as num?)?.toInt() ?? 0,
       waitingStartedAt: waitingStarted,
       waitingReason: (data['waitingReason'] as String?)?.trim(),
