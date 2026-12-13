@@ -47,6 +47,13 @@ service firebase.storage {
       allow delete: if isAdminUser();
     }
 
+    // QR images of BRUM's own bank accounts (dashboard "Bank & QR" page).
+    match /payment_qr/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if isAdminUser() && isCatalogImageUpload();
+      allow delete: if isAdminUser();
+    }
+
     // Shop offer promo images; public read for customer banners.
     match /vendor_offers/{storeId}/{allPaths=**} {
       allow read: if true;

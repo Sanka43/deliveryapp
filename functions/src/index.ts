@@ -150,6 +150,14 @@ export {
   adminUpdatePlatformFees,
   adminApproveRider,
 } from "./adminOrders";
+export {
+  adminSavePaymentAccount,
+  adminDeletePaymentAccount,
+  adminSetRidePayHere,
+  submitRideQrPayment,
+  adminApproveRideQrPayment,
+  adminRejectRideQrPayment,
+} from "./qrPayments";
 export {sendPeakAlerts} from "./peakAlerts";
 export {
   getNearbyPeakZones,

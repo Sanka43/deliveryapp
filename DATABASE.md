@@ -756,6 +756,38 @@ Admin-editable knobs from the **Fees & commissions** page in `mnd_web`. Read ser
 
 `riderCommissionLkr` and `orderCommissionLkr` are legacy fields that were never read by anything; the fees page deletes both on save.
 
+### `platform_config` / `payments`
+
+`ridePayHereEnabled` (bool, default off): whether rides can be paid through PayHere. While off the customer app hides "Pay online". Changed from the admin **Bank & QR** page.
+
+### `payment_accounts` / `{id}`
+
+BRUM bank accounts shown to customers and riders. Managed from the admin **Bank & QR** page; written by the server only. Signed-in clients can read active accounts only, so they must query `where('active', '==', true)`.
+
+| Field | Type |
+|-------|------|
+| `bankName` / `accountName` / `accountNumber` / `branch` | string |
+| `qrImageUrl` / `qrImagePath` | string — QR image in Storage under `payment_qr/` |
+| `active` | bool |
+| `sortOrder` | int |
+| `createdAt` / `updatedAt` / `updatedBy` | audit |
+
+### `qr_payments` / `{tripId}`
+
+One QR payment per ride, sent by the rider and checked by an admin. Server-written; customers cannot read it (they see `trips.qrPayment`).
+
+| Field | Type |
+|-------|------|
+| `tripId` / `tripNumber` / `riderId` / `customerId` | string |
+| `amountLkr` | int |
+| `reference` / `referenceKey` | string — as typed, and normalised for duplicate checks |
+| `slipPath` | string — Storage `riders/{uid}/ride_slips/` |
+| `duplicateTripIds` | string[] — other rides that used the same reference |
+| `status` | `submitted` \| `approved` \| `rejected` |
+| `attempts` | int |
+| `rejectReason` / `lastRejectReason` | string? |
+| `submittedAt` / `updatedAt` / `reviewedAt` / `reviewedBy` | audit |
+
 ### `ride_fare_config` / `rates`
 
 Admin-managed pricing for passenger rides. Cloud Function `quoteRideFares` reads this doc (falls back to built-in defaults if missing). Signed-in customers may read for UI previews; only admins write.
@@ -802,7 +834,9 @@ Written only by Cloud Function `quoteRideFare` / `quoteRideFares` (Admin SDK). C
 | `openForRiders` | bool |
 | `riderId` / `assignedRiderId` | string? |
 | `riderAcceptedAt` | timestamp? |
-| `paymentMethod` | `'cash'` \| `'payhere'` |
+| `paymentMethod` | `'cash'` \| `'payhere'` \| `'bank_qr'` (set by the server when an admin approves a QR payment) |
+| `originalPaymentMethod` | string? — the method before it became `bank_qr` |
+| `qrPayment` | `{ status, submittedAt, rejectReason }`? — mirrors `qr_payments/{tripId}`; server-written |
 | `paymentStatus` | `'pending'` \| `'paid'` \| `'failed'` \| `'refunded'` |
 | `paymentProvider` / `paymentTransactionId` | string? |
 | `paidAt` / `createdAt` / `updatedAt` / `cancelledAt` | timestamp |
@@ -825,17 +859,18 @@ Written only by Cloud Function `quoteRideFare` / `quoteRideFares` (Admin SDK). C
 |---|---|---|
 | `cash` | Rider (explicit "Payment received" tap in `mnd_rider`, after seeing the ride summary) | `confirmCashRidePayment` — rider-only, requires `status == 'completed' && paymentMethod == 'cash'`, sets `paymentStatus: 'paid'`, `paymentProvider: 'cash'`, `paidAt`. Idempotent. |
 | `payhere` | Customer (pays online after the ride, from the "Pay now" prompt) | `createPayHereCheckoutForTrip` / `markTripPaidAfterCompletion` (existing, unchanged) |
+| `bank_qr` | Admin (after the rider sends a reference or slip) | The review callable in `functions/src/qrPayments.ts` — approval sets `paymentStatus: 'paid'` and `paymentMethod` / `paymentProvider: 'bank_qr'`; rejection leaves the ride unpaid so it can be paid again |
 
 **Rider earnings and commission (`onTripCompletedCreditRider`, fires on `completed` + `paid`):** the rider earns `estimatedFareLkr − commission`, where commission comes from the trip's locked `riderFee` (capped at the fare, 0 on a plan). Where that money sits depends on who collected it:
 
 | Payment method | `riders/{id}/wallet/summary.balanceLkr` | `riders/{id}/cash_ledger` |
 |---|---|---|
-| `payhere` | credited with fare − commission | untouched — the platform holds the cash |
+| `payhere` / `bank_qr` | credited with fare − commission | untouched — the platform holds the money |
 | `cash` | **not credited** — the rider was paid in full at the kerb | `ride_{tripId}` entry: `cashLkr` = fare, `owedLkr` = commission |
 
 `earnings_aggregates` is incremented by fare − commission either way, so the rider's earnings charts show what they actually earned. The same rule applies to deliveries in `onOrderDeliveredCreditRider`: a COD order records an `order_{orderId}` cash entry (`cashLkr` = `amountDueFromCustomer` or `total`, `owedLkr` = `productCashLkr` + `serviceCharge` + commission) and skips the wallet credit, while an online-paid order credits `deliveryFee − commission`. The invariant is that `wallet.balanceLkr` only ever holds money the **platform** owes the rider.
 
-The rider app shows a ride-summary sheet on completion (fare, distance, route) instead of exiting immediately; for cash trips it stays until the rider confirms, or they can tap "Done" without confirming. The customer's live-tracking screen reflects the unconfirmed state as "Waiting for the driver to confirm cash payment" rather than assuming payment collected.
+The rider app shows a ride-summary sheet on completion (fare, distance, route) instead of exiting immediately; for cash trips it stays until the rider confirms, or they can tap "Done" without confirming. The customer's live-tracking screen reflects the unconfirmed state as "Waiting for the driver to confirm your payment" rather than assuming payment collected.
 
 ---
 
@@ -843,7 +878,7 @@ The rider app shows a ride-summary sheet on completion (fare, distance, route) i
 
 1. **`device_tokens` + Cloud Functions** — Persist FCM tokens per user doc for transactional notifications; keep topics for broadcasts.
 2. **`notifications` subcollection** — `customers/{uid}/notifications` vs top-level; align with query patterns and retention.
-3. **Payment expansion** — Food checkout still COD-only; rides support cash + PayHere via `trips`.
+3. **Payment expansion** — Food checkout still COD-only; rides support cash, BRUM QR and PayHere via `trips`.
 4. **Coupon integrity** — Server-side validation (Cloud Function or backend) before trusting `discount` / `couponCode` on orders.
 5. **Multi-vendor carts** — Today cart assumes single `storeId`; schema already per-line `storeId` but placement uses first item only — future split orders or merged delivery fee model.
 6. **Product schema** — Formalize `sizes[]`, `extras[]` in Firestore to match cart line shape; retire demo tabs or load tabs from `category` / flags.

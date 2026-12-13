@@ -3,7 +3,7 @@ import {FieldValue, getFirestore, Transaction} from "firebase-admin/firestore";
 export type AdminAuditEntry = {
   action: string;
   actorUid: string;
-  targetType: "order" | "rider" | "platform_config";
+  targetType: "order" | "rider" | "platform_config" | "payment_account" | "trip";
   targetId: string;
   before: Record<string, unknown>;
   after: Record<string, unknown>;

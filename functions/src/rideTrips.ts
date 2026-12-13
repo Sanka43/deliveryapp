@@ -12,6 +12,7 @@ import {
   payHereConfig,
   RideVehicleType,
 } from "./rideFare";
+import {isQrPaymentSubmitted} from "./qrPaymentLogic";
 import {reserveTrackingNumber} from "./trackingNumber";
 
 /** How long a ride can sit unclaimed in "searching" before auto-cancelling. */
@@ -223,9 +224,10 @@ export const confirmCashRide = onCall(
       .where("paymentMethod", "==", "payhere")
       .where("paymentStatus", "==", "pending")
       .orderBy("createdAt", "desc")
-      .limit(1)
+      .limit(20)
       .get();
-    if (!unpaidTripSnap.empty) {
+    // A QR payment waiting on our own bank check is not the customer's debt.
+    if (unpaidTripSnap.docs.some((d) => !isQrPaymentSubmitted(d.data()))) {
       throw new HttpsError(
         "failed-precondition",
         "Please settle payment for your previous ride before booking a new one.",
@@ -891,6 +893,12 @@ export const confirmCashRidePayment = onCall(
       if (String(data.paymentStatus ?? "").trim().toLowerCase() === "paid") {
         return;
       }
+      if (isQrPaymentSubmitted(data)) {
+        throw new HttpsError(
+          "failed-precondition",
+          "A QR payment for this ride is being checked by BRUM.",
+        );
+      }
 
       tx.update(tripRef, {
         paymentStatus: "paid",
@@ -1006,6 +1014,12 @@ export const createPayHereCheckoutForTrip = onCall(
     }
     if (data.paymentStatus === "paid") {
       throw new HttpsError("failed-precondition", "This trip is already paid.");
+    }
+    if (isQrPaymentSubmitted(data)) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Your QR payment is being checked. Please do not pay again.",
+      );
     }
     if (String(data.status ?? "") !== "completed") {
       throw new HttpsError(
@@ -1332,6 +1346,9 @@ export const sweepUnpaidCompletedTrips = onSchedule(
     let escalated = 0;
     for (const doc of snap.docs) {
       const data = doc.data();
+      if (isQrPaymentSubmitted(data)) {
+        continue;
+      }
       const doneMs =
         tripCreatedAtMillis(data.completedAt) ??
         tripCreatedAtMillis(data.updatedAt);

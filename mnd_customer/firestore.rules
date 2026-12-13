@@ -1782,6 +1782,21 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // BRUM's own bank accounts and QR codes. Written only by the
+    // adminSavePaymentAccount / adminDeletePaymentAccount callables, so every
+    // change to where money is sent lands in admin_audit_log.
+    match /payment_accounts/{accountId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.active == true);
+      allow write: if false;
+    }
+
+    // Ride payments sent to a BRUM QR, waiting for or past the admin check.
+    match /qr_payments/{tripId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.riderId == request.auth.uid);
+      allow write: if false;
+    }
+
     // Passenger ride trips.
     match /trips/{tripId} {
       function isAssignedRiderForTrip() {
