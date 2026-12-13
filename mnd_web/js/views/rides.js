@@ -109,7 +109,10 @@
     const stops = Array.isArray(t.stops) ? t.stops : [];
     const vehicle = riderVehicleTypeLabel(t.vehicleType);
     const title = tripDisplayNumber(t);
-    const paymentStatusLabel = t.paymentStatus ? statusLabel(t.paymentStatus) : "—";
+    const paymentStatusLabel =
+      t.paymentStatus !== "paid" && t.qrPayment && t.qrPayment.status === "submitted"
+        ? "QR payment to check"
+        : t.paymentStatus ? statusLabel(t.paymentStatus) : "—";
     const html = `<div class="order-detail">
       <div class="order-detail-receipt">
         <div class="order-detail-head">

@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="css/components.css?v=bento-v41" />
     <link rel="stylesheet" href="css/layout.css?v=bento-v41" />
     <link rel="stylesheet" href="css/utilities.css?v=bento-v41" />
-    <link rel="stylesheet" href="css/styles.css?v=bento-v48" />
+    <link rel="stylesheet" href="css/styles.css?v=bento-v49" />
     <script src="js/theme-boot.js?v=bento-v41"></script>
   </head>
   <body class="dashboard-page">
@@ -137,6 +137,11 @@
           <button type="button" class="nav-btn" data-nav="payhere-log" data-hub="finance">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
             PayHere Payments
+          </button>
+          <button type="button" class="nav-btn" data-nav="bank-qr" data-hub="finance">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>
+            Bank &amp; QR
+            <span id="nav-bank-qr" class="nav-badge" hidden>0</span>
           </button>
           <button type="button" class="nav-btn" data-nav="withdrawals" data-hub="finance">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
@@ -572,6 +577,83 @@
                 <label class="field"><span>Message (optional)</span><input type="text" maxlength="180" id="peak-bc-body" /></label>
                 <div><button type="submit" id="btn-peak-bc-send" class="btn btn-primary" style="width:auto">Send alert</button></div>
               </form>
+            </div>
+          </section>
+
+          <section data-view="bank-qr" class="view" hidden>
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Ride QR payments</h3>
+                  <p class="panel-sub">Check each one in the bank account before approving. Approving adds the rider's share to their wallet.</p>
+                </div>
+              </div>
+              <div class="toolbar">
+                <select id="filter-qr-payments" aria-label="Filter QR payments">
+                  <option value="submitted">To check</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="">All</option>
+                </select>
+              </div>
+              <div class="table-wrap table-responsive">
+                <table id="table-qr-payments">
+                  <thead>
+                    <tr><th>Ride</th><th>Rider</th><th>Amount</th><th>Reference</th><th>Sent</th><th>Status</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Bank accounts and QR codes</h3>
+                  <p class="panel-sub">Shown in the customer and rider apps. Riders show the first account with a QR after a ride.</p>
+                </div>
+                <button type="button" id="btn-pay-acc-add" class="btn btn-primary btn-sm" style="width: auto">+ Add account</button>
+              </div>
+              <form id="form-payment-account" hidden style="margin-bottom: 20px">
+                <h4 id="pay-acc-form-title">Add bank account</h4>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+                  <label class="field"><span>Bank</span><input type="text" id="pay-acc-bank" maxlength="80" required /></label>
+                  <label class="field"><span>Account name</span><input type="text" id="pay-acc-name" maxlength="120" required /></label>
+                  <label class="field"><span>Account number</span><input type="text" id="pay-acc-number" inputmode="numeric" maxlength="30" autocomplete="off" required /></label>
+                  <label class="field"><span>Branch</span><input type="text" id="pay-acc-branch" maxlength="80" /></label>
+                  <label class="field"><span>Order (lowest first)</span><input type="number" id="pay-acc-order" min="0" max="999" step="1" /></label>
+                  <label class="field"><span>QR image (PNG, JPG or WebP)</span><input type="file" id="pay-acc-qr" accept="image/png,image/jpeg,image/webp" /></label>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+                  <img id="pay-acc-qr-preview" alt="QR preview" hidden style="width:140px;height:140px;object-fit:contain;background:#fff;border-radius:12px" />
+                  <button type="button" id="btn-pay-acc-qr-clear" class="btn btn-ghost btn-sm" style="width:auto" hidden>Remove QR</button>
+                </div>
+                <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="pay-acc-active" style="width:auto" /> <span>Show in the apps</span></label>
+                <div style="display:flex;gap:10px;margin-top:12px">
+                  <button type="submit" id="btn-pay-acc-save" class="btn btn-primary" style="width:auto">Save</button>
+                  <button type="button" id="btn-pay-acc-cancel" class="btn btn-ghost" style="width:auto">Cancel</button>
+                </div>
+              </form>
+              <div class="table-wrap table-responsive">
+                <table id="table-payment-accounts">
+                  <thead>
+                    <tr><th>QR</th><th>Bank</th><th>Account name</th><th>Account number</th><th>Status</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Pay online for rides</h3>
+                  <p class="panel-sub">Keep this off until PayHere approves the account. While off, customers pay by cash or QR.</p>
+                </div>
+              </div>
+              <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ride-payhere-enabled" style="width:auto" /> <span>Show "Pay online" when booking a ride</span></label>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><h3>Change log</h3></div>
+              <div id="payment-accounts-log"></div>
             </div>
           </section>
 
@@ -1917,20 +1999,21 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-functions-compat.js"></script>
     <script src="js/firebase-config.js?v=bento-v41"></script>
     <script src="js/firebase-boot.js?v=bento-v41"></script>
-    <script src="js/ui-helpers.js?v=bento-v41"></script>
+    <script src="js/ui-helpers.js?v=bento-v42"></script>
     <script src="js/core/dom.js?v=bento-v41"></script>
     <script src="js/core/router.js?v=bento-v41"></script>
     <script src="js/core/skeleton.js?v=bento-v41"></script>
     <script src="js/core/focus-trap.js?v=bento-v41"></script>
     <script src="js/core/pagination.js?v=bento-v41"></script>
     <script src="js/core/charts.js?v=bento-v41"></script>
-    <script src="js/app.js?v=bento-v49"></script>
+    <script src="js/app.js?v=bento-v50"></script>
     <script src="js/views/dashboard.js?v=bento-v42"></script>
     <script src="js/views/cashflow.js?v=cashflow-chart-v34"></script>
     <script src="js/views/payhereLog.js?v=dashboard-redesign-v32"></script>
+    <script src="js/views/bankQr.js?v=bank-qr-v1"></script>
     <script src="js/views/peakAlerts.js?v=peak-alerts-v1"></script>
     <script src="js/views/orders.js?v=dashboard-redesign-v32"></script>
-    <script src="js/views/rides.js?v=dashboard-redesign-v32"></script>
+    <script src="js/views/rides.js?v=dashboard-redesign-v33"></script>
     <script src="js/views/catalog.js?v=products-v2"></script>
     <script src="js/views/support.js?v=dashboard-redesign-v32"></script>
     <script src="js/views/shop-approvals.js?v=dashboard-redesign-v32"></script>

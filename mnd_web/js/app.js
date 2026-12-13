@@ -995,6 +995,7 @@
       online: "Online",
       cash: "Cash",
       payhere: "PayHere",
+      bank_qr: "BRUM QR",
     };
     return map[key] || key || "—";
   }
@@ -1173,6 +1174,7 @@
     rides: "Rides",
     "cash-flow": "Cash Flow",
     "payhere-log": "PayHere Payments",
+    "bank-qr": "Bank & QR",
     "peak-alerts": "Peak alerts",
     vendors: "Vendors",
     products: "Products",
@@ -1247,6 +1249,9 @@
     }
     if (currentView === "cash-flow" && name !== "cash-flow" && window.stopCashFlowListeners) {
       window.stopCashFlowListeners();
+    }
+    if (currentView === "bank-qr" && name !== "bank-qr" && window.stopBankQrListeners) {
+      window.stopBankQrListeners();
     }
     currentView = name;
     elPageTitle.textContent = titles[name] || name;
@@ -1663,6 +1668,18 @@
       )
     );
 
+    waits.push(
+      attachDashboardListener(
+        db.collection("qr_payments").where("status", "==", "submitted").limit(100),
+        (snap) => {
+          const badge = document.getElementById("nav-bank-qr");
+          if (!badge) return;
+          badge.textContent = String(snap.size);
+          badge.hidden = snap.size === 0;
+        }
+      )
+    );
+
     await Promise.all(waits);
   }
 
@@ -1691,6 +1708,7 @@
       await window.startCashFlowListeners();
     }
     if (name === "payhere-log" && window.loadPayHereLog) await window.loadPayHereLog();
+    if (name === "bank-qr" && window.startBankQrListeners) await window.startBankQrListeners();
     if (name === "peak-alerts" && window.loadPeakAlerts) await window.loadPeakAlerts();
     if (name === "vendors" || name === "approvals") {
       await loadVendors();

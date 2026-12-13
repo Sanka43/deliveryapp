@@ -2517,3 +2517,8 @@ a.pt-thumb:hover { transform: scale(1.05); box-shadow: 0 6px 16px rgba(15,23,42,
   .pf-bar { flex-wrap: wrap; }
   .pf-bar input { flex-basis: 100%; }
 }
+
+/* Bank & QR: .btn and .field set display, which would beat the hidden attribute. */
+[data-view="bank-qr"] [hidden] { display: none !important; }
+#form-payment-account .field { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; }
+#form-payment-account .field input { width: 100%; padding: 10px 12px; box-sizing: border-box; }

@@ -12,6 +12,7 @@
     "ongoing-riders": "operations",
     "cash-flow": "finance",
     "payhere-log": "finance",
+    "bank-qr": "finance",
     withdrawals: "finance",
     "vendor-payouts": "finance",
     "rider-cash": "finance",
