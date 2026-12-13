@@ -285,6 +285,7 @@
 
   let ongoingUnsubs = [];
   let riderSubscriptionsUnsubs = [];
+  let riderSubscriptionsErrors = {};
   let riderTrackUnsub = null;
   let riderTrackMap = null;
   let riderTrackRiderMarker = null;
@@ -7963,6 +7964,7 @@
       } catch (_) {}
     });
     riderSubscriptionsUnsubs = [];
+    riderSubscriptionsErrors = {};
   }
 
   function setRiderSubscriptionsNavBadge(n) {
@@ -8006,6 +8008,8 @@
           },
           (err) => {
             console.error("riderPlanPurchases pending listener error:", err);
+            riderSubscriptionsErrors.pending = err.message || String(err);
+            renderRiderSubscriptions();
             if (!pendingSettled) {
               pendingSettled = true;
               checkDone();
@@ -8030,6 +8034,8 @@
           },
           (err) => {
             console.error("riderPlanPurchases history listener error:", err);
+            riderSubscriptionsErrors.history = err.message || String(err);
+            renderRiderSubscriptions();
             if (!historySettled) {
               historySettled = true;
               checkDone();
@@ -8047,7 +8053,9 @@
     const pendingTbody = document.querySelector("#table-rider-subscriptions tbody");
     if (pendingTbody) {
       const pendingList = cache.riderPlanPurchases || [];
-      if (pendingList.length === 0) {
+      if (riderSubscriptionsErrors.pending) {
+        pendingTbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted" style="padding: 32px">Could not load pending approvals: ${escapeHtml(riderSubscriptionsErrors.pending)}</td></tr>`;
+      } else if (pendingList.length === 0) {
         pendingTbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted" style="padding: 32px">No pending subscription approvals.</td></tr>`;
       } else {
         pendingTbody.innerHTML = pendingList
@@ -8057,7 +8065,7 @@
             const riderPhone = escapeHtml(rider.phone || p.riderPhone || "");
             const planTitle = escapeHtml(p.planTitle || `${p.durationDays || 1}-Day Plan`);
             const price = fmtMoney(p.priceLkr);
-            const ref = escapeHtml(p.bankReference || "—");
+            const ref = escapeHtml(p.reference || "—");
             const slipCell = p.slipImageUrl
               ? `<a href="${escapeHtml(safeUrl(p.slipImageUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost" style="width:auto;display:inline-flex;align-items:center;gap:4px">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -8090,7 +8098,9 @@
     const historyTbody = document.querySelector("#table-rider-subscriptions-history tbody");
     if (historyTbody) {
       const historyList = cache.riderPlanPurchasesHistory || [];
-      if (historyList.length === 0) {
+      if (riderSubscriptionsErrors.history) {
+        historyTbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted" style="padding: 32px">Could not load subscription history: ${escapeHtml(riderSubscriptionsErrors.history)}</td></tr>`;
+      } else if (historyList.length === 0) {
         historyTbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted" style="padding: 32px">No subscription purchases yet.</td></tr>`;
       } else {
         historyTbody.innerHTML = historyList
