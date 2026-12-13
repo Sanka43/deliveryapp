@@ -16,6 +16,7 @@ import 'package:mnd_delivery_app/features/rides/data/rides_repository.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
 import 'package:mnd_delivery_app/features/rides/domain/ride_constants.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_route_provider.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_payment_providers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/rides_providers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/ride_status_style.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_markers.dart';
@@ -23,6 +24,7 @@ import 'package:mnd_delivery_app/features/rides/presentation/rides_map_support.d
 import 'package:mnd_delivery_app/features/rides/presentation/rides_theme.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/widgets/ride_completed_card.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/widgets/ride_in_progress_card.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/widgets/ride_qr_pay_sheet.dart';
 
 class RidesLiveTrackingPage extends ConsumerStatefulWidget {
   const RidesLiveTrackingPage({super.key, required this.tripId});
@@ -380,7 +382,16 @@ class _RidesLiveTrackingPageState extends ConsumerState<RidesLiveTrackingPage> {
                           ? RideCompletedCard(
                               trip: trip,
                               payingOnline: _payingOnline,
-                              onPayOnline: () => _payOnline(trip.id),
+                              onPayOnline: (ref
+                                          .watch(ridePayHereEnabledProvider)
+                                          .valueOrNull ??
+                                      false)
+                                  ? () => _payOnline(trip.id)
+                                  : null,
+                              onPayByQr: () => showRideQrPaySheet(
+                                context,
+                                amountLkr: trip.estimatedFareLkr,
+                              ),
                               onDone: needsOnlinePay
                                   ? () => _confirmLeaveUnpaid(
                                         context,

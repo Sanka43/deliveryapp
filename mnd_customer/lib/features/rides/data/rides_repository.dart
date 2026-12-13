@@ -274,14 +274,17 @@ class RidesRepository {
         .where('paymentMethod', isEqualTo: RideConstants.paymentPayHere)
         .where('paymentStatus', isEqualTo: 'pending')
         .orderBy('createdAt', descending: true)
-        .limit(1)
+        .limit(5)
         .snapshots()
         .map((QuerySnapshot<Map<String, dynamic>> snap) {
-      if (snap.docs.isEmpty) {
-        return null;
+      for (final QueryDocumentSnapshot<Map<String, dynamic>> d in snap.docs) {
+        final RideTrip trip = RideTrip.fromDoc(d.id, d.data());
+        // Already paid by QR and waiting for BRUM's check.
+        if (!trip.isQrBeingChecked) {
+          return trip;
+        }
       }
-      final QueryDocumentSnapshot<Map<String, dynamic>> d = snap.docs.first;
-      return RideTrip.fromDoc(d.id, d.data());
+      return null;
     });
   }
 

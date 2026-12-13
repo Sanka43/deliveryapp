@@ -18,6 +18,8 @@ class RideTrip {
     required this.paymentMethod,
     required this.paymentStatus,
     required this.openForRiders,
+    this.qrStatus = '',
+    this.qrRejectReason = '',
     this.driverNote,
     this.fareQuoteId,
     this.riderId,
@@ -59,6 +61,11 @@ class RideTrip {
   final String paymentMethod;
   final String paymentStatus;
   final bool openForRiders;
+
+  /// `submitted` | `approved` | `rejected`, or empty when the driver has not
+  /// sent a QR payment for this ride.
+  final String qrStatus;
+  final String qrRejectReason;
   final String? riderId;
   final String? assignedRiderId;
   final bool riderRated;
@@ -117,7 +124,14 @@ class RideTrip {
   bool get needsOnlinePayment =>
       status == RideConstants.statusCompleted &&
       paymentMethod == RideConstants.paymentPayHere &&
-      paymentStatus != 'paid';
+      paymentStatus != 'paid' &&
+      !isQrBeingChecked;
+
+  /// The driver sent a QR payment and the admin has not checked it yet.
+  bool get isQrBeingChecked =>
+      paymentStatus != 'paid' && qrStatus == 'submitted';
+
+  bool get isQrRejected => paymentStatus != 'paid' && qrStatus == 'rejected';
 
   RideVehicleType? get vehicle => RideVehicleType.fromFirestore(vehicleType);
 
@@ -155,6 +169,10 @@ class RideTrip {
       return null;
     }
 
+    final Map<dynamic, dynamic> qr = data['qrPayment'] is Map
+        ? data['qrPayment'] as Map<dynamic, dynamic>
+        : const <dynamic, dynamic>{};
+
     return RideTrip(
       id: id,
       customerId: (data['customerId'] as String?)?.trim() ?? '',
@@ -185,6 +203,8 @@ class RideTrip {
       paymentMethod: (data['paymentMethod'] as String?)?.trim() ?? '',
       paymentStatus: (data['paymentStatus'] as String?)?.trim() ?? '',
       openForRiders: data['openForRiders'] == true,
+      qrStatus: (qr['status'] as String?)?.trim() ?? '',
+      qrRejectReason: (qr['rejectReason'] as String?)?.trim() ?? '',
       riderId: (data['riderId'] as String?)?.trim(),
       assignedRiderId: (data['assignedRiderId'] as String?)?.trim(),
       riderRated: data['riderRated'] == true,

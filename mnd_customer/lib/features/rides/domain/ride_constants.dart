@@ -17,6 +17,9 @@ class RideConstants {
   static const String paymentCash = 'cash';
   static const String paymentPayHere = 'payhere';
 
+  /// Set by the server once the admin approves a QR payment.
+  static const String paymentBankQr = 'bank_qr';
+
   /// Client-only driver-search UX: 3 steps × 30s, then change-vehicle prompt.
   static const int searchStepSeconds = 30;
   static const int searchStepCount = 3;

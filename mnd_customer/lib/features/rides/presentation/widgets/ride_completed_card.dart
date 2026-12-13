@@ -20,6 +20,7 @@ class RideCompletedCard extends StatelessWidget {
     required this.trip,
     required this.payingOnline,
     required this.onPayOnline,
+    required this.onPayByQr,
     required this.onDone,
   });
 
@@ -28,13 +29,23 @@ class RideCompletedCard extends StatelessWidget {
   /// True while a PayHere checkout is being created — swaps the pay button
   /// for a spinner and blocks a second tap.
   final bool payingOnline;
-  final VoidCallback onPayOnline;
+
+  /// Null while PayHere is switched off for rides.
+  final VoidCallback? onPayOnline;
+
+  /// Shows BRUM's QR and bank details.
+  final VoidCallback onPayByQr;
   final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final bool needsOnlinePay = trip.needsOnlinePayment;
+    final bool offerOnlinePay =
+        trip.needsOnlinePayment && onPayOnline != null;
+    final bool offerQr =
+        trip.paymentStatus != 'paid' &&
+        trip.paymentStatus != 'refunded' &&
+        !trip.isQrBeingChecked;
 
     return Padding(
       padding: const EdgeInsets.all(RidesSheet.outerMargin),
@@ -82,9 +93,9 @@ class RideCompletedCard extends StatelessWidget {
               const SizedBox(height: 12),
               _fareRow(textTheme),
               const SizedBox(height: 10),
-              _PaymentStatusChip(trip: trip),
+              _PaymentStatusChip(trip: trip, payHereOn: onPayOnline != null),
               const SizedBox(height: 12),
-              if (needsOnlinePay) ...<Widget>[
+              if (offerOnlinePay) ...<Widget>[
                 RidesPrimaryButton(
                   label:
                       'Pay ${MoneyFormat.lkr(trip.estimatedFareLkr, showDecimals: false)} now',
@@ -93,7 +104,19 @@ class RideCompletedCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
               ],
-              needsOnlinePay
+              if (offerQr) ...<Widget>[
+                offerOnlinePay
+                    ? RidesSecondaryButton(
+                        label: 'Pay by QR or bank transfer',
+                        onPressed: onPayByQr,
+                      )
+                    : RidesPrimaryButton(
+                        label: 'Pay by QR or bank transfer',
+                        onPressed: onPayByQr,
+                      ),
+                const SizedBox(height: 8),
+              ],
+              offerQr
                   ? RidesSecondaryButton(label: 'Done', onPressed: onDone)
                   : RidesPrimaryButton(label: 'Done', onPressed: onDone),
             ],
@@ -199,7 +222,10 @@ class RideCompletedCard extends StatelessWidget {
                   // The method only — whether it actually settled is the
                   // status chip's job, so an unpaid PayHere ride can't read
                   // "Paid online" right above an amber "Payment pending".
-                  trip.paymentMethod == RideConstants.paymentPayHere
+                  trip.paymentMethod == RideConstants.paymentBankQr ||
+                          trip.isQrBeingChecked
+                      ? 'BRUM QR'
+                      : trip.paymentMethod == RideConstants.paymentPayHere
                       ? 'Online payment'
                       : 'Cash to the driver',
                   style: textTheme.bodySmall?.copyWith(
@@ -247,9 +273,10 @@ class RideCompletedCard extends StatelessWidget {
 
 /// Where the money stands: settled (green), or still owed / unconfirmed (amber).
 class _PaymentStatusChip extends StatelessWidget {
-  const _PaymentStatusChip({required this.trip});
+  const _PaymentStatusChip({required this.trip, required this.payHereOn});
 
   final RideTrip trip;
+  final bool payHereOn;
 
   @override
   Widget build(BuildContext context) {
@@ -258,14 +285,24 @@ class _PaymentStatusChip extends StatelessWidget {
     final bool settled = trip.paymentStatus == 'paid';
 
     final String text;
-    if (isPayHere) {
+    if (trip.paymentMethod == RideConstants.paymentBankQr && settled) {
+      text = 'Paid by QR';
+    } else if (trip.isQrBeingChecked) {
+      text = 'QR payment sent — BRUM is checking it';
+    } else if (trip.isQrRejected) {
+      text = trip.qrRejectReason.isEmpty
+          ? 'QR payment was not accepted'
+          : 'QR payment was not accepted: ${trip.qrRejectReason}';
+    } else if (isPayHere) {
       text = settled
           ? 'Paid online via PayHere'
-          : 'Payment pending — pay online to settle this ride';
+          : payHereOn
+          ? 'Payment pending — pay online to settle this ride'
+          : 'Payment pending — pay by QR to settle this ride';
     } else {
       text = settled
           ? 'Paid in cash to the driver'
-          : 'Waiting for the driver to confirm cash payment';
+          : 'Waiting for the driver to confirm your payment';
     }
     final Color tone =
         settled ? RidesColors.success : RidesColors.warning;

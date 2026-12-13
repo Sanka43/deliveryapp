@@ -56,6 +56,9 @@ class FirebaseCollections {
   static const String rideFareConfig = 'ride_fare_config';
   static const String rideFareRatesDocId = 'rates';
 
+  /// BRUM bank accounts and QR images, managed by the admin.
+  static const String paymentAccounts = 'payment_accounts';
+
   /// `riders/{riderId}/withdrawals/{withdrawalId}`
   static const String riderWithdrawals = 'withdrawals';
 }

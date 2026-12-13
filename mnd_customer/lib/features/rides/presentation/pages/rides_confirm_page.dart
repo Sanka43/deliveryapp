@@ -16,6 +16,7 @@ import 'package:mnd_delivery_app/features/rides/domain/ride_distance.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_quotes_provider.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_route_provider.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_payment_providers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/rides_providers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_markers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_support.dart';
@@ -297,6 +298,11 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
     );
   }
 
+  /// Off until the admin enables PayHere for rides; rides are then paid in
+  /// cash or by BRUM's QR when they end.
+  bool get _payHereEnabled =>
+      ref.watch(ridePayHereEnabledProvider).valueOrNull ?? false;
+
   /// A customer can have only one live ride. When an earlier one is still
   /// looking for a driver, offer to replace it. Returns false to stop booking.
   Future<bool> _replaceSearchingRide() async {
@@ -402,8 +408,10 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
         quoteId: quote.quoteId,
         contactPhone: phone,
         driverNote: note,
-        paymentMethod:
-            _onlinePayLocked ? RideConstants.paymentCash : draft.paymentMethod,
+        paymentMethod: _onlinePayLocked ||
+                !(ref.read(ridePayHereEnabledProvider).valueOrNull ?? false)
+            ? RideConstants.paymentCash
+            : draft.paymentMethod,
       );
       if (!mounted) {
         return;
@@ -713,10 +721,13 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
                                 children: <Widget>[
                                   Expanded(
                                     child: _PaymentButton(
-                                      label: 'Cash',
+                                      label: _payHereEnabled
+                                          ? 'Cash'
+                                          : 'Cash or BRUM QR',
                                       icon: Icons.payments_outlined,
-                                      selected: draft.paymentMethod ==
-                                          RideConstants.paymentCash,
+                                      selected: !_payHereEnabled ||
+                                          draft.paymentMethod ==
+                                              RideConstants.paymentCash,
                                       enabled: !_submitting,
                                       onTap: () => ref
                                           .read(
@@ -727,6 +738,7 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
                                           ),
                                     ),
                                   ),
+                                  if (_payHereEnabled) ...<Widget>[
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: _PaymentButton(
@@ -745,6 +757,7 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
                                           ),
                                     ),
                                   ),
+                                  ],
                                 ],
                               ),
                               Padding(
@@ -752,7 +765,7 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
                                 child: Row(
                                   children: <Widget>[
                                     Icon(
-                                      _onlinePayLocked
+                                      _payHereEnabled && _onlinePayLocked
                                           ? Icons.lock_outline_rounded
                                           : Icons.info_outline_rounded,
                                       size: 14,
@@ -761,7 +774,9 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
                                     const SizedBox(width: 5),
                                     Expanded(
                                       child: Text(
-                                        _onlinePayLocked
+                                        !_payHereEnabled
+                                            ? 'Pay the driver when the ride ends — cash, or scan the BRUM QR'
+                                            : _onlinePayLocked
                                             ? 'Online payment unlocks after your first paid ride'
                                             : draft.paymentMethod ==
                                                     RideConstants.paymentPayHere

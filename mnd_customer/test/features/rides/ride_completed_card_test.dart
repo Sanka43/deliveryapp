@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mnd_delivery_app/features/rides/domain/entities/payment_account.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_place.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
 import 'package:mnd_delivery_app/features/rides/domain/ride_constants.dart';
 import 'package:mnd_delivery_app/features/rides/domain/ride_distance.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_payment_providers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/widgets/ride_completed_card.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/widgets/ride_qr_pay_sheet.dart';
 
 RideTrip _trip({
   String paymentMethod = RideConstants.paymentCash,
@@ -12,6 +16,8 @@ RideTrip _trip({
   List<RidePlace> stops = const <RidePlace>[],
   int waitingMins = 0,
   int waitingFareLkr = 0,
+  String qrStatus = '',
+  String qrRejectReason = '',
 }) {
   return RideTrip(
     id: 't1',
@@ -27,19 +33,26 @@ RideTrip _trip({
     paymentMethod: paymentMethod,
     paymentStatus: paymentStatus,
     openForRiders: false,
+    qrStatus: qrStatus,
+    qrRejectReason: qrRejectReason,
     waitingMins: waitingMins,
     waitingFareLkr: waitingFareLkr,
   );
 }
 
-Future<void> _pump(WidgetTester tester, RideTrip trip) {
+Future<void> _pump(
+  WidgetTester tester,
+  RideTrip trip, {
+  bool payHere = true,
+}) {
   return tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
         body: RideCompletedCard(
           trip: trip,
           payingOnline: false,
-          onPayOnline: () {},
+          onPayOnline: payHere ? () {} : null,
+          onPayByQr: () {},
           onDone: () {},
         ),
       ),
@@ -107,9 +120,99 @@ void main() {
 
     expect(find.text('Pay LKR 403 now'), findsNothing);
     expect(
-      find.text('Waiting for the driver to confirm cash payment'),
+      find.text('Waiting for the driver to confirm your payment'),
       findsOneWidget,
     );
+    expect(find.text('Pay by QR or bank transfer'), findsOneWidget);
+  });
+
+  testWidgets('PayHere switched off leaves QR as the way to pay', (
+    WidgetTester tester,
+  ) async {
+    await _pump(
+      tester,
+      _trip(
+        paymentMethod: RideConstants.paymentPayHere,
+        paymentStatus: 'pending',
+      ),
+      payHere: false,
+    );
+
+    expect(find.text('Pay LKR 403 now'), findsNothing);
+    expect(find.text('Pay by QR or bank transfer'), findsOneWidget);
+  });
+
+  testWidgets('a QR payment being checked offers no second payment', (
+    WidgetTester tester,
+  ) async {
+    await _pump(
+      tester,
+      _trip(
+        paymentMethod: RideConstants.paymentPayHere,
+        paymentStatus: 'pending',
+        qrStatus: 'submitted',
+      ),
+    );
+
+    expect(find.text('QR payment sent — BRUM is checking it'), findsOneWidget);
+    expect(find.text('Pay LKR 403 now'), findsNothing);
+    expect(find.text('Pay by QR or bank transfer'), findsNothing);
+  });
+
+  testWidgets('a rejected QR payment says why and can be paid again', (
+    WidgetTester tester,
+  ) async {
+    await _pump(
+      tester,
+      _trip(
+        paymentStatus: 'pending',
+        qrStatus: 'rejected',
+        qrRejectReason: 'Not in our account',
+      ),
+    );
+
+    expect(find.textContaining('Not in our account'), findsOneWidget);
+    expect(find.text('Pay by QR or bank transfer'), findsOneWidget);
+  });
+
+  testWidgets('an approved QR payment reads as paid by QR', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, _trip(paymentMethod: RideConstants.paymentBankQr));
+
+    expect(find.text('Paid by QR'), findsOneWidget);
+    expect(find.text('Pay by QR or bank transfer'), findsNothing);
+  });
+
+  testWidgets('the pay sheet shows the amount and bank details', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[
+          paymentAccountsProvider.overrideWith(
+            (Ref ref) =>
+                Stream<List<PaymentAccount>>.value(const <PaymentAccount>[
+              PaymentAccount(
+                id: 'a',
+                bankName: 'Bank of Ceylon',
+                accountName: 'Test Name',
+                accountNumber: '12345678',
+                branch: 'Badulla',
+              ),
+            ]),
+          ),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: RideQrPaySheet(amountLkr: 403)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('LKR 403'), findsOneWidget);
+    expect(find.text('12345678'), findsOneWidget);
+    expect(find.text('Bank of Ceylon'), findsOneWidget);
   });
 
   testWidgets('shows waiting fee breakdown when waitingFareLkr > 0', (
