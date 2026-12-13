@@ -1,5 +1,12 @@
 # Release Notes — BRUM Rider App
 
+## 2026-12-09 — 1.0.10 (11)
+
+### New Features
+- **Send feedback:** Report a problem or suggest an idea from Driver Hub, by WhatsApp or email.
+
+---
+
 ## 2026-11-23 — 1.0.7 (8)
 
 ### New Features & Enhancements

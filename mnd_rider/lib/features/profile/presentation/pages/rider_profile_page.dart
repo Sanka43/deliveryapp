@@ -9,9 +9,11 @@ import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/core/widgets/rider_branded_dialog.dart';
 import 'package:mnd_rider/core/widgets/rider_error_state.dart';
 import 'package:mnd_rider/core/widgets/rider_loading_scaffold.dart';
+import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
 import 'package:mnd_rider/features/auth/data/rider_session_actions.dart';
 import 'package:mnd_rider/features/dashboard/presentation/providers/rider_dashboard_provider.dart';
 import 'package:mnd_rider/features/notifications/data/rider_notifications_repository.dart';
+import 'package:mnd_rider/features/profile/data/rider_feedback_launcher.dart';
 import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
 import 'package:mnd_rider/features/profile/domain/rider_compliance_doc.dart';
 import 'package:mnd_rider/features/profile/domain/rider_profile.dart';
@@ -236,6 +238,26 @@ class RiderProfilePage extends ConsumerWidget {
                             subtitle: 'Payouts and wallet ledger',
                             onTap: () =>
                                 context.push(RoutePaths.transactions),
+                          ),
+                        ],
+                      ),
+                      const RiderSettingsSectionHeader(title: 'Help'),
+                      RiderProfileMenuGroup(
+                        children: <Widget>[
+                          RiderProfileMenuRow(
+                            icon: Icons.feedback_outlined,
+                            title: 'Send feedback',
+                            subtitle: 'Report a problem or suggest an idea',
+                            onTap: () async {
+                              final bool opened = await launchRiderFeedback();
+                              if (!opened && context.mounted) {
+                                showRiderSnackBar(
+                                  context,
+                                  'Could not open WhatsApp or email. Message '
+                                  '${RiderFeedbackContacts.whatsAppDisplay}.',
+                                );
+                              }
+                            },
                           ),
                         ],
                       ),
