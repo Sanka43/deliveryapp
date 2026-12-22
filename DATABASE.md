@@ -862,7 +862,8 @@ Written only by Cloud Function `quoteRideFare` / `quoteRideFares` (Admin SDK). C
 | `originalPaymentMethod` | string? — the method before it became `bank_qr` |
 | `qrPayment` | `{ status, submittedAt, rejectReason }`? — mirrors `qr_payments/{tripId}`; server-written |
 | `paymentStatus` | `'pending'` \| `'paid'` \| `'failed'` \| `'refunded'` |
-| `startPinRequired` | bool? — the customer's app shows a Start PIN, so only `startRideTrip` can start the ride; server-written |
+| `startPinRequired` | bool? — `true` on every ride trip created from this release on (client flag ignored), so only `startRideTrip` can start the ride; older trips keep what they were booked with; server-written |
+| `startPinInApp` | bool? — `true` when the booking client sent `supportsStartPin` (its app shows the PIN). When `false`, the Arrived push and inbox message carry the PIN read from `start_pin/code`; server-written |
 | `startPinVerifiedAt` | timestamp? — when the rider typed the right PIN |
 | `paymentLock` | bool? — set by `startRideTrip`; the rider gets no new jobs until this ride is settled |
 | `unpaidReport` | `{ riderId, reportedAt }`? — the rider reported that the customer did not pay; server-written |
