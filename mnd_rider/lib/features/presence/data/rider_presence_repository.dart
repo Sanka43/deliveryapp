@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
+import 'package:mnd_rider/core/utils/geohash.dart';
 import 'package:mnd_rider/core/utils/report_error.dart';
 import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
 
@@ -33,7 +34,7 @@ class RiderPresenceRepository {
 
   /// Server sweep flips `online: false` after ~3 min without a beat, so this
   /// allows a couple of missed beats before a rider is considered gone.
-  static const Duration heartbeatInterval = Duration(seconds: 60);
+  static const Duration heartbeatInterval = Duration(seconds: 30);
 
   Timer? _heartbeat;
 
@@ -146,6 +147,7 @@ class RiderPresenceRepository {
       await ref.set(
         <String, dynamic>{
           'currentLocation': GeoPoint(pos.latitude, pos.longitude),
+          'geohash': encodeGeohash(pos.latitude, pos.longitude),
           'latitude': pos.latitude,
           'longitude': pos.longitude,
           'locationUpdatedAt': FieldValue.serverTimestamp(),

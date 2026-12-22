@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
+import 'package:mnd_rider/core/utils/geohash.dart';
 import 'package:mnd_rider/core/utils/report_error.dart';
 import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
 
@@ -330,6 +331,7 @@ class RiderLocationService {
         _firestore.collection(FirebaseCollections.riders).doc(uid),
         <String, dynamic>{
           'currentLocation': point,
+          'geohash': encodeGeohash(pos.latitude, pos.longitude),
           'latitude': pos.latitude,
           'longitude': pos.longitude,
           'heading': pos.heading,
