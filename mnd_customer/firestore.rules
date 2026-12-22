@@ -1029,15 +1029,19 @@ service cloud.firestore {
             || (d.geohash is string && d.geohash.matches('^[0-9b-hjkmnp-z]{1,12}$')))
           && (!('locationUpdatedAt' in d)
             || d.locationUpdatedAt == request.time
-            || (resource != null && d.locationUpdatedAt == resource.data.get('locationUpdatedAt', null)));
+            || (resource != null && d.locationUpdatedAt == resource.data.get('locationUpdatedAt', null)))
+          // App-alive heartbeat (rider 1.0.13+), separate from GPS freshness.
+          && (!('heartbeatAt' in d)
+            || d.heartbeatAt == request.time
+            || (resource != null && d.heartbeatAt == resource.data.get('heartbeatAt', null)));
       }
 
       function validRiderLocationOnlineOnlyUpdate() {
         let c = request.resource.data.diff(resource.data).affectedKeys();
         return (
-            c.hasOnly(['online', 'locationUpdatedAt'])
-            || c.hasOnly(['online', 'locationUpdatedAt', 'vehicleType'])
-            || c.hasOnly(['online', 'vehicleType'])
+            // Covers old builds ({online, locationUpdatedAt[, vehicleType]})
+            // and 1.0.13 heartbeat-only / online toggles with heartbeatAt.
+            c.hasOnly(['online', 'locationUpdatedAt', 'heartbeatAt', 'vehicleType'])
           )
           && request.resource.data.online is bool
           && request.resource.data.riderId == resource.data.riderId

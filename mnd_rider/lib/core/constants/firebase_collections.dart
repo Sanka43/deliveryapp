@@ -39,6 +39,8 @@ class FirebaseCollections {
   static const String riderLocationGeohash = 'geohash';
   /// Server timestamp of the last GPS publish.
   static const String riderLocationUpdatedAt = 'locationUpdatedAt';
+  /// Server timestamp of the last online heartbeat (app alive, no GPS).
+  static const String riderLocationHeartbeatAt = 'heartbeatAt';
 
   /// `riders/{riderId}/notifications/{notificationId}`
   static const String riderNotifications = 'notifications';

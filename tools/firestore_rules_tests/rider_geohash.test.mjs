@@ -45,6 +45,11 @@ await check('invalid geohash chars rejected', assertFails(set('r1', 'r1', pub({ 
 await check('non-string geohash rejected', assertFails(set('r1', 'r1', pub({ geohash: 42 }))));
 await check('too-long geohash rejected', assertFails(set('r1', 'r1', pub({ geohash: 'tc3xqkz8btc3x' }))));
 await check('client-forged locationUpdatedAt rejected', assertFails(set('r1', 'r1', pub({ geohash: 'tc3xqkz8b', locationUpdatedAt: Timestamp.fromMillis(Date.now() + 3600e3) }))));
+await check('1.0.13 heartbeat writes heartbeatAt only', assertSucceeds(updateDoc(doc(as('r1'), 'rider_locations', 'r1'), { heartbeatAt: serverTimestamp() })));
+await check('going online with heartbeatAt (no GPS)', assertSucceeds(set('r1', 'r1', { online: true, heartbeatAt: serverTimestamp(), vehicleType: 'bike' })));
+await check('client-forged heartbeatAt rejected', assertFails(updateDoc(doc(as('r1'), 'rider_locations', 'r1'), { heartbeatAt: Timestamp.fromMillis(Date.now() + 3600e3) })));
+await check('other rider cannot write heartbeatAt', assertFails(updateDoc(doc(as('r1'), 'rider_locations', 'r2'), { heartbeatAt: serverTimestamp() })));
+await check('heartbeat cannot smuggle geohash', assertFails(updateDoc(doc(as('r2'), 'rider_locations', 'r2'), { heartbeatAt: serverTimestamp(), geohash: 'tc3xqkz8b', latitude: 'x' })));
 await check('customer cannot write rider location', assertFails(set('cust1', 'r1', pub({ geohash: 'tc3xqkz8b' }))));
 
 await env.cleanup();

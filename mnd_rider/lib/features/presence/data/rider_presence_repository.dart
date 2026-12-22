@@ -98,13 +98,17 @@ class RiderPresenceRepository {
     );
     // Keep public tracking doc in sync for customer maps (no-op if missing).
     try {
+      // locationUpdatedAt is only stamped with a real, fresh GPS fix.
       final Map<String, dynamic> locationPatch = <String, dynamic>{
         'online': online,
-        'locationUpdatedAt': FieldValue.serverTimestamp(),
+        FirebaseCollections.riderLocationHeartbeatAt:
+            FieldValue.serverTimestamp(),
       };
       if (online) {
         final Position? last = await _lastKnownPositionIfPermitted();
         if (last != null) {
+          locationPatch[FirebaseCollections.riderLocationUpdatedAt] =
+              FieldValue.serverTimestamp();
           locationPatch[FirebaseCollections.riderLocationGeohash] =
               encodeGeohash(last.latitude, last.longitude);
           locationPatch['latitude'] = last.latitude;
@@ -201,15 +205,16 @@ class RiderPresenceRepository {
       // Transient write failures are fine; the next beat retries.
       debugPrint('RiderPresence: heartbeat failed: $e');
     }
-    // nearbyDrivers drops rider_locations rows older than 90 s, so keep the
-    // public doc fresh for a rider who is online but not moving. update()
+    // App-alive signal for a rider who is online but not moving. Never
+    // touches locationUpdatedAt (that means a real GPS fix). update()
     // (not set) so a missing doc is never half-created.
     try {
       await _firestore
           .collection(FirebaseCollections.riderLocations)
           .doc(u.uid)
           .update(<String, dynamic>{
-        'locationUpdatedAt': FieldValue.serverTimestamp(),
+        FirebaseCollections.riderLocationHeartbeatAt:
+            FieldValue.serverTimestamp(),
       });
     } catch (e) {
       debugPrint('RiderPresence: rider_locations heartbeat failed: $e');
@@ -223,9 +228,21 @@ class RiderPresenceRepository {
           perm != LocationPermission.whileInUse) {
         return null;
       }
-      return await Geolocator.getLastKnownPosition();
+      final Position? pos = await Geolocator.getLastKnownPosition();
+      if (pos == null || !isFreshFix(pos.timestamp, DateTime.now())) {
+        return null;
+      }
+      return pos;
     } catch (_) {
       return null;
     }
   }
 }
+
+/// Max age of a cached position we will publish on going online.
+const Duration maxLastKnownFixAge = Duration(minutes: 2);
+
+/// True when a cached fix taken at [fixTime] is recent enough to publish.
+@visibleForTesting
+bool isFreshFix(DateTime fixTime, DateTime now) =>
+    now.difference(fixTime) <= maxLastKnownFixAge;

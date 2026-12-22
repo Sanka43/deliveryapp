@@ -703,7 +703,8 @@ Server-only (rules deny all client access). Written by callables that rate-limit
 | `online` | bool | Presence flag (`RiderPresenceRepository`) |
 | `vehicleType` | `'bike'`\|`'wheel'`\|`'car'` | Ride category |
 | `geohash` | string? | geofire-common, precision 9, written with every GPS publish from 1.0.13. Rules: `[0-9b-hjkmnp-z]{1,12}`; optional so older rider builds keep writing |
-| `locationUpdatedAt` | timestamp | Must be `request.time` (server timestamp) when written by the rider |
+| `locationUpdatedAt` | timestamp | Last real GPS fix only (never the heartbeat). Must be `request.time` when written by the rider |
+| `heartbeatAt` | timestamp? | 30 s online heartbeat from 1.0.13 (app alive, no GPS). Must be `request.time`; optional for older builds |
 
 Rider writes only its own doc (approved riders). Index `vehicleType` ASC, `online` ASC, `geohash` ASC serves the 5 km geohash-range query (`nearbyDrivers`). Stale (>90 s) rows are dropped server-side. Signed-in clients can still read `online == true` docs (live tracking + searching map in shipped apps); tightening that waits for a customer release that stops reading them directly.
 
