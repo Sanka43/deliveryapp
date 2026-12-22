@@ -21,10 +21,10 @@ final StreamProvider<List<RiderDeliveryRequest>> rawOpenDeliveryRequestsProvider
     StreamProvider<List<RiderDeliveryRequest>>((Ref ref) {
   final bool online = ref.watch(riderDashboardProvider).isOnline;
   final bool approved = ref.watch(riderIsApprovedToDriveProvider);
-  // Cash hold blocks claiming a delivery just as it blocks a ride, so stop
+  // A cash hold or an unpaid ride blocks claiming a delivery too, so stop
   // offering them rather than failing at Accept.
-  final bool cashHeld = ref.watch(riderCashHoldActiveProvider);
-  if (!online || !approved || cashHeld) {
+  final bool paused = ref.watch(riderJobsPausedProvider);
+  if (!online || !approved || paused) {
     return Stream<List<RiderDeliveryRequest>>.value(const <RiderDeliveryRequest>[]);
   }
   return ref.watch(riderDeliveryRequestsRepositoryProvider).watchOpenDeliveryRequests();

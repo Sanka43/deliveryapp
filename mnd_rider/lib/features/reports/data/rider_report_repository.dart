@@ -109,8 +109,8 @@ class RiderReportRepository {
         )
         .where(
           (RiderPassengerTrip t) {
-            final String s = t.status.toLowerCase();
-            return s == 'completed' || s == 'cancelled';
+            // Cancelled rides earn nothing; only completed rides count.
+            return t.status.toLowerCase() == 'completed';
           },
         )
         .toList(growable: false);

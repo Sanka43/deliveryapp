@@ -14,6 +14,20 @@ final Provider<bool> riderCashHoldActiveProvider = Provider<bool>((Ref ref) {
   return profile?.isCashHeld ?? false;
 });
 
+/// The finished ride whose payment the rider still has to confirm, if any.
+final Provider<String?> riderUnpaidTripIdProvider = Provider<String?>((Ref ref) {
+  final List<String> ids =
+      ref.watch(riderProfileStreamProvider).valueOrNull?.unpaidTripIds ??
+          const <String>[];
+  return ids.isEmpty ? null : ids.first;
+});
+
+/// True while the rules would reject a claim, for either reason above.
+final Provider<bool> riderJobsPausedProvider = Provider<bool>((Ref ref) {
+  return ref.watch(riderCashHoldActiveProvider) ||
+      ref.watch(riderUnpaidTripIdProvider) != null;
+});
+
 /// What the rider must hand to admin to get moving again.
 final Provider<int> riderCashOwedProvider = Provider<int>((Ref ref) {
   final RiderProfile? profile =

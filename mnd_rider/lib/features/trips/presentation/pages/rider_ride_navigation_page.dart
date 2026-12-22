@@ -25,6 +25,7 @@ import 'package:mnd_rider/features/trip/presentation/widgets/rider_live_trip_map
 import 'package:mnd_rider/features/subscription/presentation/widgets/rider_fee_line.dart';
 import 'package:mnd_rider/features/payments/presentation/pages/rider_ride_qr_page.dart';
 import 'package:mnd_rider/features/trips/data/rider_trips_repository.dart';
+import 'package:mnd_rider/features/trips/presentation/widgets/ride_start_pin_field.dart';
 import 'package:mnd_rider/features/trips/presentation/widgets/rider_ride_summary_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -49,8 +50,7 @@ class _RiderRideNavigationPageState
 
   /// True when this page was opened directly on a ride that had already
   /// finished (tapped from "Passenger rides" / trip history) rather than
-  /// one completing live during this session — those two cases need very
-  /// different UI: a plain read-only recap here vs. the driving screen.
+  /// one completing live during this session — no GPS tracking needed then.
   late final bool _openedAlreadyCompleted =
       widget.trip.status.trim().toLowerCase() == 'completed';
 
@@ -257,6 +257,49 @@ class _RiderRideNavigationPageState
     }
   }
 
+  /// Starts the ride. When the customer's app shows a Start PIN, this keeps
+  /// asking for it until the server accepts it or the rider cancels.
+  Future<void> _startRide() async {
+    String? pin;
+    String? error;
+    bool needsPin = _trip.startPinRequired;
+    while (mounted) {
+      if (needsPin) {
+        pin = await showDialog<String>(
+          context: context,
+          builder: (BuildContext ctx) => _RidePinDialog(
+            title: 'Enter Start PIN',
+            message: 'Ask the customer for the 4-digit Start PIN shown in '
+                'their BRUM app.',
+            confirmLabel: 'Start trip',
+            errorText: error,
+          ),
+        );
+        if (pin == null || !mounted) {
+          return;
+        }
+      }
+      HapticFeedback.mediumImpact();
+      setState(() => _busy = true);
+      final RideStartOutcome outcome = await ref
+          .read(riderTripsRepositoryProvider)
+          .startTrip(_trip.id, pin: pin);
+      if (!mounted) {
+        return;
+      }
+      setState(() => _busy = false);
+      if (outcome.isSuccess) {
+        return;
+      }
+      if (!outcome.requiresPin) {
+        showRiderSnackBar(context, outcome.error!);
+        return;
+      }
+      needsPin = true;
+      error = outcome.error;
+    }
+  }
+
   /// Completing a ride needs the rider's current position — within 100m of
   /// the pinned drop-off that's all the backend requires; farther than that
   /// it also needs the passenger's PIN, so this loops: try, and if the
@@ -307,12 +350,21 @@ class _RiderRideNavigationPageState
   Future<String?> _promptDropoffCode({String? errorText}) {
     return showDialog<String>(
       context: context,
-      builder: (BuildContext ctx) => _DropoffCodeDialog(errorText: errorText),
+      builder: (BuildContext ctx) => _RidePinDialog(
+        title: 'Enter drop-off PIN',
+        message: "You're away from the pinned drop-off. Ask the passenger "
+            'for the PIN shown on their ride screen to complete this ride.',
+        confirmLabel: 'Complete ride',
+        errorText: errorText,
+      ),
     );
   }
 
   Future<String?> _confirmCashPayment() {
-    return ref.read(riderTripsRepositoryProvider).confirmCashPayment(_trip.id);
+    // The sheet has already warned the rider when a QR payment is being checked.
+    return ref
+        .read(riderTripsRepositoryProvider)
+        .confirmCashPayment(_trip.id, replaceQr: _trip.isQrBeingChecked);
   }
 
   Future<void> _openQrPayment() async {
@@ -329,25 +381,8 @@ class _RiderRideNavigationPageState
     }
   }
 
-  Future<void> _handleSummaryDone() async {
-    if (!_trip.isOnlinePayment && !_trip.isPaid && !_trip.isQrBeingChecked) {
-      final bool leave = await showRiderConfirmDialog(
-        context,
-        title: 'Payment not confirmed',
-        message:
-            "You haven't confirmed cash or sent a QR payment for this ride yet. "
-            "Your earnings wallet will not be credited until payment is confirmed. Leave anyway?",
-        confirmLabel: 'Leave anyway',
-        cancelLabel: 'Stay & confirm',
-        isDestructive: false,
-      );
-      if (!leave || !mounted) {
-        return;
-      }
-    }
-    if (mounted) {
-      context.pop(true);
-    }
+  Future<String?> _reportUnpaid() {
+    return ref.read(riderTripsRepositoryProvider).reportUnpaid(_trip.id);
   }
 
   /// Starts or pauses mid-ride / stop waiting via Cloud Function.
@@ -473,11 +508,10 @@ class _RiderRideNavigationPageState
       );
     }
 
-    // Opened straight onto a ride that already finished — just the recap
-    // (route, fare, payment) with no map or driving controls, matching how
-    // a completed delivery opens to a plain details view instead of the
-    // live tracking screen.
-    if (_openedAlreadyCompleted) {
+    // The ride is over: the recap and payment screen, with no map or driving
+    // controls. "Done" shows up only once the payment is confirmed or
+    // reported, which the live trip stream updates on its own.
+    if (_showSummary || _trip.status.trim().toLowerCase() == 'completed') {
       return Scaffold(
         backgroundColor: cs.surfaceContainerLowest,
         appBar: AppBar(title: const Text('Ride details')),
@@ -486,10 +520,10 @@ class _RiderRideNavigationPageState
             padding: const EdgeInsets.all(20),
             child: RiderRideSummarySheet(
               trip: _trip,
-              onConfirmCashPayment: (!_trip.isOnlinePayment && !_trip.isPaid)
-                  ? _confirmCashPayment
-                  : null,
+              onConfirmCashPayment: _confirmCashPayment,
               onQrPayment: _openQrPayment,
+              onReportUnpaid: _reportUnpaid,
+              onDone: () => context.pop(true),
             ),
           ),
         ),
@@ -554,7 +588,7 @@ class _RiderRideNavigationPageState
           ctaLabel = 'Start trip';
           ctaColor = AppColors.brandPrimary;
           ctaIcon = Icons.play_arrow_rounded;
-          ctaAction = () => _advance('in_progress');
+          ctaAction = () => _startRide();
         case RiderTripPhase.navigateToStop1:
         case RiderTripPhase.atStop1:
           ctaLabel = 'Arrived at stop 1';
@@ -575,6 +609,11 @@ class _RiderRideNavigationPageState
           ctaAction = () => _completeRide();
       }
     }
+
+    final bool showStartPin = !isStopWaiting &&
+        !isWaiting &&
+        ctaPhase == RiderTripPhase.atVendor &&
+        _trip.startPinRequired;
 
     _measureSheetAfterFrame();
     final double topChromePadding = MediaQuery.paddingOf(context).top + 68;
@@ -663,21 +702,7 @@ class _RiderRideNavigationPageState
               key: _sheetKey,
               child: RiderDriveSheet(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                child: _showSummary
-                    ? ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
-                        ),
-                        child: SingleChildScrollView(
-                          child: RiderRideSummarySheet(
-                            trip: _trip,
-                            onConfirmCashPayment: _confirmCashPayment,
-                            onQrPayment: _openQrPayment,
-                            onDone: _handleSummaryDone,
-                          ),
-                        ),
-                      )
-                    : Column(
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
@@ -770,6 +795,8 @@ class _RiderRideNavigationPageState
                           ? (_trip.isPaid
                                 ? 'Paid online — no cash to collect'
                                 : 'Online payment — collected after the ride, no cash now')
+                          : _trip.choseQr
+                          ? 'Passenger pays ${LkrFormat.money(_trip.estimatedFareLkr)} by QR at the end'
                           : 'Collect ${LkrFormat.money(_trip.estimatedFareLkr)} cash from passenger',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: _trip.isOnlinePayment
@@ -789,14 +816,21 @@ class _RiderRideNavigationPageState
                       _MidRideWaitingStrip(trip: _trip),
                     ],
                     const SizedBox(height: 18),
-                    RiderPrimaryCta(
-                      label: ctaLabel,
-                      icon: ctaIcon,
-                      color: ctaColor,
-                      busy: _busy,
-                      height: AppSpacing.ctaHeightLg,
-                      onPressed: _busy ? null : ctaAction,
-                    ),
+                    if (showStartPin)
+                      RideStartPinField(
+                        onSubmit: (String pin) => ref
+                            .read(riderTripsRepositoryProvider)
+                            .startTrip(_trip.id, pin: pin),
+                      )
+                    else
+                      RiderPrimaryCta(
+                        label: ctaLabel,
+                        icon: ctaIcon,
+                        color: ctaColor,
+                        busy: _busy,
+                        height: AppSpacing.ctaHeightLg,
+                        onPressed: _busy ? null : ctaAction,
+                      ),
                     if (isInProgress && !isWaiting) ...<Widget>[
                       const SizedBox(height: 10),
                       OutlinedButton.icon(
@@ -941,19 +975,28 @@ class _MidRideWaitingStripState extends State<_MidRideWaitingStrip> {
   }
 }
 
-/// Prompts the rider for the passenger's 4-digit drop-off PIN — shown when
-/// completing a ride more than 100m from the pinned drop-off. [errorText],
-/// when set, means this is a retry after a missing/incorrect PIN.
-class _DropoffCodeDialog extends StatefulWidget {
-  const _DropoffCodeDialog({this.errorText});
+/// Asks for a 4-digit PIN the customer reads out: the Start PIN at pickup, or
+/// the drop-off PIN when finishing more than 100m from the pinned drop-off.
+/// [errorText], when set, means this is a retry after a wrong PIN.
+class _RidePinDialog extends StatefulWidget {
+  const _RidePinDialog({
+    required this.title,
+    required this.message,
+    required this.confirmLabel,
+    this.errorText,
+  });
+
+  final String title;
+  final String message;
+  final String confirmLabel;
 
   final String? errorText;
 
   @override
-  State<_DropoffCodeDialog> createState() => _DropoffCodeDialogState();
+  State<_RidePinDialog> createState() => _RidePinDialogState();
 }
 
-class _DropoffCodeDialogState extends State<_DropoffCodeDialog> {
+class _RidePinDialogState extends State<_RidePinDialog> {
   final TextEditingController _controller = TextEditingController();
 
   @override
@@ -988,15 +1031,14 @@ class _DropoffCodeDialogState extends State<_DropoffCodeDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Enter drop-off PIN',
+              widget.title,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              "You're away from the pinned drop-off. Ask the passenger "
-              'for the PIN shown on their ride screen to complete this ride.',
+              widget.message,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: cs.onSurfaceVariant,
               ),
@@ -1016,6 +1058,7 @@ class _DropoffCodeDialogState extends State<_DropoffCodeDialog> {
                 counterText: '',
                 hintText: '••••',
                 errorText: widget.errorText,
+                errorMaxLines: 3,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
                 ),
@@ -1050,7 +1093,7 @@ class _DropoffCodeDialogState extends State<_DropoffCodeDialog> {
                             ),
                           ),
                         ),
-                        child: const Text('Complete ride'),
+                        child: Text(widget.confirmLabel),
                       );
                     },
                   ),

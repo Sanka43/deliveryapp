@@ -14,6 +14,7 @@ import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
 import 'package:mnd_rider/features/auth/data/rider_auth_repository.dart';
 import 'package:mnd_rider/features/auth/domain/rider_profile_document.dart';
 import 'package:mnd_rider/features/auth/presentation/providers/rider_phone_auth_provider.dart';
+import 'package:mnd_rider/features/auth/presentation/widgets/rider_auth_chrome.dart';
 import 'package:mnd_rider/features/auth/presentation/widgets/rider_auth_light_background.dart';
 
 /// OTP verify — light chrome matching [RiderPhoneLoginPage].
@@ -25,7 +26,8 @@ class RiderOtpVerificationPage extends ConsumerStatefulWidget {
       _RiderOtpVerificationPageState();
 }
 
-class _RiderOtpVerificationPageState extends ConsumerState<RiderOtpVerificationPage> {
+class _RiderOtpVerificationPageState
+    extends ConsumerState<RiderOtpVerificationPage> {
   static const int _otpLength = 6;
   static const int _resendSeconds = 45;
   static const Color _ink = AppColors.textCharcoal;
@@ -34,9 +36,14 @@ class _RiderOtpVerificationPageState extends ConsumerState<RiderOtpVerificationP
   static const Color _accent = AppColors.brandPrimary;
 
   final List<TextEditingController> _digitControllers =
-      List<TextEditingController>.generate(_otpLength, (_) => TextEditingController());
-  final List<FocusNode> _focusNodes =
-      List<FocusNode>.generate(_otpLength, (_) => FocusNode());
+      List<TextEditingController>.generate(
+        _otpLength,
+        (_) => TextEditingController(),
+      );
+  final List<FocusNode> _focusNodes = List<FocusNode>.generate(
+    _otpLength,
+    (_) => FocusNode(),
+  );
 
   Timer? _countdownTimer;
   int _secondsRemaining = _resendSeconds;
@@ -179,7 +186,9 @@ class _RiderOtpVerificationPageState extends ConsumerState<RiderOtpVerificationP
       return;
     }
 
-    final bool ok = await ref.read(riderPhoneAuthProvider.notifier).verifyOtp(
+    final bool ok = await ref
+        .read(riderPhoneAuthProvider.notifier)
+        .verifyOtp(
           verificationId: verificationId,
           e164Phone: e164Phone,
           otp: otp,
@@ -197,7 +206,8 @@ class _RiderOtpVerificationPageState extends ConsumerState<RiderOtpVerificationP
 
   /// Registered riders go to the dashboard; only new phones continue registration.
   Future<void> _navigateAfterPhoneAuth() async {
-    final String uid = ref.read(firebaseAuthProvider).currentUser?.uid ??
+    final String uid =
+        ref.read(firebaseAuthProvider).currentUser?.uid ??
         ref.read(riderAuthStateProvider).valueOrNull?.uid ??
         '';
     if (uid.isEmpty) {
@@ -213,15 +223,16 @@ class _RiderOtpVerificationPageState extends ConsumerState<RiderOtpVerificationP
       return;
     }
 
-    final RiderProfileDocument? profile =
-        await ref.read(riderAuthRepositoryProvider).fetchRiderProfile(uid);
+    final RiderProfileDocument? profile = await ref
+        .read(riderAuthRepositoryProvider)
+        .fetchRiderProfile(uid);
     if (!mounted) {
       return;
     }
 
     final bool isRegisterIntent =
         ref.read(riderPhoneAuthProvider).intent.trim().toLowerCase() ==
-            'register';
+        'register';
 
     final String next;
     if (profile?.isRegistrationComplete == true) {
@@ -253,8 +264,9 @@ class _RiderOtpVerificationPageState extends ConsumerState<RiderOtpVerificationP
     }
 
     final String local = e164.replaceAll(RegExp(r'[^0-9]'), '');
-    final String local9 =
-        local.length > 9 ? local.substring(local.length - 9) : local;
+    final String local9 = local.length > 9
+        ? local.substring(local.length - 9)
+        : local;
     final String? verificationId = await ref
         .read(riderPhoneAuthProvider.notifier)
         .sendOtp(local9, intent: session.intent, force: true);
@@ -290,10 +302,11 @@ class _RiderOtpVerificationPageState extends ConsumerState<RiderOtpVerificationP
   Widget build(BuildContext context) {
     final RiderPhoneAuthState auth = ref.watch(riderPhoneAuthProvider);
     final bool busy = auth.isLoading;
-    final bool isRegisterIntent = auth.intent.trim().toLowerCase() == 'register';
+    final bool isRegisterIntent =
+        auth.intent.trim().toLowerCase() == 'register';
     final String phoneLabel = _formatPhone(auth.e164Phone ?? '');
     final String? errorText = _otpError ?? auth.errorMessage;
-    final double bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bool keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     if (!auth.hasPendingOtpSession && !auth.isLoading) {
       if (!_handoff) {
@@ -307,7 +320,7 @@ class _RiderOtpVerificationPageState extends ConsumerState<RiderOtpVerificationP
           }
           final bool signedIn =
               ref.read(riderAuthStateProvider).valueOrNull != null ||
-                  ref.read(firebaseAuthProvider).currentUser != null;
+              ref.read(firebaseAuthProvider).currentUser != null;
           // Never force register here — that raced with successful login→shell.
           context.go(signedIn ? RoutePaths.shell : RoutePaths.login);
         });
@@ -315,10 +328,7 @@ class _RiderOtpVerificationPageState extends ConsumerState<RiderOtpVerificationP
       return const Scaffold(
         backgroundColor: _bg,
         body: Center(
-          child: CircularProgressIndicator(
-            strokeWidth: 2.2,
-            color: _ink,
-          ),
+          child: CircularProgressIndicator(strokeWidth: 2.2, color: _ink),
         ),
       );
     }
@@ -333,6 +343,7 @@ class _RiderOtpVerificationPageState extends ConsumerState<RiderOtpVerificationP
           children: <Widget>[
             const RiderAuthLightBackground(),
             SafeArea(
+              bottom: false,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
@@ -366,134 +377,143 @@ class _RiderOtpVerificationPageState extends ConsumerState<RiderOtpVerificationP
                     child: LayoutBuilder(
                       builder: (BuildContext context, BoxConstraints constraints) {
                         return SingleChildScrollView(
-                          padding: EdgeInsets.fromLTRB(
-                            AppSpacing.lg,
-                            8,
-                            AppSpacing.lg,
-                            24 + bottomInset,
-                          ),
                           child: ConstrainedBox(
                             constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight - 32 - bottomInset,
+                              minHeight: constraints.maxHeight,
                             ),
                             child: Column(
-                              mainAxisAlignment: MainAxisAlignment.end,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: <Widget>[
-                                Text(
-                                  'Enter OTP',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    color: _ink,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w700,
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16,
+                                  ),
+                                  child: RiderAuthLogo(
+                                    height: keyboardOpen ? 80 : 160,
                                   ),
                                 ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  isRegisterIntent
-                                      ? 'Enter the 6-digit code to finish registration'
-                                      : 'Enter the 6-digit code sent to',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    color: _muted,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1.4,
+                                Container(
+                                  padding: EdgeInsets.fromLTRB(
+                                    AppSpacing.lg,
+                                    28,
+                                    AppSpacing.lg,
+                                    20 + MediaQuery.paddingOf(context).bottom,
                                   ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  phoneLabel,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    color: _ink,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 28),
-                                _OtpBoxes(
-                                  controllers: _digitControllers,
-                                  focusNodes: _focusNodes,
-                                  enabled: !busy,
-                                  hasError: errorText != null,
-                                  onChanged: _onDigitChanged,
-                                ),
-                                if (errorText != null) ...<Widget>[
-                                  const SizedBox(height: AppSpacing.md),
-                                  Text(
-                                    errorText,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      color: AppColors.errorRed,
-                                      fontSize: 13,
-                                      height: 1.35,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                                const SizedBox(height: 28),
-                                SizedBox(
-                                  height: AppSpacing.ctaHeight,
-                                  width: double.infinity,
-                                  child: FilledButton(
-                                    onPressed: busy ? null : _verify,
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: _ink,
-                                      disabledBackgroundColor:
-                                          _ink.withValues(alpha: 0.4),
-                                      foregroundColor: Colors.white,
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          AppSpacing.buttonRadius,
+                                  decoration: riderAuthSheetDecoration(),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: <Widget>[
+                                      Text(
+                                        'Enter OTP',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          color: _ink,
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w800,
                                         ),
                                       ),
-                                    ),
-                                    child: busy
-                                        ? const SizedBox(
-                                            width: 22,
-                                            height: 22,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2.2,
-                                              color: Colors.white,
-                                            ),
-                                          )
-                                        : Text(
-                                            isRegisterIntent
-                                                ? 'Verify & submit'
-                                                : 'Verify & continue',
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 16,
-                                            ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        isRegisterIntent
+                                            ? 'Enter the 6-digit code to finish registration'
+                                            : 'Enter the 6-digit code sent to',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          color: _muted,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        phoneLabel,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          color: _ink,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 28),
+                                      _OtpBoxes(
+                                        controllers: _digitControllers,
+                                        focusNodes: _focusNodes,
+                                        enabled: !busy,
+                                        hasError: errorText != null,
+                                        onChanged: _onDigitChanged,
+                                      ),
+                                      if (errorText != null) ...<Widget>[
+                                        const SizedBox(height: AppSpacing.md),
+                                        Text(
+                                          errorText,
+                                          style: GoogleFonts.plusJakartaSans(
+                                            color: AppColors.errorRed,
+                                            fontSize: 13,
+                                            height: 1.35,
+                                            fontWeight: FontWeight.w600,
                                           ),
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  _secondsRemaining > 0
-                                      ? 'Resend in ${_secondsRemaining}s'
-                                      : "Didn't get the code?",
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    color: _muted,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: busy || _secondsRemaining > 0
-                                      ? null
-                                      : _resend,
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: _accent,
-                                    disabledForegroundColor:
-                                        _muted.withValues(alpha: 0.4),
-                                  ),
-                                  child: Text(
-                                    'Resend',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14,
-                                    ),
+                                        ),
+                                      ],
+                                      const SizedBox(height: 28),
+                                      SizedBox(
+                                        height: AppSpacing.ctaHeight,
+                                        width: double.infinity,
+                                        child: FilledButton(
+                                          onPressed: busy ? null : _verify,
+                                          style: riderAuthButtonStyle(),
+                                          child: busy
+                                              ? const SizedBox(
+                                                  width: 22,
+                                                  height: 22,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                        strokeWidth: 2.2,
+                                                        color: _ink,
+                                                      ),
+                                                )
+                                              : Text(
+                                                  isRegisterIntent
+                                                      ? 'Verify & submit'
+                                                      : 'Verify & continue',
+                                                  style:
+                                                      GoogleFonts.plusJakartaSans(
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        fontSize: 16,
+                                                      ),
+                                                ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        _secondsRemaining > 0
+                                            ? 'Resend in ${_secondsRemaining}s'
+                                            : "Didn't get the code?",
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          color: _muted,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed: busy || _secondsRemaining > 0
+                                            ? null
+                                            : _resend,
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: _accent,
+                                          disabledForegroundColor: _muted
+                                              .withValues(alpha: 0.4),
+                                        ),
+                                        child: Text(
+                                          'Resend',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -554,9 +574,12 @@ class _OtpBoxes extends StatelessWidget {
             child: Container(
               height: 56,
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-                border: Border.all(color: borderColor),
+                color: AppColors.canvas,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: borderColor,
+                  width: isFocused ? 1.6 : 1,
+                ),
               ),
               alignment: Alignment.center,
               child: Semantics(

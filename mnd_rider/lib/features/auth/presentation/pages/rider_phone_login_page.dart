@@ -10,13 +10,16 @@ import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
 import 'package:mnd_rider/features/auth/data/rider_registration_validator.dart';
 import 'package:mnd_rider/features/auth/presentation/providers/rider_phone_auth_provider.dart';
 import 'package:mnd_rider/features/auth/presentation/providers/rider_registration_provider.dart';
+import 'package:mnd_rider/features/auth/presentation/widgets/rider_auth_chrome.dart';
+import 'package:mnd_rider/features/auth/presentation/widgets/rider_auth_light_background.dart';
 
-/// Login — brand logo + light cyan wash matching the app icon.
+/// Login — floating brand logo on a warm wash, form in a bottom sheet card.
 class RiderPhoneLoginPage extends ConsumerStatefulWidget {
   const RiderPhoneLoginPage({super.key});
 
   @override
-  ConsumerState<RiderPhoneLoginPage> createState() => _RiderPhoneLoginPageState();
+  ConsumerState<RiderPhoneLoginPage> createState() =>
+      _RiderPhoneLoginPageState();
 }
 
 class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
@@ -26,7 +29,6 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
 
   static const Color _ink = AppColors.textCharcoal;
   static const Color _bg = AppColors.canvas;
-  static const Color _field = AppColors.surface;
   static const Color _muted = AppColors.textMuted;
   static const Color _accent = AppColors.brandPrimary;
 
@@ -45,15 +47,18 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    final String? verificationId =
-        await ref.read(riderPhoneAuthProvider.notifier).sendOtp(_phone.text.trim());
+    final String? verificationId = await ref
+        .read(riderPhoneAuthProvider.notifier)
+        .sendOtp(_phone.text.trim());
     if (!mounted) {
       return;
     }
     final String? error = ref.read(riderPhoneAuthProvider).errorMessage;
     if (error != null) {
       if (_isNotRegisteredError(error)) {
-        _showSnack('This number is not registered as a rider yet. Tap Register below.');
+        _showSnack(
+          'This number is not registered as a rider yet. Tap Register below.',
+        );
       } else {
         _showSnack(error);
       }
@@ -70,9 +75,9 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
     final String enteredPhone = _phone.text.trim();
     if (enteredPhone.isNotEmpty) {
       final currentDraft = ref.read(riderRegistrationFormProvider);
-      ref.read(riderRegistrationFormProvider.notifier).update(
-            currentDraft.copyWith(phone: enteredPhone),
-          );
+      ref
+          .read(riderRegistrationFormProvider.notifier)
+          .update(currentDraft.copyWith(phone: enteredPhone));
     }
     context.push(RoutePaths.register);
   }
@@ -91,7 +96,7 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
     final RiderPhoneAuthState auth = ref.watch(riderPhoneAuthProvider);
     final bool busy = auth.isLoading;
     final bool notRegistered = _isNotRegisteredError(auth.errorMessage);
-    final double bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bool keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -101,185 +106,165 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
         body: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            const _LoginBrandBackground(),
+            const RiderAuthLightBackground(),
             SafeArea(
+              bottom: false,
               child: LayoutBuilder(
                 builder: (BuildContext context, BoxConstraints constraints) {
                   return SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      24,
-                      AppSpacing.lg,
-                      24 + bottomInset,
-                    ),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight - 48 - bottomInset,
+                        minHeight: constraints.maxHeight,
                       ),
                       child: Form(
                         key: _formKey,
                         child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
-                            const _LoginHeader(),
-                            const SizedBox(height: 28),
-                            Text(
-                              'Phone number',
-                              style: GoogleFonts.plusJakartaSans(
-                                color: _ink,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            _LoginHeader(keyboardOpen: keyboardOpen),
+                            _LoginCard(
                               children: <Widget>[
-                                Container(
-                                  height: 56,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                  ),
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: _field,
-                                    borderRadius: BorderRadius.circular(
-                                      AppSpacing.buttonRadius,
-                                    ),
-                                    border: Border.all(
-                                      color: AppColors.borderLight,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    '+94',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      color: _ink,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: TextFormField(
-                                    controller: _phone,
-                                    focusNode: _phoneFocus,
-                                    keyboardType: TextInputType.phone,
-                                    textInputAction: TextInputAction.done,
-                                    style: _fieldTextStyle(letterSpacing: 0.4),
-                                    cursorColor: _accent,
-                                    inputFormatters: <TextInputFormatter>[
-                                      FilteringTextInputFormatter.digitsOnly,
-                                      LengthLimitingTextInputFormatter(10),
-                                    ],
-                                    onFieldSubmitted: (_) {
-                                      if (!busy) {
-                                        _continueWithOtp();
-                                      }
-                                    },
-                                    decoration: _fieldDecoration(
-                                      hint: '7X XXX XXXX',
-                                    ),
-                                    validator: (String? value) =>
-                                        const RiderRegistrationValidator()
-                                            .validatePhoneLogin(value ?? ''),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (auth.errorMessage != null) ...<Widget>[
-                              const SizedBox(height: AppSpacing.md),
-                              Text(
-                                auth.errorMessage!,
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: AppColors.errorRed,
-                                  fontSize: 13,
-                                  height: 1.35,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              if (notRegistered) ...<Widget>[
-                                const SizedBox(height: 6),
                                 Text(
-                                  'Create an account with Register below.',
+                                  'Welcome back',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    color: _ink,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Enter your phone number to get a code',
                                   style: GoogleFonts.plusJakartaSans(
                                     color: _muted,
-                                    fontSize: 13,
-                                    height: 1.35,
-                                  ),
-                                ),
-                              ],
-                            ],
-                            const SizedBox(height: 28),
-                            SizedBox(
-                              height: AppSpacing.ctaHeight,
-                              width: double.infinity,
-                              child: FilledButton(
-                                onPressed: busy ? null : _continueWithOtp,
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: _ink,
-                                  disabledBackgroundColor:
-                                      _ink.withValues(alpha: 0.4),
-                                  foregroundColor: Colors.white,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      AppSpacing.buttonRadius,
-                                    ),
-                                  ),
-                                ),
-                                child: busy
-                                    ? const SizedBox(
-                                        width: 22,
-                                        height: 22,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2.2,
-                                          color: Colors.white,
-                                        ),
-                                      )
-                                    : Text(
-                                        'Continue',
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            TextButton(
-                              onPressed: busy ? null : _navigateToRegister,
-                              style: TextButton.styleFrom(
-                                foregroundColor: _accent,
-                                disabledForegroundColor:
-                                    _muted.withValues(alpha: 0.4),
-                              ),
-                              child: Text.rich(
-                                TextSpan(
-                                  style: GoogleFonts.plusJakartaSans(
                                     fontSize: 14,
-                                    fontWeight: notRegistered
-                                        ? FontWeight.w600
-                                        : FontWeight.w500,
-                                    color: _muted,
+                                    fontWeight: FontWeight.w500,
                                   ),
-                                  children: <InlineSpan>[
-                                    TextSpan(
-                                      text: notRegistered
-                                          ? 'Still not registered? '
-                                          : 'New rider? ',
+                                ),
+                                const SizedBox(height: 20),
+                                TextFormField(
+                                  controller: _phone,
+                                  focusNode: _phoneFocus,
+                                  keyboardType: TextInputType.phone,
+                                  textInputAction: TextInputAction.done,
+                                  style: _fieldTextStyle(letterSpacing: 0.8),
+                                  cursorColor: _accent,
+                                  inputFormatters: <TextInputFormatter>[
+                                    FilteringTextInputFormatter.digitsOnly,
+                                    LengthLimitingTextInputFormatter(10),
+                                  ],
+                                  onFieldSubmitted: (_) {
+                                    if (!busy) {
+                                      _continueWithOtp();
+                                    }
+                                  },
+                                  decoration: _fieldDecoration(
+                                    hint: '7X XXX XXXX',
+                                    prefixIcon: const _CountryCodePrefix(),
+                                  ),
+                                  validator: (String? value) =>
+                                      const RiderRegistrationValidator()
+                                          .validatePhoneLogin(value ?? ''),
+                                ),
+                                if (auth.errorMessage != null) ...<Widget>[
+                                  const SizedBox(height: AppSpacing.md),
+                                  Text(
+                                    auth.errorMessage!,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      color: AppColors.errorRed,
+                                      fontSize: 13,
+                                      height: 1.35,
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                    TextSpan(
-                                      text: 'Register',
+                                  ),
+                                  if (notRegistered) ...<Widget>[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'Create an account with Register below.',
                                       style: GoogleFonts.plusJakartaSans(
-                                        fontWeight: FontWeight.w700,
-                                        color: _accent,
+                                        color: _muted,
+                                        fontSize: 13,
+                                        height: 1.35,
                                       ),
                                     ),
                                   ],
+                                ],
+                                const SizedBox(height: 20),
+                                SizedBox(
+                                  height: AppSpacing.ctaHeight,
+                                  width: double.infinity,
+                                  child: FilledButton(
+                                    onPressed: busy ? null : _continueWithOtp,
+                                    style: riderAuthButtonStyle(),
+                                    child: busy
+                                        ? const SizedBox(
+                                            width: 22,
+                                            height: 22,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2.2,
+                                              color: _ink,
+                                            ),
+                                          )
+                                        : Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              Text(
+                                                'Continue',
+                                                style:
+                                                    GoogleFonts.plusJakartaSans(
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                      fontSize: 16,
+                                                    ),
+                                              ),
+                                              const SizedBox(
+                                                width: AppSpacing.sm,
+                                              ),
+                                              const Icon(
+                                                Icons.arrow_forward_rounded,
+                                                size: 20,
+                                              ),
+                                            ],
+                                          ),
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(height: 12),
+                                TextButton(
+                                  onPressed: busy ? null : _navigateToRegister,
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: _accent,
+                                    disabledForegroundColor: _muted.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                  ),
+                                  child: Text.rich(
+                                    TextSpan(
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 14,
+                                        fontWeight: notRegistered
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                        color: _muted,
+                                      ),
+                                      children: <InlineSpan>[
+                                        TextSpan(
+                                          text: notRegistered
+                                              ? 'Still not registered? '
+                                              : 'New rider? ',
+                                        ),
+                                        TextSpan(
+                                          text: 'Register',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontWeight: FontWeight.w700,
+                                            color: _accent,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -296,55 +281,61 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
   }
 }
 
-/// Soft photo wash + light overlay — keeps form readable.
-class _LoginBrandBackground extends StatelessWidget {
-  const _LoginBrandBackground();
+/// Rounded sheet that holds the form at the bottom of the screen.
+class _LoginCard extends StatelessWidget {
+  const _LoginCard({required this.children});
+
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        Image.asset(
-          'assets/images/onboarding/deliver.jpg',
-          fit: BoxFit.cover,
-          alignment: Alignment.center,
-          errorBuilder: (
-            BuildContext context,
-            Object error,
-            StackTrace? stackTrace,
-          ) {
-            return const ColoredBox(color: AppColors.canvas);
-          },
-        ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: <Color>[
-                Color(0xB3FFFBF0),
-                Color(0xE6FFFBF0),
-                Color(0xF5FFFBF0),
-              ],
-              stops: <double>[0.0, 0.45, 1.0],
-            ),
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        28,
+        AppSpacing.lg,
+        20 + MediaQuery.paddingOf(context).bottom,
+      ),
+      decoration: riderAuthSheetDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+  }
+}
+
+class _CountryCodePrefix extends StatelessWidget {
+  const _CountryCodePrefix();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, right: 12),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text('+94', style: _fieldTextStyle()),
+          const SizedBox(width: 12),
+          const SizedBox(
+            height: 24,
+            child: VerticalDivider(width: 1, color: AppColors.borderLight),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
 OutlineInputBorder _fieldBorder({Color? color}) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-      borderSide: BorderSide(color: color ?? AppColors.borderLight),
-    );
+  borderRadius: BorderRadius.circular(18),
+  borderSide: BorderSide(
+    color: color ?? AppColors.borderLight,
+    width: color == null ? 1 : 1.6,
+  ),
+);
 
-InputDecoration _fieldDecoration({
-  required String hint,
-  Widget? suffixIcon,
-}) {
+InputDecoration _fieldDecoration({required String hint, Widget? prefixIcon}) {
   return InputDecoration(
     hintText: hint,
     hintStyle: GoogleFonts.plusJakartaSans(
@@ -352,10 +343,10 @@ InputDecoration _fieldDecoration({
       fontWeight: FontWeight.w400,
       fontSize: 15,
     ),
-    suffixIcon: suffixIcon,
+    prefixIcon: prefixIcon,
     filled: true,
-    fillColor: Colors.white,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    fillColor: AppColors.canvas,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
     border: _fieldBorder(),
     enabledBorder: _fieldBorder(),
     focusedBorder: _fieldBorder(color: AppColors.brandPrimary),
@@ -377,64 +368,43 @@ TextStyle _fieldTextStyle({double letterSpacing = 0}) =>
     );
 
 class _LoginHeader extends StatelessWidget {
-  const _LoginHeader();
+  const _LoginHeader({required this.keyboardOpen});
+
+  final bool keyboardOpen;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: <Widget>[
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: ColoredBox(
-              color: Colors.white,
-              child: Image.asset(
-                'assets/images/branding/app_icon.png',
-                height: 160,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-                errorBuilder: (
-                  BuildContext context,
-                  Object error,
-                  StackTrace? stackTrace,
-                ) {
-                  return const SizedBox(
-                    height: 160,
-                    width: 160,
-                    child: Center(
-                      child: Icon(
-                        Icons.two_wheeler_rounded,
-                        size: 64,
-                        color: AppColors.onBrand,
-                      ),
-                    ),
-                  );
-                },
-              ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: 24,
+      ),
+      child: Column(
+        children: <Widget>[
+          RiderAuthLogo(height: keyboardOpen ? 96 : 190),
+          const SizedBox(height: 16),
+          Text(
+            'BRUM Driver',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.plusJakartaSans(
+              color: AppColors.textCharcoal,
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'Sign in to start earning',
-          textAlign: TextAlign.center,
-          style: GoogleFonts.plusJakartaSans(
-            color: AppColors.textMuted,
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
+          const SizedBox(height: 4),
+          Text(
+            'Sign in to start earning',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.plusJakartaSans(
+              color: AppColors.textMuted,
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

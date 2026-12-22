@@ -124,6 +124,9 @@ class _RiderHomeDashboardPageState
                       isOnline: approved && dash.isOnline,
                       todayEarningsLkr: stats.todayEarningsLkr,
                     ),
+                    const RiderUnpaidRideBanner(
+                      margin: EdgeInsets.only(top: 10),
+                    ),
                     const RiderCashHoldBanner(margin: EdgeInsets.only(top: 10)),
                     if (approved)
                       RiderPeakZonesBanner(

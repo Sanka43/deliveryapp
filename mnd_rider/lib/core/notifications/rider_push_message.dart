@@ -19,6 +19,11 @@ enum RiderPushType {
   /// `peak_alert` (functions/src/peakAlerts.ts): high demand nearby while
   /// the rider is offline. Tap opens home so they can go online.
   peakAlert,
+
+  /// `ride_request` (data-only, pushSchema >= 2): a passenger ride offer.
+  /// Carries `rideId`, `expiresAt` (epoch ms as a string), `pickupLabel`
+  /// and `fareLkr`. Dropped when `expiresAt` is missing or already past.
+  newRideRequest,
   unknown,
 }
 
@@ -31,6 +36,7 @@ class RiderPushMessage {
     this.title,
     this.body,
     this.amountLkr,
+    this.expiresAtMs,
   });
 
   final RiderPushType type;
@@ -40,14 +46,47 @@ class RiderPushMessage {
   final String? body;
   final int? amountLkr;
 
+  /// Offer deadline (epoch ms) for [RiderPushType.newRideRequest].
+  final int? expiresAtMs;
+
+  /// True for offers that should ring with the driver's chosen alert sound.
+  bool get isOffer =>
+      type == RiderPushType.newDeliveryRequest ||
+      type == RiderPushType.newRideRequest ||
+      type == RiderPushType.peakAlert;
+
+  /// Why this message must not be shown, or null when it is fine to show.
+  /// Only ride offers can be stale: one shown after its deadline would ring
+  /// for a ride that is already gone.
+  String? dropReason({DateTime? now}) {
+    if (type != RiderPushType.newRideRequest) {
+      return null;
+    }
+    final int? expires = expiresAtMs;
+    if (expires == null) {
+      return 'ride_request without a valid expiresAt';
+    }
+    final int nowMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
+    if (expires <= nowMs) {
+      return 'ride_request expired ${nowMs - expires} ms ago';
+    }
+    return null;
+  }
+
   static RiderPushMessage fromRemoteMessage(RemoteMessage message) {
     final Map<String, dynamic> data = message.data;
     final String rawType = (data['type'] as String?)?.trim().toLowerCase() ?? '';
     final RiderPushType type = _parseType(rawType);
 
     final String? orderId = _readString(data['orderId'] ?? data['order_id']);
-    final String? tripId = _readString(data['tripId'] ?? data['trip_id']);
-    final int? amount = _readInt(data['amountLkr'] ?? data['amount_lkr']);
+    final String? tripId =
+        _readString(data['tripId'] ?? data['trip_id'] ?? data['rideId']);
+    final int? amount = _readInt(
+      data['amountLkr'] ?? data['amount_lkr'] ?? data['fareLkr'],
+    );
+    final int? expiresAt =
+        int.tryParse(_readString(data['expiresAt']) ?? '');
+    final String? pickupLabel = _readString(data['pickupLabel']);
 
     final RemoteNotification? notification = message.notification;
     final String? title = _readString(data['title']) ?? notification?.title;
@@ -59,8 +98,14 @@ class RiderPushMessage {
       tripId: tripId,
       title: title ?? _defaultTitle(type),
       body: body ??
-          _defaultBody(type, orderId: orderId, amountLkr: amount),
+          _defaultBody(
+            type,
+            orderId: orderId,
+            amountLkr: amount,
+            pickupLabel: pickupLabel,
+          ),
       amountLkr: amount,
+      expiresAtMs: expiresAt,
     );
   }
 
@@ -93,6 +138,8 @@ class RiderPushMessage {
         return RiderPushType.walletUpdate;
       case 'peak_alert':
         return RiderPushType.peakAlert;
+      case 'ride_request':
+        return RiderPushType.newRideRequest;
       default:
         return RiderPushType.unknown;
     }
@@ -127,6 +174,7 @@ class RiderPushMessage {
       RiderPushType.documentsExpired => 'Document expired',
       RiderPushType.walletUpdate => 'Wallet update',
       RiderPushType.peakAlert => 'Busy area nearby',
+      RiderPushType.newRideRequest => 'New ride request',
       RiderPushType.unknown => 'Brum Driver',
     };
   }
@@ -135,6 +183,7 @@ class RiderPushMessage {
     RiderPushType type, {
     String? orderId,
     int? amountLkr,
+    String? pickupLabel,
   }) {
     return switch (type) {
       RiderPushType.newDeliveryRequest =>
@@ -153,6 +202,10 @@ class RiderPushMessage {
         'A document has expired. Renew it now — you can\'t go online until it\'s updated.',
       RiderPushType.walletUpdate => 'Open the app to see your wallet.',
       RiderPushType.peakAlert => 'Lots of orders near you. Go online!',
+      RiderPushType.newRideRequest => <String>[
+          if (pickupLabel != null) 'Pickup: $pickupLabel',
+          if (amountLkr != null && amountLkr > 0) 'Rs. $amountLkr',
+        ].join(' · ').ifEmpty('A passenger is waiting. Open the app to accept.'),
       RiderPushType.unknown => 'You have a new notification.',
     };
   }
@@ -185,6 +238,7 @@ class RiderPushMessage {
       'documentsExpired' => RiderPushType.documentsExpired,
       'walletUpdate' => RiderPushType.walletUpdate,
       'peakAlert' => RiderPushType.peakAlert,
+      'newRideRequest' => RiderPushType.newRideRequest,
       _ => RiderPushType.unknown,
     };
     return RiderPushMessage(
@@ -195,4 +249,8 @@ class RiderPushMessage {
       body: _defaultBody(type, orderId: map['orderId']),
     );
   }
+}
+
+extension on String {
+  String ifEmpty(String fallback) => isEmpty ? fallback : this;
 }

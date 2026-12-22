@@ -1,5 +1,17 @@
 # Release Notes — BRUM Rider App
 
+## 2026-12-13 — 1.0.12 (13)
+
+### New Features
+- **QR payment for rides:** Show the BRUM QR to the customer after a ride and send the reference or slip for checking. Your share goes to your wallet once BRUM confirms it.
+- **BRUM bank details:** Shown when you hand over cash or pay for a plan by bank transfer.
+- **Start PIN:** Ask the customer for the 4-digit PIN in their app to start a ride.
+- **Confirm the payment to finish:** After a ride, confirm cash or a QR payment before taking new jobs. If the customer does not pay, report it to BRUM.
+- **App updates:** When a new version is on Google Play, update it to keep using the app.
+- **Owed limits:** See the BRUM fee limit and the shop money limit separately.
+
+---
+
 ## 2026-12-09 — 1.0.10 (11)
 
 ### New Features

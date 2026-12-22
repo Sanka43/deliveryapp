@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
+import 'package:mnd_rider/core/constants/route_paths.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/features/earnings/presentation/providers/rider_cash_hold_provider.dart';
 import 'package:mnd_rider/features/shell/presentation/providers/rider_shell_tab_provider.dart';
@@ -21,6 +23,54 @@ class RiderCashHoldBanner extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final int owed = ref.watch(riderCashOwedProvider);
+    return _JobsPausedBanner(
+      margin: margin,
+      title: 'Jobs paused · Handover needed',
+      message: owed > 0
+          ? 'Hand ${LkrFormat.money(owed)} to admin to resume rides.'
+          : 'Hand collected cash to admin to resume rides.',
+      onTap: () => ref.read(riderShellTabIndexProvider.notifier).state =
+          _earningsTabIndex,
+    );
+  }
+}
+
+/// Same spot, other reason: the last ride's payment is not confirmed yet.
+class RiderUnpaidRideBanner extends ConsumerWidget {
+  const RiderUnpaidRideBanner({super.key, this.margin = EdgeInsets.zero});
+
+  final EdgeInsetsGeometry margin;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String? tripId = ref.watch(riderUnpaidTripIdProvider);
+    if (tripId == null) {
+      return const SizedBox.shrink();
+    }
+    return _JobsPausedBanner(
+      margin: margin,
+      title: 'Jobs paused · Payment not confirmed',
+      message: 'Tap to confirm the payment of your last ride.',
+      onTap: () => context.push('${RoutePaths.ride}/$tripId'),
+    );
+  }
+}
+
+class _JobsPausedBanner extends StatelessWidget {
+  const _JobsPausedBanner({
+    required this.margin,
+    required this.title,
+    required this.message,
+    required this.onTap,
+  });
+
+  final EdgeInsetsGeometry margin;
+  final String title;
+  final String message;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
 
     return Padding(
@@ -42,9 +92,7 @@ class RiderCashHoldBanner extends ConsumerWidget {
           borderRadius: BorderRadius.circular(16),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () =>
-                ref.read(riderShellTabIndexProvider.notifier).state =
-                    _earningsTabIndex,
+            onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
@@ -68,7 +116,7 @@ class RiderCashHoldBanner extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Jobs paused · Handover needed',
+                          title,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
@@ -77,9 +125,7 @@ class RiderCashHoldBanner extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          owed > 0
-                              ? 'Hand ${LkrFormat.money(owed)} to admin to resume rides.'
-                              : 'Hand collected cash to admin to resume rides.',
+                          message,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: Colors.white.withValues(alpha: 0.92),
                             fontSize: 11.5,

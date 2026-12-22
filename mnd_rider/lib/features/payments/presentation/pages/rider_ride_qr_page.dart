@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/core/widgets/rider_primary_cta.dart';
 import 'package:mnd_rider/features/auth/presentation/widgets/rider_photo_picker_tile.dart';
 import 'package:mnd_rider/features/payments/data/payments_repository.dart';
 import 'package:mnd_rider/features/payments/domain/payment_account.dart';
-import 'package:mnd_rider/features/payments/presentation/widgets/payment_account_details.dart';
 
 /// The rider shows this to the customer, who scans BRUM's QR and types the
 /// amount. The rider then sends the reference or a slip photo for checking.
@@ -185,22 +183,20 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
     );
   }
 
-  Widget _buildAccounts(List<PaymentAccount> accounts) {
+  Widget _buildAccounts(List<PaymentAccount> all) {
+    final List<PaymentAccount> accounts =
+        all.where((PaymentAccount a) => a.hasQr).toList();
     if (accounts.isEmpty) {
       return const Text(
-        'BRUM has no QR or bank account set up yet. Collect cash for this '
+        'BRUM has no QR set up yet. Collect cash for this '
         'ride.',
         textAlign: TextAlign.center,
       );
     }
     final PaymentAccount selected = accounts.firstWhere(
       (PaymentAccount a) => a.id == _selectedId,
-      orElse: () => accounts.firstWhere(
-        (PaymentAccount a) => a.hasQr,
-        orElse: () => accounts.first,
-      ),
+      orElse: () => accounts.first,
     );
-    final ColorScheme cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -209,9 +205,9 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
             alignment: WrapAlignment.center,
             spacing: 8,
             children: <Widget>[
-              for (final PaymentAccount a in accounts)
+              for (final (int i, PaymentAccount a) in accounts.indexed)
                 ChoiceChip(
-                  label: Text(a.bankName),
+                  label: Text('QR ${i + 1}'),
                   selected: a.id == selected.id,
                   onSelected: (_) => setState(() => _selectedId = a.id),
                 ),
@@ -219,44 +215,33 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
           ),
           const SizedBox(height: 12),
         ],
-        if (selected.hasQr) ...<Widget>[
-          Center(
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 320),
-              // White in dark mode too: scanners need the light margin.
-              color: Colors.white,
-              padding: const EdgeInsets.all(12),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Image.network(
-                  selected.qrImageUrl,
-                  key: ValueKey<String>(selected.qrImageUrl),
-                  fit: BoxFit.contain,
-                  semanticLabel: 'QR code for ${selected.bankName}',
-                  loadingBuilder: (_, Widget child, ImageChunkEvent? p) =>
-                      p == null
-                          ? child
-                          : const Center(child: CircularProgressIndicator()),
-                  errorBuilder: (_, _, _) => const Center(
-                    child: Text(
-                      'Could not load the QR.\nUse the bank details below.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.black87),
-                    ),
+        Center(
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 320),
+            // White in dark mode too: scanners need the light margin.
+            color: Colors.white,
+            padding: const EdgeInsets.all(12),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Image.network(
+                selected.qrImageUrl,
+                key: ValueKey<String>(selected.qrImageUrl),
+                fit: BoxFit.contain,
+                semanticLabel: 'BRUM payment QR code',
+                loadingBuilder: (_, Widget child, ImageChunkEvent? p) =>
+                    p == null
+                        ? child
+                        : const Center(child: CircularProgressIndicator()),
+                errorBuilder: (_, _, _) => const Center(
+                  child: Text(
+                    'Could not load the QR.\nCheck your connection.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.black87),
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 16),
-        ],
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-          ),
-          child: PaymentAccountDetails(account: selected),
         ),
       ],
     );

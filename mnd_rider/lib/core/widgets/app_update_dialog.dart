@@ -1,41 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Blocking (forced) or dismissible (optional) "new version available" prompt.
+/// The "you must update" card. There is no way to dismiss it.
 class AppUpdateDialog extends StatefulWidget {
-  const AppUpdateDialog({
-    super.key,
-    required this.forced,
-    this.message,
-    required this.onUpdate,
-    this.onLater,
-  });
+  const AppUpdateDialog({required this.onUpdate, super.key, this.message});
 
-  final bool forced;
   final String? message;
   final Future<void> Function() onUpdate;
-  final Future<void> Function()? onLater;
-
-  static Future<void> show(
-    BuildContext context, {
-    required bool forced,
-    String? message,
-    required Future<void> Function() onUpdate,
-    Future<void> Function()? onLater,
-  }) {
-    return showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext ctx) => PopScope(
-        canPop: false,
-        child: AppUpdateDialog(
-          forced: forced,
-          message: message,
-          onUpdate: onUpdate,
-          onLater: onLater,
-        ),
-      ),
-    );
-  }
 
   @override
   State<AppUpdateDialog> createState() => _AppUpdateDialogState();
@@ -47,28 +17,20 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
   Future<void> _handleUpdate() async {
     if (_busy) return;
     setState(() => _busy = true);
-    await widget.onUpdate();
-    if (!mounted) return;
-    Navigator.of(context).pop();
-  }
-
-  Future<void> _handleLater() async {
-    if (_busy || widget.onLater == null) return;
-    await widget.onLater!();
-    if (!mounted) return;
-    Navigator.of(context).pop();
+    try {
+      await widget.onUpdate();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final String title =
-        widget.forced ? 'Update Required' : 'Update Available';
-    final String body = (widget.message != null && widget.message!.isNotEmpty)
-        ? widget.message!
-        : (widget.forced
-            ? 'A required update is available. Please update to keep using Brum Driver.'
-            : 'A new version of Brum Driver is available with improvements and fixes.');
+    final String? message = widget.message;
+    final String body = (message != null && message.isNotEmpty)
+        ? message
+        : 'A new version of Brum Driver is available. Please update to keep using the app.';
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -86,98 +48,80 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
             ),
           ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: scheme.primary.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.system_update_alt_rounded,
+                  size: 26,
+                  color: scheme.primary,
+                ),
               ),
-              child: Icon(
-                Icons.system_update_alt_rounded,
-                size: 26,
-                color: scheme.primary,
+              const SizedBox(height: 18),
+              Text(
+                'Update Required',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: scheme.onSurface,
+                ),
               ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: scheme.onSurface,
+              const SizedBox(height: 8),
+              Text(
+                body,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: scheme.onSurfaceVariant,
+                  height: 1.4,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: scheme.onSurfaceVariant,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: <Widget>[
-                if (widget.onLater != null) ...<Widget>[
+              const SizedBox(height: 24),
+              Row(
+                children: <Widget>[
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: _busy ? null : _handleLater,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: scheme.onSurface,
-                        side: BorderSide(color: scheme.outlineVariant),
+                    child: FilledButton(
+                      onPressed: _busy ? null : _handleUpdate,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: scheme.primary,
                         padding: const EdgeInsets.symmetric(vertical: 13),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: const Text(
-                        'Later',
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                      ),
+                      child: _busy
+                          ? SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: scheme.onPrimary,
+                              ),
+                            )
+                          : Text(
+                              'Update Now',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                                color: scheme.onPrimary,
+                              ),
+                            ),
                     ),
                   ),
-                  const SizedBox(width: 12),
                 ],
-                Expanded(
-                  child: FilledButton(
-                    onPressed: _busy ? null : _handleUpdate,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: scheme.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 13),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: _busy
-                        ? SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: scheme.onPrimary,
-                            ),
-                          )
-                        : Text(
-                            'Update Now',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                              color: scheme.onPrimary,
-                            ),
-                          ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

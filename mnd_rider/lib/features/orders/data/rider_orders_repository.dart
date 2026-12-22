@@ -9,6 +9,7 @@ import 'package:mnd_rider/core/constants/firebase_collections.dart';
 import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/features/auth/presentation/providers/rider_approval_provider.dart';
 import 'package:mnd_rider/features/earnings/domain/rider_cash_hold_message.dart';
+import 'package:mnd_rider/features/earnings/domain/rider_unpaid_ride.dart';
 import 'package:mnd_rider/features/orders/domain/rider_order_detail.dart';
 
 final Provider<RiderOrdersRepository> riderOrdersRepositoryProvider =
@@ -294,6 +295,9 @@ class RiderOrdersRepository {
         );
         if (riderSnap.data()?['cashHoldActive'] == true) {
           throw StateError(cashHoldClaimMessage(riderSnap.data()));
+        }
+        if (hasUnpaidRide(riderSnap.data())) {
+          throw StateError(unpaidRideClaimMessage);
         }
 
         final String vendorId = (data['vendorId'] as String?)?.trim() ?? '';

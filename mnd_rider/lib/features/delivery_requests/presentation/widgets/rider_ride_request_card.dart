@@ -122,7 +122,11 @@ class RiderRideRequestCard extends StatelessWidget {
                         BorderRadius.circular(AppSpacing.pillRadius),
                   ),
                   child: Text(
-                    trip.isOnlinePayment ? 'Paid online' : 'Cash on trip',
+                    trip.isOnlinePayment
+                        ? 'Paid online'
+                        : trip.choseQr
+                            ? 'QR payment'
+                            : 'Cash on trip',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: trip.isOnlinePayment
                           ? AppColors.onlineGreen

@@ -13,6 +13,8 @@ RiderPassengerTrip _trip({
   String method = 'cash',
   String status = 'pending',
   Map<String, dynamic>? qr,
+  String? choice,
+  bool reported = false,
 }) {
   return RiderPassengerTrip.fromDoc('t1', <String, dynamic>{
     'status': 'completed',
@@ -20,6 +22,8 @@ RiderPassengerTrip _trip({
     'paymentMethod': method,
     'paymentStatus': status,
     'qrPayment': ?qr,
+    'paymentChoice': ?choice,
+    if (reported) 'unpaidReport': <String, dynamic>{'riderId': 'r1'},
     'riderId': 'r1',
     'riderFee': <String, dynamic>{
       'riderId': 'r1',
@@ -30,15 +34,27 @@ RiderPassengerTrip _trip({
   });
 }
 
-Future<void> _pumpSheet(WidgetTester tester, RiderPassengerTrip trip) {
+Future<void> _pumpSheet(
+  WidgetTester tester,
+  RiderPassengerTrip trip, {
+  List<String>? calls,
+}) {
   return tester.pumpWidget(ProviderScope(
     child: MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
           child: RiderRideSummarySheet(
             trip: trip,
-            onConfirmCashPayment: () async => null,
+            onConfirmCashPayment: () async {
+              calls?.add('cash');
+              return null;
+            },
+            onReportUnpaid: () async {
+              calls?.add('report');
+              return null;
+            },
             onQrPayment: () {},
+            onDone: () {},
           ),
         ),
       ),
@@ -67,12 +83,65 @@ void main() {
     expect(find.text('QR payment'), findsOneWidget);
   });
 
-  testWidgets('a QR payment being checked hides both buttons',
+  testWidgets('a ride booked with QR still lets the rider take cash',
       (WidgetTester t) async {
-    await _pumpSheet(t, _trip(qr: <String, dynamic>{'status': 'submitted'}));
-    expect(find.text('Cash received'), findsNothing);
+    await _pumpSheet(t, _trip(choice: 'qr'));
+    expect(find.text('Cash received'), findsOneWidget);
+    expect(
+      t.getTopLeft(find.text('QR payment')).dy,
+      lessThan(t.getTopLeft(find.text('Cash received')).dy),
+    );
+  });
+
+  testWidgets('no Done button until the payment is confirmed or reported',
+      (WidgetTester t) async {
+    await _pumpSheet(t, _trip());
+    expect(find.text('Done'), findsNothing);
+    await _pumpSheet(t, _trip(method: 'payhere'));
+    expect(find.text('Done'), findsNothing);
+    await _pumpSheet(t, _trip(status: 'paid'));
+    expect(find.text('Done'), findsOneWidget);
+    await _pumpSheet(t, _trip(reported: true));
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.text("Customer didn't pay"), findsNothing);
+  });
+
+  testWidgets('a QR payment being checked warns before cash is confirmed',
+      (WidgetTester t) async {
+    final List<String> calls = <String>[];
+    await _pumpSheet(
+      t,
+      _trip(qr: <String, dynamic>{'status': 'submitted'}),
+      calls: calls,
+    );
+    expect(find.textContaining('BRUM is checking'), findsOneWidget);
     expect(find.text('QR payment'), findsNothing);
-    expect(find.textContaining('Do not collect cash'), findsOneWidget);
+    expect(find.text("Customer didn't pay"), findsNothing);
+    expect(find.text('Done'), findsNothing);
+
+    await t.tap(find.text('Cash received'));
+    await t.pumpAndSettle();
+    expect(calls, isEmpty);
+    await t.tap(find.text('Go back'));
+    await t.pumpAndSettle();
+    expect(calls, isEmpty);
+
+    await t.tap(find.text('Cash received'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Yes, I have the cash'));
+    await t.pumpAndSettle();
+    expect(calls, <String>['cash']);
+  });
+
+  testWidgets("\"Customer didn't pay\" asks first", (WidgetTester t) async {
+    final List<String> calls = <String>[];
+    await _pumpSheet(t, _trip(), calls: calls);
+    await t.tap(find.text("Customer didn't pay"));
+    await t.pumpAndSettle();
+    expect(calls, isEmpty);
+    await t.tap(find.text('Report'));
+    await t.pumpAndSettle();
+    expect(calls, <String>['report']);
   });
 
   testWidgets('a rejected QR payment says why and can be retried',
@@ -112,6 +181,7 @@ void main() {
               accountName: 'Test Name',
               accountNumber: '12345678',
               branch: 'Badulla',
+              qrImageUrl: 'https://example.com/qr.png',
             ),
           ]),
         ),
@@ -122,7 +192,8 @@ void main() {
     ));
     await t.pumpAndSettle();
     expect(find.textContaining('850'), findsOneWidget);
-    expect(find.text('12345678'), findsOneWidget);
+    expect(find.textContaining('12345678'), findsNothing);
+    expect(find.textContaining('Bank of Ceylon'), findsNothing);
 
     await t.tap(find.text('Send for checking'));
     await t.pump();

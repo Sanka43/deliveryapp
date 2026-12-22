@@ -1,42 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 
-/// Soft photo wash + light overlay — same chrome as rider login.
+/// Warm yellow wash with two soft circles — shared by the rider auth pages.
 class RiderAuthLightBackground extends StatelessWidget {
   const RiderAuthLightBackground({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        Image.asset(
-          'assets/images/onboarding/deliver.jpg',
-          fit: BoxFit.cover,
-          alignment: Alignment.center,
-          errorBuilder: (
-            BuildContext context,
-            Object error,
-            StackTrace? stackTrace,
-          ) {
-            return const ColoredBox(color: AppColors.canvas);
-          },
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[AppColors.authMist, AppColors.canvas],
+          stops: <double>[0.0, 0.65],
         ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: <Color>[
-                Color(0xB3FFFBF0),
-                Color(0xE6FFFBF0),
-                Color(0xF5FFFBF0),
-              ],
-              stops: <double>[0.0, 0.45, 1.0],
-            ),
+      ),
+      child: Stack(
+        children: <Widget>[
+          Positioned(
+            top: -90,
+            right: -70,
+            child: _SoftCircle(size: 260, color: AppColors.brandSecondary),
           ),
+          Positioned(
+            top: 180,
+            left: -100,
+            child: _SoftCircle(size: 220, color: AppColors.brandPrimary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SoftCircle extends StatelessWidget {
+  const _SoftCircle({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: <Color>[
+            color.withValues(alpha: 0.28),
+            color.withValues(alpha: 0),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

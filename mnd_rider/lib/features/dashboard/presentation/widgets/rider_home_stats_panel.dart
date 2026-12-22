@@ -32,8 +32,9 @@ class RiderHomeStatsPanel extends ConsumerWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
     final bool dark = theme.brightness == Brightness.dark;
-    final RiderActivePlan? activePlan =
-        ref.watch(riderActivePlanStreamProvider).valueOrNull;
+    final RiderActivePlan? activePlan = ref
+        .watch(riderActivePlanStreamProvider)
+        .valueOrNull;
     final bool hasActivePlan = activePlan?.isActive ?? false;
     final bool hasOpen = stats.openJobsCount > 0;
 
@@ -44,7 +45,7 @@ class RiderHomeStatsPanel extends ConsumerWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: cs.surface.withValues(alpha: dark ? 0.96 : 0.99),
-        borderRadius: BorderRadius.circular(AppSpacing.sheetRadius),
+        borderRadius: BorderRadius.circular(30),
         border: Border.all(
           color: isOnline
               ? AppColors.onlineGreen.withValues(alpha: 0.45)
@@ -61,26 +62,14 @@ class RiderHomeStatsPanel extends ConsumerWidget {
       ),
       child: Material(
         type: MaterialType.transparency,
-        borderRadius: BorderRadius.circular(AppSpacing.sheetRadius),
+        borderRadius: BorderRadius.circular(30),
         clipBehavior: Clip.antiAlias,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              // Subtle sheet handle
-              Center(
-                child: Container(
-                  width: 32,
-                  height: 3.5,
-                  decoration: BoxDecoration(
-                    color: cs.outlineVariant,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
               // Status headline + inline Pass pill
               Row(
                 children: <Widget>[
@@ -109,27 +98,30 @@ class RiderHomeStatsPanel extends ConsumerWidget {
                     child: Text(
                       isOnline
                           ? (hasOpen
-                              ? '${openJobsLabel(stats.openJobsCount)} nearby'
-                              : 'Searching for offers')
+                                ? '${openJobsLabel(stats.openJobsCount)} nearby'
+                                : 'Searching for offers')
                           : 'You\'re offline',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: cs.onSurface,
-                        fontSize: 15,
+                        fontSize: 18,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  _PassChip(
-                    activePlan: activePlan,
-                    onTap: () => context.push(RoutePaths.riderPlans),
-                  ),
+                  // Without a plan the pay-per-ride strip below links to plans.
+                  if (hasActivePlan) ...<Widget>[
+                    const SizedBox(width: 8),
+                    _PassChip(
+                      activePlan: activePlan!,
+                      onTap: () => context.push(RoutePaths.riderPlans),
+                    ),
+                  ],
                 ],
               ),
-              const SizedBox(height: 10),
-              // 3 compact KPI pills
+              const SizedBox(height: 14),
+              // 3 KPI tiles
               Row(
                 children: <Widget>[
                   Expanded(
@@ -144,10 +136,7 @@ class RiderHomeStatsPanel extends ConsumerWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: _KpiPill(
-                      value: stats.completedToday,
-                      label: 'Done',
-                    ),
+                    child: _KpiPill(value: stats.completedToday, label: 'Done'),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -167,7 +156,7 @@ class RiderHomeStatsPanel extends ConsumerWidget {
                   onTap: () => context.push(RoutePaths.riderPlans),
                 ),
               ],
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
               // Single hero Go Online / Go Offline control
               _HeroOnlineButton(
                 isOnline: isOnline,
@@ -190,40 +179,31 @@ class RiderHomeStatsPanel extends ConsumerWidget {
 }
 
 class _PassChip extends StatelessWidget {
-  const _PassChip({
-    required this.activePlan,
-    required this.onTap,
-  });
+  const _PassChip({required this.activePlan, required this.onTap});
 
-  final RiderActivePlan? activePlan;
+  final RiderActivePlan activePlan;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final bool hasActive = activePlan?.isActive ?? false;
-    final bool isTrial = activePlan?.isFreeTrial ?? false;
+    final bool isTrial = activePlan.isFreeTrial;
 
     final Color bg;
     final Color fg;
     final IconData icon;
     final String label;
 
-    if (!hasActive || activePlan == null) {
-      bg = AppColors.onBrand;
-      fg = AppColors.brandSecondary;
-      icon = Icons.bolt_rounded;
-      label = 'Pay per ride';
-    } else if (isTrial) {
+    if (isTrial) {
       bg = AppColors.brandPrimary.withValues(alpha: 0.14);
       fg = AppColors.brandPrimaryDark;
       icon = Icons.card_giftcard_rounded;
-      label = 'Trial · ${activePlan!.remainingLabel}';
+      label = 'Trial · ${activePlan.remainingLabel}';
     } else {
       bg = AppColors.onlineGreen.withValues(alpha: 0.14);
       fg = AppColors.onlineGreen;
       icon = Icons.verified_rounded;
-      label = activePlan!.remainingLabel;
+      label = activePlan.remainingLabel;
     }
 
     return Material(
@@ -274,40 +254,40 @@ class _KpiPill extends StatelessWidget {
     final ColorScheme cs = theme.colorScheme;
 
     final Widget content = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
+        color: accent != null
+            ? accent!.withValues(alpha: 0.1)
+            : cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: accent != null
               ? accent!.withValues(alpha: 0.35)
               : cs.outlineVariant.withValues(alpha: 0.65),
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(
             '$value',
             style: theme.textTheme.titleMedium?.copyWith(
               color: accent ?? cs.onSurface,
               fontWeight: FontWeight.w800,
-              fontSize: 17,
+              fontSize: 22,
               height: 1,
               fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: cs.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-                fontSize: 11.5,
-              ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: cs.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
             ),
           ),
         ],
@@ -319,7 +299,7 @@ class _KpiPill extends StatelessWidget {
     }
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       child: content,
     );
   }
@@ -336,12 +316,13 @@ class _PayPerRideStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme cs = theme.colorScheme;
     return Material(
-      color: AppColors.onBrand,
-      borderRadius: BorderRadius.circular(14),
+      color: cs.primaryContainer,
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
@@ -350,13 +331,13 @@ class _PayPerRideStrip extends StatelessWidget {
                 width: 28,
                 height: 28,
                 decoration: BoxDecoration(
-                  color: AppColors.brandPrimary.withValues(alpha: 0.2),
+                  color: AppColors.brandPrimary,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   Icons.bolt_rounded,
                   size: 17,
-                  color: AppColors.brandSecondary,
+                  color: AppColors.onBrand,
                 ),
               ),
               const SizedBox(width: 10),
@@ -366,7 +347,7 @@ class _PayPerRideStrip extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: Colors.white,
+                    color: cs.onPrimaryContainer,
                     fontWeight: FontWeight.w600,
                     fontSize: 12,
                   ),
@@ -376,7 +357,7 @@ class _PayPerRideStrip extends StatelessWidget {
               Text(
                 'Plans →',
                 style: theme.textTheme.labelSmall?.copyWith(
-                  color: AppColors.brandSecondary,
+                  color: cs.onPrimaryContainer,
                   fontWeight: FontWeight.w800,
                   fontSize: 12,
                 ),
@@ -390,10 +371,7 @@ class _PayPerRideStrip extends StatelessWidget {
 }
 
 class _HeroOnlineButton extends StatelessWidget {
-  const _HeroOnlineButton({
-    required this.isOnline,
-    required this.onPressed,
-  });
+  const _HeroOnlineButton({required this.isOnline, required this.onPressed});
 
   final bool isOnline;
   final VoidCallback? onPressed;
@@ -405,12 +383,12 @@ class _HeroOnlineButton extends StatelessWidget {
     if (isOnline) {
       return Material(
         color: AppColors.onlineGreen,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
           child: SizedBox(
-            height: 46,
+            height: 56,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
@@ -443,7 +421,9 @@ class _HeroOnlineButton extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.pillRadius,
+                      ),
                     ),
                     child: Text(
                       'Go Offline',
@@ -463,22 +443,22 @@ class _HeroOnlineButton extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 46,
+      height: 56,
       child: FilledButton.icon(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.brandPrimary,
           foregroundColor: AppColors.onBrand,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
           ),
           textStyle: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w800,
-            fontSize: 15,
+            fontSize: 16,
             letterSpacing: 0.4,
           ),
         ),
-        icon: const Icon(Icons.power_settings_new_rounded, size: 20),
+        icon: const Icon(Icons.power_settings_new_rounded, size: 22),
         label: const Text('GO ONLINE'),
       ),
     );

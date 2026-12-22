@@ -16,6 +16,8 @@ import 'package:mnd_rider/features/auth/domain/rider_service_type.dart';
 import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
 import 'package:mnd_rider/features/auth/presentation/providers/rider_phone_auth_provider.dart';
 import 'package:mnd_rider/features/auth/presentation/providers/rider_registration_provider.dart';
+import 'package:mnd_rider/features/auth/presentation/widgets/rider_auth_chrome.dart';
+import 'package:mnd_rider/features/auth/presentation/widgets/rider_auth_light_background.dart';
 import 'package:mnd_rider/features/auth/presentation/widgets/rider_legal_policy_dialog.dart';
 import 'package:mnd_rider/features/auth/presentation/widgets/rider_photo_picker_tile.dart';
 import 'package:mnd_rider/features/auth/presentation/widgets/registration/rider_registration_progress_bar.dart';
@@ -32,7 +34,7 @@ class RiderRegisterPage extends ConsumerStatefulWidget {
 class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
   static const Color _ink = AppColors.textCharcoal;
   static const Color _bg = AppColors.canvas;
-  static const Color _field = AppColors.surface;
+  static const Color _field = AppColors.canvas;
   static const Color _muted = AppColors.textMuted;
   static const Color _accent = AppColors.brandPrimary;
   static const Color _border = AppColors.borderLight;
@@ -229,9 +231,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
 
     if (verificationId == null || verificationId.isEmpty) {
       final String? err = ref.read(riderPhoneAuthProvider).errorMessage;
-      _showSnack(
-        err ?? 'Could not send verification code. Please try again.',
-      );
+      _showSnack(err ?? 'Could not send verification code. Please try again.');
       return;
     }
 
@@ -390,15 +390,15 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
         const SizedBox(height: 8),
         Material(
           color: _field,
-          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+          borderRadius: BorderRadius.circular(18),
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+            borderRadius: BorderRadius.circular(18),
             child: Container(
               height: 56,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: hasError ? AppColors.errorRed : _border,
                 ),
@@ -416,8 +416,8 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                       _formatDate(value),
                       style: GoogleFonts.plusJakartaSans(
                         color: value == null
-                ? AppColors.textMuted.withValues(alpha: 0.7)
-                : _ink,
+                            ? AppColors.textMuted.withValues(alpha: 0.7)
+                            : _ink,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -476,7 +476,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: _field,
-                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: _border),
               ),
               child: Text(
@@ -558,8 +558,8 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           children: RiderServiceType.values.map((RiderServiceType type) {
             final bool selected = _serviceTypes.contains(type);
             return Material(
-              color: selected ? _ink : _field,
-              borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+              color: selected ? _accent : _field,
+              borderRadius: BorderRadius.circular(18),
               child: InkWell(
                 onTap: () => setState(() {
                   if (selected) {
@@ -568,20 +568,18 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                     _serviceTypes.add(type);
                   }
                 }),
-                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                borderRadius: BorderRadius.circular(18),
                 child: Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-                    border: Border.all(
-                      color: selected ? _ink : _border,
-                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: selected ? _accent : _border),
                   ),
                   child: Text(
                     type.label,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.plusJakartaSans(
-                      color: selected ? Colors.white : _ink,
+                      color: _ink,
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                     ),
@@ -608,10 +606,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _sectionTitle(
-          'Documents',
-          'Clear photos help approval go faster',
-        ),
+        _sectionTitle('Documents', 'Clear photos help approval go faster'),
         const SizedBox(height: 16),
         RiderPhotoPickerTile(
           label: 'Profile photo',
@@ -619,7 +614,8 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           bytes: _profilePhotoBytes,
           errorText: _fieldError('profilePhoto'),
           icon: Icons.person_outline,
-          onPicked: (Uint8List data) => setState(() => _profilePhotoBytes = data),
+          onPicked: (Uint8List data) =>
+              setState(() => _profilePhotoBytes = data),
         ),
         _gap(14),
         RiderPhotoPickerTile(
@@ -676,24 +672,22 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           children: RiderVehicleType.values.map((RiderVehicleType type) {
             final bool selected = _vehicleType == type;
             return Material(
-              color: selected ? _ink : _field,
-              borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+              color: selected ? _accent : _field,
+              borderRadius: BorderRadius.circular(18),
               child: InkWell(
                 onTap: busy ? null : () => setState(() => _vehicleType = type),
-                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                borderRadius: BorderRadius.circular(18),
                 child: Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-                    border: Border.all(
-                      color: selected ? _ink : _border,
-                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: selected ? _accent : _border),
                   ),
                   child: Text(
                     type.label,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.plusJakartaSans(
-                      color: selected ? Colors.white : _ink,
+                      color: _ink,
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                     ),
@@ -752,10 +746,10 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           onTap: busy
               ? () {}
               : () => _pickExpiryDate(
-                    current: _licenseExpiresAt,
-                    onPicked: (DateTime d) =>
-                        setState(() => _licenseExpiresAt = d),
-                  ),
+                  current: _licenseExpiresAt,
+                  onPicked: (DateTime d) =>
+                      setState(() => _licenseExpiresAt = d),
+                ),
         ),
         _gap(14),
         RiderPhotoPickerTile(
@@ -775,10 +769,10 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           onTap: busy
               ? () {}
               : () => _pickExpiryDate(
-                    current: _insuranceExpiresAt,
-                    onPicked: (DateTime d) =>
-                        setState(() => _insuranceExpiresAt = d),
-                  ),
+                  current: _insuranceExpiresAt,
+                  onPicked: (DateTime d) =>
+                      setState(() => _insuranceExpiresAt = d),
+                ),
         ),
         _gap(14),
         RiderPhotoPickerTile(
@@ -798,10 +792,10 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           onTap: busy
               ? () {}
               : () => _pickExpiryDate(
-                    current: _revenueLicenseExpiresAt,
-                    onPicked: (DateTime d) =>
-                        setState(() => _revenueLicenseExpiresAt = d),
-                  ),
+                  current: _revenueLicenseExpiresAt,
+                  onPicked: (DateTime d) =>
+                      setState(() => _revenueLicenseExpiresAt = d),
+                ),
         ),
       ],
     );
@@ -834,8 +828,8 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
             onChanged: busy
                 ? null
                 : (bool? value) =>
-                    setState(() => _termsAccepted = value ?? false),
-            activeColor: _ink,
+                      setState(() => _termsAccepted = value ?? false),
+            activeColor: _accent,
             side: BorderSide(color: _muted.withValues(alpha: 0.5)),
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             visualDensity: VisualDensity.compact,
@@ -851,9 +845,9 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                 onTap: busy
                     ? null
                     : () => showRiderLegalPolicyDialog(
-                          context,
-                          type: RiderLegalPolicyType.terms,
-                        ),
+                        context,
+                        type: RiderLegalPolicyType.terms,
+                      ),
                 child: Text('Terms of Service', style: linkStyle),
               ),
               Text(' and ', style: bodyStyle),
@@ -861,9 +855,9 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                 onTap: busy
                     ? null
                     : () => showRiderLegalPolicyDialog(
-                          context,
-                          type: RiderLegalPolicyType.privacy,
-                        ),
+                        context,
+                        type: RiderLegalPolicyType.privacy,
+                      ),
                 child: Text('Privacy Policy', style: linkStyle),
               ),
             ],
@@ -875,8 +869,9 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    final RiderRegistrationSubmitState submit =
-        ref.watch(riderRegistrationSubmitProvider);
+    final RiderRegistrationSubmitState submit = ref.watch(
+      riderRegistrationSubmitProvider,
+    );
     final bool busy = submit.isLoading || _sendingOtp;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -887,8 +882,9 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
         body: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            const _RegisterBrandBackground(),
+            const RiderAuthLightBackground(),
             SafeArea(
+              bottom: false,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
@@ -912,8 +908,8 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                                 _stepTitles[_currentStep],
                                 style: GoogleFonts.plusJakartaSans(
                                   color: _ink,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
                                   letterSpacing: 0,
                                 ),
                               ),
@@ -943,139 +939,140 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                       stepCount: _stepCount,
                     ),
                   ),
+                  const SizedBox(height: 20),
                   Expanded(
-                    child: PageView(
-                      controller: _pageController,
-                      physics: const NeverScrollableScrollPhysics(),
-                      children: <Widget>[
-                        _buildStepScroll(_buildPersonalSection()),
-                        _buildStepScroll(_buildDocumentsSection()),
-                        _buildStepScroll(
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              _buildVehicleSection(busy),
-                              if (submit.errorMessage != null) ...<Widget>[
-                                const SizedBox(height: AppSpacing.md),
-                                Text(
-                                  submit.errorMessage!,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    color: AppColors.errorRed,
-                                    fontSize: 13,
-                                    height: 1.35,
-                                    fontWeight: FontWeight.w600,
+                    child: Container(
+                      padding: EdgeInsets.only(
+                        top: 16,
+                        bottom: MediaQuery.paddingOf(context).bottom,
+                      ),
+                      decoration: riderAuthSheetDecoration(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Expanded(
+                            child: PageView(
+                              controller: _pageController,
+                              physics: const NeverScrollableScrollPhysics(),
+                              children: <Widget>[
+                                _buildStepScroll(_buildPersonalSection()),
+                                _buildStepScroll(_buildDocumentsSection()),
+                                _buildStepScroll(
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: <Widget>[
+                                      _buildVehicleSection(busy),
+                                      if (submit.errorMessage !=
+                                          null) ...<Widget>[
+                                        const SizedBox(height: AppSpacing.md),
+                                        Text(
+                                          submit.errorMessage!,
+                                          style: GoogleFonts.plusJakartaSans(
+                                            color: AppColors.errorRed,
+                                            fontSize: 13,
+                                            height: 1.35,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                      const SizedBox(height: 28),
+                                      _buildTermsCheckbox(busy),
+                                    ],
                                   ),
                                 ),
                               ],
-                              const SizedBox(height: 28),
-                              _buildTermsCheckbox(busy),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      12,
-                      AppSpacing.lg,
-                      16,
-                    ),
-                    child: _currentStep < _stepCount - 1
-                        ? SizedBox(
-                            height: AppSpacing.ctaHeight,
-                            width: double.infinity,
-                            child: FilledButton(
-                              onPressed: busy ? null : _goNext,
-                              style: FilledButton.styleFrom(
-                                backgroundColor: _ink,
-                                disabledBackgroundColor:
-                                    _ink.withValues(alpha: 0.4),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppSpacing.buttonRadius,
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                'Next',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 16,
-                                ),
-                              ),
                             ),
-                          )
-                        : SizedBox(
-                            height: AppSpacing.ctaHeight,
-                            width: double.infinity,
-                            child: FilledButton(
-                              onPressed: _canSubmit(busy) ? _submit : null,
-                              style: FilledButton.styleFrom(
-                                backgroundColor: _ink,
-                                disabledBackgroundColor:
-                                    _ink.withValues(alpha: 0.4),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppSpacing.buttonRadius,
-                                  ),
-                                ),
-                              ),
-                              child: busy
-                                  ? const SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : Text(
-                                      'Verify phone & register',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 16,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              12,
+                              AppSpacing.lg,
+                              16,
+                            ),
+                            child: _currentStep < _stepCount - 1
+                                ? SizedBox(
+                                    height: AppSpacing.ctaHeight,
+                                    width: double.infinity,
+                                    child: FilledButton(
+                                      onPressed: busy ? null : _goNext,
+                                      style: riderAuthButtonStyle(),
+                                      child: Text(
+                                        'Next',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 16,
+                                        ),
                                       ),
                                     ),
-                            ),
+                                  )
+                                : SizedBox(
+                                    height: AppSpacing.ctaHeight,
+                                    width: double.infinity,
+                                    child: FilledButton(
+                                      onPressed: _canSubmit(busy)
+                                          ? _submit
+                                          : null,
+                                      style: riderAuthButtonStyle(),
+                                      child: busy
+                                          ? const SizedBox(
+                                              width: 22,
+                                              height: 22,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2.2,
+                                                color: _ink,
+                                              ),
+                                            )
+                                          : Text(
+                                              'Verify phone & register',
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                    fontWeight: FontWeight.w700,
+                                                    fontSize: 16,
+                                                  ),
+                                            ),
+                                    ),
+                                  ),
                           ),
-                  ),
-                  if (_currentStep == 0)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: TextButton(
-                        onPressed: busy ? null : _goToLogin,
-                        style: TextButton.styleFrom(
-                          foregroundColor: _accent,
-                          disabledForegroundColor:
-                              _muted.withValues(alpha: 0.4),
-                        ),
-                        child: Text.rich(
-                          TextSpan(
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: _muted,
-                            ),
-                            children: <InlineSpan>[
-                              const TextSpan(text: 'Already registered? '),
-                              TextSpan(
-                                text: 'Sign in',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontWeight: FontWeight.w700,
-                                  color: _accent,
+                          if (_currentStep == 0)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: TextButton(
+                                onPressed: busy ? null : _goToLogin,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: _accent,
+                                  disabledForegroundColor: _muted.withValues(
+                                    alpha: 0.4,
+                                  ),
+                                ),
+                                child: Text.rich(
+                                  TextSpan(
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: _muted,
+                                    ),
+                                    children: <InlineSpan>[
+                                      const TextSpan(
+                                        text: 'Already registered? ',
+                                      ),
+                                      TextSpan(
+                                        text: 'Sign in',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontWeight: FontWeight.w700,
+                                          color: _accent,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
+                            ),
+                        ],
                       ),
                     ),
+                  ),
                 ],
               ),
             ),
@@ -1093,55 +1090,12 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
   }
 }
 
-/// Soft photo wash + light overlay — matches login.
-class _RegisterBrandBackground extends StatelessWidget {
-  const _RegisterBrandBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        Image.asset(
-          'assets/images/onboarding/deliver.jpg',
-          fit: BoxFit.cover,
-          alignment: Alignment.center,
-          errorBuilder: (
-            BuildContext context,
-            Object error,
-            StackTrace? stackTrace,
-          ) {
-            return const ColoredBox(color: AppColors.canvas);
-          },
-        ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: <Color>[
-                Color(0xB3FFFBF0),
-                Color(0xE6FFFBF0),
-                Color(0xF5FFFBF0),
-              ],
-              stops: <double>[0.0, 0.45, 1.0],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 OutlineInputBorder _fieldBorder({Color? color}) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-      borderSide: BorderSide(color: color ?? AppColors.borderLight),
-    );
+  borderRadius: BorderRadius.circular(18),
+  borderSide: BorderSide(color: color ?? AppColors.borderLight),
+);
 
-InputDecoration _fieldDecoration({
-  required String hint,
-  String? errorText,
-}) {
+InputDecoration _fieldDecoration({required String hint, String? errorText}) {
   return InputDecoration(
     hintText: hint,
     hintStyle: GoogleFonts.plusJakartaSans(
@@ -1151,7 +1105,7 @@ InputDecoration _fieldDecoration({
     ),
     errorText: errorText,
     filled: true,
-    fillColor: Colors.white,
+    fillColor: AppColors.canvas,
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     border: _fieldBorder(),
     enabledBorder: _fieldBorder(),

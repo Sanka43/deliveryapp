@@ -11,6 +11,7 @@ import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
 import 'package:mnd_rider/features/profile/domain/rider_notification_settings.dart';
 import 'package:mnd_rider/features/profile/domain/rider_profile.dart';
 import 'package:mnd_rider/features/profile/presentation/providers/rider_notification_settings_provider.dart';
+import 'package:mnd_rider/features/profile/presentation/widgets/ride_alert_sound_tile.dart';
 import 'package:mnd_rider/features/profile/presentation/widgets/rider_settings_tile.dart';
 
 class RiderSettingsPage extends ConsumerWidget {
@@ -65,6 +66,7 @@ class RiderSettingsPage extends ConsumerWidget {
             onTap: () => context.push(RoutePaths.riderPlans),
           ),
           const RiderSettingsSectionHeader(title: 'Notifications'),
+          const RideAlertSoundTile(),
           if (profile != null)
             RiderSettingsTile(
               icon: Icons.local_fire_department_outlined,

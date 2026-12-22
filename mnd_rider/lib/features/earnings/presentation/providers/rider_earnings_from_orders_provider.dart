@@ -20,7 +20,16 @@ import 'package:mnd_rider/features/trips/data/rider_trips_repository.dart';
 /// same reasoning as [riderDeliveredHistoryProvider]).
 final StreamProvider<List<RiderPassengerTrip>> riderEarningsCompletedTripsProvider =
     StreamProvider<List<RiderPassengerTrip>>((Ref ref) {
-  return ref.watch(riderTripsRepositoryProvider).watchMyCompletedTrips(limit: 200);
+  // watchMyCompletedTrips also returns cancelled rides (for history); a ride
+  // cancelled after accept must never add its fare to earnings or job counts.
+  return ref
+      .watch(riderTripsRepositoryProvider)
+      .watchMyCompletedTrips(limit: 200)
+      .map(
+        (List<RiderPassengerTrip> trips) => trips
+            .where((RiderPassengerTrip t) => t.status.toLowerCase() == 'completed')
+            .toList(growable: false),
+      );
 });
 
 final StreamProvider<RiderEarningsAggregate?> riderDailyEarningsAggregateProvider =

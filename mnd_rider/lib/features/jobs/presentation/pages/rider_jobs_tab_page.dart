@@ -169,6 +169,9 @@ class _RiderJobsTabPageState extends ConsumerState<RiderJobsTabPage> {
                             error: (_, _) => const SizedBox.shrink(),
                           ),
                     ],
+                    const RiderUnpaidRideBanner(
+                      margin: EdgeInsets.only(bottom: 16),
+                    ),
                     const RiderCashHoldBanner(
                       margin: EdgeInsets.only(bottom: 16),
                     ),

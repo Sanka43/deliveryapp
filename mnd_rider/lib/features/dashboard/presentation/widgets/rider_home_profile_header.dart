@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
 import 'package:mnd_rider/core/widgets/rider_map_chrome.dart';
+import 'package:mnd_rider/features/auth/presentation/widgets/rider_auth_chrome.dart';
 import 'package:mnd_rider/features/shell/presentation/providers/rider_shell_tab_provider.dart';
 
 /// Top-of-map chrome: compact Driver Identity/Status pill + Today's Earnings HUD.
@@ -35,7 +36,7 @@ class RiderHomeProfileHeader extends ConsumerWidget {
           button: true,
           label: 'Driver profile and status',
           child: RiderMapChrome(
-            borderRadius: 24,
+            borderRadius: 30,
             padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
             onTap: () {
               ref.read(riderShellTabIndexProvider.notifier).state = 3;
@@ -47,19 +48,16 @@ class RiderHomeProfileHeader extends ConsumerWidget {
                   clipBehavior: Clip.none,
                   children: <Widget>[
                     Container(
-                      width: 34,
-                      height: 34,
+                      width: 42,
+                      height: 42,
+                      padding: const EdgeInsets.all(5),
                       decoration: BoxDecoration(
                         color: isDark
                             ? cs.primary.withValues(alpha: 0.18)
-                            : AppColors.onBrand,
+                            : AppColors.authMist,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.two_wheeler_rounded,
-                        size: 18,
-                        color: isDark ? cs.primary : AppColors.brandSecondary,
-                      ),
+                      child: const RiderAuthLogo(height: 32),
                     ),
                     Positioned(
                       right: -1,
@@ -72,10 +70,7 @@ class RiderHomeProfileHeader extends ConsumerWidget {
                               ? AppColors.onlineGreen
                               : AppColors.offlineGrey,
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: cs.surface,
-                            width: 2,
-                          ),
+                          border: Border.all(color: cs.surface, width: 2),
                         ),
                       ),
                     ),
@@ -87,11 +82,11 @@ class RiderHomeProfileHeader extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Brum Driver',
+                      'BRUM Driver',
                       style: theme.textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: cs.onSurface,
-                        fontSize: 12.5,
+                        fontSize: 13.5,
                         height: 1.1,
                       ),
                     ),
@@ -103,7 +98,7 @@ class RiderHomeProfileHeader extends ConsumerWidget {
                         color: isOnline
                             ? AppColors.onlineGreen
                             : cs.onSurfaceVariant,
-                        fontSize: 10.5,
+                        fontSize: 11.5,
                         height: 1.1,
                       ),
                     ),
@@ -122,7 +117,7 @@ class RiderHomeProfileHeader extends ConsumerWidget {
               label:
                   "Today's earnings, ${LkrFormat.moneyDecimal(todayEarningsLkr)}. Tap to view earnings details",
               child: RiderMapChrome(
-                borderRadius: 24,
+                borderRadius: 30,
                 padding: const EdgeInsets.fromLTRB(8, 6, 14, 6),
                 onTap: () {
                   ref.read(riderShellTabIndexProvider.notifier).state = 2;
@@ -131,20 +126,18 @@ class RiderHomeProfileHeader extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     Container(
-                      width: 34,
-                      height: 34,
+                      width: 42,
+                      height: 42,
                       decoration: BoxDecoration(
                         color: isDark
                             ? cs.primary.withValues(alpha: 0.18)
-                            : cs.primaryContainer,
+                            : AppColors.brandPrimary,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.account_balance_wallet_rounded,
-                        size: 17,
-                        color: isDark
-                            ? cs.primary
-                            : AppColors.onPrimaryContainerLight,
+                        size: 20,
+                        color: isDark ? cs.primary : AppColors.onBrand,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -173,7 +166,7 @@ class RiderHomeProfileHeader extends ConsumerWidget {
                               color: cs.onSurface,
                               letterSpacing: 0,
                               height: 1.1,
-                              fontSize: 15,
+                              fontSize: 17,
                               fontFeatures: const <FontFeature>[
                                 FontFeature.tabularFigures(),
                               ],

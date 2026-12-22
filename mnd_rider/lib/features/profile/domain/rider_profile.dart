@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
+import 'package:mnd_rider/features/earnings/domain/rider_unpaid_ride.dart';
 
 /// Rider profile view model from `riders/{uid}`.
 class RiderProfile {
@@ -33,6 +34,7 @@ class RiderProfile {
     this.cashPendingSettlementLkr = 0,
     this.cashAdvanceCreditLkr = 0,
     this.cashHoldActive = false,
+    this.unpaidTripIds = const <String>[],
   });
 
   const RiderProfile.guest()
@@ -64,7 +66,8 @@ class RiderProfile {
       cashOwedShopLkr = null,
       cashPendingSettlementLkr = 0,
       cashAdvanceCreditLkr = 0,
-      cashHoldActive = false;
+      cashHoldActive = false,
+      unpaidTripIds = const <String>[];
 
   final String uid;
   final String fullName;
@@ -122,6 +125,10 @@ class RiderProfile {
   /// Set once BRUM fees or shop money owed goes above its limit. While true,
   /// Firestore rules reject any attempt to claim a new ride or delivery.
   final bool cashHoldActive;
+
+  /// Finished rides still waiting for a payment confirmation. New jobs are
+  /// blocked by the rules until this is empty. Server-written.
+  final List<String> unpaidTripIds;
 
   /// Over the cash limit — no new jobs until admin confirms a handover.
   bool get isCashHeld => cashHoldActive;
@@ -206,6 +213,7 @@ class RiderProfile {
       cashPendingSettlementLkr: _asInt(data['cashPendingSettlementLkr']),
       cashAdvanceCreditLkr: _asInt(data['cashAdvanceCreditLkr']),
       cashHoldActive: data['cashHoldActive'] == true,
+      unpaidTripIds: unpaidTripIdsOf(data),
     );
   }
 

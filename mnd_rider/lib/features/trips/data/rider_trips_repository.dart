@@ -12,6 +12,7 @@ import 'package:mnd_rider/features/delivery_requests/data/rider_delivery_request
 import 'package:mnd_rider/features/delivery_requests/presentation/providers/order_request_session_provider.dart';
 import 'package:mnd_rider/features/delivery_requests/presentation/providers/rider_delivery_requests_provider.dart';
 import 'package:mnd_rider/features/earnings/domain/rider_cash_hold_message.dart';
+import 'package:mnd_rider/features/earnings/domain/rider_unpaid_ride.dart';
 import 'package:mnd_rider/features/earnings/presentation/providers/rider_cash_hold_provider.dart';
 import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
 import 'package:mnd_rider/features/profile/domain/rider_profile.dart';
@@ -41,6 +42,25 @@ class RideCompletionOutcome {
   /// hasn't entered a PIN yet, or entered the wrong one — [error] carries
   /// the message to show while prompting for it.
   final bool requiresCode;
+}
+
+/// Result of attempting to start a passenger trip.
+class RideStartOutcome {
+  const RideStartOutcome({
+    this.error,
+    this.requiresPin = false,
+    this.isLocked = false,
+  });
+
+  final String? error;
+
+  /// Too many wrong PINs; the server locks entry for a short while.
+  final bool isLocked;
+  bool get isSuccess => error == null;
+
+  /// The customer's Start PIN is missing, wrong or locked for a moment —
+  /// [error] carries the message to show while asking for it.
+  final bool requiresPin;
 }
 
 class RiderTripStop {
@@ -87,6 +107,7 @@ class RiderPassengerTrip {
     this.createdAt,
     this.paymentMethod = '',
     this.paymentStatus = '',
+    this.paymentChoice = '',
     this.qrStatus = '',
     this.qrRejectReason = '',
     this.extraFareLkr = 0,
@@ -99,7 +120,15 @@ class RiderPassengerTrip {
     this.midRideWaitingFareLkr = 0,
     this.dispatchRadiusKm,
     this.riderFee,
+    this.startPinRequired = false,
+    this.unpaidReported = false,
   });
+
+  /// The ride starts only with the 4-digit PIN in the customer's app.
+  final bool startPinRequired;
+
+  /// The rider told BRUM that the customer did not pay.
+  final bool unpaidReported;
 
   /// BRUM fee the server locked when this ride was accepted; null while open.
   final RiderFee? riderFee;
@@ -133,6 +162,9 @@ class RiderPassengerTrip {
 
   /// `cash`, `payhere`, or `bank_qr` once the admin approves a QR payment.
   final String paymentMethod;
+
+  /// What the customer picked at booking: `cash`, `qr` or `payhere`.
+  final String paymentChoice;
 
   /// `pending` | `paid` | `failed` | `refunded`.
   final String paymentStatus;
@@ -168,6 +200,10 @@ class RiderPassengerTrip {
 
   bool get isBankQr => paymentMethod.toLowerCase().trim() == 'bank_qr';
 
+  /// The customer plans to pay by BRUM QR. They may still hand over cash.
+  bool get choseQr =>
+      !isOnlinePayment && (paymentChoice == 'qr' || paymentChoice == 'bank');
+
   /// The customer paid by QR and the admin has not checked the bank yet.
   bool get isQrBeingChecked => !isPaid && qrStatus == 'submitted';
 
@@ -181,6 +217,15 @@ class RiderPassengerTrip {
       isBankQr || paymentMethod.toLowerCase().trim() == 'payhere';
 
   bool get isPaid => paymentStatus.toLowerCase().trim() == 'paid';
+
+  bool get isRefunded => paymentStatus.toLowerCase().trim() == 'refunded';
+
+  /// Finished, but nobody has confirmed the money or reported it missing.
+  bool get isWaitingForPayment =>
+      status.toLowerCase().trim() == 'completed' &&
+      !isPaid &&
+      !isRefunded &&
+      !unpaidReported;
 
   factory RiderPassengerTrip.fromDoc(String id, Map<String, dynamic> data) {
     Map<String, dynamic> place(String key) {
@@ -232,6 +277,7 @@ class RiderPassengerTrip {
       createdAt: created,
       paymentMethod: (data['paymentMethod'] as String?)?.trim() ?? '',
       paymentStatus: (data['paymentStatus'] as String?)?.trim() ?? '',
+      paymentChoice: (data['paymentChoice'] as String?)?.trim() ?? '',
       qrStatus: (qrPayment['status'] as String?)?.trim() ?? '',
       qrRejectReason: (qrPayment['rejectReason'] as String?)?.trim() ?? '',
       extraFareLkr: (data['extraFareLkr'] as num?)?.toInt() ?? 0,
@@ -249,6 +295,8 @@ class RiderPassengerTrip {
         riderId: ((data['riderId'] ?? data['assignedRiderId']) as String?)
             ?.trim(),
       ),
+      startPinRequired: data['startPinRequired'] == true,
+      unpaidReported: data['unpaidReport'] != null,
     );
   }
 }
@@ -420,6 +468,9 @@ class RiderTripsRepository {
         if (riderSnap.data()?['cashHoldActive'] == true) {
           throw StateError(cashHoldClaimMessage(riderSnap.data()));
         }
+        if (hasUnpaidRide(riderSnap.data())) {
+          throw StateError(unpaidRideClaimMessage);
+        }
         final RiderVehicleType? riderVehicle = RiderVehicleType.fromFirestore(
           riderSnap.data()?['vehicleType'] as String?,
         );
@@ -528,8 +579,8 @@ class RiderTripsRepository {
     }
     final String normalized = nextStatus.trim().toLowerCase();
     const Map<String, Set<String>> allowed = <String, Set<String>>{
-      'accepted': <String>{'arrived', 'in_progress', 'cancelled'},
-      'arrived': <String>{'in_progress', 'cancelled'},
+      'accepted': <String>{'arrived', 'cancelled'},
+      'arrived': <String>{'cancelled'},
       'in_progress': <String>{'cancelled'},
     };
     try {
@@ -557,8 +608,6 @@ class RiderTripsRepository {
       };
       if (normalized == 'arrived') {
         patch['arrivedAt'] = FieldValue.serverTimestamp();
-      } else if (normalized == 'in_progress') {
-        patch['startedAt'] = FieldValue.serverTimestamp();
       } else if (normalized == 'cancelled') {
         patch['cancelledAt'] = FieldValue.serverTimestamp();
         patch['cancelReason'] = 'rider_cancelled';
@@ -567,6 +616,44 @@ class RiderTripsRepository {
       return null;
     } on FirebaseException catch (e) {
       return _friendlyTripUpdateError(tripId, e.message ?? 'Could not update trip.');
+    }
+  }
+
+  /// Starts the ride on the server, which checks the customer's Start PIN.
+  /// This app never reads the PIN itself.
+  Future<RideStartOutcome> startTrip(String tripId, {String? pin}) async {
+    try {
+      await _functions.httpsCallable('startRideTrip').call(<String, dynamic>{
+        'tripId': tripId.trim(),
+        if (pin != null && pin.isNotEmpty) 'pin': pin,
+      });
+      return const RideStartOutcome();
+    } on FirebaseFunctionsException catch (e) {
+      final Object? details = e.details;
+      return RideStartOutcome(
+        error: e.message ?? 'Could not start the ride.',
+        requiresPin: details is Map && details['requiresPin'] == true,
+        isLocked: e.code == 'resource-exhausted',
+      );
+    } catch (e) {
+      return RideStartOutcome(
+        error: userFacingError(e, fallback: 'Could not start the ride.'),
+      );
+    }
+  }
+
+  /// Tells BRUM the customer did not pay, which frees the rider for new jobs.
+  /// The ride stays unpaid.
+  Future<String?> reportUnpaid(String tripId) async {
+    try {
+      await _functions
+          .httpsCallable('reportRideUnpaid')
+          .call(<String, dynamic>{'tripId': tripId.trim()});
+      return null;
+    } on FirebaseFunctionsException catch (e) {
+      return e.message ?? 'Could not send the report.';
+    } catch (e) {
+      return userFacingError(e, fallback: 'Could not send the report.');
     }
   }
 
@@ -614,11 +701,19 @@ class RiderTripsRepository {
 
   /// Rider confirms they collected cash for an already-completed trip —
   /// the only place `paymentStatus` flips to "paid" for cash trips.
-  Future<String?> confirmCashPayment(String tripId) async {
+  ///
+  /// [replaceQr] cancels a QR payment that BRUM is still checking.
+  Future<String?> confirmCashPayment(
+    String tripId, {
+    bool replaceQr = false,
+  }) async {
     try {
       await _functions
           .httpsCallable('confirmCashRidePayment')
-          .call(<String, dynamic>{'tripId': tripId.trim()});
+          .call(<String, dynamic>{
+            'tripId': tripId.trim(),
+            if (replaceQr) 'replaceQr': true,
+          });
       return null;
     } on FirebaseFunctionsException catch (e) {
       return e.message ?? 'Could not confirm payment.';
@@ -633,9 +728,9 @@ final StreamProvider<List<RiderPassengerTrip>> openPassengerTripsProvider =
   if (!ref.watch(riderIsApprovedToDriveProvider)) {
     return Stream<List<RiderPassengerTrip>>.value(const <RiderPassengerTrip>[]);
   }
-  // Over the cash-in-hand limit: rules would reject the claim anyway, so don't
+  // Over the cash-in-hand limit, or the last ride is not paid yet: rules would reject the claim anyway, so don't
   // dangle rides the rider can't take. The blocking banner explains why.
-  if (ref.watch(riderCashHoldActiveProvider)) {
+  if (ref.watch(riderJobsPausedProvider)) {
     return Stream<List<RiderPassengerTrip>>.value(const <RiderPassengerTrip>[]);
   }
   return ref.watch(riderTripsRepositoryProvider).watchOpenTrips();

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mnd_rider/core/utils/report_error.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
@@ -97,6 +98,12 @@ class FirebaseMessagingService {
 
   Future<void> _onForegroundMessage(RemoteMessage message) async {
     final RiderPushMessage parsed = RiderPushMessage.fromRemoteMessage(message);
+    // With the app open, the offer overlay already shows the job and loops
+    // the alert sound; a system notification on top would ring twice.
+    if (parsed.type == RiderPushType.newDeliveryRequest ||
+        parsed.type == RiderPushType.newRideRequest) {
+      return;
+    }
     if (!await RiderPushPreferences.isEnabledFor(parsed.type)) {
       return;
     }
@@ -126,6 +133,9 @@ class FirebaseMessagingService {
     final User? user = _auth.currentUser;
     if (user == null) {
       return;
+    }
+    if (!isRetry) {
+      unawaited(syncAppInfo());
     }
     try {
       final String? token = await _messaging.getToken();
@@ -161,6 +171,30 @@ class FirebaseMessagingService {
         Future<void>.delayed(const Duration(seconds: 15), () {
           unawaited(syncDeviceToken(isRetry: true));
         });
+      }
+    }
+  }
+
+  /// Push payload version this build understands. The backend sends
+  /// data-only offers (driver's chosen sound) only when this is >= 2.
+  static const int pushSchemaVersion = 2;
+
+  /// Writes `{appVersion, pushSchema}` to `riders/{uid}` in its own update,
+  /// as the rules only allow these fields (plus `updatedAt`) together.
+  /// Never throws: a failure must not stop the rider going online.
+  Future<void> syncAppInfo() async {
+    final User? user = _auth.currentUser;
+    if (user == null) {
+      return;
+    }
+    try {
+      final PackageInfo info = await PackageInfo.fromPlatform();
+      await _firestore.collection(FirebaseCollections.riders).doc(user.uid).update(
+            riderAppInfoFields(info.version),
+          );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('BrumRider: app info write failed: $e');
       }
     }
   }
@@ -204,4 +238,14 @@ class FirebaseMessagingService {
       reportHandledError(e, st, context: 'FCM unsubscribe on sign-out failed');
     }
   }
+}
+
+/// Fields for the app-info write; `pushSchema` must stay an int.
+Map<String, dynamic> riderAppInfoFields(String version) {
+  final String v = version.trim();
+  return <String, dynamic>{
+    'appVersion': v.length > 32 ? v.substring(0, 32) : v,
+    'pushSchema': FirebaseMessagingService.pushSchemaVersion,
+    'updatedAt': FieldValue.serverTimestamp(),
+  };
 }

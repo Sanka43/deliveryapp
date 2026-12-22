@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:mnd_rider/core/notifications/ride_alert_sound.dart';
 import 'package:mnd_rider/core/notifications/rider_push_channels.dart';
 import 'package:mnd_rider/core/notifications/rider_push_message.dart';
 
@@ -63,14 +64,24 @@ class RiderLocalNotifications {
         importance: Importance.high,
       ),
     );
-    await androidPlugin?.createNotificationChannel(
-      const AndroidNotificationChannel(
-        RiderPushChannels.offersChannelId,
-        RiderPushChannels.offersChannelName,
-        description: RiderPushChannels.offersChannelDescription,
-        importance: Importance.max,
-        playSound: true,
-      ),
+    // One channel per alert sound: a channel's sound is fixed once created.
+    for (final RideAlertSound sound in RideAlertSound.values) {
+      await androidPlugin?.createNotificationChannel(
+        AndroidNotificationChannel(
+          sound.channelId,
+          sound.channelName,
+          description: RiderPushChannels.offersChannelDescription,
+          importance: Importance.max,
+          playSound: true,
+          sound: RawResourceAndroidNotificationSound(sound.rawResource),
+          audioAttributesUsage: AudioAttributesUsage.alarm,
+        ),
+      );
+    }
+    // Replaced by the per-sound channels above; removing it stops drivers
+    // seeing a duplicate "Delivery offers" entry in system settings.
+    await androidPlugin?.deleteNotificationChannel(
+      RiderPushChannels.legacyOffersChannelId,
     );
     await androidPlugin?.requestNotificationsPermission();
     await androidPlugin?.createNotificationChannel(
@@ -91,10 +102,10 @@ class RiderLocalNotifications {
       return;
     }
 
+    final RideAlertSound? sound =
+        message.isOffer ? await RideAlertSoundStore.read() : null;
     final String channelId = switch (message.type) {
-      RiderPushType.newDeliveryRequest ||
-      RiderPushType.peakAlert =>
-        RiderPushChannels.offersChannelId,
+      _ when sound != null => sound.channelId,
       RiderPushType.earnings ||
       RiderPushType.walletUpdate =>
         RiderPushChannels.earningsChannelId,
@@ -105,14 +116,22 @@ class RiderLocalNotifications {
 
     final AndroidNotificationDetails android = AndroidNotificationDetails(
       channelId,
-      channelId == RiderPushChannels.offersChannelId
-          ? RiderPushChannels.offersChannelName
+      sound != null
+          ? sound.channelName
           : channelId == RiderPushChannels.earningsChannelId
               ? RiderPushChannels.earningsChannelName
               : RiderPushChannels.defaultChannelName,
       importance: Importance.high,
       priority: Priority.high,
       icon: '@mipmap/ic_launcher',
+      sound: sound == null
+          ? null
+          : RawResourceAndroidNotificationSound(sound.rawResource),
+      category:
+          sound == null ? null : AndroidNotificationCategory.call,
+      // Ring until the driver acts on it; the offer itself times out.
+      additionalFlags: sound == null ? null : Int32List.fromList(<int>[4]),
+      timeoutAfter: sound == null ? null : 30000,
     );
 
     const DarwinNotificationDetails ios = DarwinNotificationDetails(
@@ -130,9 +149,31 @@ class RiderLocalNotifications {
     );
   }
 
-  static int _notificationId(RiderPushMessage message) {
-    final String key = '${message.type.name}_${message.orderId ?? ''}';
-    return key.hashCode & 0x7fffffff;
+  static int _notificationId(RiderPushMessage message) =>
+      _idFor(message.type, message.orderId ?? message.tripId ?? '');
+
+  static int _idFor(RiderPushType type, String jobId) =>
+      '${type.name}_$jobId'.hashCode & 0x7fffffff;
+
+  /// Clears the ringing offer notification for [jobId] (an order or trip id).
+  /// Offer notifications are insistent and repeat their sound until removed,
+  /// so this must run whenever the offer is accepted, declined, expires or
+  /// is taken by someone else.
+  static Future<void> cancelOffer(String jobId) async {
+    if (!_initialized || jobId.isEmpty) {
+      return;
+    }
+    for (final RiderPushType type in const <RiderPushType>[
+      RiderPushType.newDeliveryRequest,
+      RiderPushType.newRideRequest,
+      RiderPushType.peakAlert,
+    ]) {
+      try {
+        await _plugin.cancel(_idFor(type, jobId));
+      } catch (e) {
+        debugPrint('RiderLocalNotifications.cancelOffer: $e');
+      }
+    }
   }
 
   static RiderPushMessage? parsePayload(String? payload) =>

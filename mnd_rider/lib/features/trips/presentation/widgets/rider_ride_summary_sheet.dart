@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
+import 'package:mnd_rider/core/widgets/rider_branded_dialog.dart';
 import 'package:mnd_rider/core/widgets/rider_primary_cta.dart';
 import 'package:mnd_rider/features/subscription/presentation/widgets/rider_fee_line.dart';
 import 'package:mnd_rider/features/trips/data/rider_trips_repository.dart';
@@ -15,19 +16,23 @@ class RiderRideSummarySheet extends StatefulWidget {
     required this.trip,
     this.onConfirmCashPayment,
     this.onQrPayment,
+    this.onReportUnpaid,
     this.onDone,
   });
 
   final RiderPassengerTrip trip;
 
-  /// Returns an error message on failure, or null on success. Omit for a
-  /// read-only recap (e.g. reopening an already-finished ride) — the
-  /// "Cash received" action and "Done" button are dropped when this and
-  /// [onDone] are both null.
+  /// Returns an error message on failure, or null on success.
   final Future<String?> Function()? onConfirmCashPayment;
 
   /// Opens BRUM's QR for the customer to scan.
   final VoidCallback? onQrPayment;
+
+  /// Tells BRUM the customer did not pay. Same return as
+  /// [onConfirmCashPayment].
+  final Future<String?> Function()? onReportUnpaid;
+
+  /// Offered only once the payment is confirmed or reported.
   final VoidCallback? onDone;
 
   @override
@@ -39,15 +44,48 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
   String? _error;
 
   Future<void> _confirmPayment() async {
-    final Future<String?> Function()? confirm = widget.onConfirmCashPayment;
-    if (confirm == null) {
+    if (widget.trip.isQrBeingChecked) {
+      final bool ok = await showRiderConfirmDialog(
+        context,
+        title: 'Did you get cash in hand?',
+        message: 'If the customer paid by QR, do not press this. The QR '
+            'payment will be cancelled and this money will count as cash '
+            'you hold for BRUM.',
+        confirmLabel: 'Yes, I have the cash',
+        cancelLabel: 'Go back',
+        isDestructive: true,
+      );
+      if (!ok || !mounted) {
+        return;
+      }
+    }
+    await _run(widget.onConfirmCashPayment);
+  }
+
+  Future<void> _reportUnpaid() async {
+    final bool ok = await showRiderConfirmDialog(
+      context,
+      title: "Customer didn't pay?",
+      message: 'BRUM will be told and you can take new jobs. Nothing is added '
+          'to your wallet unless the customer pays later.',
+      confirmLabel: 'Report',
+      cancelLabel: 'Go back',
+      isDestructive: true,
+    );
+    if (ok && mounted) {
+      await _run(widget.onReportUnpaid);
+    }
+  }
+
+  Future<void> _run(Future<String?> Function()? action) async {
+    if (action == null) {
       return;
     }
     setState(() {
       _confirming = true;
       _error = null;
     });
-    final String? err = await confirm();
+    final String? err = await action();
     if (!mounted) {
       return;
     }
@@ -158,7 +196,7 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
         ),
         const SizedBox(height: 18),
         ..._paymentSection(theme, cash: cash),
-        if (widget.onDone != null) ...<Widget>[
+        if (widget.onDone != null && !trip.isWaitingForPayment) ...<Widget>[
           const SizedBox(height: 10),
           SizedBox(
             height: AppSpacing.ctaHeight,
@@ -188,15 +226,38 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
       ];
     }
     if (trip.isQrBeingChecked) {
-      return const <Widget>[
-        _Notice(
-          'QR payment sent. BRUM is checking it, then your share goes to your '
-          'wallet. Do not collect cash.',
+      return <Widget>[
+        const _Notice(
+          'BRUM is checking the QR payment. This screen changes by itself '
+          'when it is confirmed, and then you can take new jobs.',
         ),
+        if (cash && widget.onConfirmCashPayment != null) ...<Widget>[
+          const SizedBox(height: 10),
+          SizedBox(
+            height: AppSpacing.ctaHeight,
+            child: OutlinedButton.icon(
+              onPressed: _confirming ? null : _confirmPayment,
+              icon: const Icon(Icons.payments_rounded),
+              label: const Text('Cash received'),
+            ),
+          ),
+        ],
+        ..._errorText(theme),
       ];
     }
+    if (trip.isRefunded) {
+      return const <Widget>[_Notice('This payment was refunded.')];
+    }
     final bool canConfirmCash = cash && widget.onConfirmCashPayment != null;
+    // The customer chose QR at booking, so that is the main button.
+    final bool qrFirst = trip.choseQr && widget.onQrPayment != null;
     return <Widget>[
+      if (trip.unpaidReported) ...<Widget>[
+        const _Notice(
+          "You reported that the customer didn't pay. BRUM will follow up.",
+        ),
+        const SizedBox(height: 10),
+      ],
       if (trip.isQrRejected) ...<Widget>[
         _Notice(
           'QR payment rejected'
@@ -205,40 +266,76 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
         ),
         const SizedBox(height: 10),
       ],
-      if (canConfirmCash)
+      if (qrFirst) ...<Widget>[
         RiderPrimaryCta(
-          label: 'Cash received',
-          icon: Icons.payments_rounded,
-          busy: _confirming,
+          label: 'QR payment',
+          icon: Icons.qr_code_2_rounded,
           height: AppSpacing.ctaHeightLg,
-          onPressed: _confirming ? null : _confirmPayment,
-        )
-      else
-        _Notice(
-          cash
-              ? 'Payment not confirmed yet.'
-              : 'Customer pays online after the trip — no cash to collect.',
+          onPressed: _confirming ? null : widget.onQrPayment,
         ),
-      if (widget.onQrPayment != null) ...<Widget>[
-        const SizedBox(height: 10),
-        SizedBox(
-          height: AppSpacing.ctaHeightLg,
-          child: FilledButton.tonalIcon(
-            onPressed: _confirming ? null : widget.onQrPayment,
-            icon: const Icon(Icons.qr_code_2_rounded),
-            label: const Text('QR payment'),
+        if (canConfirmCash) ...<Widget>[
+          const SizedBox(height: 10),
+          SizedBox(
+            height: AppSpacing.ctaHeightLg,
+            child: FilledButton.tonalIcon(
+              onPressed: _confirming ? null : _confirmPayment,
+              icon: const Icon(Icons.payments_rounded),
+              label: const Text('Cash received'),
+            ),
+          ),
+        ],
+      ] else ...<Widget>[
+        if (canConfirmCash)
+          RiderPrimaryCta(
+            label: 'Cash received',
+            icon: Icons.payments_rounded,
+            busy: _confirming,
+            height: AppSpacing.ctaHeightLg,
+            onPressed: _confirming ? null : _confirmPayment,
+          )
+        else
+          _Notice(
+            cash
+                ? 'Payment not confirmed yet.'
+                : 'Customer pays online now. No cash to collect.',
+          ),
+        if (widget.onQrPayment != null) ...<Widget>[
+          const SizedBox(height: 10),
+          SizedBox(
+            height: AppSpacing.ctaHeightLg,
+            child: FilledButton.tonalIcon(
+              onPressed: _confirming ? null : widget.onQrPayment,
+              icon: const Icon(Icons.qr_code_2_rounded),
+              label: const Text('QR payment'),
+            ),
+          ),
+        ],
+      ],
+      if (widget.onReportUnpaid != null && trip.isWaitingForPayment)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: TextButton(
+            onPressed: _confirming ? null : _reportUnpaid,
+            child: Text(
+              "Customer didn't pay",
+              style: TextStyle(color: cs.error),
+            ),
           ),
         ),
-      ],
-      if (_error != null) ...<Widget>[
-        const SizedBox(height: 8),
-        Text(
-          _error!,
-          style: theme.textTheme.bodySmall?.copyWith(color: cs.error),
-        ),
-      ],
+      ..._errorText(theme),
     ];
   }
+
+  List<Widget> _errorText(ThemeData theme) => <Widget>[
+        if (_error != null) ...<Widget>[
+          const SizedBox(height: 8),
+          Text(
+            _error!,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.error),
+          ),
+        ],
+      ];
 }
 
 class _Notice extends StatelessWidget {

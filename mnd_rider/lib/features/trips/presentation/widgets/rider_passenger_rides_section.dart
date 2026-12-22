@@ -112,11 +112,9 @@ class RiderPassengerRidesSection extends ConsumerWidget {
         // for a completed order. Cash trips whose payment wasn't confirmed
         // yet still need a way back to that step, so this stays tappable.
         ...recentlyCompleted.map((RiderPassengerTrip t) {
-          final bool needsCashConfirm =
-              !t.isOnlinePayment &&
-                  t.status.toLowerCase() == 'completed' &&
-                  !t.isPaid &&
-                  !t.isQrBeingChecked;
+          final bool needsCashConfirm = !t.isOnlinePayment &&
+              t.isWaitingForPayment &&
+              !t.isQrBeingChecked;
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: _RideTile(
@@ -126,7 +124,9 @@ class RiderPassengerRidesSection extends ConsumerWidget {
                   ? (t.isQrRejected ? 'QR payment rejected' : 'Confirm payment')
                   : t.isQrBeingChecked
                       ? 'QR payment being checked'
-                      : _humanStatus(t.status),
+                      : t.unpaidReported && !t.isPaid
+                          ? 'Not paid · reported'
+                          : _humanStatus(t.status),
               fareLabel: LkrFormat.money(t.estimatedFareLkr),
               accentColor: needsCashConfirm ? AppColors.warningAmber : null,
               onTap: () => _openRide(context, t),
@@ -166,6 +166,7 @@ class RiderPassengerRidesSection extends ConsumerWidget {
                 distanceKm: t.distanceKm,
                 fareLkr: t.estimatedFareLkr,
                 isOnlinePayment: t.isOnlinePayment,
+                isQr: t.choseQr,
                 pickup: t.pickupLabel,
                 dropoff: t.dropoffLabel,
                 driverNote: t.driverNote,
@@ -376,6 +377,7 @@ class _RideCard extends StatelessWidget {
     required this.distanceKm,
     required this.fareLkr,
     required this.isOnlinePayment,
+    required this.isQr,
     required this.pickup,
     required this.dropoff,
     required this.driverNote,
@@ -386,6 +388,7 @@ class _RideCard extends StatelessWidget {
   final double distanceKm;
   final int fareLkr;
   final bool isOnlinePayment;
+  final bool isQr;
   final String pickup;
   final String dropoff;
   final String? driverNote;
@@ -428,8 +431,14 @@ class _RideCard extends StatelessWidget {
                       _RideChip(
                         icon: isOnlinePayment
                             ? Icons.credit_card_rounded
-                            : Icons.payments_outlined,
-                        label: isOnlinePayment ? 'Paid online' : 'Collect cash',
+                            : isQr
+                                ? Icons.qr_code_2_rounded
+                                : Icons.payments_outlined,
+                        label: isOnlinePayment
+                            ? 'Paid online'
+                            : isQr
+                                ? 'QR payment'
+                                : 'Collect cash',
                         bg: isOnlinePayment
                             ? AppColors.onlineGreen.withValues(alpha: 0.12)
                             : AppColors.brandSecondary.withValues(alpha: 0.28),

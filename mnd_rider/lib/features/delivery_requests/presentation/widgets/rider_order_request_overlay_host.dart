@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mnd_rider/core/notifications/ride_alert_player.dart';
+import 'package:mnd_rider/core/notifications/rider_local_notifications.dart';
 import 'package:mnd_rider/core/constants/route_paths.dart';
 import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
 import 'package:mnd_rider/features/auth/presentation/providers/rider_approval_provider.dart';
@@ -66,10 +68,32 @@ class _RiderOrderRequestOverlayHostState
   _PendingOffer? _visibleOffer;
   bool _accepting = false;
   bool _sheetVisible = false;
+  final RideAlertPlayer _alertPlayer = RideAlertPlayer();
+
+  @override
+  void initState() {
+    super.initState();
+    _openUnpaidRide();
+  }
+
+  /// Takes the rider back to the payment screen when the app opens with an
+  /// unpaid ride. Does nothing while another page (such as that ride) is open.
+  void _openUnpaidRide() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final String? tripId = ref.read(riderUnpaidTripIdProvider);
+      if (tripId != null && (ModalRoute.of(context)?.isCurrent ?? false)) {
+        context.push('${RoutePaths.ride}/$tripId');
+      }
+    });
+  }
 
   @override
   void dispose() {
     _countdownTimer?.cancel();
+    _alertPlayer.dispose();
     super.dispose();
   }
 
@@ -109,6 +133,10 @@ class _RiderOrderRequestOverlayHostState
       return;
     }
     HapticFeedback.heavyImpact();
+    // The sheet plays its own looped sound; drop the push copy so the two
+    // don't ring together and the push can't outlive the sheet.
+    RiderLocalNotifications.cancelOffer(offer.id);
+    _alertPlayer.startLoop();
     _setNavVisible(false);
     setState(() {
       _visibleOffer = offer;
@@ -118,6 +146,11 @@ class _RiderOrderRequestOverlayHostState
   }
 
   void _hideOffer() {
+    _alertPlayer.stop();
+    final _PendingOffer? offer = _visibleOffer;
+    if (offer != null) {
+      RiderLocalNotifications.cancelOffer(offer.id);
+    }
     _cancelCountdown();
     ref.read(orderRequestSessionProvider.notifier).clearActive();
     _setNavVisible(true);
@@ -158,9 +191,10 @@ class _RiderOrderRequestOverlayHostState
         !ref.read(riderIsApprovedToDriveProvider)) {
       return false;
     }
-    // Holding too much collected cash — Firestore rules would reject the
+    // Holding too much collected cash, or the last ride is not paid yet —
+    // Firestore rules would reject the
     // claim, so don't pop an offer the rider can't accept.
-    if (ref.read(riderCashHoldActiveProvider)) {
+    if (ref.read(riderJobsPausedProvider)) {
       return false;
     }
     // No new offers while a delivery is in progress.
@@ -310,6 +344,18 @@ class _RiderOrderRequestOverlayHostState
         }
       },
     );
+
+    ref.listen<String?>(riderUnpaidTripIdProvider,
+        (String? prev, String? next) {
+      if (next != null) {
+        if (_sheetVisible && !_accepting) {
+          _hideOffer();
+        }
+        _openUnpaidRide();
+      } else if (prev != null) {
+        _scheduleOfferNext();
+      }
+    });
 
     // Delivery finished → resume offering pending jobs.
     ref.listen<String?>(activeRiderOrderIdProvider,

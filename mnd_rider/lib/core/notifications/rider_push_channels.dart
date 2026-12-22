@@ -5,8 +5,9 @@ abstract final class RiderPushChannels {
   static const String defaultChannelDescription =
       'Delivery requests, order updates, and earnings';
 
-  static const String offersChannelId = 'mnd_rider_offers';
-  static const String offersChannelName = 'Delivery offers';
+  /// Pre-1.0.11 single offers channel, deleted on start. Offers now use one
+  /// channel per sound (see `RideAlertSound.channelId`).
+  static const String legacyOffersChannelId = 'mnd_rider_offers';
   static const String offersChannelDescription = 'New delivery job alerts';
 
   static const String earningsChannelId = 'mnd_rider_earnings';
