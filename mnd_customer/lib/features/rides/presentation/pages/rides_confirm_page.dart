@@ -18,6 +18,7 @@ import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_rout
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_payment_providers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/rides_providers.dart';
+import 'package:mnd_delivery_app/features/rides/domain/entities/nearby_drivers.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/nearby_rider_pin.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/nearby_rider_markers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_markers.dart';
@@ -25,6 +26,7 @@ import 'package:mnd_delivery_app/features/rides/presentation/rides_map_support.d
 import 'package:mnd_delivery_app/features/rides/presentation/rides_theme.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/widgets/ride_payment_picker.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/widgets/ride_driver_note.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/widgets/nearby_drivers_badge.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/widgets/rides_vehicle_card.dart';
 
 /// Merged vehicle select + review / confirm (map + navy sheet).
@@ -519,21 +521,22 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final double screenHeight = MediaQuery.sizeOf(context).height;
     final double sheetPx = screenHeight * _sheetExtent;
-    final List<NearbyRiderPin> nearby = pickup == null
-        ? const <NearbyRiderPin>[]
+    final NearbyDrivers? nearbyDrivers = pickup == null
+        ? null
         : ref
-                .watch(
-                  nearbyRiderPinsProvider(
-                    onlineRidersQueryKey(
-                      vehicleType: '',
-                      lat: pickup.lat,
-                      lng: pickup.lng,
-                    ),
-                  ),
-                )
-                .asData
-                ?.value ??
-            const <NearbyRiderPin>[];
+            .watch(
+              nearbyDriversProvider(
+                onlineRidersQueryKey(
+                  vehicleType: draft.vehicleType,
+                  lat: pickup.lat,
+                  lng: pickup.lng,
+                ),
+              ),
+            )
+            .asData
+            ?.value;
+    final List<NearbyRiderPin> nearby =
+        nearbyDrivers?.drivers ?? const <NearbyRiderPin>[];
     final double keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
     if (pickup != null && dropoff != null) {
@@ -703,6 +706,16 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
                                       ),
                                   ],
                                 ),
+                                if (nearbyDrivers != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: NearbyDriversBadge(
+                                        count: nearbyDrivers.count,
+                                      ),
+                                    ),
+                                  ),
                                 const SizedBox(height: 10),
                                 if (_error != null && !_quotesConfirmed)
                                   Padding(

@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_delivery_app/app/providers/firebase_providers.dart';
 import 'package:mnd_delivery_app/features/rides/data/rides_repository.dart';
+import 'package:mnd_delivery_app/features/rides/domain/entities/nearby_drivers.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/nearby_rider_pin.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/online_ride_rider.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_place.dart';
@@ -309,6 +310,38 @@ final AutoDisposeStreamProviderFamily<List<NearbyRiderPin>, String>
       vehicleType: parts[0],
     );
     await Future<void>.delayed(const Duration(seconds: 15));
+  }
+});
+
+/// Online drivers for one vehicle category from the `nearbyDrivers`
+/// callable, polled every 20 s while watched. Key: [onlineRidersQueryKey].
+/// Auto-disposes, so polling stops when the vehicle sheet closes; a new
+/// category is a new key, which fetches at once.
+final AutoDisposeStreamProviderFamily<NearbyDrivers, String>
+    nearbyDriversProvider = StreamProvider.autoDispose
+        .family<NearbyDrivers, String>((Ref ref, String key) async* {
+  final User? user = resolveAuthUser(ref);
+  final List<String> parts = key.split('|');
+  final double? lat = parts.length < 3 ? null : double.tryParse(parts[1]);
+  final double? lng = parts.length < 3 ? null : double.tryParse(parts[2]);
+  if (user == null || lat == null || lng == null || parts[0].isEmpty) {
+    yield NearbyDrivers.empty;
+    return;
+  }
+  final RidesRepository repo = ref.watch(ridesRepositoryProvider);
+  bool alive = true;
+  ref.onDispose(() => alive = false);
+  while (alive) {
+    final NearbyDrivers d = await repo.fetchNearbyDrivers(
+      lat: lat,
+      lng: lng,
+      vehicleType: parts[0],
+    );
+    if (!alive) {
+      return;
+    }
+    yield d;
+    await Future<void>.delayed(const Duration(seconds: 20));
   }
 });
 
