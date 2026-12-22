@@ -103,6 +103,14 @@ class RiderPresenceRepository {
         'locationUpdatedAt': FieldValue.serverTimestamp(),
       };
       if (online) {
+        final Position? last = await _lastKnownPositionIfPermitted();
+        if (last != null) {
+          locationPatch[FirebaseCollections.riderLocationGeohash] =
+              encodeGeohash(last.latitude, last.longitude);
+          locationPatch['latitude'] = last.latitude;
+          locationPatch['longitude'] = last.longitude;
+          locationPatch['location'] = GeoPoint(last.latitude, last.longitude);
+        }
         final String? rideVehicleType = await _resolveRideVehicleType(u.uid);
         if (rideVehicleType != null) {
           locationPatch['vehicleType'] = rideVehicleType;
@@ -147,7 +155,6 @@ class RiderPresenceRepository {
       await ref.set(
         <String, dynamic>{
           'currentLocation': GeoPoint(pos.latitude, pos.longitude),
-          'geohash': encodeGeohash(pos.latitude, pos.longitude),
           'latitude': pos.latitude,
           'longitude': pos.longitude,
           'locationUpdatedAt': FieldValue.serverTimestamp(),
@@ -193,6 +200,32 @@ class RiderPresenceRepository {
     } catch (e) {
       // Transient write failures are fine; the next beat retries.
       debugPrint('RiderPresence: heartbeat failed: $e');
+    }
+    // nearbyDrivers drops rider_locations rows older than 90 s, so keep the
+    // public doc fresh for a rider who is online but not moving. update()
+    // (not set) so a missing doc is never half-created.
+    try {
+      await _firestore
+          .collection(FirebaseCollections.riderLocations)
+          .doc(u.uid)
+          .update(<String, dynamic>{
+        'locationUpdatedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      debugPrint('RiderPresence: rider_locations heartbeat failed: $e');
+    }
+  }
+
+  Future<Position?> _lastKnownPositionIfPermitted() async {
+    try {
+      final LocationPermission perm = await Geolocator.checkPermission();
+      if (perm != LocationPermission.always &&
+          perm != LocationPermission.whileInUse) {
+        return null;
+      }
+      return await Geolocator.getLastKnownPosition();
+    } catch (_) {
+      return null;
     }
   }
 }

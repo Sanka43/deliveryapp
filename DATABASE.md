@@ -308,7 +308,6 @@ Subcollections `usage_shards/{shardId}` and `customer_usage/{uid}` are Cloud-Fun
 | or `latitude` / `longitude` | number |
 | `heading` | number? (degrees) |
 | `locationUpdatedAt` or `updatedAt` | timestamp |
-| `geohash` | string (precision 9, from rider app 1.0.13; written with `currentLocation` for the `nearbyDrivers` callable) |
 
 **App expectation:** Order detail may reference `riderId` or `assignedRiderId` (both read paths exist).
 

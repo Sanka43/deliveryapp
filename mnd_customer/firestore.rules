@@ -853,20 +853,20 @@ service cloud.firestore {
       function validRiderLocationPatch() {
         let c = request.resource.data.diff(resource.data).affectedKeys();
         let keysOk = c.hasOnly([
-            'currentLocation', 'geohash', 'latitude', 'longitude', 'heading',
-            'speed', 'locationUpdatedAt', 'online', 'updatedAt'
+            'currentLocation', 'latitude', 'longitude', 'heading', 'speed',
+            'locationUpdatedAt', 'online', 'updatedAt'
           ])
           || c.hasOnly([
-            'currentLocation', 'geohash', 'latitude', 'longitude', 'heading',
-            'speed', 'locationUpdatedAt', 'online'
+            'currentLocation', 'latitude', 'longitude', 'heading', 'speed',
+            'locationUpdatedAt', 'online'
           ])
           || c.hasOnly([
-            'currentLocation', 'geohash', 'latitude', 'longitude', 'heading',
-            'speed', 'locationUpdatedAt', 'updatedAt'
+            'currentLocation', 'latitude', 'longitude', 'heading', 'speed',
+            'locationUpdatedAt', 'updatedAt'
           ])
           || c.hasOnly([
-            'currentLocation', 'geohash', 'latitude', 'longitude', 'heading',
-            'speed', 'locationUpdatedAt'
+            'currentLocation', 'latitude', 'longitude', 'heading', 'speed',
+            'locationUpdatedAt'
           ]);
         return keysOk
           && (

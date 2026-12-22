@@ -21,7 +21,8 @@ final Provider<RiderLocationService> riderLocationServiceProvider =
   return service;
 });
 
-/// Publishes GPS to `riders/{uid}` and `rider_locations/{uid}` (map tracking).
+/// Publishes GPS to `riders/{uid}` and `rider_locations/{uid}` (map tracking;
+/// `geohash` lives only on `rider_locations` for the `nearbyDrivers` query).
 ///
 /// Both modes run a position stream backed by an Android foreground service so
 /// updates keep flowing when the app is backgrounded:
@@ -331,7 +332,6 @@ class RiderLocationService {
         _firestore.collection(FirebaseCollections.riders).doc(uid),
         <String, dynamic>{
           'currentLocation': point,
-          'geohash': encodeGeohash(pos.latitude, pos.longitude),
           'latitude': pos.latitude,
           'longitude': pos.longitude,
           'heading': pos.heading,
@@ -350,6 +350,8 @@ class RiderLocationService {
         'latitude': pos.latitude,
         'longitude': pos.longitude,
         'location': point,
+        FirebaseCollections.riderLocationGeohash:
+            encodeGeohash(pos.latitude, pos.longitude),
         'heading': pos.heading,
         if (_locationDocExists != true) 'online': false,
         'locationUpdatedAt': FieldValue.serverTimestamp(),
