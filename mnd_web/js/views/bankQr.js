@@ -14,6 +14,7 @@
   let unsubs = [];
   let accounts = [];
   let payments = [];
+  let unpaid = [];
   let editingId = null;
   let editingQrUrl = "";
   let pickedFile = null;
@@ -185,6 +186,7 @@
     submitted: ["badge-pending", "To check"],
     approved: ["badge-delivered", "Approved"],
     rejected: ["badge-cancelled", "Rejected"],
+    cancelled: ["badge-out", "Paid in cash"],
   };
 
   function renderPayments() {
@@ -266,6 +268,41 @@
     if (!p) return;
     if (d.qrSlip) viewSlip(p);
     else review(p, Boolean(d.qrApprove), btn);
+  }
+
+  /* ---- rides the customer didn't pay for ---- */
+
+  function renderUnpaid() {
+    const tbody = document.querySelector("#table-unpaid-rides tbody");
+    tbody.innerHTML = unpaid.length === 0
+      ? '<tr><td colspan="6"><div class="empty-state">No unpaid rides reported.</div></td></tr>'
+      : unpaid.map((a) => `<tr>
+          <td data-label="Ride"><strong>${escapeHtml(a.tripNumber || a.tripId)}</strong></td>
+          <td data-label="Rider">${escapeHtml(riderName(a.riderId))}</td>
+          <td data-label="Customer phone">${escapeHtml(a.customerPhone || "—")}</td>
+          <td data-label="Fare"><strong>${escapeHtml(fmtMoney(a.fareLkr))}</strong></td>
+          <td data-label="Reported">${escapeHtml(fmtTs(a.createdAt))}</td>
+          <td class="row-actions" data-label="Actions"><button type="button" class="btn btn-ghost btn-sm" data-unpaid-done="${escapeHtml(a.id)}">Mark handled</button></td>
+        </tr>`).join("");
+  }
+
+  async function onUnpaidClick(ev) {
+    const btn = ev.target.closest("button[data-unpaid-done]");
+    if (!btn) return;
+    if (!confirm("Remove this from the list? The ride itself stays unpaid.")) return;
+    btn.disabled = true;
+    try {
+      await db.collection("admin_alerts").doc(btn.dataset.unpaidDone).update({
+        status: "handled",
+        read: true,
+        handledBy: firebase.auth().currentUser.uid,
+        handledAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      toast("Marked as handled.", "success");
+    } catch (e) {
+      btn.disabled = false;
+      toast(e.message, "error");
+    }
   }
 
   /* ---- PayHere switch ---- */
@@ -379,6 +416,7 @@
     $("table-payment-accounts").addEventListener("click", onAccountClick);
     $("table-qr-payments").addEventListener("click", onPaymentClick);
     $("filter-qr-payments").addEventListener("change", renderPayments);
+    $("table-unpaid-rides").addEventListener("click", onUnpaidClick);
     $("ride-payhere-enabled").addEventListener("change", togglePayHere);
   }
 
@@ -413,6 +451,11 @@
       }, failed("bank accounts")),
       qr.orderBy("submittedAt", "desc").limit(100).onSnapshot(merge(recent), failed("QR payments")),
       qr.where("status", "==", "submitted").onSnapshot(merge(pending), failed("QR payments")),
+      db.collection("admin_alerts").where("type", "==", "ride_not_paid").where("status", "==", "open").onSnapshot((snap) => {
+        unpaid = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => millis(b.createdAt) - millis(a.createdAt));
+        renderUnpaid();
+      }, failed("unpaid rides")),
       db.collection("platform_config").doc("payments").onSnapshot((snap) => {
         $("ride-payhere-enabled").checked = snap.exists && snap.data().ridePayHereEnabled === true;
       }, failed("the pay online setting")),

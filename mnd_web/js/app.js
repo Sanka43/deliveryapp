@@ -1441,6 +1441,43 @@
     }
   }
 
+  /**
+   * Runs on every page from sign-in to sign-out, because a rider cannot take
+   * new jobs until their QR payment is checked.
+   */
+  let paymentAlertsOn = false;
+  function startPaymentAlerts() {
+    if (paymentAlertsOn) return;
+    paymentAlertsOn = true;
+    const counts = { qr: 0, unpaid: 0 };
+    const watch = (key, query, message) => {
+      let first = true;
+      query.onSnapshot((snap) => {
+        counts[key] = snap.size;
+        const badge = document.getElementById("nav-bank-qr");
+        if (badge) {
+          badge.textContent = String(counts.qr + counts.unpaid);
+          badge.hidden = counts.qr + counts.unpaid === 0;
+        }
+        if (!first) {
+          snap.docChanges().filter((c) => c.type === "added")
+            .forEach((c) => toast(message(c.doc.data()), "warning"));
+        }
+        first = false;
+      }, (e) => console.error("payment alerts:", key, e));
+    };
+    watch(
+      "qr",
+      db.collection("qr_payments").where("status", "==", "submitted"),
+      (p) => `QR payment to check: ${fmtMoney(p.amountLkr)} (${p.tripNumber || "ride"}). Open Bank & QR.`
+    );
+    watch(
+      "unpaid",
+      db.collection("admin_alerts").where("type", "==", "ride_not_paid").where("status", "==", "open"),
+      (a) => `Customer didn't pay: ${fmtMoney(a.fareLkr)} (${a.tripNumber || "ride"}). Open Bank & QR.`
+    );
+  }
+
   async function startDashboardListeners() {
     stopDashboardListeners();
     const docsOf = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1665,18 +1702,6 @@
         db.collection(COL.riderPlanPurchases).where("status", "==", "pending_approval").limit(100),
         (snap) => {
           setRiderSubscriptionsNavBadge(snap.size);
-        }
-      )
-    );
-
-    waits.push(
-      attachDashboardListener(
-        db.collection("qr_payments").where("status", "==", "submitted").limit(100),
-        (snap) => {
-          const badge = document.getElementById("nav-bank-qr");
-          if (!badge) return;
-          badge.textContent = String(snap.size);
-          badge.hidden = snap.size === 0;
         }
       )
     );
@@ -8870,6 +8895,7 @@
       await assertAdmin(user.uid);
       hideAuthGate();
       if (elTopEmail) elTopEmail.textContent = user.email || user.uid;
+      startPaymentAlerts();
       if (window.MndRouter) {
         window.MndRouter.init({ defaultName: "dashboard" });
       } else {

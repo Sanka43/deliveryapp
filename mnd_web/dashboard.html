@@ -593,6 +593,7 @@
                   <option value="submitted">To check</option>
                   <option value="approved">Approved</option>
                   <option value="rejected">Rejected</option>
+                  <option value="cancelled">Paid in cash</option>
                   <option value="">All</option>
                 </select>
               </div>
@@ -600,6 +601,22 @@
                 <table id="table-qr-payments">
                   <thead>
                     <tr><th>Ride</th><th>Rider</th><th>Amount</th><th>Reference</th><th>Sent</th><th>Status</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Customer didn't pay</h3>
+                  <p class="panel-sub">Reported by riders. Call the customer about the fare. The ride stays unpaid and the rider can work.</p>
+                </div>
+              </div>
+              <div class="table-wrap table-responsive">
+                <table id="table-unpaid-rides">
+                  <thead>
+                    <tr><th>Ride</th><th>Rider</th><th>Customer phone</th><th>Fare</th><th>Reported</th><th>Actions</th></tr>
                   </thead>
                   <tbody></tbody>
                 </table>
@@ -2006,14 +2023,14 @@
     <script src="js/core/focus-trap.js?v=bento-v41"></script>
     <script src="js/core/pagination.js?v=bento-v41"></script>
     <script src="js/core/charts.js?v=bento-v41"></script>
-    <script src="js/app.js?v=bento-v51"></script>
+    <script src="js/app.js?v=bento-v52"></script>
     <script src="js/views/dashboard.js?v=bento-v42"></script>
     <script src="js/views/cashflow.js?v=cashflow-chart-v34"></script>
     <script src="js/views/payhereLog.js?v=dashboard-redesign-v32"></script>
-    <script src="js/views/bankQr.js?v=bank-qr-v1"></script>
+    <script src="js/views/bankQr.js?v=bank-qr-v2"></script>
     <script src="js/views/peakAlerts.js?v=peak-alerts-v1"></script>
     <script src="js/views/orders.js?v=dashboard-redesign-v32"></script>
-    <script src="js/views/rides.js?v=dashboard-redesign-v33"></script>
+    <script src="js/views/rides.js?v=dashboard-redesign-v34"></script>
     <script src="js/views/catalog.js?v=products-v2"></script>
     <script src="js/views/support.js?v=dashboard-redesign-v32"></script>
     <script src="js/views/shop-approvals.js?v=dashboard-redesign-v32"></script>

@@ -112,6 +112,7 @@
     const paymentStatusLabel =
       t.paymentStatus !== "paid" && t.qrPayment && t.qrPayment.status === "submitted"
         ? "QR payment to check"
+        : t.unpaidReport && t.paymentStatus !== "paid" ? "Customer didn't pay (reported)"
         : t.paymentStatus ? statusLabel(t.paymentStatus) : "—";
     const html = `<div class="order-detail">
       <div class="order-detail-receipt">
