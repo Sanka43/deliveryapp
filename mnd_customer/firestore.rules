@@ -853,20 +853,20 @@ service cloud.firestore {
       function validRiderLocationPatch() {
         let c = request.resource.data.diff(resource.data).affectedKeys();
         let keysOk = c.hasOnly([
-            'currentLocation', 'latitude', 'longitude', 'heading', 'speed',
-            'locationUpdatedAt', 'online', 'updatedAt'
+            'currentLocation', 'geohash', 'latitude', 'longitude', 'heading',
+            'speed', 'locationUpdatedAt', 'online', 'updatedAt'
           ])
           || c.hasOnly([
-            'currentLocation', 'latitude', 'longitude', 'heading', 'speed',
-            'locationUpdatedAt', 'online'
+            'currentLocation', 'geohash', 'latitude', 'longitude', 'heading',
+            'speed', 'locationUpdatedAt', 'online'
           ])
           || c.hasOnly([
-            'currentLocation', 'latitude', 'longitude', 'heading', 'speed',
-            'locationUpdatedAt', 'updatedAt'
+            'currentLocation', 'geohash', 'latitude', 'longitude', 'heading',
+            'speed', 'locationUpdatedAt', 'updatedAt'
           ])
           || c.hasOnly([
-            'currentLocation', 'latitude', 'longitude', 'heading', 'speed',
-            'locationUpdatedAt'
+            'currentLocation', 'geohash', 'latitude', 'longitude', 'heading',
+            'speed', 'locationUpdatedAt'
           ]);
         return keysOk
           && (
@@ -1015,10 +1015,21 @@ service cloud.firestore {
           && d.longitude is number
           && d.location is latlng
           && d.online is bool
+          && validRiderGeoFields(d)
           && (
             !('vehicleType' in d)
             || (d.vehicleType is string && d.vehicleType in ['bike', 'wheel', 'car'])
           );
+      }
+
+      // Optional until rider 1.0.13 is everywhere: geohash (geofire-common,
+      // precision 9) and a server-stamped locationUpdatedAt.
+      function validRiderGeoFields(d) {
+        return (!('geohash' in d)
+            || (d.geohash is string && d.geohash.matches('^[0-9b-hjkmnp-z]{1,12}$')))
+          && (!('locationUpdatedAt' in d)
+            || d.locationUpdatedAt == request.time
+            || (resource != null && d.locationUpdatedAt == resource.data.get('locationUpdatedAt', null)));
       }
 
       function validRiderLocationOnlineOnlyUpdate() {
@@ -1030,6 +1041,7 @@ service cloud.firestore {
           )
           && request.resource.data.online is bool
           && request.resource.data.riderId == resource.data.riderId
+          && validRiderGeoFields(request.resource.data)
           && (
             !('vehicleType' in request.resource.data)
             || (request.resource.data.vehicleType is string

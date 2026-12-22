@@ -696,6 +696,17 @@ Server-only (rules deny all client access). Written by callables that rate-limit
 |-------|------|-------|
 | `nearbyRiders` | map `{windowStartMs: number, count: number}` | `getNearbyRiders`: 12 calls per 60 s fixed window (`nearbyRidersLogic.ts`) |
 
+### `rider_locations` / `{riderId}` — nearby-drivers fields (Phase 1, rider 1.0.13)
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `online` | bool | Presence flag (`RiderPresenceRepository`) |
+| `vehicleType` | `'bike'`\|`'wheel'`\|`'car'` | Ride category |
+| `geohash` | string? | geofire-common, precision 9, written with every GPS publish from 1.0.13. Rules: `[0-9b-hjkmnp-z]{1,12}`; optional so older rider builds keep writing |
+| `locationUpdatedAt` | timestamp | Must be `request.time` (server timestamp) when written by the rider |
+
+Rider writes only its own doc (approved riders). Index `vehicleType` ASC, `online` ASC, `geohash` ASC serves the 5 km geohash-range query (`nearbyDrivers`). Stale (>90 s) rows are dropped server-side. Signed-in clients can still read `online == true` docs (live tracking + searching map in shipped apps); tightening that waits for a customer release that stops reading them directly.
+
 **Callable `getNearbyRiders`** (`functions/src/nearbyRiders.ts`) reads `rider_locations` (`online == true`, latitude band, optional `vehicleType`, fresh `locationUpdatedAt`) and returns only `{vehicleType, lat, lng}` per rider within 3 km of the pickup, with positions moved 100–200 m (direction fixed per rider per 10 min) and rounded to 4 decimals. No rider ids or names.
 
 ## 4. Firestore composite indexes (`firestore.indexes.json`)
@@ -706,6 +717,7 @@ Server-only (rules deny all client access). Written by callables that rate-limit
 | `vendors` | `active` ASC, `name` ASC | Optional / future sort |
 | `products` | `active` ASC, `name` ASC | Optional / future sort |
 | `rider_locations` | `online` ASC, `latitude` ASC | `getNearbyRiders` (all vehicle types) |
+| `rider_locations` | `vehicleType` ASC, `online` ASC, `geohash` ASC | `nearbyDrivers` 5 km geohash bounds |
 | `orders` | `customerId` ASC, `createdAt` DESC | My orders |
 | `orders` | `status` ASC, `createdAt` DESC | Ops dashboards; `sweepStalePlacedOrders` (placed + createdAt) |
 | `orders` | `vendorId` ASC, `createdAt` DESC | Vendor shop app order board (`mnd_shop`) |
