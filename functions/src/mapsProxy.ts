@@ -1,6 +1,7 @@
 import {HttpsError, onCall, onRequest} from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import {haversineKm} from "./deliveryFee";
+import {GeocodeResult, pickReadableAddress} from "./addressLabelLogic";
 
 function mapsKey(): string {
   const key = (process.env.GOOGLE_MAPS_KEY ?? "").trim();
@@ -480,5 +481,57 @@ export const placeDetails = onCall(
       lat: Number(location.latitude ?? 0),
       lng: Number(location.longitude ?? 0),
     };
+  },
+);
+
+/**
+ * Reverse geocode for pickup/drop labels that never leads with a Plus Code
+ * ("X3P4+XXW"): returns a street or area name, and the Plus Code only when
+ * Google has nothing else for the point.
+ *
+ * Request: {lat: number, lng: number}
+ * Response: {label, source: "street"|"area"|"plus_code"|"none", plusCode}
+ */
+export const reverseGeocodeReadable = onCall(
+  {region: "asia-south1"},
+  async (request) => {
+    const lat = request.data?.lat;
+    const lng = request.data?.lng;
+    if (typeof lat !== "number" || typeof lng !== "number" ||
+      !Number.isFinite(lat) || !Number.isFinite(lng)) {
+      throw new HttpsError("invalid-argument", "lat and lng are required.");
+    }
+    if (mapsApiMocked()) {
+      return pickReadableAddress([
+        {formatted_address: "X3P4+XXW, Badulla, Sri Lanka", types: ["plus_code"]},
+        {formatted_address: "Lower Street, Badulla, Sri Lanka", types: ["route"]},
+      ]);
+    }
+    const params = new URLSearchParams({
+      key: mapsKey(),
+      latlng: `${lat},${lng}`,
+      region: "lk",
+    });
+    let response: Response;
+    try {
+      response = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?${params.toString()}`,
+      );
+    } catch (e) {
+      logger.error("reverseGeocodeReadable: network error", e);
+      throw new HttpsError("unavailable", "Could not reach Geocoding API.");
+    }
+    const data = (await response.json()) as Record<string, unknown>;
+    if (String(data.status ?? "") !== "OK") {
+      return {label: "", source: "none", plusCode: null};
+    }
+    const plus = (data.plus_code as Record<string, unknown>) ?? {};
+    const global = typeof plus.global_code === "string" ? plus.global_code : null;
+    const compound = typeof plus.compound_code === "string" ?
+      plus.compound_code.split(" ")[0] : null;
+    return pickReadableAddress(
+      (data.results as GeocodeResult[]) ?? [],
+      compound ?? global,
+    );
   },
 );

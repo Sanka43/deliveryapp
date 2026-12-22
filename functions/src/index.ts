@@ -104,10 +104,16 @@ export {
   cancelRideTrip,
   sweepUnpaidCompletedTrips,
 } from "./rideTrips";
+export {
+  startRideTrip,
+  reportRideUnpaid,
+  onTripPaymentSettledFreeRider,
+} from "./rideStart";
 export {payHereNotify, payHereCheckoutPage, payHereReturnPage} from "./payHere";
 export {
   getDrivingRoute,
   geocodePlace,
+  reverseGeocodeReadable,
   findNearestPlace,
   placeAutocomplete,
   placeDetails,
@@ -165,3 +171,4 @@ export {
   sendManualPeakAlert,
   onRiderOnlinePeakConversion,
 } from "./peakAlertsAdmin";
+export {getNearbyRiders} from "./nearbyRiders";

@@ -3,6 +3,8 @@ import {getMessaging} from "firebase-admin/messaging";
 import {onDocumentCreated, onDocumentUpdated} from "firebase-functions/v2/firestore";
 import * as logger from "firebase-functions/logger";
 import {runTieredDispatch} from "./dispatchTiers";
+import {isWaitingForPayment} from "./rideStartPinLogic";
+import {buildRiderPush, RIDE_OFFER_TTL_MS} from "./riderPushLogic";
 
 const REGION = "asia-south1";
 
@@ -132,26 +134,22 @@ async function sendPushToRider(input: {
   type: string;
   tripId?: string;
   orderId?: string;
+  pickupLabel?: string;
+  fareLkr?: number;
 }): Promise<void> {
-  const riderSnap = await getFirestore().collection("riders").doc(input.riderId).get();
-  const token = String(riderSnap.data()?.fcmToken ?? "").trim();
+  const rider = (await getFirestore().collection("riders").doc(input.riderId).get()).data();
+  const token = String(rider?.fcmToken ?? "").trim();
   if (!token) {
     return;
   }
   try {
-    await getMessaging().send({
+    await getMessaging().send(buildRiderPush({
+      ...input,
       token,
-      notification: {title: input.title, body: input.body},
-      data: {
-        type: input.type,
-        tripId: input.tripId ?? "",
-        orderId: input.orderId ?? "",
-        title: input.title,
-        body: input.body,
-      },
-      android: {priority: "high"},
-      apns: {payload: {aps: {sound: "default"}}},
-    });
+      pushSchema: rider?.pushSchema,
+      expiresAtMs: input.type === "ride_request" ?
+        Date.now() + RIDE_OFFER_TTL_MS : undefined,
+    }));
   } catch (err) {
     logger.warn("Rider FCM failed", {err, riderId: input.riderId});
   }
@@ -178,10 +176,14 @@ export const onTripStatusUpdatedNotify = onDocumentUpdated(
     const tripId = event.params.tripId;
     const customerId = String(after.customerId ?? "").trim();
     const riderId = String(after.riderId ?? after.assignedRiderId ?? "").trim();
-    const copy = TRIP_STATUS_COPY[nextStatus] ?? {
+    const copy = {...(TRIP_STATUS_COPY[nextStatus] ?? {
       title: "Ride update",
       body: `Status: ${nextStatus}`,
-    };
+    })};
+    if (nextStatus === "arrived" && after.startPinRequired === true) {
+      // The PIN itself stays in the app: a lock screen is easy to read.
+      copy.body = "Open the app and tell your Start PIN to your rider.";
+    }
 
     const tasks: Array<Promise<unknown>> = [];
 
@@ -213,7 +215,9 @@ export const onTripStatusUpdatedNotify = onDocumentUpdated(
       const riderBody =
         nextStatus === "cancelled"
           ? "A passenger ride was cancelled."
-          : "Trip finished — earnings will appear in your wallet.";
+          : isWaitingForPayment(after)
+            ? "Confirm the payment to finish this ride and get new jobs."
+            : "Trip finished — earnings will appear in your wallet.";
       tasks.push(
         writeRiderInbox({
           riderId,
@@ -259,14 +263,21 @@ export const onTripCreatedNotifyRiders = onDocumentCreated(
     const pickup = data.pickup as {lat?: number; lng?: number} | undefined;
     const pickupLat = Number(pickup?.lat);
     const pickupLng = Number(pickup?.lng);
+    const pickupLabel = String((data.pickup as {address?: unknown} | undefined)?.address ?? "").trim();
+    const fare = Number(data.estimatedFareLkr);
+    const fareLkr = Number.isFinite(fare) && fare > 0 ? Math.round(fare) : undefined;
 
     const push = (riderId: string) =>
       sendPushToRider({
         riderId,
         title: "New Ride Request",
-        body: `New ${vehicleType ? vehicleType.toUpperCase() : "passenger"} ride nearby. Tap to view.`,
+        body: pickupLabel && fareLkr !== undefined ?
+          `Pickup: ${pickupLabel} · Rs. ${fareLkr}` :
+          `New ${vehicleType ? vehicleType.toUpperCase() : "passenger"} ride nearby. Tap to view.`,
         type: "ride_request",
         tripId,
+        pickupLabel: pickupLabel || undefined,
+        fareLkr,
       });
 
     if (!Number.isFinite(pickupLat) || !Number.isFinite(pickupLng)) {

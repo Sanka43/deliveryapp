@@ -12,7 +12,8 @@ import {
   payHereConfig,
   RideVehicleType,
 } from "./rideFare";
-import {isQrPaymentSubmitted} from "./qrPaymentLogic";
+import {isQrPaymentSubmitted, parseRidePaymentChoice} from "./qrPaymentLogic";
+import {isWaitingForPayment} from "./rideStartPinLogic";
 import {reserveTrackingNumber} from "./trackingNumber";
 
 /** How long a ride can sit unclaimed in "searching" before auto-cancelling. */
@@ -196,11 +197,12 @@ export const confirmCashRide = onCall(
     }
     const contactPhone = requirePhone(request.data?.contactPhone);
     const driverNote = String(request.data?.driverNote ?? "").trim().slice(0, 500);
-    const paymentMethod =
-      String(request.data?.paymentMethod ?? "cash").trim().toLowerCase() ===
-      "payhere"
-        ? "payhere"
-        : "cash";
+    const {paymentMethod, paymentChoice} = parseRidePaymentChoice(
+      request.data?.paymentMethod,
+    );
+
+    // Older customer apps cannot show the Start PIN, so their rides go without.
+    const startPinRequired = request.data?.supportsStartPin === true;
 
     const db = getFirestore();
     const activeTripSnap = await db
@@ -289,14 +291,26 @@ export const confirmCashRide = onCall(
         status: "searching",
         openForRiders: true,
         paymentMethod,
+        paymentChoice,
         paymentStatus: "pending",
+        startPinRequired,
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
       });
+      const dropoffPin = generate4DigitCode();
       tx.set(tripRef.collection("dropoff_pin").doc("code"), {
-        code: generate4DigitCode(),
+        code: dropoffPin,
         createdAt: FieldValue.serverTimestamp(),
       });
+      if (startPinRequired) {
+        // Never the same as the drop-off PIN, or hearing one gives both away.
+        let startPin = generate4DigitCode();
+        while (startPin === dropoffPin) startPin = generate4DigitCode();
+        tx.set(tripRef.collection("start_pin").doc("code"), {
+          code: startPin,
+          createdAt: FieldValue.serverTimestamp(),
+        });
+      }
       tx.update(quoteRef, {
         usedTripId: tripRef.id,
         usedAt: FieldValue.serverTimestamp(),
@@ -641,7 +655,15 @@ export const completeCashOrRideTrip = onCall(
         patch.extraFareLkr = Math.max(0, finalFareLkr - originalQuotedFare);
       }
 
+      // No new jobs until this ride is paid; onTripPaymentSettledFreeRider
+      // takes it off again.
+      const waiting = isWaitingForPayment({...data, ...patch});
+      const riderRef = getFirestore().collection("riders").doc(riderUid);
+      const riderExists = waiting && (await tx.get(riderRef)).exists;
       tx.update(tripRef, patch);
+      if (riderExists) {
+        tx.update(riderRef, {unpaidTripIds: FieldValue.arrayUnion(tripId)});
+      }
       return {ok: true} as const;
     });
 
@@ -857,6 +879,10 @@ export const confirmCashRidePayment = onCall(
       throw new HttpsError("invalid-argument", "tripId is required.");
     }
 
+    // The rider was warned that a QR payment is being checked and says the
+    // customer paid cash instead.
+    const replaceQr = request.data?.replaceQr === true;
+
     const tripRef = getFirestore().collection("trips").doc(tripId);
 
     await getFirestore().runTransaction(async (tx) => {
@@ -893,14 +919,23 @@ export const confirmCashRidePayment = onCall(
       if (String(data.paymentStatus ?? "").trim().toLowerCase() === "paid") {
         return;
       }
-      if (isQrPaymentSubmitted(data)) {
+      const qrWaiting = isQrPaymentSubmitted(data);
+      if (qrWaiting && !replaceQr) {
         throw new HttpsError(
           "failed-precondition",
           "A QR payment for this ride is being checked by BRUM.",
         );
       }
+      if (qrWaiting) {
+        tx.update(getFirestore().collection("qr_payments").doc(tripId), {
+          status: "cancelled",
+          cancelReason: "paid_cash",
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+      }
 
       tx.update(tripRef, {
+        ...(qrWaiting ? {"qrPayment.status": "cancelled"} : {}),
         paymentStatus: "paid",
         paymentProvider: "cash",
         paidAt: FieldValue.serverTimestamp(),

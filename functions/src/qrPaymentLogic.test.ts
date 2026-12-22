@@ -4,6 +4,7 @@ import {
   isQrPaymentSubmitted,
   parsePaymentAccount,
   parseQrProof,
+  parseRidePaymentChoice,
   qrPathFromUrl,
   qrSubmitBlocker,
 } from "./qrPaymentLogic";
@@ -57,6 +58,15 @@ test("only the driver of a finished, unpaid ride can submit", () => {
   assert.ok(qrSubmitBlocker({...trip, estimatedFareLkr: 0}, "r1"));
   assert.ok(qrSubmitBlocker({...trip, qrPayment: {status: "submitted"}}, "r1"));
   assert.equal(qrSubmitBlocker({...trip, qrPayment: {status: "rejected"}}, "r1"), null);
+});
+
+test("a QR booking stays cash until the transfer is approved", () => {
+  assert.deepEqual(parseRidePaymentChoice("qr"), {paymentMethod: "cash", paymentChoice: "qr"});
+  assert.deepEqual(parseRidePaymentChoice("Bank"), {paymentMethod: "cash", paymentChoice: "bank"});
+  assert.deepEqual(parseRidePaymentChoice("PayHere"), {paymentMethod: "payhere", paymentChoice: "payhere"});
+  for (const v of [undefined, "cash", "bank_qr", 5]) {
+    assert.deepEqual(parseRidePaymentChoice(v), {paymentMethod: "cash", paymentChoice: "cash"});
+  }
 });
 
 test("submitted stops counting once the ride is paid", () => {

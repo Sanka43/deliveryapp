@@ -1,6 +1,7 @@
 import {FieldValue, getFirestore} from "firebase-admin/firestore";
 import {getMessaging} from "firebase-admin/messaging";
 import * as logger from "firebase-functions/logger";
+import {buildRiderPush} from "./riderPushLogic";
 
 /**
  * Shared rider inbox + push helpers. Lives on its own so the earnings
@@ -48,22 +49,19 @@ export async function sendPushToRider(input: {
     .collection("riders")
     .doc(input.riderId)
     .get();
-  const token = String(riderSnap.data()?.fcmToken ?? "").trim();
+  const rider = riderSnap.data();
+  const token = String(rider?.fcmToken ?? "").trim();
   if (!token) {
     return;
   }
   try {
-    await getMessaging().send({
+    await getMessaging().send(buildRiderPush({
       token,
-      notification: {title: input.title, body: input.body},
-      data: {
-        type: input.type,
-        title: input.title,
-        body: input.body,
-      },
-      android: {priority: "high" as const},
-      apns: {payload: {aps: {sound: "default"}}},
-    });
+      pushSchema: rider?.pushSchema,
+      type: input.type,
+      title: input.title,
+      body: input.body,
+    }));
   } catch (err) {
     logger.warn("Rider FCM send failed", {err, riderId: input.riderId});
   }

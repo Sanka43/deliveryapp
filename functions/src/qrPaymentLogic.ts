@@ -109,6 +109,22 @@ export function parseQrProof(
   return {ok: true, value: {reference, referenceKey, slipPath}};
 }
 
+/**
+ * What the customer picked at booking. A QR ride is stored as `cash` until an
+ * admin approves the transfer, so the driver can still take cash instead and
+ * the money rules stay the same; `paymentChoice` only says what to expect.
+ * `bank` (direct bank transfer) is handled exactly like `qr` after the ride;
+ * it is kept separate so the record shows what the customer actually chose.
+ */
+export function parseRidePaymentChoice(raw: unknown): {
+  paymentMethod: "cash" | "payhere";
+  paymentChoice: "cash" | "qr" | "bank" | "payhere";
+} {
+  const v = String(raw ?? "").trim().toLowerCase();
+  if (v === "payhere") return {paymentMethod: "payhere", paymentChoice: "payhere"};
+  return {paymentMethod: "cash", paymentChoice: v === "qr" || v === "bank" ? v : "cash"};
+}
+
 /** True while a QR payment is waiting for admin to check the bank account. */
 export function isQrPaymentSubmitted(trip: Record<string, unknown>): boolean {
   const qr = trip.qrPayment as {status?: unknown} | null | undefined;
