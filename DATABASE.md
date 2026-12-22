@@ -358,6 +358,7 @@ Rider self-write of `licensePhotoUrl`/`licenseExpiresAt`/`insurancePhotoUrl`/`in
 | `cashHoldActive` | bool | `true` once BRUM's part goes **above** `platform_config/fees.maxRiderBrumOwedLkr` or the shop part goes above `maxRiderShopOwedLkr` |
 | `cashHoldSince` | timestamp\|null | Stamped when the hold starts, cleared when it lifts |
 | `cashUpdatedAt` | timestamp | Last cash-counter write |
+| `unpaidTripIds` | string[] | Finished rides still waiting for a payment confirmation. Added by `completeCashOrRideTrip` (only for `paymentLock` rides), removed by `onTripPaymentSettledFreeRider` once the ride is paid, refunded, reported unpaid, or edited by an admin. While not empty, `riderHasUnpaidRide()` rejects new ride and delivery claims |
 
 While `cashHoldActive` is true, `riderCashHoldActive()` in `firestore.rules` rejects `validRiderClaimTrip()` and `validRiderClaimOrder()` — the rider can claim no new ride or delivery. It is deliberately **not** applied to the progress rules, so work already in flight stays finishable.
 
@@ -641,7 +642,7 @@ Auto-refund on that same timeout, when the order was paid via PayHere (`paymentS
 
 ---
 
-### 3.8.1 `admin_alerts` / `{orderId}`
+### 3.8.1 `admin_alerts` / `{alertId}`
 
 **Purpose:** Durable ops record when a shop does not confirm a `placed` order in time. Written by `sweepStalePlacedOrders` (Admin SDK). Document id equals the order id.
 
@@ -655,6 +656,17 @@ Auto-refund on that same timeout, when the order was paid via PayHere (`paymentS
 | `customerId` | string |
 | `createdAt` | timestamp |
 | `read` | bool |
+
+**Ride not paid** (`ride_not_paid_{tripId}`, written by `reportRideUnpaid` when a rider taps "Customer didn't pay"):
+
+| Field | Type |
+|-------|------|
+| `type` | `'ride_not_paid'` |
+| `tripId` / `tripNumber` / `customerId` / `customerPhone` / `riderId` | string |
+| `fareLkr` | int |
+| `status` | `'open'` \| `'handled'` (admin) \| `'paid'` (the ride was paid later) |
+| `handledBy` / `handledAt` | string / timestamp? |
+| `createdAt` / `read` | timestamp / bool |
 
 **Rules:** Admin read/update/delete; create is Cloud Functions only.
 
@@ -676,6 +688,16 @@ Auto-refund on that same timeout, when the order was paid via PayHere (`paymentS
 
 ---
 
+### 3.11 `rate_limits` / `{uid}`
+
+Server-only (rules deny all client access). Written by callables that rate-limit per user.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `nearbyRiders` | map `{windowStartMs: number, count: number}` | `getNearbyRiders`: 12 calls per 60 s fixed window (`nearbyRidersLogic.ts`) |
+
+**Callable `getNearbyRiders`** (`functions/src/nearbyRiders.ts`) reads `rider_locations` (`online == true`, latitude band, optional `vehicleType`, fresh `locationUpdatedAt`) and returns only `{vehicleType, lat, lng}` per rider within 3 km of the pickup, with positions moved 100–200 m (direction fixed per rider per 10 min) and rounded to 4 decimals. No rider ids or names.
+
 ## 4. Firestore composite indexes (`firestore.indexes.json`)
 
 | Collection | Fields | Likely query |
@@ -683,6 +705,7 @@ Auto-refund on that same timeout, when the order was paid via PayHere (`paymentS
 | `banners` | `active` ASC, `order` ASC | Active banners sorted |
 | `vendors` | `active` ASC, `name` ASC | Optional / future sort |
 | `products` | `active` ASC, `name` ASC | Optional / future sort |
+| `rider_locations` | `online` ASC, `latitude` ASC | `getNearbyRiders` (all vehicle types) |
 | `orders` | `customerId` ASC, `createdAt` DESC | My orders |
 | `orders` | `status` ASC, `createdAt` DESC | Ops dashboards; `sweepStalePlacedOrders` (placed + createdAt) |
 | `orders` | `vendorId` ASC, `createdAt` DESC | Vendor shop app order board (`mnd_shop`) |
@@ -783,7 +806,7 @@ One QR payment per ride, sent by the rider and checked by an admin. Server-writt
 | `reference` / `referenceKey` | string — as typed, and normalised for duplicate checks |
 | `slipPath` | string — Storage `riders/{uid}/ride_slips/` |
 | `duplicateTripIds` | string[] — other rides that used the same reference |
-| `status` | `submitted` \| `approved` \| `rejected` |
+| `status` | `submitted` \| `approved` \| `rejected` \| `cancelled` (`cancelReason: 'paid_cash'`, the rider confirmed cash instead) |
 | `attempts` | int |
 | `rejectReason` / `lastRejectReason` | string? |
 | `submittedAt` / `updatedAt` / `reviewedAt` / `reviewedBy` | audit |
@@ -835,9 +858,14 @@ Written only by Cloud Function `quoteRideFare` / `quoteRideFares` (Admin SDK). C
 | `riderId` / `assignedRiderId` | string? |
 | `riderAcceptedAt` | timestamp? |
 | `paymentMethod` | `'cash'` \| `'payhere'` \| `'bank_qr'` (set by the server when an admin approves a QR payment) |
+| `paymentChoice` | `'cash'` \| `'qr'` \| `'bank'` \| `'payhere'` — what the customer picked at booking; a `qr` or `bank` ride keeps `paymentMethod: 'cash'` until approved (both use the same QR/bank sheet after the ride) |
 | `originalPaymentMethod` | string? — the method before it became `bank_qr` |
 | `qrPayment` | `{ status, submittedAt, rejectReason }`? — mirrors `qr_payments/{tripId}`; server-written |
 | `paymentStatus` | `'pending'` \| `'paid'` \| `'failed'` \| `'refunded'` |
+| `startPinRequired` | bool? — the customer's app shows a Start PIN, so only `startRideTrip` can start the ride; server-written |
+| `startPinVerifiedAt` | timestamp? — when the rider typed the right PIN |
+| `paymentLock` | bool? — set by `startRideTrip`; the rider gets no new jobs until this ride is settled |
+| `unpaidReport` | `{ riderId, reportedAt }`? — the rider reported that the customer did not pay; server-written |
 | `paymentProvider` / `paymentTransactionId` | string? |
 | `paidAt` / `createdAt` / `updatedAt` / `cancelledAt` | timestamp |
 | `waitingStartedAt` | timestamp\|null — server timestamp when an active mid-ride/stop waiting timer started (written only by `setRideWaitingState` / cleared by `advanceRideStop` or `completeCashOrRideTrip`) |
@@ -850,6 +878,8 @@ Written only by Cloud Function `quoteRideFare` / `quoteRideFares` (Admin SDK). C
 **Rider claim (`mnd_rider`):** `openForRiders == true` && `status == 'searching'`. Sets `accepted`, clears pool flag.
 
 **PayHere:** `createPayHereCheckout` creates `draft_payment`; `payHereNotify` / `paymentWebhook` with `tripId` sets `paid` then `searching` + `openForRiders: true`. For rides paid online, payment is actually collected after the trip ends — see `needsOnlinePayment` in the customer app (`status == 'completed' && paymentMethod == 'payhere' && paymentStatus != 'paid'`) and `createPayHereCheckoutForTrip` / `markTripPaidAfterCompletion`.
+
+**Start PIN (`trips/{id}/start_pin/code`):** `{ code, createdAt, attempts, lockedUntil }`. Created by `confirmCashRide` when the customer app sends `supportsStartPin`. Only the customer can read it; the rider types it and `startRideTrip` checks it (5 wrong tries lock it for 2 minutes).
 
 **Stops (`mnd_rider` navigation):** with intermediate stops, the rider app tracks the active leg as `pickup → stop₁ → stop₂ → dropoff` using `currentStopIndex`, independent of `status`. Only the final leg (`currentStopIndex == stops.length`, heading to drop-off) transitions `status` to `completed`.
 
