@@ -42,3 +42,20 @@ export function isWaitingForPayment(
   return String(trip.status ?? "").trim().toLowerCase() === "completed" &&
     paid !== "paid" && paid !== "refunded";
 }
+
+/**
+ * Customer push text when the rider arrives. Apps that show the Start PIN
+ * get a pointer to it; older apps (`startPinInApp === false`) cannot show
+ * it, so the PIN goes in the push itself. Null keeps the default copy.
+ */
+export function arrivedStartPinBody(
+  trip: Record<string, unknown> | null | undefined,
+  pin: string | null | undefined,
+): string | null {
+  if (!trip || trip.startPinRequired !== true) return null;
+  const code = String(pin ?? "").trim();
+  if (trip.startPinInApp === false && /^\d{4}$/.test(code)) {
+    return `Your rider has arrived. Tell them your Start PIN: ${code}`;
+  }
+  return "Open the app and tell your Start PIN to your rider.";
+}

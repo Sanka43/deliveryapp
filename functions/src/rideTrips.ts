@@ -14,6 +14,7 @@ import {
 } from "./rideFare";
 import {isQrPaymentSubmitted, parseRidePaymentChoice} from "./qrPaymentLogic";
 import {isWaitingForPayment} from "./rideStartPinLogic";
+import {sanitizeDriverNote} from "./rideNoteLogic";
 import {reserveTrackingNumber} from "./trackingNumber";
 
 /** How long a ride can sit unclaimed in "searching" before auto-cancelling. */
@@ -196,13 +197,15 @@ export const confirmCashRide = onCall(
       throw new HttpsError("invalid-argument", "quoteId is required.");
     }
     const contactPhone = requirePhone(request.data?.contactPhone);
-    const driverNote = String(request.data?.driverNote ?? "").trim().slice(0, 500);
+    const driverNote = sanitizeDriverNote(request.data?.driverNote);
     const {paymentMethod, paymentChoice} = parseRidePaymentChoice(
       request.data?.paymentMethod,
     );
 
-    // Older customer apps cannot show the Start PIN, so their rides go without.
-    const startPinRequired = request.data?.supportsStartPin === true;
+    // Every ride needs a Start PIN. Older customer apps cannot show it, so
+    // their arrival push carries the PIN instead (see tripNotifications).
+    const startPinRequired = true;
+    const startPinInApp = request.data?.supportsStartPin === true;
 
     const db = getFirestore();
     const activeTripSnap = await db
@@ -294,6 +297,7 @@ export const confirmCashRide = onCall(
         paymentChoice,
         paymentStatus: "pending",
         startPinRequired,
+        startPinInApp,
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
       });
@@ -302,7 +306,7 @@ export const confirmCashRide = onCall(
         code: dropoffPin,
         createdAt: FieldValue.serverTimestamp(),
       });
-      if (startPinRequired) {
+      {
         // Never the same as the drop-off PIN, or hearing one gives both away.
         let startPin = generate4DigitCode();
         while (startPin === dropoffPin) startPin = generate4DigitCode();
@@ -333,7 +337,7 @@ export const createPayHereCheckout = onCall(
       throw new HttpsError("invalid-argument", "quoteId is required.");
     }
     const contactPhone = requirePhone(request.data?.contactPhone);
-    const driverNote = String(request.data?.driverNote ?? "").trim().slice(0, 500);
+    const driverNote = sanitizeDriverNote(request.data?.driverNote);
     const firstName = String(request.data?.firstName ?? "Customer").trim().slice(0, 80) || "Customer";
     const lastName = String(request.data?.lastName ?? "BRUM").trim().slice(0, 80) || "BRUM";
     const email = String(request.data?.email ?? "").trim();

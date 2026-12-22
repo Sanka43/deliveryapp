@@ -3,7 +3,7 @@ import {getMessaging} from "firebase-admin/messaging";
 import {onDocumentCreated, onDocumentUpdated} from "firebase-functions/v2/firestore";
 import * as logger from "firebase-functions/logger";
 import {runTieredDispatch} from "./dispatchTiers";
-import {isWaitingForPayment} from "./rideStartPinLogic";
+import {arrivedStartPinBody, isWaitingForPayment} from "./rideStartPinLogic";
 import {buildRiderPush, RIDE_OFFER_TTL_MS} from "./riderPushLogic";
 
 const REGION = "asia-south1";
@@ -181,8 +181,19 @@ export const onTripStatusUpdatedNotify = onDocumentUpdated(
       body: `Status: ${nextStatus}`,
     })};
     if (nextStatus === "arrived" && after.startPinRequired === true) {
-      // The PIN itself stays in the app: a lock screen is easy to read.
-      copy.body = "Open the app and tell your Start PIN to your rider.";
+      // The PIN stays in the app when the app can show it (a lock screen is
+      // easy to read); older apps get it in the push or they could never start.
+      let pin: string | null = null;
+      if (after.startPinInApp === false) {
+        try {
+          const pinSnap = await getFirestore()
+            .doc(`trips/${event.params.tripId}/start_pin/code`).get();
+          pin = String(pinSnap.data()?.code ?? "") || null;
+        } catch (e) {
+          logger.warn("start PIN read failed", {tripId: event.params.tripId, e});
+        }
+      }
+      copy.body = arrivedStartPinBody(after, pin) ?? copy.body;
     }
 
     const tasks: Array<Promise<unknown>> = [];
