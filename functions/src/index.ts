@@ -172,3 +172,4 @@ export {
   onRiderOnlinePeakConversion,
 } from "./peakAlertsAdmin";
 export {getNearbyRiders} from "./nearbyRiders";
+export {nearbyDrivers} from "./nearbyDrivers";
