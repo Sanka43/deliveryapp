@@ -81,8 +81,7 @@ final Provider<AsyncValue<RideDrivingRoute?>> draftRideRouteProvider =
   }
   // In Sri Lanka, motorbikes and three-wheelers are prohibited from using
   // expressways/highways (E01, E02, E03, E04). Avoid highways & tolls for them.
-  final bool avoidHighways =
-      draft.vehicleType == RideConstants.vehicleBike ||
+  final bool avoidHighways = draft.vehicleType == RideConstants.vehicleBike ||
       draft.vehicleType == RideConstants.vehicleWheel;
   return ref.watch(
     rideDrivingRouteProvider(
@@ -99,7 +98,7 @@ class LiveRouteKey {
     required LatLng origin,
     required this.destination,
     this.avoidHighways = false,
-  })  : origin = LatLng(
+  }) : origin = LatLng(
           double.parse(origin.latitude.toStringAsFixed(5)),
           double.parse(origin.longitude.toStringAsFixed(5)),
         );

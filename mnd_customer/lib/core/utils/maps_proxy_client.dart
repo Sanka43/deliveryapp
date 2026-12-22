@@ -45,6 +45,24 @@ Future<String?> reverseGeocodeViaFunction(double lat, double lng) async {
   }
 }
 
+/// Coordinates → readable label via `reverseGeocodeReadable`: a street or
+/// area name, never a leading Plus Code ("X3P4+XXW") unless Google has
+/// nothing else. Works on every platform. Returns null (never throws) on
+/// failure or an empty result.
+Future<String?> reverseGeocodeReadableViaFunction(double lat, double lng) async {
+  try {
+    final HttpsCallableResult<dynamic> result = await _functions
+        .httpsCallable('reverseGeocodeReadable')
+        .call(<String, dynamic>{'lat': lat, 'lng': lng});
+    final Map<String, dynamic> data =
+        Map<String, dynamic>.from(result.data as Map);
+    final String label = (data['label'] as String?)?.trim() ?? '';
+    return label.isEmpty ? null : label;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// A named business/landmark found right at a pinned point, via the
 /// `findNearestPlace` Cloud Function (Places API Nearby Search).
 class NearestPlaceResult {

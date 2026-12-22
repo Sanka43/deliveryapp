@@ -18,9 +18,12 @@ import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_rout
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_payment_providers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/rides_providers.dart';
+import 'package:mnd_delivery_app/features/rides/domain/entities/nearby_rider_pin.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/nearby_rider_markers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_markers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_support.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_theme.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/widgets/ride_payment_picker.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/widgets/rides_vehicle_card.dart';
 
 /// Merged vehicle select + review / confirm (map + navy sheet).
@@ -46,11 +49,18 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
   bool _didFitRoadBounds = false;
   String? _error;
 
+  /// Sheet height as a share of the screen (drags between 40% and 60%).
+  static const double _sheetMin = 0.4;
+  static const double _sheetMax = 0.6;
+  double _sheetExtent = _sheetMin;
+  bool _noteOpen = false;
+
   @override
   void initState() {
     super.initState();
     final RideBookingDraft draft = ref.read(rideBookingDraftProvider);
     _noteController.text = draft.driverNote;
+    _noteOpen = draft.driverNote.isNotEmpty;
     _phoneController.text = draft.contactPhone;
     if (_phoneController.text.isEmpty) {
       final String? authPhone =
@@ -298,10 +308,18 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
     );
   }
 
-  /// Off until the admin enables PayHere for rides; rides are then paid in
-  /// cash or by BRUM's QR when they end.
+  /// Off until the admin enables PayHere for rides; card payment then shows
+  /// as "Coming soon".
   bool get _payHereEnabled =>
       ref.watch(ridePayHereEnabledProvider).valueOrNull ?? false;
+
+  /// Cash when the draft holds a card choice that can't be used right now.
+  String _effectivePayment(String method) =>
+      method == RideConstants.paymentPayHere &&
+              (!(ref.read(ridePayHereEnabledProvider).valueOrNull ?? false) ||
+                  _onlinePayLocked)
+          ? RideConstants.paymentCash
+          : method;
 
   /// A customer can have only one live ride. When an earlier one is still
   /// looking for a driver, offer to replace it. Returns false to stop booking.
@@ -408,10 +426,8 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
         quoteId: quote.quoteId,
         contactPhone: phone,
         driverNote: note,
-        paymentMethod: _onlinePayLocked ||
-                !(ref.read(ridePayHereEnabledProvider).valueOrNull ?? false)
-            ? RideConstants.paymentCash
-            : draft.paymentMethod,
+        // Bank is sent as 'bank'; after the ride it shows the same QR/bank sheet.
+        paymentMethod: _effectivePayment(draft.paymentMethod),
       );
       if (!mounted) {
         return;
@@ -500,7 +516,23 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
         : (draft.quote?.trafficLabel ?? 'Normal traffic');
     final bool canConfirm = _quotesConfirmed && !_submitting;
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final double sheetMaxHeight = MediaQuery.sizeOf(context).height * 0.72;
+    final double screenHeight = MediaQuery.sizeOf(context).height;
+    final double sheetPx = screenHeight * _sheetExtent;
+    final List<NearbyRiderPin> nearby = pickup == null
+        ? const <NearbyRiderPin>[]
+        : ref
+                .watch(
+                  nearbyRiderPinsProvider(
+                    onlineRidersQueryKey(
+                      vehicleType: '',
+                      lat: pickup.lat,
+                      lng: pickup.lng,
+                    ),
+                  ),
+                )
+                .asData
+                ?.value ??
+            const <NearbyRiderPin>[];
     final double keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
     if (pickup != null && dropoff != null) {
@@ -511,6 +543,7 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
     }
 
     final Set<Marker> markers = <Marker>{
+      ...nearbyRiderMarkers(nearby),
       if (pickup != null)
         Marker(
           markerId: const MarkerId('pickup'),
@@ -566,6 +599,8 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
               },
               markers: markers,
               polylines: polylines,
+              // Keeps pins and the route above the sheet.
+              padding: EdgeInsets.only(bottom: sheetPx),
               zoomControlsEnabled: false,
               myLocationButtonEnabled: false,
               mapToolbarEnabled: false,
@@ -615,240 +650,160 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
               ),
             ),
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
+          Positioned.fill(
             child: Padding(
               padding: EdgeInsets.only(bottom: keyboardInset),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    RidesSheet.outerMargin,
-                    0,
-                    RidesSheet.outerMargin,
-                    RidesSheet.outerMargin,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: sheetMaxHeight),
-                    child: RidesCard(
-                      child: ClipRect(
-                        child: SingleChildScrollView(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              Row(
-                                children: <Widget>[
-                                  Expanded(
-                                    child: Text(
-                                      'Choose a ride',
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: RidesColors.ink,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ),
-                                  if (_loadingQuotes && !_quotesConfirmed)
-                                    const SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: RidesColors.accent,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              if (_error != null && !_quotesConfirmed)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: Row(
-                                    children: <Widget>[
-                                      Expanded(
-                                        child: Text(
-                                          _error!,
-                                          style: textTheme.bodyMedium?.copyWith(
-                                            color: AppColors.error,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                      TextButton(
-                                        onPressed: () =>
-                                            _loadQuotes(forceRefresh: true),
-                                        child: const Text('Retry'),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              // Vehicle list — one full-width row each.
-                              for (final RideVehicleType type
-                                  in RideVehicleType.values) ...<Widget>[
-                                if (type != RideVehicleType.values.first)
-                                  const SizedBox(height: 8),
-                                RidesVehicleCard(
-                                  type: type,
-                                  etaMinutes: road?.durationMinutes != null
-                                      ? _scaledEta(
-                                          road!.durationMinutes,
-                                          type.firestoreValue,
-                                        )
-                                      : RideDistance.etaMinutes(
-                                          type.firestoreValue,
-                                          _quotes[type.firestoreValue]
-                                                  ?.distanceKm ??
-                                              distanceKm,
-                                        ),
-                                  fareLkr:
-                                      _quotes[type.firestoreValue]?.fareLkr ??
-                                          0,
-                                  fareConfirmed:
-                                      (_quotes[type.firestoreValue]?.quoteId ??
-                                              '')
-                                          .isNotEmpty,
-                                  selected:
-                                      draft.vehicleType == type.firestoreValue,
-                                  isNew: type == RideVehicleType.bike,
-                                  onTap: () =>
-                                      _selectVehicle(type.firestoreValue),
-                                ),
-                              ],
-                              const SizedBox(height: 14),
-
-                              // Payment — compact segmented pair.
-                              Row(
-                                children: <Widget>[
-                                  Expanded(
-                                    child: _PaymentButton(
-                                      label: _payHereEnabled
-                                          ? 'Cash'
-                                          : 'Cash or BRUM QR',
-                                      icon: Icons.payments_outlined,
-                                      selected: !_payHereEnabled ||
-                                          draft.paymentMethod ==
-                                              RideConstants.paymentCash,
-                                      enabled: !_submitting,
-                                      onTap: () => ref
-                                          .read(
-                                            rideBookingDraftProvider.notifier,
-                                          )
-                                          .setPaymentMethod(
-                                            RideConstants.paymentCash,
-                                          ),
-                                    ),
-                                  ),
-                                  if (_payHereEnabled) ...<Widget>[
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: _PaymentButton(
-                                      label: 'Pay online',
-                                      icon: Icons.credit_card_rounded,
-                                      selected: draft.paymentMethod ==
-                                          RideConstants.paymentPayHere,
-                                      enabled:
-                                          !_submitting && !_onlinePayLocked,
-                                      onTap: () => ref
-                                          .read(
-                                            rideBookingDraftProvider.notifier,
-                                          )
-                                          .setPaymentMethod(
-                                            RideConstants.paymentPayHere,
-                                          ),
-                                    ),
-                                  ),
-                                  ],
-                                ],
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Row(
+              child: NotificationListener<DraggableScrollableNotification>(
+                onNotification: (DraggableScrollableNotification n) {
+                  if ((n.extent - _sheetExtent).abs() > 0.01) {
+                    setState(() => _sheetExtent = n.extent);
+                  }
+                  return false;
+                },
+                child: DraggableScrollableSheet(
+                  initialChildSize: _sheetMin,
+                  minChildSize: _sheetMin,
+                  maxChildSize: _sheetMax,
+                  snap: true,
+                  builder: (BuildContext context, ScrollController scroll) {
+                    return RidesCard(
+                      padding: const EdgeInsets.fromLTRB(
+                        RidesSheet.cardPaddingH,
+                        RidesSheet.cardPaddingTop,
+                        RidesSheet.cardPaddingH,
+                        RidesSheet.outerMargin,
+                      ),
+                      child: Column(
+                        children: <Widget>[
+                          Expanded(
+                            child: ListView(
+                              controller: scroll,
+                              padding: EdgeInsets.zero,
+                              children: <Widget>[
+                                Row(
                                   children: <Widget>[
-                                    Icon(
-                                      _payHereEnabled && _onlinePayLocked
-                                          ? Icons.lock_outline_rounded
-                                          : Icons.info_outline_rounded,
-                                      size: 14,
-                                      color: RidesColors.muted,
-                                    ),
-                                    const SizedBox(width: 5),
                                     Expanded(
                                       child: Text(
-                                        !_payHereEnabled
-                                            ? 'Pay the driver when the ride ends — cash, or scan the BRUM QR'
-                                            : _onlinePayLocked
-                                            ? 'Online payment unlocks after your first paid ride'
-                                            : draft.paymentMethod ==
-                                                    RideConstants.paymentPayHere
-                                                ? 'Pay securely online via PayHere'
-                                                : 'Pay the driver in cash',
-                                        style: textTheme.labelSmall?.copyWith(
-                                          color: RidesColors.muted,
-                                          fontWeight: FontWeight.w600,
+                                        'Choose a ride',
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: RidesColors.ink,
+                                          fontWeight: FontWeight.w800,
                                         ),
                                       ),
                                     ),
+                                    if (_loadingQuotes && !_quotesConfirmed)
+                                      const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: RidesColors.accent,
+                                        ),
+                                      ),
                                   ],
                                 ),
-                              ),
-                              const SizedBox(height: 12),
-
-                              // Driver note.
-                              TextField(
-                                controller: _noteController,
-                                style: textTheme.bodyMedium?.copyWith(
-                                  color: RidesColors.ink,
-                                  fontWeight: FontWeight.w600,
+                                const SizedBox(height: 10),
+                                if (_error != null && !_quotesConfirmed)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: Row(
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: Text(
+                                            _error!,
+                                            style:
+                                                textTheme.bodyMedium?.copyWith(
+                                              color: AppColors.error,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                        TextButton(
+                                          onPressed: () =>
+                                              _loadQuotes(forceRefresh: true),
+                                          child: const Text('Retry'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                // Vehicles — compact cards, swipe sideways.
+                                SizedBox(
+                                  height: RidesVehicleCard.height,
+                                  child: ListView.separated(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: RideVehicleType.values.length,
+                                    separatorBuilder: (_, __) =>
+                                        const SizedBox(width: 12),
+                                    itemBuilder: (BuildContext context, int i) {
+                                      final RideVehicleType type =
+                                          RideVehicleType.values[i];
+                                      final RideFareQuote? q =
+                                          _quotes[type.firestoreValue];
+                                      return RidesVehicleCard(
+                                        type: type,
+                                        etaMinutes:
+                                            road?.durationMinutes != null
+                                                ? _scaledEta(
+                                                    road!.durationMinutes,
+                                                    type.firestoreValue,
+                                                  )
+                                                : RideDistance.etaMinutes(
+                                                    type.firestoreValue,
+                                                    q?.distanceKm ?? distanceKm,
+                                                  ),
+                                        fareLkr: q?.fareLkr ?? 0,
+                                        fareConfirmed:
+                                            (q?.quoteId ?? '').isNotEmpty,
+                                        selected: draft.vehicleType ==
+                                            type.firestoreValue,
+                                        isNew: type == RideVehicleType.bike,
+                                        onTap: () =>
+                                            _selectVehicle(type.firestoreValue),
+                                      );
+                                    },
+                                  ),
                                 ),
-                                decoration: InputDecoration(
-                                  isDense: true,
-                                  filled: true,
-                                  fillColor: RidesColors.tile,
-                                  hintText: 'Add note to driver (optional)',
-                                  hintStyle: textTheme.bodyMedium?.copyWith(
-                                    color: RidesColors.muted,
-                                    fontWeight: FontWeight.w500,
+                                const SizedBox(height: 16),
+                                RidePaymentPicker(
+                                  selected: _effectivePayment(
+                                    draft.paymentMethod,
                                   ),
-                                  prefixIcon: const Icon(
-                                    Icons.edit_note_rounded,
-                                    color: RidesColors.muted,
-                                    size: 22,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      RidesSheet.buttonRadius,
-                                    ),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      RidesSheet.buttonRadius,
-                                    ),
-                                    borderSide: const BorderSide(
-                                      color: RidesColors.accent,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 12,
-                                  ),
+                                  cardEnabled: _payHereEnabled,
+                                  cardLocked: _onlinePayLocked,
+                                  onChanged: _submitting
+                                      ? null
+                                      : ref
+                                          .read(
+                                            rideBookingDraftProvider.notifier,
+                                          )
+                                          .setPaymentMethod,
                                 ),
-                              ),
-                              const SizedBox(height: 14),
-                              RidesPrimaryButton(
-                                label: !_quotesConfirmed
-                                    ? 'Confirming fares…'
-                                    : 'Confirm ride',
-                                loading: _submitting,
-                                onPressed: canConfirm ? _confirm : null,
-                              ),
-                            ],
+                                const SizedBox(height: 4),
+                                _DriverNote(
+                                  controller: _noteController,
+                                  open: _noteOpen,
+                                  onOpen: () =>
+                                      setState(() => _noteOpen = true),
+                                  onDone: () {
+                                    FocusScope.of(context).unfocus();
+                                    setState(() => _noteOpen = false);
+                                  },
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 8),
+                          RidesPrimaryButton(
+                            label: !_quotesConfirmed
+                                ? 'Confirming fares…'
+                                : 'Confirm ride',
+                            loading: _submitting,
+                            onPressed: canConfirm ? _confirm : null,
+                          ),
+                        ],
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -859,64 +814,89 @@ class _RidesConfirmPageState extends ConsumerState<RidesConfirmPage> {
   }
 }
 
-class _PaymentButton extends StatelessWidget {
-  const _PaymentButton({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-    this.enabled = true,
+/// "+ Add note for driver" until tapped; then a 2-line field. A saved note
+/// shows as a one-line preview on the button.
+class _DriverNote extends StatelessWidget {
+  const _DriverNote({
+    required this.controller,
+    required this.open,
+    required this.onOpen,
+    required this.onDone,
   });
 
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback onTap;
+  final TextEditingController controller;
+  final bool open;
+  final VoidCallback onOpen;
+  final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final bool on = selected && enabled;
-
-    return Opacity(
-      opacity: enabled ? 1 : 0.55,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: enabled ? onTap : null,
-          borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            height: 48,
-            decoration: BoxDecoration(
-              color: on ? RidesColors.accentSoft : Colors.white,
-              borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),
-              border: Border.all(
-                color: on ? RidesColors.accent : RidesColors.hairline,
-                width: 1.5,
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(
-                  icon,
-                  size: RidesSheet.actionIconSize,
-                  color: on ? RidesColors.accentDark : RidesColors.muted,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  label,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: on ? RidesColors.ink : RidesColors.muted,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
+    if (!open) {
+      final String note = controller.text.trim();
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: onOpen,
+          icon: Icon(
+            note.isEmpty ? Icons.add_rounded : Icons.edit_note_rounded,
+            size: 18,
+            color: RidesColors.accentDark,
+          ),
+          label: Text(
+            note.isEmpty ? 'Add note for driver' : 'Note: $note',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: RidesColors.accentDark,
+              fontWeight: FontWeight.w800,
             ),
           ),
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            minimumSize: const Size(0, 36),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
         ),
+      );
+    }
+    final BorderRadius radius = BorderRadius.circular(RidesSheet.buttonRadius);
+    return TextField(
+      controller: controller,
+      autofocus: controller.text.isEmpty,
+      minLines: 2,
+      maxLines: 2,
+      maxLength: 200,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) => onDone(),
+      style: textTheme.bodyMedium?.copyWith(
+        color: RidesColors.ink,
+        fontWeight: FontWeight.w600,
+      ),
+      decoration: InputDecoration(
+        isDense: true,
+        filled: true,
+        fillColor: RidesColors.tile,
+        counterText: '',
+        hintText: 'Note for driver (optional)',
+        hintStyle: textTheme.bodyMedium?.copyWith(
+          color: RidesColors.muted,
+          fontWeight: FontWeight.w500,
+        ),
+        suffixIcon: IconButton(
+          tooltip: 'Done',
+          onPressed: onDone,
+          icon: const Icon(Icons.check_rounded, color: RidesColors.accentDark),
+        ),
+        border: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: const BorderSide(color: RidesColors.accent, width: 1.5),
+        ),
+        contentPadding: const EdgeInsets.all(12),
       ),
     );
   }

@@ -11,6 +11,7 @@ import 'package:mnd_delivery_app/core/widgets/mnd_snackbar.dart';
 import 'package:mnd_delivery_app/core/widgets/sign_in_required_prompt.dart';
 import 'package:mnd_delivery_app/features/auth/presentation/providers/guest_browsing_provider.dart';
 import 'package:mnd_delivery_app/features/rides/data/ride_directions_service.dart';
+import 'package:mnd_delivery_app/features/rides/domain/entities/nearby_rider_pin.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_place.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
 import 'package:mnd_delivery_app/features/rides/domain/ride_constants.dart';
@@ -18,6 +19,7 @@ import 'package:mnd_delivery_app/features/rides/presentation/pages/rides_place_p
 import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_quotes_provider.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/ride_route_provider.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/providers/rides_providers.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/nearby_rider_markers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_markers.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_map_support.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/rides_theme.dart';
@@ -349,8 +351,26 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
       ref.watch(draftRideFareQuotesProvider);
     }
     final double bottomSafe = MediaQuery.paddingOf(context).bottom;
-    const double sheetBlock = 330;
+    // The sheet takes at most 40% of the screen so the map stays large;
+    // extra stops scroll inside it.
+    final double sheetMax = MediaQuery.sizeOf(context).height * 0.4;
+    final double sheetBlock = sheetMax.clamp(0, 330).toDouble();
     final double controlsBottom = sheetBlock + bottomSafe + 12;
+    final List<NearbyRiderPin> nearby = draft.pickup == null || showSignInBanner
+        ? const <NearbyRiderPin>[]
+        : ref
+                .watch(
+                  nearbyRiderPinsProvider(
+                    onlineRidersQueryKey(
+                      vehicleType: '',
+                      lat: draft.pickup!.lat,
+                      lng: draft.pickup!.lng,
+                    ),
+                  ),
+                )
+                .asData
+                ?.value ??
+            const <NearbyRiderPin>[];
 
     ref.listen<AsyncValue<RideTrip?>>(activeRideTripProvider, (
       AsyncValue<RideTrip?>? prev,
@@ -380,6 +400,7 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
         : kRidesDefaultCenter;
 
     final Set<Marker> markers = <Marker>{
+      if (_markersReady) ...nearbyRiderMarkers(nearby),
       if (draft.pickup != null)
         Marker(
           markerId: const MarkerId('pickup'),
@@ -448,6 +469,7 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
               },
               markers: markers,
               polylines: polylines,
+              padding: EdgeInsets.only(bottom: sheetBlock + bottomSafe),
               // Google's own blue-dot layer is redundant here — this screen
               // already has its own locate-me button (`_goToLiveLocation`,
               // via `RidesMapControls`) that resolves and centers on GPS
@@ -582,83 +604,91 @@ class _RidesBookingPageState extends ConsumerState<RidesBookingPage> {
                   RidesSheet.outerMargin,
                   RidesSheet.outerMargin,
                 ),
-                child: RidesCard(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Text(
-                        'Where are you going?',
-                        style: textTheme.titleMedium?.copyWith(
-                          color: RidesColors.ink,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _LocationRow(
-                        pill: 'Pick-up',
-                        pillColor: const Color(RidesColors.pickupGreen),
-                        title: draft.pickup?.label ?? 'Set pickup',
-                        hint: 'Tap to choose on map',
-                        onTap: _openPickupPicker,
-                      ),
-                      for (int i = 0; i < draft.stops.length; i++) ...<Widget>[
-                        const SizedBox(height: 8),
-                        _LocationRow(
-                          pill: 'Stop ${i + 1}',
-                          pillColor: const Color(RidesColors.stopAmber),
-                          title: draft.stops[i].label,
-                          hint: 'Tap to change or remove',
-                          onTap: () => _openStopPicker(index: i),
-                          onRemove: () => _removeStop(i),
-                        ),
-                      ],
-                      const SizedBox(height: 8),
-                      _LocationRow(
-                        pill: 'Drop-off',
-                        pillColor: const Color(RidesColors.dropoffRed),
-                        title: draft.dropoff?.label ?? 'Where to?',
-                        hint: 'Tap to choose on map',
-                        onTap: _openDropoffPicker,
-                      ),
-                      if (draft.stops.length < kMaxRideStops)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: () => _openStopPicker(),
-                            icon: const Icon(
-                              Icons.add_circle_rounded,
-                              size: 18,
-                              color: RidesColors.accentDark,
-                            ),
-                            label: Text(
-                              draft.stops.isEmpty
-                                  ? 'Add a stop'
-                                  : 'Add another stop',
-                              style: const TextStyle(
-                                color: RidesColors.accentDark,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 2,
-                              ),
-                              minimumSize: const Size(0, 36),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: sheetMax),
+                  child: RidesCard(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Text(
+                            'Where are you going?',
+                            style: textTheme.titleMedium?.copyWith(
+                              color: RidesColors.ink,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
-                        ),
-                      const SizedBox(height: 10),
-                      RidesPrimaryButton(
-                        label: 'View vehicles',
-                        icon: Icons.arrow_forward_rounded,
-                        iconAtEnd: true,
-                        onPressed:
-                            draft.canViewVehicles ? _onViewVehicle : null,
+                          const SizedBox(height: 12),
+                          _LocationRow(
+                            pill: 'Pick-up',
+                            pillColor: const Color(RidesColors.pickupGreen),
+                            title: draft.pickup?.label ?? 'Set pickup',
+                            hint: 'Tap to choose on map',
+                            onTap: _openPickupPicker,
+                          ),
+                          for (int i = 0;
+                              i < draft.stops.length;
+                              i++) ...<Widget>[
+                            const SizedBox(height: 8),
+                            _LocationRow(
+                              pill: 'Stop ${i + 1}',
+                              pillColor: const Color(RidesColors.stopAmber),
+                              title: draft.stops[i].label,
+                              hint: 'Tap to change or remove',
+                              onTap: () => _openStopPicker(index: i),
+                              onRemove: () => _removeStop(i),
+                            ),
+                          ],
+                          const SizedBox(height: 8),
+                          _LocationRow(
+                            pill: 'Drop-off',
+                            pillColor: const Color(RidesColors.dropoffRed),
+                            title: draft.dropoff?.label ?? 'Where to?',
+                            hint: 'Tap to choose on map',
+                            onTap: _openDropoffPicker,
+                          ),
+                          if (draft.stops.length < kMaxRideStops)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                onPressed: () => _openStopPicker(),
+                                icon: const Icon(
+                                  Icons.add_circle_rounded,
+                                  size: 18,
+                                  color: RidesColors.accentDark,
+                                ),
+                                label: Text(
+                                  draft.stops.isEmpty
+                                      ? 'Add a stop'
+                                      : 'Add another stop',
+                                  style: const TextStyle(
+                                    color: RidesColors.accentDark,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 2,
+                                  ),
+                                  minimumSize: const Size(0, 36),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: 10),
+                          RidesPrimaryButton(
+                            label: 'View vehicles',
+                            icon: Icons.arrow_forward_rounded,
+                            iconAtEnd: true,
+                            onPressed:
+                                draft.canViewVehicles ? _onViewVehicle : null,
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),

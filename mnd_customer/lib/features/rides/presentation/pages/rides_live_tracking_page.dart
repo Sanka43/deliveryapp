@@ -179,6 +179,9 @@ class _RidesLiveTrackingPageState extends ConsumerState<RidesLiveTrackingPage> {
           if (trip == null) {
             return const Center(child: Text('Trip not found'));
           }
+          final AsyncValue<String?> startPin = trip.isStartPinNeeded
+              ? ref.watch(rideStartPinProvider(trip.id))
+              : const AsyncValue<String?>.data(null);
           final String? riderId = trip.effectiveRiderId;
           final AsyncValue<RiderLiveLocation?> riderAsync = riderId == null
               ? const AsyncValue<RiderLiveLocation?>.data(null)
@@ -250,7 +253,7 @@ class _RidesLiveTrackingPageState extends ConsumerState<RidesLiveTrackingPage> {
           if (riderPos != null) {
             final bool avoidHighways =
                 trip.vehicleType == RideConstants.vehicleBike ||
-                trip.vehicleType == RideConstants.vehicleWheel;
+                    trip.vehicleType == RideConstants.vehicleWheel;
             final AsyncValue<RideDrivingRoute?> liveRoute = ref.watch(
               liveRouteProvider(
                 LiveRouteKey(
@@ -403,6 +406,12 @@ class _RidesLiveTrackingPageState extends ConsumerState<RidesLiveTrackingPage> {
                               trip: trip,
                               etaText: etaText,
                               dropoffPin: dropoffPin,
+                              startPin: startPin.valueOrNull,
+                              onRetryStartPin: startPin.hasError
+                                  ? () => ref.invalidate(
+                                        rideStartPinProvider(trip.id),
+                                      )
+                                  : null,
                             ),
                 ),
               ),

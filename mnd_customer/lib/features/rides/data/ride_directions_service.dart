@@ -120,7 +120,8 @@ class RideDirectionsService {
       data = Map<String, dynamic>.from(response.data as Map);
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('[RideDirectionsService] Direct Directions request failed: $e');
+        debugPrint(
+            '[RideDirectionsService] Direct Directions request failed: $e');
       }
       return null;
     }
@@ -147,7 +148,8 @@ class RideDirectionsService {
       return null;
     }
 
-    final List<dynamic> routes = data['routes'] as List<dynamic>? ?? <dynamic>[];
+    final List<dynamic> routes =
+        data['routes'] as List<dynamic>? ?? <dynamic>[];
     if (routes.isEmpty) {
       return null;
     }
@@ -216,7 +218,8 @@ class RideDirectionsService {
       final String status = (data['status'] as String?) ?? '';
       if (status != 'OK') {
         if (kDebugMode) {
-          debugPrint('[RideDirectionsService] getDrivingRoute status="$status"');
+          debugPrint(
+              '[RideDirectionsService] getDrivingRoute status="$status"');
         }
         return null;
       }

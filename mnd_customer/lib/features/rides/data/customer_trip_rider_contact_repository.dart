@@ -69,8 +69,6 @@ final AutoDisposeFutureProviderFamily<CustomerTripRiderContact, String>
     customerTripRiderContactProvider =
     FutureProvider.autoDispose.family<CustomerTripRiderContact, String>(
   (Ref ref, String tripId) {
-    return ref
-        .watch(customerTripRiderContactRepositoryProvider)
-        .fetch(tripId);
+    return ref.watch(customerTripRiderContactRepositoryProvider).fetch(tripId);
   },
 );

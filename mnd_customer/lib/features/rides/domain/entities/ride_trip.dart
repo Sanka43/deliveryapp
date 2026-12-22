@@ -18,6 +18,7 @@ class RideTrip {
     required this.paymentMethod,
     required this.paymentStatus,
     required this.openForRiders,
+    this.paymentChoice = '',
     this.qrStatus = '',
     this.qrRejectReason = '',
     this.driverNote,
@@ -38,6 +39,7 @@ class RideTrip {
     this.midRideWaitingMins = 0,
     this.waitingFareLkr = 0,
     this.midRideWaitingFareLkr = 0,
+    this.startPinRequired = false,
   });
 
   final String id;
@@ -59,6 +61,9 @@ class RideTrip {
   final String? fareQuoteId;
   final String status;
   final String paymentMethod;
+
+  /// `qr` when the customer chose BRUM QR at booking, else the method itself.
+  final String paymentChoice;
   final String paymentStatus;
   final bool openForRiders;
 
@@ -91,6 +96,13 @@ class RideTrip {
   final int midRideWaitingMins;
   final int waitingFareLkr;
   final int midRideWaitingFareLkr;
+
+  /// The rider must type the customer's Start PIN before the ride can start.
+  final bool startPinRequired;
+
+  /// The rider is at the pickup and needs the Start PIN now.
+  bool get isStartPinNeeded =>
+      startPinRequired && status == RideConstants.statusArrived;
 
   bool get isWaiting => waitingStartedAt != null;
 
@@ -126,6 +138,15 @@ class RideTrip {
       paymentMethod == RideConstants.paymentPayHere &&
       paymentStatus != 'paid' &&
       !isQrBeingChecked;
+
+  /// The option to book with again: QR/bank choices are not in [paymentMethod].
+  String get bookingPaymentMethod => choseQr ? paymentChoice : paymentMethod;
+
+  /// QR or bank transfer: both use the same after-ride QR/bank sheet.
+  bool get choseQr =>
+      paymentMethod == RideConstants.paymentCash &&
+      (paymentChoice == RideConstants.paymentQr ||
+          paymentChoice == RideConstants.paymentBank);
 
   /// The driver sent a QR payment and the admin has not checked it yet.
   bool get isQrBeingChecked =>
@@ -201,6 +222,7 @@ class RideTrip {
       fareQuoteId: (data['fareQuoteId'] as String?)?.trim(),
       status: (data['status'] as String?)?.trim() ?? '',
       paymentMethod: (data['paymentMethod'] as String?)?.trim() ?? '',
+      paymentChoice: (data['paymentChoice'] as String?)?.trim() ?? '',
       paymentStatus: (data['paymentStatus'] as String?)?.trim() ?? '',
       openForRiders: data['openForRiders'] == true,
       qrStatus: (qr['status'] as String?)?.trim() ?? '',
@@ -222,6 +244,7 @@ class RideTrip {
       waitingFareLkr: (data['waitingFareLkr'] as num?)?.toInt() ?? 0,
       midRideWaitingFareLkr:
           (data['midRideWaitingFareLkr'] as num?)?.toInt() ?? 0,
+      startPinRequired: data['startPinRequired'] == true,
     );
   }
 }

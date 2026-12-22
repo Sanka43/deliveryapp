@@ -611,5 +611,8 @@
   "homeRiderRequirement2": "Vehicle Revenue License & Insurance",
   "homeRiderRequirement3": "Android smartphone with BRUM Rider app",
   "homeRiderActionDownload": "Download BRUM Rider App",
-  "homeRiderActionSupport": "Contact Support"
+  "homeRiderActionSupport": "Contact Support",
+  "appUpdateRequiredTitle": "Update required",
+  "appUpdateRequiredBody": "A new version of BRUM Delivery is available. Please update to keep using the app.",
+  "appUpdateNow": "Update now"
 }

@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_delivery_app/app/providers/firebase_providers.dart';
 import 'package:mnd_delivery_app/features/rides/data/rides_repository.dart';
+import 'package:mnd_delivery_app/features/rides/domain/entities/nearby_rider_pin.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/online_ride_rider.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_place.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
@@ -199,7 +200,7 @@ class RideBookingDraftNotifier extends StateNotifier<RideBookingDraft> {
       vehicleType: trip.vehicleType,
       driverNote: trip.driverNote ?? '',
       contactPhone: trip.contactPhone,
-      paymentMethod: trip.paymentMethod,
+      paymentMethod: trip.bookingPaymentMethod,
       keepPickup: true,
     );
   }
@@ -255,6 +256,11 @@ final StreamProviderFamily<String?, String> rideDropoffPinProvider =
   return ref.watch(ridesRepositoryProvider).watchDropoffPin(tripId);
 });
 
+final StreamProviderFamily<String?, String> rideStartPinProvider =
+    StreamProvider.family<String?, String>((Ref ref, String tripId) {
+  return ref.watch(ridesRepositoryProvider).watchStartPin(tripId);
+});
+
 /// Online fleet for searching map — keyed by `vehicleType|lat|lng` (3 decimals).
 /// Requires a signed-in user (Firestore rules deny anonymous reads).
 final StreamProviderFamily<List<OnlineRideRider>, String>
@@ -281,6 +287,31 @@ final StreamProviderFamily<List<OnlineRideRider>, String>
       );
 });
 
+/// Fuzzed nearby riders (3 km, no ids) from `getNearbyRiders`, refreshed
+/// every 15 s while watched. Key: [onlineRidersQueryKey]; an empty vehicle
+/// type means all types (e.g. `'|6.927|79.861'`).
+final AutoDisposeStreamProviderFamily<List<NearbyRiderPin>, String>
+    nearbyRiderPinsProvider = StreamProvider.autoDispose
+        .family<List<NearbyRiderPin>, String>((Ref ref, String key) async* {
+  final User? user = resolveAuthUser(ref);
+  final List<String> parts = key.split('|');
+  final double? lat = parts.length < 3 ? null : double.tryParse(parts[1]);
+  final double? lng = parts.length < 3 ? null : double.tryParse(parts[2]);
+  if (user == null || lat == null || lng == null) {
+    yield const <NearbyRiderPin>[];
+    return;
+  }
+  final RidesRepository repo = ref.watch(ridesRepositoryProvider);
+  while (true) {
+    yield await repo.fetchNearbyRiders(
+      lat: lat,
+      lng: lng,
+      vehicleType: parts[0],
+    );
+    await Future<void>.delayed(const Duration(seconds: 15));
+  }
+});
+
 String onlineRidersQueryKey({
   required String vehicleType,
   required double lat,
@@ -297,9 +328,7 @@ final StreamProvider<List<RideTrip>> myRideTripsProvider =
   if (user == null) {
     return Stream<List<RideTrip>>.value(const <RideTrip>[]);
   }
-  return ref
-      .watch(ridesRepositoryProvider)
-      .watchMyTrips(customerUid: user.uid);
+  return ref.watch(ridesRepositoryProvider).watchMyTrips(customerUid: user.uid);
 });
 
 final StreamProvider<RideFareConfig> rideFareConfigProvider =

@@ -1,5 +1,15 @@
 # Release Notes — BRUM Customer App
 
+## 2026-12-13 (v1.0.10+16)
+
+### What's New & Improvements
+- Choose Cash or QR when booking a ride. Card payment is coming soon.
+- Pay for a finished ride by scanning the BRUM QR in the app.
+- See when a QR payment is being checked, confirmed or not accepted.
+- Change the vehicle while still looking for a driver.
+- Start PIN: when your rider arrives, tell them the 4-digit PIN in the app. The ride starts only with that PIN.
+- When a new version is on Google Play, the app asks you to update before you continue.
+
 ## 2026-12-07 (v1.0.8+14)
 
 ### What's New & Improvements

@@ -356,5 +356,8 @@
   "homeRiderRequirement2": "වාහන ආදායම් බලපත්‍රය සහ රක්ෂණය",
   "homeRiderRequirement3": "BRUM Rider යෙදුම සහිත Android දුරකථනයක්",
   "homeRiderActionDownload": "BRUM Rider App එක බාගන්න",
-  "homeRiderActionSupport": "සහාය අංශය අමතන්න"
+  "homeRiderActionSupport": "සහාය අංශය අමතන්න",
+  "appUpdateRequiredTitle": "යාවත්කාලීන කළ යුතුයි",
+  "appUpdateRequiredBody": "BRUM Delivery හි නව අනුවාදයක් තිබේ. දිගටම භාවිත කිරීමට කරුණාකර යාවත්කාලීන කරන්න.",
+  "appUpdateNow": "දැන් යාවත්කාලීන කරන්න"
 }

@@ -23,6 +23,8 @@ class RideInProgressCard extends ConsumerWidget {
     required this.trip,
     required this.etaText,
     this.dropoffPin,
+    this.startPin,
+    this.onRetryStartPin,
   });
 
   final RideTrip trip;
@@ -32,6 +34,12 @@ class RideInProgressCard extends ConsumerWidget {
   /// away from the pinned drop-off — null while it's still loading, or for
   /// trips that predate this feature.
   final String? dropoffPin;
+
+  /// Shown large once the rider has arrived. Null while it is still loading.
+  final String? startPin;
+
+  /// Set when the Start PIN could not be loaded.
+  final VoidCallback? onRetryStartPin;
 
   ({IconData icon, Color color}) get _statusVisual => switch (trip.status) {
         RideConstants.statusArrived => (
@@ -108,7 +116,15 @@ class RideInProgressCard extends ConsumerWidget {
               const SizedBox(height: 12),
               _LiveWaitingBanner(trip: trip),
             ],
-            if (dropoffPin != null) ...<Widget>[
+            if (trip.isStartPinNeeded) ...<Widget>[
+              const SizedBox(height: 12),
+              _StartPinCard(pin: startPin, onRetry: onRetryStartPin),
+            ],
+            // One PIN at a time: the drop-off PIN only matters once the ride
+            // has started.
+            if (dropoffPin != null &&
+                (!trip.startPinRequired ||
+                    trip.status == RideConstants.statusInProgress)) ...<Widget>[
               const SizedBox(height: 12),
               _DropoffPinChip(pin: dropoffPin!),
             ],
@@ -245,6 +261,74 @@ class _CallRiderButtonState extends ConsumerState<_CallRiderButton> {
   }
 }
 
+/// The Start PIN, big enough for the customer to read out at the roadside.
+class _StartPinCard extends StatelessWidget {
+  const _StartPinCard({required this.pin, required this.onRetry});
+
+  final String? pin;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final String? code = pin;
+    return RidesTile(
+      color: RidesColors.accentSoft,
+      child: Column(
+        children: <Widget>[
+          Text(
+            'START PIN',
+            style: textTheme.labelMedium?.copyWith(
+              color: RidesColors.muted,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.5,
+            ),
+          ),
+          if (code != null && code.isNotEmpty)
+            Semantics(
+              label: 'Start PIN ${code.split('').join(' ')}',
+              excludeSemantics: true,
+              child: FittedBox(
+                child: Text(
+                  code,
+                  style: textTheme.displayMedium?.copyWith(
+                    color: RidesColors.ink,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 12,
+                  ),
+                ),
+              ),
+            )
+          else if (onRetry != null)
+            TextButton(
+              onPressed: onRetry,
+              child: const Text('Could not load the PIN. Try again'),
+            )
+          else
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          Text(
+            'Tell this PIN to your rider when you get in. '
+            'The ride starts after they enter it.',
+            textAlign: TextAlign.center,
+            style: textTheme.bodySmall?.copyWith(
+              color: RidesColors.ink,
+              fontWeight: FontWeight.w600,
+              height: 1.3,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// The passenger's drop-off verification PIN — read it out to the rider if
 /// they complete the ride away from the pinned drop-off.
 class _DropoffPinChip extends StatelessWidget {
@@ -348,8 +432,8 @@ class _LiveWaitingBannerState extends State<_LiveWaitingBanner> {
     final int totalSec = widget.trip.liveMidRideWaitingSeconds(DateTime.now());
     final String label = active
         ? (widget.trip.waitingReason == 'stop'
-              ? 'Waiting at stop'
-              : 'Driver waiting')
+            ? 'Waiting at stop'
+            : 'Driver waiting')
         : 'Mid-ride waiting recorded';
     final Color tone =
         active ? const Color(RidesColors.stopAmber) : RidesColors.muted;

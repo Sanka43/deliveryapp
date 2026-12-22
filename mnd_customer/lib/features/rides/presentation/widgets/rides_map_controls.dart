@@ -34,7 +34,8 @@ class RidesMapControls extends StatelessWidget {
                 onTap: onZoomIn,
                 tooltip: 'Zoom in',
               ),
-              const Divider(height: 1, thickness: 1, color: RidesColors.hairline),
+              const Divider(
+                  height: 1, thickness: 1, color: RidesColors.hairline),
               _MapRoundButton(
                 icon: Icons.remove,
                 onTap: onZoomOut,

@@ -248,8 +248,7 @@ class _RidesPlacePickerPageState extends State<RidesPlacePickerPage> {
             )
           else
             Container(color: RidesColors.mapFallback),
-          if (mapOk)
-            RidesMapCenterPin(mode: _pinMode),
+          if (mapOk) RidesMapCenterPin(mode: _pinMode),
           if (_confirming)
             const ColoredBox(
               color: Color(0x33000000),
@@ -314,11 +313,13 @@ class _RidesPlacePickerPageState extends State<RidesPlacePickerPage> {
                           const SizedBox(width: 8),
                           Text(
                             _title,
-                            style:
-                                Theme.of(context).textTheme.titleSmall?.copyWith(
-                                      color: RidesColors.ink,
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(
+                                  color: RidesColors.ink,
+                                  fontWeight: FontWeight.w800,
+                                ),
                           ),
                         ],
                       ),

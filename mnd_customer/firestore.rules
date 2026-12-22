@@ -51,6 +51,13 @@ service cloud.firestore {
         && riderSelfDoc().data.get('cashHoldActive', false) == true;
     }
 
+    /// A finished ride is still not paid (rideTrips.ts sets it, rideStart.ts
+    /// clears it). Server-only like cashHoldActive, and checked the same way.
+    function riderHasUnpaidRide() {
+      return riderSelfDocExists()
+        && riderSelfDoc().data.get('unpaidTripIds', []).size() > 0;
+    }
+
     function riderStatusUnchanged() {
       return request.resource.data.status == resource.data.get('status', 'pending');
     }
@@ -875,6 +882,18 @@ service cloud.firestore {
         return c.hasOnly(['fcmToken', 'fcmTokenUpdatedAt', 'updatedAt']);
       }
 
+      // App build info the rider app reports on sign-in. `pushSchema` tells
+      // the push sender whether this build takes data-only ride offers.
+      function validRiderAppInfoPatch() {
+        let d = request.resource.data;
+        let c = d.diff(resource.data).affectedKeys();
+        return c.hasOnly(['appVersion', 'pushSchema', 'updatedAt'])
+          && (!('appVersion' in c)
+            || (d.appVersion is string && d.appVersion.size() <= 32))
+          && (!('pushSchema' in c)
+            || (d.pushSchema is int && d.pushSchema >= 1 && d.pushSchema <= 99));
+      }
+
       function validRiderPreferencesPatch() {
         let c = request.resource.data.diff(resource.data).affectedKeys();
         return c.hasOnly(['acceptsPassengerRides', 'updatedAt'])
@@ -904,6 +923,7 @@ service cloud.firestore {
                 validRiderPresencePatch()
                 || validRiderLocationPatch()
                 || validRiderFcmPatch()
+                || validRiderAppInfoPatch()
                 || validRiderPreferencesPatch()
                 || validRiderPeakAlertsPatch()
               )
@@ -1088,6 +1108,7 @@ service cloud.firestore {
           // handover. Deliberately absent from the progress rules below so a
           // rider who crosses the limit mid-delivery can still finish it.
           && !riderCashHoldActive()
+          && !riderHasUnpaidRide()
           && resource.data.customerId != request.auth.uid
           && orderOpenForRiderClaim()
           && orderCoreFieldsUnchanged()
@@ -1383,6 +1404,11 @@ service cloud.firestore {
     }
 
     // Global counters — Admin SDK / Cloud Functions only (placeCashOnDeliveryOrder).
+    // Per-user callable rate-limit counters (e.g. getNearbyRiders). Server-only.
+    match /rate_limits/{uid} {
+      allow read, write: if false;
+    }
+
     match /system/{docId} {
       allow read: if isSignedIn();
       allow create, update, delete: if false;
@@ -1946,6 +1972,7 @@ service cloud.firestore {
           // See validRiderClaimOrder — same cash-in-hand gate, and likewise
           // only on the claim, never on an in-flight trip's progress.
           && !riderCashHoldActive()
+          && !riderHasUnpaidRide()
           && resource.data.customerId != request.auth.uid
           && tripOpenForRiderClaim()
           && tripCoreFieldsUnchanged()
@@ -2009,6 +2036,8 @@ service cloud.firestore {
           && o.openForRiders == false
           && o.status in ['arrived', 'in_progress', 'cancelled']
           && tripStatusTransitionOk(r.status, o.status)
+          // Rides with a Start PIN start only through `startRideTrip`.
+          && (o.status != 'in_progress' || r.get('startPinRequired', false) != true)
           && c.hasOnly([
             'status', 'updatedAt', 'arrivedAt', 'startedAt',
             'cancelledAt', 'cancelReason'
@@ -2047,6 +2076,15 @@ service cloud.firestore {
       // Cloud Function verifies it, via the Admin SDK, which bypasses these
       // rules). Written only by Cloud Functions.
       match /dropoff_pin/{docId} {
+        allow get: if isSignedIn()
+          && get(/databases/$(database)/documents/trips/$(tripId)).data.customerId
+            == request.auth.uid;
+        allow list: if false;
+        allow write: if false;
+      }
+
+      match /start_pin/{docId} {
+        // Start PIN: same access as the drop-off PIN above.
         allow get: if isSignedIn()
           && get(/databases/$(database)/documents/trips/$(tripId)).data.customerId
             == request.auth.uid;

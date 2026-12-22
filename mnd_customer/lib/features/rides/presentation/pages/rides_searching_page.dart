@@ -179,7 +179,7 @@ class _RidesSearchingPageState extends ConsumerState<RidesSearchingPage> {
             quoteId: quote!.quoteId,
             contactPhone: trip.contactPhone,
             driverNote: trip.driverNote ?? '',
-            paymentMethod: trip.paymentMethod,
+            paymentMethod: trip.bookingPaymentMethod,
           );
       String newTripId;
       try {

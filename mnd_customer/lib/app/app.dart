@@ -11,6 +11,7 @@ import 'package:mnd_delivery_app/core/config/env_config.dart';
 import 'package:mnd_delivery_app/core/theme/app_theme.dart';
 import 'package:mnd_delivery_app/features/auth/presentation/providers/guest_browsing_provider.dart';
 import 'package:mnd_delivery_app/features/auth/presentation/providers/user_role_provider.dart';
+import 'package:mnd_delivery_app/features/rides/presentation/providers/rides_providers.dart';
 import 'package:mnd_delivery_app/l10n/generated/app_localizations.dart';
 
 class MndDeliveryApp extends ConsumerWidget {
@@ -46,7 +47,11 @@ class MndDeliveryApp extends ConsumerWidget {
             data: AppTheme.applyLocalizedFont(Theme.of(context), resolvedLocale),
             child: MediaQuery(
               data: mq.copyWith(platformBrightness: Brightness.light),
-              child: AppUpdateGate(child: child ?? const SizedBox.shrink()),
+              child: AppUpdateGate(
+                isBusy: () =>
+                    ref.read(activeRideTripProvider).asData?.value != null,
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           );
         },

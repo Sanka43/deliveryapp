@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_delivery_app/app/providers/firebase_providers.dart';
 import 'package:mnd_delivery_app/core/constants/firebase_collections.dart';
 import 'package:mnd_delivery_app/core/utils/user_facing_error.dart';
+import 'package:mnd_delivery_app/features/rides/domain/entities/nearby_rider_pin.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/online_ride_rider.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_place.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
@@ -139,6 +140,8 @@ class RidesRepository {
       'contactPhone': contactPhone,
       'driverNote': driverNote,
       'paymentMethod': paymentMethod,
+      // This app shows the Start PIN, so the ride may start only with it.
+      'supportsStartPin': true,
     });
     final Map<String, dynamic> data =
         Map<String, dynamic>.from(result.data as Map);
@@ -215,6 +218,24 @@ class RidesRepository {
       return Stream<String?>.value(null);
     }
     return _trips.doc(id).collection('dropoff_pin').doc('code').snapshots().map(
+          (DocumentSnapshot<Map<String, dynamic>> snap) =>
+              (snap.data()?['code'] as String?)?.trim(),
+        );
+  }
+
+  /// The 4-digit PIN the customer tells the rider at pickup. The ride starts
+  /// only after the rider types it.
+  Stream<String?> watchStartPin(String tripId) {
+    final String id = tripId.trim();
+    if (id.isEmpty) {
+      return Stream<String?>.value(null);
+    }
+    return _trips
+        .doc(id)
+        .collection(FirebaseCollections.tripStartPin)
+        .doc('code')
+        .snapshots()
+        .map(
           (DocumentSnapshot<Map<String, dynamic>> snap) =>
               (snap.data()?['code'] as String?)?.trim(),
         );
@@ -375,6 +396,39 @@ class RidesRepository {
           .map((({OnlineRideRider rider, double km}) e) => e.rider)
           .toList(growable: false);
     });
+  }
+
+  /// Online riders within 3 km of [lat]/[lng] (fuzzed positions, no ids),
+  /// via `getNearbyRiders`. Rate-limited server-side (12/min per user): poll
+  /// no faster than every ~10 s. Returns an empty list on any failure.
+  Future<List<NearbyRiderPin>> fetchNearbyRiders({
+    required double lat,
+    required double lng,
+    String? vehicleType,
+  }) async {
+    try {
+      final HttpsCallableResult<dynamic> result =
+          await _functions.httpsCallable('getNearbyRiders').call(
+        <String, dynamic>{
+          'lat': lat,
+          'lng': lng,
+          if (vehicleType != null && vehicleType.trim().isNotEmpty)
+            'vehicleType': vehicleType.trim().toLowerCase(),
+        },
+      );
+      final Map<String, dynamic> data =
+          Map<String, dynamic>.from(result.data as Map);
+      final List<dynamic> raw =
+          List<dynamic>.from(data['riders'] as List? ?? <dynamic>[]);
+      return raw
+          .map((dynamic e) =>
+              NearbyRiderPin.fromMap(Map<String, dynamic>.from(e as Map)))
+          .whereType<NearbyRiderPin>()
+          .toList(growable: false);
+    } catch (e) {
+      debugPrint('fetchNearbyRiders failed: $e');
+      return const <NearbyRiderPin>[];
+    }
   }
 
   /// Submit a 1–5 star rider rating for a completed ride (one rating per trip).

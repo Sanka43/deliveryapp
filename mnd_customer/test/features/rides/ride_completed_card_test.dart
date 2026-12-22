@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mnd_delivery_app/core/widgets/mnd_network_image.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/payment_account.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_place.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
@@ -123,7 +124,7 @@ void main() {
       find.text('Waiting for the driver to confirm your payment'),
       findsOneWidget,
     );
-    expect(find.text('Pay by QR or bank transfer'), findsOneWidget);
+    expect(find.text('Pay by BRUM QR'), findsOneWidget);
   });
 
   testWidgets('PayHere switched off leaves QR as the way to pay', (
@@ -139,7 +140,7 @@ void main() {
     );
 
     expect(find.text('Pay LKR 403 now'), findsNothing);
-    expect(find.text('Pay by QR or bank transfer'), findsOneWidget);
+    expect(find.text('Pay by BRUM QR'), findsOneWidget);
   });
 
   testWidgets('a QR payment being checked offers no second payment', (
@@ -156,7 +157,7 @@ void main() {
 
     expect(find.text('QR payment sent — BRUM is checking it'), findsOneWidget);
     expect(find.text('Pay LKR 403 now'), findsNothing);
-    expect(find.text('Pay by QR or bank transfer'), findsNothing);
+    expect(find.text('Pay by BRUM QR'), findsNothing);
   });
 
   testWidgets('a rejected QR payment says why and can be paid again', (
@@ -172,7 +173,7 @@ void main() {
     );
 
     expect(find.textContaining('Not in our account'), findsOneWidget);
-    expect(find.text('Pay by QR or bank transfer'), findsOneWidget);
+    expect(find.text('Pay by BRUM QR'), findsOneWidget);
   });
 
   testWidgets('an approved QR payment reads as paid by QR', (
@@ -181,10 +182,10 @@ void main() {
     await _pump(tester, _trip(paymentMethod: RideConstants.paymentBankQr));
 
     expect(find.text('Paid by QR'), findsOneWidget);
-    expect(find.text('Pay by QR or bank transfer'), findsNothing);
+    expect(find.text('Pay by BRUM QR'), findsNothing);
   });
 
-  testWidgets('the pay sheet shows the amount and bank details', (
+  testWidgets('the pay sheet shows the QR and no bank details', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -199,6 +200,7 @@ void main() {
                 accountName: 'Test Name',
                 accountNumber: '12345678',
                 branch: 'Badulla',
+                qrImageUrl: 'https://example.com/qr.png',
               ),
             ]),
           ),
@@ -208,11 +210,14 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
 
     expect(find.text('LKR 403'), findsOneWidget);
-    expect(find.text('12345678'), findsOneWidget);
-    expect(find.text('Bank of Ceylon'), findsOneWidget);
+    expect(find.byType(MndNetworkImage), findsOneWidget);
+    expect(find.textContaining('12345678'), findsNothing);
+    expect(find.textContaining('Bank of Ceylon'), findsNothing);
+    expect(find.textContaining('Test Name'), findsNothing);
   });
 
   testWidgets('shows waiting fee breakdown when waitingFareLkr > 0', (

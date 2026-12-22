@@ -356,5 +356,8 @@
   "homeRiderRequirement2": "வாகன வருமான அனுமதி மற்றும் காப்புறுதி",
   "homeRiderRequirement3": "BRUM Rider செயலியுடன் கூடிய Android ஸ்மார்ட்போன்",
   "homeRiderActionDownload": "BRUM Rider செயலியைப் பதிவிறக்கவும்",
-  "homeRiderActionSupport": "ஆதரவு மையத்தைத் தொடர்பு கொள்ளவும்"
+  "homeRiderActionSupport": "ஆதரவு மையத்தைத் தொடர்பு கொள்ளவும்",
+  "appUpdateRequiredTitle": "புதுப்பிப்பு தேவை",
+  "appUpdateRequiredBody": "BRUM Delivery இன் புதிய பதிப்பு உள்ளது. தொடர்ந்து பயன்படுத்த, செயலியைப் புதுப்பிக்கவும்.",
+  "appUpdateNow": "இப்போது புதுப்பிக்கவும்"
 }

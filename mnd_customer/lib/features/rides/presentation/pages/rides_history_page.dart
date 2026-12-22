@@ -84,12 +84,10 @@ class RidesHistoryPage extends ConsumerWidget {
                 );
               }
 
-              final List<RideTrip> active = list
-                  .where((RideTrip t) => t.isActive)
-                  .toList();
-              final List<RideTrip> past = list
-                  .where((RideTrip t) => !t.isActive)
-                  .toList();
+              final List<RideTrip> active =
+                  list.where((RideTrip t) => t.isActive).toList();
+              final List<RideTrip> past =
+                  list.where((RideTrip t) => !t.isActive).toList();
 
               return ListView(
                 padding: const EdgeInsets.fromLTRB(
@@ -190,8 +188,10 @@ class _RideCard extends StatelessWidget {
       context.push(AppRoutes.customerRideTracking(trip.id));
       return;
     }
-    showMndSnackBar(context, '${RideStatusStyle.labelFor(trip.status)} · '
-          '${MoneyFormat.lkr(trip.estimatedFareLkr, showDecimals: false)}');
+    showMndSnackBar(
+        context,
+        '${RideStatusStyle.labelFor(trip.status)} · '
+        '${MoneyFormat.lkr(trip.estimatedFareLkr, showDecimals: false)}');
   }
 
   @override

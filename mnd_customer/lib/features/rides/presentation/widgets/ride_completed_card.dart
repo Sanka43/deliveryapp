@@ -33,17 +33,15 @@ class RideCompletedCard extends StatelessWidget {
   /// Null while PayHere is switched off for rides.
   final VoidCallback? onPayOnline;
 
-  /// Shows BRUM's QR and bank details.
+  /// Shows BRUM's QR.
   final VoidCallback onPayByQr;
   final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final bool offerOnlinePay =
-        trip.needsOnlinePayment && onPayOnline != null;
-    final bool offerQr =
-        trip.paymentStatus != 'paid' &&
+    final bool offerOnlinePay = trip.needsOnlinePayment && onPayOnline != null;
+    final bool offerQr = trip.paymentStatus != 'paid' &&
         trip.paymentStatus != 'refunded' &&
         !trip.isQrBeingChecked;
 
@@ -107,11 +105,11 @@ class RideCompletedCard extends StatelessWidget {
               if (offerQr) ...<Widget>[
                 offerOnlinePay
                     ? RidesSecondaryButton(
-                        label: 'Pay by QR or bank transfer',
+                        label: 'Pay by BRUM QR',
                         onPressed: onPayByQr,
                       )
                     : RidesPrimaryButton(
-                        label: 'Pay by QR or bank transfer',
+                        label: 'Pay by BRUM QR',
                         onPressed: onPayByQr,
                       ),
                 const SizedBox(height: 8),
@@ -223,11 +221,12 @@ class RideCompletedCard extends StatelessWidget {
                   // status chip's job, so an unpaid PayHere ride can't read
                   // "Paid online" right above an amber "Payment pending".
                   trip.paymentMethod == RideConstants.paymentBankQr ||
-                          trip.isQrBeingChecked
+                          trip.isQrBeingChecked ||
+                          trip.choseQr && trip.paymentStatus != 'paid'
                       ? 'BRUM QR'
                       : trip.paymentMethod == RideConstants.paymentPayHere
-                      ? 'Online payment'
-                      : 'Cash to the driver',
+                          ? 'Online payment'
+                          : 'Cash to the driver',
                   style: textTheme.bodySmall?.copyWith(
                     color: RidesColors.ink,
                     fontWeight: FontWeight.w600,
@@ -297,15 +296,16 @@ class _PaymentStatusChip extends StatelessWidget {
       text = settled
           ? 'Paid online via PayHere'
           : payHereOn
-          ? 'Payment pending — pay online to settle this ride'
-          : 'Payment pending — pay by QR to settle this ride';
+              ? 'Payment pending — pay online to settle this ride'
+              : 'Payment pending — pay by QR to settle this ride';
     } else {
       text = settled
           ? 'Paid in cash to the driver'
-          : 'Waiting for the driver to confirm your payment';
+          : trip.choseQr
+              ? 'Payment pending — pay by QR to settle this ride'
+              : 'Waiting for the driver to confirm your payment';
     }
-    final Color tone =
-        settled ? RidesColors.success : RidesColors.warning;
+    final Color tone = settled ? RidesColors.success : RidesColors.warning;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,7 +415,9 @@ class _RiderRatingSectionState extends ConsumerState<_RiderRatingSection> {
               children: <Widget>[
                 for (int i = 1; i <= 5; i++)
                   Icon(
-                    i <= stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                    i <= stars
+                        ? Icons.star_rounded
+                        : Icons.star_outline_rounded,
                     color: const Color(0xFFF59E0B),
                     size: 22,
                   ),
@@ -447,7 +449,8 @@ class _RiderRatingSectionState extends ConsumerState<_RiderRatingSection> {
               for (int i = 1; i <= 5; i++)
                 IconButton(
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                  constraints:
+                      const BoxConstraints(minWidth: 34, minHeight: 34),
                   onPressed:
                       _submitting ? null : () => setState(() => _stars = i),
                   icon: Icon(
@@ -477,7 +480,8 @@ class _RiderRatingSectionState extends ConsumerState<_RiderRatingSection> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: RidesColors.accent, width: 1.5),
+                borderSide:
+                    const BorderSide(color: RidesColors.accent, width: 1.5),
               ),
             ),
           ),

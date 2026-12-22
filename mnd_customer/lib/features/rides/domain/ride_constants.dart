@@ -17,6 +17,14 @@ class RideConstants {
   static const String paymentCash = 'cash';
   static const String paymentPayHere = 'payhere';
 
+  /// Customer's choice at booking. The trip itself stays `cash` (with
+  /// `paymentChoice: 'qr'`) until the admin approves the QR payment.
+  static const String paymentQr = 'qr';
+
+  /// Bank transfer after the ride. Stored as `paymentChoice: 'bank'`; handled
+  /// like [paymentQr] (the same after-ride sheet shows bank details).
+  static const String paymentBank = 'bank';
+
   /// Set by the server once the admin approves a QR payment.
   static const String paymentBankQr = 'bank_qr';
 

@@ -48,8 +48,13 @@ class FirebaseCollections {
   /// Live GPS only (no PII) — `rider_locations/{riderId}`.
   static const String riderLocations = 'rider_locations';
 
+  /// Server-only per-user rate-limit counters: `rate_limits/{uid}`.
+  static const String rateLimits = 'rate_limits';
+
   /// Passenger ride trips (Uber-like booking).
   static const String trips = 'trips';
+  /// Customer-only start PIN — `trips/{tripId}/start_pin/code` (server-written).
+  static const String tripStartPin = 'start_pin';
   /// Short-lived fare quotes created by `quoteRideFare` Cloud Function.
   static const String rideFareQuotes = 'ride_fare_quotes';
   /// Admin-managed base / per-km / min rates — doc id `rates`.

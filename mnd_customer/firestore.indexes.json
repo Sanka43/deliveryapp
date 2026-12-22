@@ -681,6 +681,20 @@
           "order": "ASCENDING"
         },
         {
+          "fieldPath": "latitude",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "rider_locations",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "online",
+          "order": "ASCENDING"
+        },
+        {
           "fieldPath": "vehicleType",
           "order": "ASCENDING"
         }

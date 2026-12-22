@@ -109,8 +109,7 @@ class RideDistance {
     int waitingMins = 0,
     int midRideWaitingMins = 0,
   }) {
-    final Map<String, RideFareRates> table =
-        fareTable ?? defaultFareTable;
+    final Map<String, RideFareRates> table = fareTable ?? defaultFareTable;
     final RideFareRates? rates = table[vehicleType.trim().toLowerCase()];
     if (rates == null || !distanceKm.isFinite || distanceKm < 0) {
       return rates?.minLkr ?? 0;
@@ -121,9 +120,8 @@ class RideDistance {
     final double extraKm =
         math.max(0.0, ((distanceKm - baseKm) * 10).round() / 10);
     final int steps500m = extraKm > 0 ? (extraKm / 0.5).ceil() : 0;
-    final int per500mLkr = rates.per500mLkr > 0
-        ? rates.per500mLkr
-        : (rates.perKmLkr / 2).ceil();
+    final int per500mLkr =
+        rates.per500mLkr > 0 ? rates.per500mLkr : (rates.perKmLkr / 2).ceil();
     final int distanceFare = steps500m * per500mLkr;
 
     final int stopsFare = stopCount * rates.perStopLkr;

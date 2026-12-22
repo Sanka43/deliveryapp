@@ -147,10 +147,8 @@ class RidesPrimaryButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: RidesColors.accent,
           foregroundColor: RidesColors.onAccent,
-          disabledBackgroundColor:
-              RidesColors.accent.withValues(alpha: 0.35),
-          disabledForegroundColor:
-              RidesColors.onAccent.withValues(alpha: 0.55),
+          disabledBackgroundColor: RidesColors.accent.withValues(alpha: 0.35),
+          disabledForegroundColor: RidesColors.onAccent.withValues(alpha: 0.55),
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(RidesSheet.buttonRadius),

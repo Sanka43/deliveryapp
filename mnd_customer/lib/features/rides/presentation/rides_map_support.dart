@@ -184,6 +184,19 @@ Future<RidePlace?> resolveCurrentPlace({bool allowLastKnown = true}) async {
 Future<RidePlace> reverseGeocodeRidePlace(LatLng target) async {
   String label =
       '${target.latitude.toStringAsFixed(5)}, ${target.longitude.toStringAsFixed(5)}';
+  // Street / area name from the server first: never a raw Plus Code
+  // ("X3P4+XXW") when Google has anything readable for this point.
+  final String? readable = await reverseGeocodeReadableViaFunction(
+    target.latitude,
+    target.longitude,
+  );
+  if (readable != null) {
+    return RidePlace(
+      lat: target.latitude,
+      lng: target.longitude,
+      label: readable,
+    );
+  }
   if (kIsWeb) {
     // `geocoding` has no web implementation — use the Cloud Function proxy
     // instead (Google's Geocoding REST API blocks direct browser calls).
