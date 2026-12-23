@@ -69,6 +69,14 @@ img,svg{display:block}a{color:var(--od);text-underline-offset:3px}
 .hg{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 8px;font-size:14px;font-weight:800;color:var(--ink2);margin:0 0 20px}
 .pill i{width:22px;height:22px;border-radius:50%;background:#16a34a;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px}
+.eb2{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--od)}
+.eb2 .dot{width:8px;height:8px;border-radius:50%;background:var(--o);box-shadow:0 0 0 4px rgba(255,138,0,.2)}
+.hero .eb2{display:flex;justify-content:center}.hero h1{text-align:center}.hero .lead{text-align:center;margin-left:auto;margin-right:auto}
+.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px;margin:0 0 24px}
+.svc a{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:16px;background:rgba(255,255,255,.8);border:1px solid var(--line);color:var(--ink);font-weight:800;font-size:14px;text-decoration:none;transition:transform .15s,border-color .2s}
+.svc a:hover{transform:translateY(-2px);border-color:var(--o)}
+.svc b{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#fff1e0;color:var(--od)}
+.svc svg{width:20px;height:20px}
 h1{font-size:clamp(36px,6.4vw,64px);line-height:1.04;letter-spacing:-.035em;margin:0 0 20px;font-weight:800}
 h1 em{font-style:normal;background:linear-gradient(90deg,#e8590c,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{font-size:clamp(17px,2vw,19px);color:var(--ink2);max-width:560px;margin:0 0 28px}
@@ -151,8 +159,11 @@ dialog::backdrop{background:rgba(26,20,16,.55);-webkit-backdrop-filter:blur(4px)
 dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
 dialog h2{font-size:22px;margin:0 0 14px;letter-spacing:-.02em}
 .dsteps{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
-.dsteps li{display:flex;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.dsteps li span.n{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:#fff0de;color:var(--od)}
+.dsteps li{display:block;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px}
+.dsteps li p{display:flex;gap:10px;align-items:center;line-height:1.35;margin:0 0 10px;font-size:15px}
+.dsteps li span.n{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--o);color:#fff;font-weight:800;font-size:14px}
+.dsteps img{display:block;width:100%;height:auto;border-radius:10px}
+dialog{max-height:90vh;overflow:auto}
 .note{font-size:14px;color:var(--mute);margin:0 0 18px}dialog .btn{width:100%}
 /* reveal */
 .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
@@ -165,7 +176,7 @@ dialog h2{font-size:22px;margin:0 0 14px;letter-spacing:-.02em}
 section{padding:56px 0}.hero{padding:36px 0 56px}}
 @media (max-width:560px){.cards,.steps4{grid-template-columns:1fr}.cta .btn{flex:1 1 100%}.c1{left:-24px;top:80px}.c2{right:-20px}.ios{border-radius:24px;padding:28px 20px}.drv{padding:28px 22px;border-radius:22px}.drv .btn{width:100%}.fg{grid-template-columns:1fr}}"""
 
-DIALOG=f'''<dialog id="ios-dlg" aria-labelledby="ios-t"><h2 id="ios-t">Add BRUM to your iPhone home screen</h2><p id="ios-desk" class="note" hidden>Open <b>mnd.lk</b> on your iPhone or iPad, tap Download for iOS, then follow these steps.</p><ol class="dsteps"><li><span class="n">{I_SHARE}</span><span>Tap the <b>Share</b> button in the browser bar.</span></li><li><span class="n">{I_PLUS}</span><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li><li><span class="n">{ic('<path d="M5 12l5 5 9-10"/>',26)}</span><span>Tap <b>Add</b>. BRUM opens full screen from your home screen.</span></li></ol><p class="note">Use Safari. On iOS 16.4 or later, Chrome works too.</p><form method="dialog"><button class="btn bp" type="submit">Got it</button></form></dialog>'''
+DIALOG=f'''<dialog id="ios-dlg" aria-labelledby="ios-t"><h2 id="ios-t">Add BRUM to your iPhone home screen</h2><p id="ios-desk" class="note" hidden>Open <b>mnd.lk</b> on your iPhone or iPad, tap Download for iOS, then follow these steps.</p><ol class="dsteps"><li><p><span class="n">1</span><span>Tap the <b>menu</b> icon in the address bar.</span></p><img src="/img/ios-1.webp" width="750" height="151" alt="Safari address bar with the menu button highlighted" loading="lazy"></li><li><p><span class="n">2</span><span>Tap <b>Share</b>.</span></p><img src="/img/ios-2.webp" width="750" height="120" alt="Safari menu with the Share option" loading="lazy"></li><li><p><span class="n">3</span><span>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</span></p><img src="/img/ios-3.webp" width="750" height="159" alt="Share sheet with the Add to Home Screen option" loading="lazy"></li></ol><p class="note">Then open BRUM from your home screen. Use Safari for the best result.</p><form method="dialog"><button class="btn bp" type="submit">Got it</button></form></dialog>'''
 
 JS='''<script>(function(){var u=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/i.test(u),d=document.getElementById("ios-dlg"),bs=document.querySelectorAll("[data-ios]"),sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
 for(var i=0;i<bs.length;i++){if(sa){bs[i].hidden=true;continue}bs[i].onclick=function(){if(and&&!ios){location.href="'''+PLAY+'''";return}document.getElementById("ios-desk").hidden=ios;d.showModal()}}
@@ -227,12 +238,12 @@ def page(path,title,desc,main,cur):
 </main>
 <footer class="ft"><div class="w">
 <div class="fg">
-<div><a class="brand" href="/"><img src="/img/brum-logo.webp" width="38" height="38" alt="BRUM Delivery logo">BRUM Delivery</a><p>Rides, local shop delivery and jobs across Sri Lanka, in one app.</p></div>
+<div><a class="brand" href="/"><img src="/img/brum-logo.webp" width="38" height="38" alt="BRUM Delivery logo">BRUM Delivery</a><p>Rides, local shop delivery and jobs, in one app.</p></div>
 <div><h3>BRUM</h3><ul><li><a href="/about/">About BRUM</a></li><li><a href="/contact/">Contact us</a></li><li><a href="/app">Open the app</a></li></ul></div>
 <div><h3>Get the app</h3><ul><li><a href="{PLAY}" rel="noopener">BRUM on Google Play</a></li><li><a href="{DRIVER}" rel="noopener">BRUM Driver</a></li><li><a href="/app">BRUM on the web</a></li></ul></div>
 <div><h3>Legal</h3><ul><li><a href="{LEGAL}/privacy">Privacy policy</a></li><li><a href="{LEGAL}/terms">Terms of service</a></li><li><a href="{LEGAL}/refund">Refund policy</a></li></ul></div>
 </div>
-<div class="fb"><span>© 2026 BRUM Delivery, Sri Lanka.</span><span>Last updated: <time datetime="{UPDATED}">{UPDATED_H}</time></span></div>
+<div class="fb"><span>© 2026 BRUM Delivery.</span><span>Last updated: <time datetime="{UPDATED}">{UPDATED_H}</time></span></div>
 </div></footer>
 {DIALOG}
 {JS}
@@ -244,9 +255,9 @@ MAP='''<svg class="map" viewBox="0 0 268 380" preserveAspectRatio="xMidYMid slic
 
 home=f'''<section class="hero"><div class="w hg">
 <div>
-<p class="pill"><i aria-hidden="true">✓</i>Made in Sri Lanka · Android, iPhone and web</p>
-<h1>Rides, shop delivery and jobs in <em>one Sri Lanka app</em></h1>
-<p class="lead">BRUM is a Sri Lanka app for rides, deliveries from local shops, and local jobs. You can book a tuk, bike or car, order from shops near you, and find or post jobs, in one app on Android, iPhone or the web.</p>
+<p class="eb2"><span class="dot"></span>Rides · Shops · Jobs</p>
+<h1>Go anywhere. <em>Get anything.</em></h1>
+<p class="lead">Book a tuk, bike or car, order from shops near you, or find local work. All from one app.</p>
 <div class="cta">{b_open()}{b_ios()}{b_play()}</div>
 <ul class="trust"><li>{I_CHECK}Fare shown before you book</li><li>{I_CHECK}Live driver tracking</li><li>{I_CHECK}Pay in cash</li></ul>
 </div>
@@ -295,7 +306,7 @@ def inner(eb,h1,lead,body):
     return f'''<section class="ph2"><div class="w"><p class="eb">{eb}</p><h1>{h1}</h1><p class="lead">{lead}</p></div></section>
 <div class="w prose">{body}</div>'''
 
-about=inner('About us','About BRUM Delivery','BRUM Delivery is a Sri Lankan local services platform. One app lets customers book rides, order from local shops and find jobs, and a separate driver app connects them with local riders and drivers.',f'''
+about=inner('About us','About BRUM Delivery','BRUM Delivery is a local services platform. One app lets customers book rides, order from local shops and find jobs, and a separate driver app connects them with local riders and drivers.',f'''
 <h2>What BRUM offers</h2>
 <ul class="list"><li><span class="ico">{I_RIDE}</span><span><b>Rides:</b> bike, tuk and car rides with an upfront fare and live tracking.</span></li><li><span class="ico">{I_SHOP}</span><span><b>Shop delivery:</b> orders from local shops, paid cash on delivery. Card payments are coming soon.</span></li><li><span class="ico">{I_JOB}</span><span><b>Jobs:</b> local job listings that anyone can browse and employers can post.</span></li><li><span class="ico">{I_FOOD}</span><span><b>Food and grocery:</b> coming soon.</span></li></ul>
 <h2>Who uses BRUM</h2>
@@ -316,8 +327,8 @@ contact=inner('Contact','Contact BRUM Delivery','You can reach BRUM Delivery sup
 <h2>Delete your account</h2>
 <p>To delete a driver account, see <a href="{LEGAL}/rider-delete">how to delete a BRUM Driver account</a>.</p>''')
 
-for path,args in {'/':("BRUM Delivery – Rides, Shop Delivery and Jobs in Sri Lanka","Book a tuk, bike or car, order from local shops, and find local jobs in one Sri Lanka app. On Android, iPhone and the web.",home,'h'),
- '/about/':("About BRUM Delivery – Sri Lanka Local Services App","BRUM Delivery is a Sri Lankan app for rides, local shop delivery and jobs, with a separate app for drivers and riders.",about,'a'),
+for path,args in {'/':("BRUM Delivery – Rides, Shop Delivery and Jobs in One App","Book a tuk, bike or car, order from local shops, and find local jobs in one app. On Android, iPhone and the web.",home,'h'),
+ '/about/':("About BRUM Delivery – Local Services App","BRUM Delivery is an app for rides, local shop delivery and jobs, with a separate app for drivers and riders.",about,'a'),
  '/contact/':("Contact BRUM Delivery Support","Contact BRUM Delivery by email or phone, or use support chat in the app.",contact,'c')}.items():
     out=os.path.join(root,path.strip('/'),'index.html')
     open(out,'w',encoding='utf-8',newline='\n').write(page(path,*args))
