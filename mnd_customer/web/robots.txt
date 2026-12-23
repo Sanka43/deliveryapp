@@ -1,4 +1,17 @@
+# mnd.lk crawler policy. Search and AI crawlers may read the public pages.
 User-agent: *
 Allow: /
 
-Sitemap: https://mnd.lk/
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://mnd.lk/sitemap.xml

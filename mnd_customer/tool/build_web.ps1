@@ -72,4 +72,12 @@ if ($LASTEXITCODE -ne 0) {
   exit $LASTEXITCODE
 }
 
+# mnd.lk: static landing pages own `/`; Flutter boots from /app.html
+# (firebase.json rewrites /app and every other path to it).
+$webOut = Join-Path $PSScriptRoot "..\build\web"
+$staticSrc = Join-Path $PSScriptRoot "..\web_static"
+Move-Item -Force (Join-Path $webOut "index.html") (Join-Path $webOut "app.html")
+Copy-Item -Recurse -Force (Join-Path $staticSrc "*") $webOut
+Write-Host "Static landing copied; Flutter entry is build/web/app.html."
+
 Write-Host "Done. Deploy with: firebase deploy --only hosting:web"
