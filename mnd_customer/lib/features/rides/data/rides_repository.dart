@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_delivery_app/app/providers/firebase_providers.dart';
 import 'package:mnd_delivery_app/core/constants/firebase_collections.dart';
 import 'package:mnd_delivery_app/core/utils/user_facing_error.dart';
+import 'package:mnd_delivery_app/features/rides/domain/entities/nearby_drivers.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/nearby_rider_pin.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/online_ride_rider.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_place.dart';
@@ -428,6 +429,29 @@ class RidesRepository {
     } catch (e) {
       debugPrint('fetchNearbyRiders failed: $e');
       return const <NearbyRiderPin>[];
+    }
+  }
+
+  /// Online drivers of [vehicleType] near [lat]/[lng] via the
+  /// `nearbyDrivers` callable. Returns [NearbyDrivers.empty] on failure.
+  Future<NearbyDrivers> fetchNearbyDrivers({
+    required double lat,
+    required double lng,
+    required String vehicleType,
+  }) async {
+    final String type = vehicleType.trim().toLowerCase();
+    try {
+      final HttpsCallableResult<dynamic> result =
+          await _functions.httpsCallable('nearbyDrivers').call(
+        <String, dynamic>{'lat': lat, 'lng': lng, 'vehicleType': type},
+      );
+      return NearbyDrivers.fromMap(
+        Map<String, dynamic>.from(result.data as Map),
+        type,
+      );
+    } catch (e) {
+      debugPrint('fetchNearbyDrivers failed: $e');
+      return NearbyDrivers.empty;
     }
   }
 

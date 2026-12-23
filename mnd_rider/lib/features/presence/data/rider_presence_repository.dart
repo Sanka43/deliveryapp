@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
+import 'package:mnd_rider/core/utils/geohash.dart';
 import 'package:mnd_rider/core/utils/report_error.dart';
 import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
 
@@ -33,7 +34,7 @@ class RiderPresenceRepository {
 
   /// Server sweep flips `online: false` after ~3 min without a beat, so this
   /// allows a couple of missed beats before a rider is considered gone.
-  static const Duration heartbeatInterval = Duration(seconds: 60);
+  static const Duration heartbeatInterval = Duration(seconds: 30);
 
   Timer? _heartbeat;
 
@@ -97,11 +98,23 @@ class RiderPresenceRepository {
     );
     // Keep public tracking doc in sync for customer maps (no-op if missing).
     try {
+      // locationUpdatedAt is only stamped with a real, fresh GPS fix.
       final Map<String, dynamic> locationPatch = <String, dynamic>{
         'online': online,
-        'locationUpdatedAt': FieldValue.serverTimestamp(),
+        FirebaseCollections.riderLocationHeartbeatAt:
+            FieldValue.serverTimestamp(),
       };
       if (online) {
+        final Position? last = await _lastKnownPositionIfPermitted();
+        if (last != null) {
+          locationPatch[FirebaseCollections.riderLocationUpdatedAt] =
+              FieldValue.serverTimestamp();
+          locationPatch[FirebaseCollections.riderLocationGeohash] =
+              encodeGeohash(last.latitude, last.longitude);
+          locationPatch['latitude'] = last.latitude;
+          locationPatch['longitude'] = last.longitude;
+          locationPatch['location'] = GeoPoint(last.latitude, last.longitude);
+        }
         final String? rideVehicleType = await _resolveRideVehicleType(u.uid);
         if (rideVehicleType != null) {
           locationPatch['vehicleType'] = rideVehicleType;
@@ -192,5 +205,44 @@ class RiderPresenceRepository {
       // Transient write failures are fine; the next beat retries.
       debugPrint('RiderPresence: heartbeat failed: $e');
     }
+    // App-alive signal for a rider who is online but not moving. Never
+    // touches locationUpdatedAt (that means a real GPS fix). update()
+    // (not set) so a missing doc is never half-created.
+    try {
+      await _firestore
+          .collection(FirebaseCollections.riderLocations)
+          .doc(u.uid)
+          .update(<String, dynamic>{
+        FirebaseCollections.riderLocationHeartbeatAt:
+            FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      debugPrint('RiderPresence: rider_locations heartbeat failed: $e');
+    }
+  }
+
+  Future<Position?> _lastKnownPositionIfPermitted() async {
+    try {
+      final LocationPermission perm = await Geolocator.checkPermission();
+      if (perm != LocationPermission.always &&
+          perm != LocationPermission.whileInUse) {
+        return null;
+      }
+      final Position? pos = await Geolocator.getLastKnownPosition();
+      if (pos == null || !isFreshFix(pos.timestamp, DateTime.now())) {
+        return null;
+      }
+      return pos;
+    } catch (_) {
+      return null;
+    }
   }
 }
+
+/// Max age of a cached position we will publish on going online.
+const Duration maxLastKnownFixAge = Duration(minutes: 2);
+
+/// True when a cached fix taken at [fixTime] is recent enough to publish.
+@visibleForTesting
+bool isFreshFix(DateTime fixTime, DateTime now) =>
+    now.difference(fixTime) <= maxLastKnownFixAge;

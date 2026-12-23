@@ -61,7 +61,8 @@ class RiderOrderRequestOverlayHost extends ConsumerStatefulWidget {
 }
 
 class _RiderOrderRequestOverlayHostState
-    extends ConsumerState<RiderOrderRequestOverlayHost> {
+    extends ConsumerState<RiderOrderRequestOverlayHost>
+    with WidgetsBindingObserver {
   static const DeliveryRequestConfig _config = DeliveryRequestConfig.defaults;
 
   Timer? _countdownTimer;
@@ -73,6 +74,7 @@ class _RiderOrderRequestOverlayHostState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _openUnpaidRide();
   }
 
@@ -92,9 +94,19 @@ class _RiderOrderRequestOverlayHostState
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _countdownTimer?.cancel();
     _alertPlayer.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The location foreground service keeps the process alive after the app
+    // is closed, so a looping alert would otherwise keep ringing.
+    if (state == AppLifecycleState.detached && _sheetVisible) {
+      _hideOffer();
+    }
   }
 
   void _cancelCountdown() {
@@ -252,6 +264,10 @@ class _RiderOrderRequestOverlayHostState
     }
     setState(() => _accepting = true);
     _cancelCountdown();
+    // Silence the offer the moment the rider taps Accept; the claim can take
+    // a few seconds on a slow network.
+    _alertPlayer.stop();
+    RiderLocalNotifications.cancelOffer(offer.id);
 
     final RiderOrderAcceptResult result =
         await ref.read(riderOrderAcceptProvider)(request);
@@ -274,11 +290,13 @@ class _RiderOrderRequestOverlayHostState
         _hideOffer();
         _scheduleOfferNext();
       } else {
+        _alertPlayer.startLoop();
         _startCountdown(offer);
       }
       return;
     }
 
+    ref.read(orderRequestSessionProvider.notifier).dismiss(offer.id);
     _hideOffer();
     HapticFeedback.mediumImpact();
 
@@ -301,6 +319,10 @@ class _RiderOrderRequestOverlayHostState
     }
     setState(() => _accepting = true);
     _cancelCountdown();
+    // Silence the offer the moment the rider taps Accept; the claim can take
+    // a few seconds on a slow network.
+    _alertPlayer.stop();
+    RiderLocalNotifications.cancelOffer(offer.id);
 
     final String? error =
         await ref.read(riderTripsRepositoryProvider).claimTrip(trip.id);
@@ -320,11 +342,13 @@ class _RiderOrderRequestOverlayHostState
         _hideOffer();
         _scheduleOfferNext();
       } else {
+        _alertPlayer.startLoop();
         _startCountdown(offer);
       }
       return;
     }
 
+    ref.read(orderRequestSessionProvider.notifier).dismiss(offer.id);
     _hideOffer();
     HapticFeedback.mediumImpact();
 

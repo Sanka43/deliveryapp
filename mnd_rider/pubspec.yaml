@@ -1,7 +1,7 @@
 name: mnd_rider
 description: Brum Driver — production delivery driver app (jobs, trips, earnings).
 publish_to: 'none'
-version: 1.0.12+13
+version: 1.0.13+14
 
 environment:
   sdk: ^3.11.5

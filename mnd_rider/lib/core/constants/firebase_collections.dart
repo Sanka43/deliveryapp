@@ -32,6 +32,15 @@ class FirebaseCollections {
 
   /// Latest GPS snapshot per rider: `rider_locations/{riderId}`
   static const String riderLocations = 'rider_locations';
+  /// `rider_locations` fields used by the nearby-drivers search.
+  static const String riderLocationOnline = 'online';
+  static const String riderLocationVehicleType = 'vehicleType';
+  /// geofire-common geohash, precision 9.
+  static const String riderLocationGeohash = 'geohash';
+  /// Server timestamp of the last GPS publish.
+  static const String riderLocationUpdatedAt = 'locationUpdatedAt';
+  /// Server timestamp of the last online heartbeat (app alive, no GPS).
+  static const String riderLocationHeartbeatAt = 'heartbeatAt';
 
   /// `riders/{riderId}/notifications/{notificationId}`
   static const String riderNotifications = 'notifications';

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {
+  arrivedStartPinBody,
   checkStartPin,
   isWaitingForPayment,
   START_PIN_LOCK_MS,
@@ -40,4 +41,19 @@ test("a finished unpaid ride holds the rider until paid or reported", () => {
   assert.equal(isWaitingForPayment({...trip, status: "in_progress"}), false);
   assert.equal(isWaitingForPayment({...trip, paymentLock: undefined}), false);
   assert.equal(isWaitingForPayment(undefined), false);
+});
+
+test("arrival push: PIN only for apps that cannot show it", () => {
+  const inApp = arrivedStartPinBody({startPinRequired: true, startPinInApp: true}, "0421");
+  assert.ok(inApp && !inApp.includes("0421"));
+  // Trips booked before startPinInApp existed are treated as in-app.
+  assert.equal(arrivedStartPinBody({startPinRequired: true}, "0421"), inApp);
+  assert.match(
+    arrivedStartPinBody({startPinRequired: true, startPinInApp: false}, "0421") ?? "",
+    /0421/,
+  );
+  // Unreadable PIN: fall back to the pointer, never a broken message.
+  assert.equal(arrivedStartPinBody({startPinRequired: true, startPinInApp: false}, ""), inApp);
+  assert.equal(arrivedStartPinBody({startPinRequired: false}, "0421"), null);
+  assert.equal(arrivedStartPinBody(null, "0421"), null);
 });
