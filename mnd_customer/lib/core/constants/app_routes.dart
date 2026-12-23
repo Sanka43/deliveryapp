@@ -2,6 +2,8 @@ class AppRoutes {
   AppRoutes._();
 
   static const String splash = '/';
+  /// Web entry from the mnd.lk landing page (`/` is static HTML on web).
+  static const String webEntry = '/app';
   static const String onboarding = '/onboarding';
   static const String login = '/login';
 

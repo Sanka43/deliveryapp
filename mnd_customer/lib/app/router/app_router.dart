@@ -144,6 +144,12 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
     redirect: (BuildContext context, GoRouterState state) {
+      // mnd.lk serves a static landing page at `/`; `/app` boots Flutter and
+      // then runs the normal splash logic.
+      if (state.uri.path == AppRoutes.webEntry ||
+          state.uri.path.startsWith('${AppRoutes.webEntry}/')) {
+        return AppRoutes.splash;
+      }
       final bool isLoggedIn = auth.currentUser != null;
       final bool guestBrowsing = ref.read(guestBrowsingProvider);
       final AsyncValue<String?> userRoleState = ref.read(userRoleProvider);
@@ -230,6 +236,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       );
     },
     routes: <RouteBase>[
+      GoRoute(
+        path: AppRoutes.webEntry,
+        redirect: (BuildContext context, GoRouterState state) =>
+            AppRoutes.splash,
+      ),
       GoRoute(
         path: AppRoutes.splash,
         builder: (BuildContext context, GoRouterState state) =>
