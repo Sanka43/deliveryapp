@@ -18,6 +18,12 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BRUM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fonts/jakarta-extrabold.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:J;src:url(/fonts/jakarta-regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:J;src:url(/fonts/jakarta-extrabold.woff2) format("woff2");font-weight:800;font-display:swap}
@@ -38,7 +44,10 @@ h2{font-size:24px;letter-spacing:-.01em;margin:40px 0 12px;font-weight:800}h3{fo
 .tag{display:inline-block;font-size:13px;font-weight:800;background:#fef3c7;color:#78350f;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
 ol,ul{padding-left:22px}li{margin:4px 0}
 footer{margin-top:56px;border-top:1px solid #f1e4d6;background:#fff;font-size:14px;color:#57534e}footer .w{padding-top:24px;padding-bottom:32px}
-footer a{color:#57534e;margin-right:14px;display:inline-block;padding:6px 0}</style>
+footer a{color:#57534e;margin-right:14px;display:inline-block;padding:6px 0}
+button.btn{font:inherit;font-weight:800;cursor:pointer}[hidden]{display:none!important}
+dialog{border:0;border-radius:16px;padding:24px;max-width:420px;width:calc(100% - 32px);color:#1c1917}dialog::backdrop{background:rgba(28,25,23,.6)}dialog h2{margin:0 0 12px;font-size:20px}
+.steps{list-style:none;padding:0;margin:0 0 12px}.steps li{display:flex;gap:12px;align-items:center;margin:12px 0;color:#c2410c}.steps svg{flex:none}.steps span{color:#1c1917}.note{font-size:14px;color:#57534e}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"BRUM Delivery","url":"https://mnd.lk/","logo":"https://mnd.lk/icons/Icon-512.png","email":"masterndelivery111@gmail.com","telephone":"+94 77 637 6869","areaServed":"LK","sameAs":["https://play.google.com/store/apps/details?id=com.mnd.mnd_customer"]}</script>
 </head>
 <body>
@@ -49,7 +58,9 @@ footer a{color:#57534e;margin-right:14px;display:inline-block;padding:6px 0}</st
 <main class="w">
 <h1>Rides, shop delivery and jobs in one Sri Lanka app</h1>
 <p class="lead">BRUM is a Sri Lanka app for rides, deliveries from local shops, and local jobs. You can book a tuk, bike or car, order from shops near you, and find or post jobs, in one app on Android or the web.</p>
-<div class="cta"><a class="btn p" href="/app">Book a ride</a><a class="btn s" href="https://play.google.com/store/apps/details?id=com.mnd.mnd_customer" rel="noopener">Get the Android app</a></div>
+<div class="cta"><a class="btn p" href="/app">Book a ride</a><a class="btn s" href="https://play.google.com/store/apps/details?id=com.mnd.mnd_customer" rel="noopener">Get the Android app</a><button type="button" class="btn s" id="ios-btn">Download for iOS</button></div>
+<dialog id="ios-dlg" aria-labelledby="ios-t"><h2 id="ios-t">Add BRUM to your iPhone home screen</h2><p id="ios-desk" hidden>Open <b>mnd.lk</b> on your iPhone or iPad, tap Download for iOS, then follow these steps.</p><ol class="steps"><li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg><span>Tap the <b>Share</b> button in the browser bar.</span></li><li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li><li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Tap <b>Add</b>. BRUM opens full screen from your home screen.</span></li></ol><p class="note">Use Safari. On iOS 16.4 or later, Chrome works too.</p><form method="dialog"><button class="btn p" type="submit">Got it</button></form></dialog>
+<script>(function(){var b=document.getElementById("ios-btn"),d=document.getElementById("ios-dlg"),u=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/i.test(u);if(navigator.standalone||matchMedia("(display-mode: standalone)").matches){b.hidden=true;return}b.onclick=function(){if(and&&!ios){location.href="https://play.google.com/store/apps/details?id=com.mnd.mnd_customer";return}document.getElementById("ios-desk").hidden=ios;d.showModal()}})()</script>
 <h2>What you can do with BRUM</h2>
 <div class="grid">
 <div class="card"><h3>Book a ride</h3><p>Choose a bike, tuk or car, see the fare before you confirm, and track your driver live on the map.</p></div>
