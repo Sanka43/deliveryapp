@@ -526,9 +526,51 @@ service cloud.firestore {
     }
 
     // Home promo banners: public read; admin manages writes.
+    // Optional `button` overlay (see DATABASE.md 3.5): shape is strict so the
+    // admin dashboard and customer app always agree on it.
+    function validBannerHex(c) {
+      return c is string && c.matches('^#[0-9a-fA-F]{6}$');
+    }
+    function validBannerOffsetAxis(v) {
+      return v is number && v >= -200 && v <= 200;
+    }
+    function validBannerButton(b) {
+      return b is map
+        && b.keys().hasAll(['enabled', 'text', 'action', 'position', 'offset', 'style'])
+        && b.keys().hasOnly(['enabled', 'text', 'action', 'position', 'offset', 'style'])
+        && b.enabled is bool
+        && b.text is string && b.text.size() >= 1 && b.text.size() <= 40
+        && b.action is map
+        && b.action.keys().hasAll(['type', 'value'])
+        && b.action.keys().hasOnly(['type', 'value'])
+        && b.action.value is string && b.action.value.size() <= 500
+        && ((b.action.type == 'route' && b.action.value.matches('^/[^ ]*$'))
+          || (b.action.type == 'url' && b.action.value.matches('^https://[^/ ]+.*$')))
+        && b.position in ['topLeft', 'topCenter', 'topRight',
+                          'centerLeft', 'center', 'centerRight',
+                          'bottomLeft', 'bottomCenter', 'bottomRight']
+        && b.offset is map
+        && b.offset.keys().hasAll(['x', 'y'])
+        && b.offset.keys().hasOnly(['x', 'y'])
+        && validBannerOffsetAxis(b.offset.x)
+        && validBannerOffsetAxis(b.offset.y)
+        && b.style is map
+        && b.style.keys().hasAll(['bg', 'fg', 'radius', 'size', 'variant'])
+        && b.style.keys().hasOnly(['bg', 'fg', 'radius', 'size', 'variant'])
+        && validBannerHex(b.style.bg)
+        && validBannerHex(b.style.fg)
+        && b.style.radius is number && b.style.radius >= 0 && b.style.radius <= 32
+        && b.style.size in ['s', 'm', 'l']
+        && b.style.variant in ['filled', 'outline'];
+    }
+    function validBannerDoc(d) {
+      return !('button' in d) || d.button == null || validBannerButton(d.button);
+    }
+
     match /banners/{bannerId} {
       allow read: if true;
-      allow create, update, delete: if isAdmin();
+      allow create, update: if isAdmin() && validBannerDoc(request.resource.data);
+      allow delete: if isAdmin();
     }
 
     // App version gate (doc id per app: customer/rider/shop) — public read so

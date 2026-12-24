@@ -232,10 +232,22 @@ Admin grants credits from `mnd_web` Customers (amounts 1 / 5 / 10 / 20). Custome
 | `targetStoreId` | string? | Opens that shop (overrides `targetRoute`) |
 | `imageUrl` | string? | Background image (Storage `banners/{id}.ext`) |
 | `endsAt` | timestamp? | Hidden after this time |
+| `button` | map? | Overlay button placed on the banner; absent/null = no overlay (old banners unchanged). Shape below |
+
+**`button` map** (rules reject missing or extra keys at every level):
+
+| Key | Type | Rule |
+|-----|------|------|
+| `enabled` | bool | `false` keeps config but hides the button |
+| `text` | string | 1–40 chars |
+| `action` | map `{type, value}` | `type` `route` → `value` starts with `/` (in-app, e.g. `/customer/food`); `type` `url` → `value` starts with `https://` |
+| `position` | string | `topLeft` `topCenter` `topRight` `centerLeft` `center` `centerRight` `bottomLeft` `bottomCenter` `bottomRight` |
+| `offset` | map `{x, y}` | numbers, px, each −200…200 |
+| `style` | map `{bg, fg, radius, size, variant}` | `bg`/`fg` `#RRGGBB`; `radius` 0–32; `size` `s`/`m`/`l` (height 32/40/48); `variant` `filled`/`outline` |
 
 **Customer app:** these are the only top-of-home hero slides besides live `offers` (no hard-coded slides). Managed from dashboard → Banners.
 
-**Rules:** Public read; admin write.
+**Rules:** Public read; admin write; `button` shape validated (`validBannerButton`).
 
 ---
 

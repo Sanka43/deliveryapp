@@ -8,6 +8,16 @@ class FirebaseCollections {
   static const String products = 'products';
   static const String admins = 'admins';
   static const String banners = 'banners';
+  /// Optional overlay button map on a [banners] doc (see DATABASE.md 3.5).
+  static const String bannerButton = 'button';
+  static const String bannerButtonEnabled = 'enabled';
+  static const String bannerButtonText = 'text';
+  static const String bannerButtonAction = 'action';
+  static const String bannerButtonActionType = 'type';
+  static const String bannerButtonActionValue = 'value';
+  static const String bannerButtonPosition = 'position';
+  static const String bannerButtonOffset = 'offset';
+  static const String bannerButtonStyle = 'style';
   /// Vendor standalone offers (admin-approved); shown on customer home + store pages.
   static const String offers = 'offers';
   /// Broad groups (Food, Grocery) for vendor registration — `label`, `order`, `active`.

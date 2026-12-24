@@ -1,0 +1,94 @@
+{
+  "_comment": "Banner docs shaped exactly as mnd_web/js/app.js readBannerButtonForm() + banner save write them (hex upper-cased, offsets/radius rounded ints). FieldValue.delete() fields are omitted. Used by tools/firestore_rules_tests/banner_button_contract.test.mjs and mnd_customer/test/features/customer/banner_button_contract_test.dart.",
+  "cases": [
+    {
+      "id": "route_filled",
+      "doc": {
+        "button": {
+          "enabled": true,
+          "text": "Order now",
+          "action": { "type": "route", "value": "/customer/food" },
+          "position": "bottomRight",
+          "offset": { "x": -12, "y": 8 },
+          "style": { "bg": "#FF8A00", "fg": "#FFFFFF", "radius": 12, "size": "m", "variant": "filled" }
+        },
+        "title": "Kottu week",
+        "subtitle": "20% off",
+        "startColor": 4280509419,
+        "endColor": 4280108240,
+        "textColor": 4294967295,
+        "overlay": 0.3,
+        "align": "left",
+        "hideText": false,
+        "iconKey": "food",
+        "order": 1,
+        "active": true
+      },
+      "expected": { "text": "Order now", "actionType": "route", "actionValue": "/customer/food", "position": "bottomRight", "offsetX": -12, "offsetY": 8, "bg": "FFFF8A00", "fg": "FFFFFFFF", "radius": 12, "size": "m", "height": 40, "outline": false }
+    },
+    {
+      "id": "url_outline_edges",
+      "doc": {
+        "button": {
+          "enabled": true,
+          "text": "Visit mnd.lk",
+          "action": { "type": "url", "value": "https://mnd.lk/promo" },
+          "position": "topLeft",
+          "offset": { "x": 200, "y": -200 },
+          "style": { "bg": "#112233", "fg": "#ABCDEF", "radius": 32, "size": "l", "variant": "outline" }
+        },
+        "title": "Promo",
+        "subtitle": "",
+        "startColor": 4280509419,
+        "endColor": 4280108240,
+        "textColor": 4294967295,
+        "overlay": 0,
+        "align": "center",
+        "hideText": true,
+        "iconKey": "",
+        "order": 2,
+        "active": true
+      },
+      "expected": { "text": "Visit mnd.lk", "actionType": "url", "actionValue": "https://mnd.lk/promo", "position": "topLeft", "offsetX": 200, "offsetY": -200, "bg": "FF112233", "fg": "FFABCDEF", "radius": 32, "size": "l", "height": 48, "outline": true }
+    },
+    {
+      "id": "small_zero_radius_center",
+      "doc": {
+        "button": {
+          "enabled": true,
+          "text": "Go",
+          "action": { "type": "route", "value": "/rides" },
+          "position": "center",
+          "offset": { "x": 0, "y": 0 },
+          "style": { "bg": "#000000", "fg": "#FFFFFF", "radius": 0, "size": "s", "variant": "filled" }
+        },
+        "title": "Rides",
+        "order": 3,
+        "active": true
+      },
+      "expected": { "text": "Go", "actionType": "route", "actionValue": "/rides", "position": "center", "offsetX": 0, "offsetY": 0, "bg": "FF000000", "fg": "FFFFFFFF", "radius": 0, "size": "s", "height": 32, "outline": false }
+    },
+    {
+      "id": "disabled_kept",
+      "doc": {
+        "button": {
+          "enabled": false,
+          "text": "Later",
+          "action": { "type": "route", "value": "/customer/food" },
+          "position": "bottomLeft",
+          "offset": { "x": 0, "y": 0 },
+          "style": { "bg": "#FF8A00", "fg": "#FFFFFF", "radius": 12, "size": "m", "variant": "filled" }
+        },
+        "title": "Off",
+        "order": 4,
+        "active": true
+      },
+      "expected": null
+    },
+    {
+      "id": "no_button",
+      "doc": { "title": "Legacy", "order": 5, "active": true },
+      "expected": null
+    }
+  ]
+}
