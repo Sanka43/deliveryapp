@@ -50,7 +50,9 @@ class RiderPhotoPickerTile extends StatelessWidget {
   }
 
   Future<bool> _ensureGalleryPermission(BuildContext context) async {
-    if (!Platform.isIOS && !Platform.isAndroid) {
+    // Android: image_picker opens the system Photo Picker, which needs no
+    // storage/media permission (Play policy: no READ_MEDIA_IMAGES).
+    if (!Platform.isIOS) {
       return true;
     }
 
