@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_delivery_app/app/providers/firebase_providers.dart';
 import 'package:mnd_delivery_app/core/constants/firebase_collections.dart';
+import 'package:mnd_delivery_app/features/customer/domain/banner_button.dart';
 
 class CustomerBanner {
   const CustomerBanner({
@@ -24,7 +25,11 @@ class CustomerBanner {
     this.overlay = 0.45,
     this.align = 'left',
     this.hideText = false,
+    this.button,
   });
+
+  /// Admin-placed overlay button (optional `button` map); null = none.
+  final BannerButton? button;
 
   /// Title/subtitle/badge colour (dashboard "Text colour").
   final Color textColor;
@@ -55,6 +60,7 @@ class CustomerBanner {
   final int order;
   final String? imageUrl;
   final DateTime? endsAt;
+
   /// Optional deep link path (e.g. `/customer/food`) or named key `food`/`grocery`/`rides`/`jobs`.
   final String? targetRoute;
   final String? targetStoreId;
@@ -91,11 +97,12 @@ class CustomerBanner {
           : ((map['link'] as String?)?.trim().isNotEmpty == true
               ? (map['link'] as String).trim()
               : null),
-      targetStoreId: (map['targetStoreId'] as String?)?.trim().isNotEmpty == true
-          ? (map['targetStoreId'] as String).trim()
-          : ((map['storeId'] as String?)?.trim().isNotEmpty == true
-              ? (map['storeId'] as String).trim()
-              : null),
+      targetStoreId:
+          (map['targetStoreId'] as String?)?.trim().isNotEmpty == true
+              ? (map['targetStoreId'] as String).trim()
+              : ((map['storeId'] as String?)?.trim().isNotEmpty == true
+                  ? (map['storeId'] as String).trim()
+                  : null),
       targetQuery: (map['targetQuery'] as String?)?.trim().isNotEmpty == true
           ? (map['targetQuery'] as String).trim()
           : null,
@@ -112,6 +119,7 @@ class CustomerBanner {
           ? map['align'] as String
           : 'left',
       hideText: map['hideText'] == true,
+      button: BannerButton.tryParse(map['button']),
     );
   }
 

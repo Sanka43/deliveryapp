@@ -9,6 +9,7 @@ import 'package:mnd_delivery_app/core/widgets/home/home_section_entrance.dart';
 import 'package:mnd_delivery_app/core/widgets/home/mnd_pressable.dart';
 import 'package:mnd_delivery_app/core/widgets/mnd_network_image.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/providers/customer_banners_provider.dart';
+import 'package:mnd_delivery_app/features/customer/presentation/widgets/home/banner_overlay_button.dart';
 import 'package:mnd_delivery_app/features/customer/presentation/widgets/home/home_navigation_helpers.dart';
 import 'package:mnd_delivery_app/features/offers/domain/customer_offer.dart';
 import 'package:mnd_delivery_app/features/offers/presentation/offer_order_helpers.dart';
@@ -623,7 +624,8 @@ class _AdminBannerHeroCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final TextTheme text = Theme.of(context).textTheme;
     final bool hasImage = banner.imageUrl != null;
-    final bool hasCta = banner.ctaLabel != null;
+    // The admin overlay button replaces the legacy bottom CTA when set.
+    final bool hasCta = banner.ctaLabel != null && banner.button == null;
     final String? badge = banner.badge;
     final Color fg = banner.textColor;
     final CrossAxisAlignment cross = banner.align == 'center'
@@ -805,6 +807,10 @@ class _AdminBannerHeroCard extends ConsumerWidget {
                       ),
                   ],
                 ),
+              ),
+            if (banner.button != null)
+              Positioned.fill(
+                child: BannerOverlayButton(button: banner.button!),
               ),
           ],
         ),
