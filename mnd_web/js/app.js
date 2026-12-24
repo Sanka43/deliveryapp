@@ -4922,6 +4922,63 @@
     openProductShopStep(null);
   }
 
+  /** Banner button sizes; keep in sync with kBannerButtonSizes in
+   *  mnd_customer/lib/features/customer/domain/banner_button.dart. */
+  const BANNER_BTN_SIZES = { s: { h: 32, px: 12, fs: 12 }, m: { h: 40, px: 16, fs: 14 }, l: { h: 48, px: 20, fs: 16 } };
+  const BANNER_BTN_INSET = 12;
+  const BANNER_BTN_BORDER = 1.5;
+  /** App banners are ~360 logical px wide at 4:3; preview offsets in the same px. */
+  const BANNER_STAGE_W = 360;
+  const BANNER_STAGE_H = 270;
+  const BANNER_BTN_POS = ["topLeft", "topCenter", "topRight", "centerLeft", "center", "centerRight", "bottomLeft", "bottomCenter", "bottomRight"];
+
+  /** Reads the Button section; returns { button, error }. button null = omit. */
+  function readBannerButtonForm() {
+    const v = (id) => document.getElementById(id);
+    if (!v("f-bb-on")) return { button: null };
+    const enabled = v("f-bb-on").checked;
+    const text = v("f-bb-text").value.trim();
+    const type = v("f-bb-type").value === "url" ? "url" : "route";
+    const value = v("f-bb-value").value.trim();
+    const clampN = (x, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(x) || 0)));
+    const hex = (id, fb) => (/^#[0-9a-fA-F]{6}$/.test(v(id).value) ? v(id).value.toUpperCase() : fb);
+    if (!enabled && !text && !value) return { button: null };
+    const button = {
+      enabled,
+      text: text.slice(0, 40),
+      action: { type, value },
+      position: BANNER_BTN_POS.includes(v("f-bb-pos").value) ? v("f-bb-pos").value : "bottomLeft",
+      offset: { x: clampN(v("f-bb-x").value, -200, 200), y: clampN(v("f-bb-y").value, -200, 200) },
+      style: {
+        bg: hex("f-bb-bg", "#FF8A00"),
+        fg: hex("f-bb-fg", "#FFFFFF"),
+        radius: clampN(v("f-bb-r").value, 0, 32),
+        size: ["s", "m", "l"].includes(v("f-bb-size").value) ? v("f-bb-size").value : "m",
+        variant: v("f-bb-variant").value === "outline" ? "outline" : "filled",
+      },
+    };
+    let error = "";
+    if (enabled) {
+      if (!text) error = "Button text is required (1–40 characters).";
+      else if (type === "url" && !/^https:\/\/[^\s/]+\S*$/i.test(value)) error = "Button link must start with https://";
+      else if (type === "route" && !value.startsWith("/")) error = "Button app path must start with “/”.";
+    }
+    return { button, error };
+  }
+
+  /** Button layer for the preview, same maths as BannerOverlayButton (Flutter). */
+  function bannerButtonPreviewHtml() {
+    const { button: b } = readBannerButtonForm();
+    if (!b || !b.enabled || !b.text) return "";
+    const sz = BANNER_BTN_SIZES[b.style.size];
+    const p = b.position;
+    const ai = p.startsWith("top") ? "flex-start" : p.startsWith("bottom") ? "flex-end" : "center";
+    const jc = /Left$/.test(p) ? "flex-start" : /Right$/.test(p) ? "flex-end" : "center";
+    const outline = b.style.variant === "outline";
+    const btn = `<span style="box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;height:${sz.h}px;padding:0 ${sz.px}px;font-size:${sz.fs}px;font-weight:700;line-height:1;border-radius:${b.style.radius}px;color:${b.style.fg};background:${outline ? "transparent" : b.style.bg};${outline ? `box-shadow:inset 0 0 0 ${BANNER_BTN_BORDER}px ${b.style.bg};` : ""}transform:translate(${b.offset.x}px,${b.offset.y}px)">${escapeHtml(b.text)}</span>`;
+    return `<div class="bn-btn-stage" style="width:${BANNER_STAGE_W}px;height:${BANNER_STAGE_H}px"><div style="position:absolute;inset:${BANNER_BTN_INSET}px;display:flex;align-items:${ai};justify-content:${jc}">${btn}</div></div>`;
+  }
+
   /** Live preview of the customer-app hero slide, mirroring _AdminBannerHeroCard. */
   function updateBannerPreview() {
     const box = document.getElementById("bn-preview");
@@ -4960,6 +5017,8 @@
       const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
       return lum < 0.5 ? "#fff" : "#111";
     })();
+    const btnLayer = bannerButtonPreviewHtml();
+    const btnOn = !!btnLayer;
     box.style.background = `linear-gradient(135deg, ${start}, ${end})`;
     box.innerHTML = `
       ${img ? `<img src="${escapeHtml(safeUrl(img))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ""}
@@ -4972,9 +5031,11 @@
         <div style="font-size:22px;font-weight:800;line-height:1.16;max-width:100%">${escapeHtml(title)}</div>
         ${subtitle ? `<div style="font-size:13px;opacity:.85;margin-top:4px;line-height:1.3">${escapeHtml(subtitle)}</div>` : ""}
         <div style="flex:1"></div>
-        ${cta ? `<span style="background:${ctaBg};color:${ctaFg};border-radius:999px;padding:11px 18px;font-size:13px;font-weight:700">${escapeHtml(cta)} →</span>` : ""}
+        ${cta && !btnOn ? `<span style="background:${ctaBg};color:${ctaFg};border-radius:999px;padding:11px 18px;font-size:13px;font-weight:700">${escapeHtml(cta)} →</span>` : ""}
       </div>`
-      }`;
+      }${btnLayer}`;
+    const stage = box.querySelector(".bn-btn-stage");
+    if (stage) stage.style.transform = `scale(${box.clientWidth / BANNER_STAGE_W})`;
   }
   let bannerPreviewUrl = "";
   let bannerPreviewUrlFile = null;
@@ -4999,6 +5060,15 @@
       b?.endsAt && typeof b.endsAt.toDate === "function" ? b.endsAt.toDate().toISOString().slice(0, 10) : "";
     const overlayPct = Math.round((b?.overlay != null ? Number(b.overlay) : 0.45) * 100);
     const align = ["left", "center", "right"].includes(b?.align) ? b.align : "left";
+    const bb = b?.button && typeof b.button === "object" ? b.button : null;
+    const bbType = bb?.action?.type === "url" ? "url" : "route";
+    const bbPos = BANNER_BTN_POS.includes(bb?.position) ? bb.position : "bottomLeft";
+    const bbHex = (h, fb) => (/^#[0-9a-fA-F]{6}$/.test(String(h || "")) ? String(h) : fb);
+    const bbBg = bbHex(bb?.style?.bg, "#FF8A00");
+    const bbFg = bbHex(bb?.style?.fg, "#FFFFFF");
+    const bbR = bb?.style?.radius != null && Number.isFinite(Number(bb.style.radius)) ? Math.min(32, Math.max(0, Number(bb.style.radius))) : 20;
+    const bbSize = ["s", "m", "l"].includes(bb?.style?.size) ? bb.style.size : "m";
+    const bbVariant = bb?.style?.variant === "outline" ? "outline" : "filled";
     bannerPreviewExistingImg = b?.imageUrl || "";
     bannerPreviewUrl = "";
     bannerPreviewUrlFile = null;
@@ -5089,6 +5159,45 @@
           </fieldset>
 
           <fieldset class="bn-sec">
+            <legend>Button on banner</legend>
+            <label class="bn-check"><input type="checkbox" id="f-bb-on" ${bb?.enabled === true ? "checked" : ""}> Show a button <small>Replaces the button text above; place and style it freely</small></label>
+            <div class="bn-bb" ${bb?.enabled === true ? "" : "hidden"}>
+              <div class="form-group"><label for="f-bb-text">Text ${counter("f-bb-text", 40, bb?.text)}</label><input type="text" id="f-bb-text" maxlength="40" value="${escapeHtml(bb?.text || "")}" placeholder="e.g. Order now"></div>
+              <div class="bn-row">
+                <div class="form-group"><label for="f-bb-type">Opens</label><select id="f-bb-type">
+                  <option value="route" ${bbType === "route" ? "selected" : ""}>App page</option>
+                  <option value="url" ${bbType === "url" ? "selected" : ""}>Website (https)</option>
+                </select></div>
+                <div class="form-group"><label for="f-bb-value">Path or link</label><input type="text" id="f-bb-value" value="${escapeHtml(bb?.action?.value || "")}" placeholder="/customer/food or https://…"></div>
+              </div>
+              <div class="form-group"><label>Position</label>
+                <div class="bn-grid9" role="radiogroup" aria-label="Button position">
+                  ${BANNER_BTN_POS.map((p) => `<button type="button" data-bb-pos="${p}" aria-label="${p}" class="${bbPos === p ? "is-on" : ""}"><i></i></button>`).join("")}
+                </div>
+                <input type="hidden" id="f-bb-pos" value="${bbPos}">
+              </div>
+              <div class="bn-row">
+                <div class="form-group"><label for="f-bb-x">Move X <em>px, −200…200</em></label><input type="number" id="f-bb-x" min="-200" max="200" step="1" value="${Number(bb?.offset?.x) || 0}"></div>
+                <div class="form-group"><label for="f-bb-y">Move Y <em>px, −200…200</em></label><input type="number" id="f-bb-y" min="-200" max="200" step="1" value="${Number(bb?.offset?.y) || 0}"></div>
+              </div>
+              <div class="bn-colors">
+                <label class="bn-color"><input type="color" id="f-bb-bg" value="${escapeHtml(bbBg)}"><span>Button colour</span></label>
+                <label class="bn-color"><input type="color" id="f-bb-fg" value="${escapeHtml(bbFg)}"><span>Button text</span></label>
+              </div>
+              <div class="form-group"><label for="f-bb-r">Corner radius <output id="bn-bb-r-val">${bbR}px</output></label><input type="range" id="f-bb-r" min="0" max="32" step="1" value="${bbR}"></div>
+              <div class="bn-row">
+                <div class="form-group"><label for="f-bb-size">Size</label><select id="f-bb-size">
+                  ${[["s", "Small"], ["m", "Medium"], ["l", "Large"]].map(([k, l]) => `<option value="${k}" ${bbSize === k ? "selected" : ""}>${l}</option>`).join("")}
+                </select></div>
+                <div class="form-group"><label for="f-bb-variant">Look</label><select id="f-bb-variant">
+                  <option value="filled" ${bbVariant === "filled" ? "selected" : ""}>Filled</option>
+                  <option value="outline" ${bbVariant === "outline" ? "selected" : ""}>Outline</option>
+                </select></div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="bn-sec">
             <legend>Schedule & order</legend>
             <div class="bn-row">
               <div class="form-group"><label for="f-b-end">Hide after <em>optional</em></label><input type="date" id="f-b-end" value="${bannerEndsVal}"></div>
@@ -5129,6 +5238,15 @@
         })
       );
       $("f-b-ov").addEventListener("input", (e) => ($("bn-ov-val").textContent = `${e.target.value}%`));
+      $("f-bb-on").addEventListener("change", (e) => (modalBody.querySelector(".bn-bb").hidden = !e.target.checked));
+      $("f-bb-r").addEventListener("input", (e) => ($("bn-bb-r-val").textContent = `${e.target.value}px`));
+      modalBody.querySelectorAll("[data-bb-pos]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          $("f-bb-pos").value = btn.getAttribute("data-bb-pos");
+          modalBody.querySelectorAll("[data-bb-pos]").forEach((x) => x.classList.toggle("is-on", x === btn));
+          updateBannerPreview();
+        })
+      );
       $("f-b-img").addEventListener("change", (e) => {
         const f = e.target.files?.[0];
         $("bn-file-name").textContent = f ? f.name : b?.imageUrl ? "Replace image" : "Choose an image";
@@ -5642,9 +5760,12 @@
       const tc = document.getElementById("f-b-tc").value.replace(/#/g, "").trim();
       const cc = document.getElementById("f-b-cc").value.replace(/#/g, "").trim();
       const ctaDefault = document.getElementById("f-b-ctadef").checked;
+      const bbRead = readBannerButtonForm();
+      if (bbRead.error) throw new Error(bbRead.error);
       const del = firebase.firestore.FieldValue.delete();
       const ref = modalEditId ? db.collection(COL.banners).doc(modalEditId) : db.collection(COL.banners).doc();
       const data = {
+        button: bbRead.button || del,
         title,
         subtitle,
         badge: badge || del,
