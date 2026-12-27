@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
@@ -30,28 +31,28 @@ class RiderEarningsStatsGrid extends StatelessWidget {
           children: <Widget>[
             _StatTile(
               icon: Icons.local_shipping_outlined,
-              label: 'Today',
+              label: context.l10n.todayLabel,
               value: '${stats.todayDeliveries}',
               caption: 'deliveries',
             ),
             _StatTile(
               icon: Icons.calendar_view_week_outlined,
-              label: 'This week',
+              label: context.l10n.thisWeekLabel,
               value: '${stats.weekDeliveries}',
               caption: 'deliveries',
             ),
             _StatTile(
               icon: Icons.payments_outlined,
-              label: 'Avg / trip',
+              label: context.l10n.avgPerTripShort,
               value: LkrFormat.moneyDecimal(stats.avgEarningPerTripLkr),
               caption: 'earnings',
             ),
             _StatTile(
               icon: Icons.trending_up_rounded,
-              label: 'WoW growth',
+              label: context.l10n.wowGrowth,
               value:
                   '${weekGrowthPercent >= 0 ? '+' : ''}${weekGrowthPercent.toStringAsFixed(1)}%',
-              caption: 'vs last week',
+              caption: context.l10n.vsLastWeek,
               accent: weekGrowthPercent >= 0
                   ? AppColors.onlineGreen
                   : AppColors.errorRed,
@@ -110,9 +111,7 @@ class _StatTile extends StatelessWidget {
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: highlight,
-                fontFeatures: const <FontFeature>[
-                  FontFeature.tabularFigures(),
-                ],
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
             ),
             Text(

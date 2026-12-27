@@ -15,3 +15,116 @@ cashOnTrip,Cash on trip,ගමනේදී මුදලින් ගෙවීම
 offerExpired,Offer expired — another rider may take it.,ඉල්ලීම කල් ඉකුත් විය — වෙනත් රයිඩර් කෙනෙක් එය ගන්නට පුළුවන්.,கோரிக்கை காலாவதியானது — வேறு ரைடர் எடுக்கலாம்.,HIGH,draft
 couldNotAcceptOrder,Could not accept order,ඇණවුම පිළිගැනීමට නොහැකි විය,ஆர்டரை ஏற்க முடியவில்லை,HIGH,draft
 distanceKm,{km} km,කි.මී. {km},{km} கி.மீ.,LOW,draft
+cancelButton,Cancel,අවලංගු කරන්න,ரத்துசெய்,LOW,draft
+tryAgainButton,Try again,නැවත උත්සාහ කරන්න,மீண்டும் முயற்சிக்கவும்,LOW,draft
+statusPending,Pending,පොරොත්තුවෙන්,நிலுவையில்,HIGH,draft
+statusPaid,Paid,ගෙවා ඇත,செலுத்தப்பட்டது,HIGH,draft
+bankLabel,Bank,බැංකුව,வங்கி,HIGH,draft
+accountNumberLabel,Account number,ගිණුම් අංකය,கணக்கு எண்,HIGH,draft
+amountLkrLabel,Amount (LKR),මුදල (LKR),தொகை (LKR),HIGH,draft
+enterAmountError,Enter an amount,මුදලක් ඇතුළත් කරන්න,ஒரு தொகையை உள்ளிடவும்,HIGH,draft
+shopMoney,Shop money,කඩ මුදල්,கடை பணம்,HIGH,draft
+earningsWalletLoadError,Could not load wallet. Pull to refresh or try again.,Wallet එක පූරණය කළ නොහැකි විය. නැවුම් කිරීමට පහළට අදින්න හෝ නැවත උත්සාහ කරන්න.,Wallet ஐ ஏற்ற முடியவில்லை. புதுப்பிக்க கீழே இழுக்கவும் அல்லது மீண்டும் முயற்சிக்கவும்.,HIGH,draft
+earningsTitle,Earnings,ඉපැයීම්,வருமானம்,HIGH,draft
+earningsLedgerTooltip,Transactions & ledger,ගනුදෙනු සහ ලෙජරය,பரிவர்த்தனைகள் & பேரேடு,LOW,draft
+earningsCreditMismatch,"Completed trips are showing here, but the wallet has not been credited yet. If this lasts more than a few minutes, contact support with the order number.","අවසන් කළ ගමන් මෙහි පෙන්වයි, නමුත් wallet එකට තවම මුදල් බැර වී නැත. මෙය මිනිත්තු කිහිපයකට වඩා පැවතුණොත්, ඇණවුම් අංකය සමඟ support අමතන්න.","முடிந்த பயணங்கள் இங்கே காட்டப்படுகின்றன, ஆனால் wallet இல் இன்னும் வரவு வைக்கப்படவில்லை. இது சில நிமிடங்களுக்கு மேல் நீடித்தால், ஆர்டர் எண்ணுடன் support ஐத் தொடர்புகொள்ளவும்.",HIGH,draft
+earningsPerformance,Performance,කාර්ය සාධනය,செயல்திறன்,LOW,draft
+earningsRecentTrips,Recent trips & deliveries,මෑත ගමන් සහ බෙදාහැරීම්,சமீபத்திய பயணங்கள் & டெலிவரிகள்,LOW,draft
+earningsNoTripsInPeriod,No completed deliveries or rides in this period.,මෙම කාලය තුළ අවසන් කළ බෙදාහැරීම් හෝ ගමන් නැත.,இந்தக் காலத்தில் முடிந்த டெலிவரிகள் அல்லது சவாரிகள் இல்லை.,LOW,draft
+periodDaily,Daily,දෛනික,தினசரி,LOW,draft
+periodWeekly,Weekly,සතිපතා,வாராந்திர,LOW,draft
+periodMonthly,Monthly,මාසික,மாதாந்திர,LOW,draft
+zeroFeeBadge,0% Fee,0% ගාස්තු,0% கட்டணம்,HIGH,draft
+completedTripsLabel,Completed trips,අවසන් කළ ගමන්,முடிந்த பயணங்கள்,LOW,draft
+avgPerTripLabel,Avg per trip,ගමනකට සාමාන්‍යය,ஒரு பயணத்துக்கு சராசரி,HIGH,draft
+withdrawalApproved,Approved,අනුමතයි,அங்கீகரிக்கப்பட்டது,HIGH,draft
+withdrawalRejectedRefunded,Rejected — refunded,ප්‍රතික්ෂේපයි — ආපසු බැර කළා,நிராகரிக்கப்பட்டது — திருப்பி வரவு வைக்கப்பட்டது,HIGH,draft
+withdrawalsLoadError,Could not load withdrawal requests.,මුදල් ආපසු ගැනීමේ ඉල්ලීම් පූරණය කළ නොහැකි විය.,பணம் எடுப்பு கோரிக்கைகளை ஏற்ற முடியவில்லை.,HIGH,draft
+payoutRequestsTitle,Payout requests,ගෙවීම් ඉල්ලීම්,பணம் செலுத்தும் கோரிக்கைகள்,HIGH,draft
+transactionHistoryTitle,Transaction history,ගනුදෙනු ඉතිහාසය,பரிவர்த்தனை வரலாறு,HIGH,draft
+transactionsLoadError,Could not load transactions.,ගනුදෙනු පූරණය කළ නොහැකි විය.,பரிவர்த்தனைகளை ஏற்ற முடியவில்லை.,HIGH,draft
+transactionsEmptyTitle,No transactions yet,තවම ගනුදෙනු නැත,இன்னும் பரிவர்த்தனைகள் இல்லை,LOW,draft
+transactionsEmptyBody,Complete deliveries to earn.,උපයා ගැනීමට බෙදාහැරීම් සම්පූර්ණ කරන්න.,சம்பாதிக்க டெலிவரிகளை முடிக்கவும்.,LOW,draft
+statusFailed,Failed,අසාර්ථකයි,தோல்வியடைந்தது,HIGH,draft
+statusRejected,Rejected,ප්‍රතික්ෂේපයි,நிராகரிக்கப்பட்டது,HIGH,draft
+statusCancelled,Cancelled,අවලංගුයි,ரத்து செய்யப்பட்டது,HIGH,draft
+statusCompleted,Completed,සම්පූර්ණයි,முடிந்தது,HIGH,draft
+handoverRequestedSnack,Requested. Waiting for Admin to confirm the cash arrived.,ඉල්ලීම යැව්වා. මුදල් ලැබුණු බව Admin තහවුරු කරන තුරු රැඳී සිටින්න.,கோரப்பட்டது. பணம் வந்ததை Admin உறுதிப்படுத்தும் வரை காத்திருக்கவும்.,HIGH,draft
+cashInHandLoadError,Could not load your cash in hand.,ඔබ අත ඇති මුදල් පූරණය කළ නොහැකි විය.,உங்கள் கையிலுள்ள பணத்தை ஏற்ற முடியவில்லை.,HIGH,draft
+youOweBrum,You owe BRUM,ඔබ BRUM වෙත ගෙවිය යුතුය,நீங்கள் BRUM க்குச் செலுத்த வேண்டியது,HIGH,draft
+cashOverLimitHeld,Over the limit. No new rides or deliveries until Admin confirms your handover.,සීමාව ඉක්මවා ඇත. Admin ඔබේ භාරදීම තහවුරු කරන තුරු නව ගමන් හෝ බෙදාහැරීම් නැත.,வரம்பை மீறியது. Admin உங்கள் ஒப்படைப்பை உறுதிப்படுத்தும் வரை புதிய சவாரிகள் அல்லது டெலிவரிகள் இல்லை.,HIGH,draft
+cashInHandAmount,Cash in hand {amount}.,අත ඇති මුදල් {amount}.,கையிலுள்ள பணம் {amount}.,HIGH,draft
+cashInHandAmountWithLimit,Cash in hand {amount}. New jobs pause once you go over a limit.,අත ඇති මුදල් {amount}. සීමාවක් ඉක්මවූ විට නව jobs නතර වේ.,கையிலுள்ள பணம் {amount}. வரம்பை மீறியதும் புதிய வேலைகள் நிறுத்தப்படும்.,HIGH,draft
+handoverCashButtonAmount,Handover Cash · {amount},මුදල් භාර දෙන්න · {amount},பணத்தை ஒப்படை · {amount},HIGH,draft
+handoverCashButton,Handover Cash,මුදල් භාර දෙන්න,பணத்தை ஒப்படை,HIGH,draft
+foodDeliveriesLabel,Food deliveries,ආහාර බෙදාහැරීම්,உணவு டெலிவரிகள்,LOW,draft
+ridesLabel,Rides,ගමන්,சவாரிகள்,LOW,draft
+creditBadge,+{amount} credit,+{amount} බැර,+{amount} வரவு,HIGH,draft
+creditFromOverDeposit,You have {amount} credit from an earlier over-deposit — it'll count against what you owe next.,පෙර වැඩිපුර තැන්පතුවකින් ඔබට {amount} බැරක් ඇත — එය ඊළඟට ගෙවිය යුතු මුදලින් අඩු කෙරේ.,முந்தைய கூடுதல் வைப்பிலிருந்து உங்களுக்கு {amount} வரவு உள்ளது — அடுத்து செலுத்த வேண்டியதில் கழிக்கப்படும்.,HIGH,draft
+waitingAdminConfirmAmount,Waiting for Admin to confirm {amount}.,{amount} Admin තහවුරු කරන තුරු රැඳී සිටී.,{amount} ஐ Admin உறுதிப்படுத்தக் காத்திருக்கிறது.,HIGH,draft
+handoverAmountHeading,Amount you're bringing,ඔබ ගෙන එන මුදල,நீங்கள் கொண்டுவரும் தொகை,HIGH,draft
+handoverLowerHintMin,Lower this if you can't hand over the full amount right now — the rest stays outstanding for next time. Must be at least {amount} to cover your oldest job.,දැන් සම්පූර්ණ මුදල භාර දිය නොහැකි නම් මෙය අඩු කරන්න — ඉතිරිය ඊළඟ වරට හිඟ ලෙස පවතී. ඔබේ පැරණිම job එක ආවරණය කිරීමට අවම වශයෙන් {amount} විය යුතුය.,இப்போது முழுத் தொகையையும் ஒப்படைக்க முடியாவிட்டால் இதைக் குறைக்கவும் — மீதி அடுத்த முறைக்கு நிலுவையில் இருக்கும். உங்கள் பழைய வேலையை ஈடுசெய்ய குறைந்தது {amount} இருக்க வேண்டும்.,HIGH,draft
+handoverLowerHint,Lower this if you can't hand over the full amount right now — the rest stays outstanding for next time.,දැන් සම්පූර්ණ මුදල භාර දිය නොහැකි නම් මෙය අඩු කරන්න — ඉතිරිය ඊළඟ වරට හිඟ ලෙස පවතී.,இப்போது முழுத் தொகையையும் ஒப்படைக்க முடியாவிட்டால் இதைக் குறைக்கவும் — மீதி அடுத்த முறைக்கு நிலுவையில் இருக்கும்.,HIGH,draft
+handoverMinError,Enter at least {amount} to cover your oldest job,ඔබේ පැරණිම job එක ආවරණය කිරීමට අවම වශයෙන් {amount} ඇතුළත් කරන්න,உங்கள் பழைய வேலையை ஈடுசெய்ய குறைந்தது {amount} உள்ளிடவும்,HIGH,draft
+handoverOverpayNote,Bringing more than you owe (e.g. rounding up for a bank deposit machine that only takes round hundreds)? The extra {amount} is credited toward what you owe next time.,ගෙවිය යුතු මුදලට වඩා ගෙන එනවාද (උදා. සියයට වට කළ මුදල් පමණක් ගන්නා බැංකු තැන්පතු යන්ත්‍රයක් සඳහා)? අතිරේක {amount} ඊළඟ වර ගෙවිය යුතු මුදලට බැර කෙරේ.,செலுத்த வேண்டியதை விட அதிகம் கொண்டுவருகிறீர்களா (எ.கா. நூறுகளில் மட்டும் ஏற்கும் வங்கி வைப்பு இயந்திரத்துக்காக)? கூடுதல் {amount} அடுத்த முறை செலுத்த வேண்டியதில் வரவு வைக்கப்படும்.,HIGH,draft
+depositToBrum,Or deposit it to BRUM,නැතහොත් එය BRUM වෙත තැන්පත් කරන්න,அல்லது BRUM க்கு வைப்பு செய்யவும்,HIGH,draft
+referencePhotoOptional,Reference photo (optional),යොමු ඡායාරූපය (අත්‍යවශ්‍ය නැත),குறிப்பு புகைப்படம் (விருப்பத்தேர்வு),LOW,draft
+referencePhotoHint,e.g. bank deposit slip,උදා. බැංකු තැන්පතු රිසිට්පත,எ.கா. வங்கி வைப்புச் சீட்டு,LOW,draft
+handoverOutstandingNote,This stays outstanding until Admin confirms they received it.,Admin එය ලැබුණු බව තහවුරු කරන තුරු මෙය හිඟ ලෙස පවතී.,Admin அதைப் பெற்றதை உறுதிப்படுத்தும் வரை இது நிலுவையில் இருக்கும்.,HIGH,draft
+requestConfirmButton,Request confirm,තහවුරු කිරීම ඉල්ලන්න,உறுதிப்படுத்தக் கோரவும்,HIGH,draft
+handoverDialogTitle,Hand over cash?,මුදල් භාර දෙනවාද?,பணத்தை ஒப்படைக்கவா?,HIGH,draft
+handoverDialogSubtitle,Tells Admin you're bringing this in,ඔබ මෙය ගෙන එන බව Admin ට දන්වයි,நீங்கள் இதைக் கொண்டுவருவதை Admin க்குத் தெரிவிக்கும்,HIGH,draft
+youKeepLabel,You keep,ඔබට ඉතිරි වන්නේ,நீங்கள் வைத்துக்கொள்வது,HIGH,draft
+jobsPausedHandoverTitle,Jobs paused · Handover needed,Jobs නතර කර ඇත · භාරදීම අවශ්‍යයි,வேலைகள் நிறுத்தப்பட்டன · ஒப்படைப்பு தேவை,HIGH,draft
+handToAdminAmount,Hand {amount} to admin to resume rides.,ගමන් නැවත ආරම්භ කිරීමට {amount} admin වෙත භාර දෙන්න.,சவாரிகளைத் தொடர {amount} ஐ admin இடம் ஒப்படைக்கவும்.,HIGH,draft
+handToAdminGeneric,Hand collected cash to admin to resume rides.,ගමන් නැවත ආරම්භ කිරීමට එකතු කළ මුදල් admin වෙත භාර දෙන්න.,சவாரிகளைத் தொடர வசூலித்த பணத்தை admin இடம் ஒப்படைக்கவும்.,HIGH,draft
+jobsPausedPaymentTitle,Jobs paused · Payment not confirmed,Jobs නතර කර ඇත · ගෙවීම තහවුරු කර නැත,வேலைகள் நிறுத்தப்பட்டன · கட்டணம் உறுதிப்படுத்தப்படவில்லை,HIGH,draft
+tapToConfirmLastRidePayment,Tap to confirm the payment of your last ride.,ඔබේ අවසාන ගමනේ ගෙවීම තහවුරු කිරීමට ඔබන්න.,உங்கள் கடைசி சவாரியின் கட்டணத்தை உறுதிப்படுத்த தட்டவும்.,HIGH,draft
+last7Days,Last 7 days,පසුගිය දින 7,கடந்த 7 நாட்கள்,LOW,draft
+chartTooltip,"{day}
+{amount}
+{trips} trips","{day}
+{amount}
+ගමන් {trips}","{day}
+{amount}
+{trips} பயணங்கள்",HIGH,draft
+todayLabel,Today,අද,இன்று,LOW,draft
+thisWeekLabel,This week,මෙම සතිය,இந்த வாரம்,LOW,draft
+avgPerTripShort,Avg / trip,සාමාන්‍යය / ගමන,சராசரி / பயணம்,HIGH,draft
+wowGrowth,WoW growth,සතියෙන් සතියට වර්ධනය,வாரத்துக்கு வாரம் வளர்ச்சி,LOW,draft
+vsLastWeek,vs last week,පසුගිය සතියට සාපේක්ෂව,கடந்த வாரத்துடன் ஒப்பிட,LOW,draft
+lifetimeEarned,Lifetime earned,මුළු ඉපැයීම,மொத்த வருமானம்,HIGH,draft
+pendingPayout,Pending payout,පොරොත්තු ගෙවීම,நிலுவை பணம்,HIGH,draft
+withdrawButton,Withdraw,මුදල් ගන්න,பணம் எடு,HIGH,draft
+ledgerButton,Ledger,ලෙජරය,பேரேடு,LOW,draft
+withdrawalSubmitted,Withdrawal request submitted.,මුදල් ආපසු ගැනීමේ ඉල්ලීම යැව්වා.,பணம் எடுப்பு கோரிக்கை சமர்ப்பிக்கப்பட்டது.,HIGH,draft
+requestWithdrawalTitle,Request withdrawal,මුදල් ආපසු ගැනීම ඉල්ලන්න,பணம் எடுப்பைக் கோரவும்,HIGH,draft
+withdrawAvailableMin,Available: {available} · Min {min},ලබා ගත හැකි: {available} · අවම {min},கிடைப்பது: {available} · குறைந்தபட்சம் {min},HIGH,draft
+mobileLabel,Mobile,ජංගම,மொபைல்,HIGH,draft
+withdrawMinError,Minimum {amount},අවම {amount},குறைந்தபட்சம் {amount},HIGH,draft
+exceedsBalanceError,Exceeds available balance,ලබා ගත හැකි ශේෂය ඉක්මවයි,கிடைக்கும் இருப்பை மீறுகிறது,HIGH,draft
+mobileNumberLabel,Mobile number,ජංගම අංකය,மொபைல் எண்,HIGH,draft
+enterPayoutDetailsError,Enter payout details,ගෙවීම් විස්තර ඇතුළත් කරන්න,பணம் பெறும் விவரங்களை உள்ளிடவும்,HIGH,draft
+submitRequestButton,Submit request,ඉල්ලීම යවන්න,கோரிக்கையைச் சமர்ப்பிக்கவும்,HIGH,draft
+qrReferenceOrPhotoError,Type the reference number or take a photo of the payment.,යොමු අංකය ටයිප් කරන්න හෝ ගෙවීමේ ඡායාරූපයක් ගන්න.,குறிப்பு எண்ணை உள்ளிடவும் அல்லது கட்டணத்தின் புகைப்படம் எடுக்கவும்.,HIGH,draft
+qrReferenceTooShort,That reference number is too short.,එම යොමු අංකය ඉතා කෙටියි.,அந்தக் குறிப்பு எண் மிகக் குறுகியது.,HIGH,draft
+customerPays,Customer pays,පාරිභෝගිකයා ගෙවන්නේ,வாடிக்கையாளர் செலுத்துவது,HIGH,draft
+qrLoadError,Could not load the QR. Check your connection.,QR පූරණය කළ නොහැකි විය. ඔබේ සම්බන්ධතාවය පරීක්ෂා කරන්න.,QR ஐ ஏற்ற முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்க்கவும்.,LOW,draft
+afterCustomerPays,After the customer pays,පාරිභෝගිකයා ගෙවූ පසු,வாடிக்கையாளர் செலுத்திய பின்,HIGH,draft
+qrReferenceInstructions,"Type the reference number from the customer's bank app, or take a photo of it.","පාරිභෝගිකයාගේ බැංකු app එකේ යොමු අංකය ටයිප් කරන්න, නැතහොත් එහි ඡායාරූපයක් ගන්න.","வாடிக்கையாளரின் வங்கி app இலிருந்து குறிப்பு எண்ணை உள்ளிடவும், அல்லது அதைப் புகைப்படம் எடுக்கவும்.",HIGH,draft
+referenceNumberLabel,Reference number,යොමු අංකය,குறிப்பு எண்,HIGH,draft
+paymentPhotoLabel,Payment photo,ගෙවීමේ ඡායාරූපය,கட்டணப் புகைப்படம்,HIGH,draft
+paymentPhotoHint,The customer's payment screen or slip,පාරිභෝගිකයාගේ ගෙවීම් තිරය හෝ රිසිට්පත,வாடிக்கையாளரின் கட்டணத் திரை அல்லது சீட்டு,LOW,draft
+sendForChecking,Send for checking,පරීක්ෂාවට යවන්න,சரிபார்ப்புக்கு அனுப்பவும்,HIGH,draft
+qrCheckingNote,"BRUM checks the bank account, then adds your share to your wallet. You can take other rides meanwhile.","BRUM බැංකු ගිණුම පරීක්ෂා කර, ඔබේ කොටස wallet එකට එකතු කරයි. මේ අතරතුර ඔබට වෙනත් ගමන් ගත හැක.","BRUM வங்கிக் கணக்கைச் சரிபார்த்து, உங்கள் பங்கை wallet இல் சேர்க்கும். இதற்கிடையில் நீங்கள் மற்ற சவாரிகளை எடுக்கலாம்.",HIGH,draft
+qrNotSetUp,BRUM has no QR set up yet. Collect cash for this ride.,BRUM තවම QR සකසා නැත. මෙම ගමනට මුදලින් අයකර ගන්න.,BRUM இன்னும் QR அமைக்கவில்லை. இந்தச் சவாரிக்குப் பணமாக வசூலிக்கவும்.,HIGH,draft
+qrLoadErrorShort,"Could not load the QR.
+Check your connection.","QR පූරණය කළ නොහැකි විය.
+සම්බන්ධතාවය පරීක්ෂා කරන්න.","QR ஐ ஏற்ற முடியவில்லை.
+இணைப்பைச் சரிபார்க்கவும்.",LOW,draft
+bankDetailsLoadError,Could not load the bank details. Check your connection.,බැංකු විස්තර පූරණය කළ නොහැකි විය. ඔබේ සම්බන්ධතාවය පරීක්ෂා කරන්න.,வங்கி விவரங்களை ஏற்ற முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்க்கவும்.,HIGH,draft
+bankDetailsUnavailable,Bank details are not available yet. Contact BRUM.,බැංකු විස්තර තවම නැත. BRUM අමතන්න.,வங்கி விவரங்கள் இன்னும் கிடைக்கவில்லை. BRUM ஐத் தொடர்புகொள்ளவும்.,HIGH,draft
+accountNumberCopied,Account number copied.,ගිණුම් අංකය පිටපත් කළා.,கணக்கு எண் நகலெடுக்கப்பட்டது.,HIGH,draft
+accountNameLabel,Account name,ගිණුමේ නම,கணக்குப் பெயர்,HIGH,draft
+copyButton,Copy,පිටපත් කරන්න,நகலெடு,LOW,draft
+branchLabel,Branch,ශාඛාව,கிளை,HIGH,draft

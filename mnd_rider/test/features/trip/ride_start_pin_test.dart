@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:mnd_rider/features/earnings/domain/rider_unpaid_ride.dart';
 import 'package:mnd_rider/features/earnings/presentation/providers/rider_cash_hold_provider.dart';
 import 'package:mnd_rider/features/earnings/presentation/widgets/rider_cash_hold_banner.dart';
@@ -59,7 +60,10 @@ void main() {
       overrides: <Override>[
         riderUnpaidTripIdProvider.overrideWithValue('t9'),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router),
     ));
     await t.tap(find.textContaining('Payment not confirmed'));
     await t.pumpAndSettle();

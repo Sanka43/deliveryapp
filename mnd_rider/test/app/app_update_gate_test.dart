@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:mnd_rider/app/widgets/app_update_gate.dart';
 import 'package:mnd_rider/core/services/app_update_service.dart';
 
@@ -15,6 +16,9 @@ void main() {
   }) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        
         builder: (BuildContext context, Widget? child) =>
             AppUpdateGate(check: check, isBusy: isBusy, child: child!),
         home: Scaffold(

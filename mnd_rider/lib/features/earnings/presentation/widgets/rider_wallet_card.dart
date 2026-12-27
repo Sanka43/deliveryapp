@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
@@ -29,8 +30,7 @@ class RiderWalletCard extends StatelessWidget {
     final ColorScheme cs = theme.colorScheme;
     final bool dark = theme.brightness == Brightness.dark;
     final Color cardBg = dark ? cs.surfaceContainerHigh : AppColors.onBrand;
-    final Color mutedText =
-        dark ? cs.onSurfaceVariant : AppColors.mutedOnNavy;
+    final Color mutedText = dark ? cs.onSurfaceVariant : AppColors.mutedOnNavy;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -80,8 +80,10 @@ class RiderWalletCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.brandPrimary.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
@@ -107,9 +109,7 @@ class RiderWalletCard extends StatelessWidget {
                 fontSize: 24,
                 letterSpacing: -0.4,
                 height: 1.1,
-                fontFeatures: const <FontFeature>[
-                  FontFeature.tabularFigures(),
-                ],
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
             ),
             const SizedBox(height: 12),
@@ -118,15 +118,13 @@ class RiderWalletCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
-                ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
               ),
               child: Row(
                 children: <Widget>[
                   Expanded(
                     child: _Meta(
-                      label: 'Lifetime earned',
+                      label: context.l10n.lifetimeEarned,
                       value: LkrFormat.moneyDecimal(wallet.lifetimeEarnedLkr),
                       mutedColor: mutedText,
                     ),
@@ -138,8 +136,10 @@ class RiderWalletCard extends StatelessWidget {
                   ),
                   Expanded(
                     child: _Meta(
-                      label: 'Pending payout',
-                      value: LkrFormat.moneyDecimal(wallet.pendingWithdrawalLkr),
+                      label: context.l10n.pendingPayout,
+                      value: LkrFormat.moneyDecimal(
+                        wallet.pendingWithdrawalLkr,
+                      ),
                       mutedColor: mutedText,
                     ),
                   ),
@@ -154,16 +154,19 @@ class RiderWalletCard extends StatelessWidget {
                   child: SizedBox(
                     height: 44,
                     child: FilledButton(
-                      onPressed: withdrawEnabled && !loading ? onWithdraw : null,
+                      onPressed: withdrawEnabled && !loading
+                          ? onWithdraw
+                          : null,
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.brandPrimary,
                         foregroundColor: AppColors.onBrand,
-                        disabledBackgroundColor:
-                            AppColors.brandPrimary.withValues(alpha: 0.35),
-                        disabledForegroundColor:
-                            AppColors.onBrand.withValues(alpha: 0.6),
+                        disabledBackgroundColor: AppColors.brandPrimary
+                            .withValues(alpha: 0.35),
+                        disabledForegroundColor: AppColors.onBrand.withValues(
+                          alpha: 0.6,
+                        ),
                       ),
-                      child: const Text('Withdraw'),
+                      child: Text(context.l10n.withdrawButton),
                     ),
                   ),
                 ),
@@ -179,7 +182,7 @@ class RiderWalletCard extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.25),
                         ),
                       ),
-                      child: const Text('Ledger'),
+                      child: Text(context.l10n.ledgerButton),
                     ),
                   ),
                 ),
@@ -226,9 +229,7 @@ class _Meta extends StatelessWidget {
             style: theme.textTheme.titleSmall?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w800,
-              fontFeatures: const <FontFeature>[
-                FontFeature.tabularFigures(),
-              ],
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
         ],

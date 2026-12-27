@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -37,12 +38,12 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
   ) async {
     final RiderCashHandoverResult? result =
         await showRiderCashHandoverConfirmDialog(
-      context,
-      owedLkr: owedLkr,
-      yourEarningLkr: yourEarningLkr,
-      breakdown: breakdown,
-      minimumLkr: minimumLkr,
-    );
+          context,
+          owedLkr: owedLkr,
+          yourEarningLkr: yourEarningLkr,
+          breakdown: breakdown,
+          minimumLkr: minimumLkr,
+        );
     if (result == null) {
       return;
     }
@@ -51,8 +52,8 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
     final RiderCashRepository repo = ref.read(riderCashRepositoryProvider);
     String? referenceImageUrl;
     if (result.referenceImageBytes != null) {
-      final ({String? error, String? url}) uploaded =
-          await repo.uploadReferenceImage(result.referenceImageBytes!);
+      final ({String? error, String? url}) uploaded = await repo
+          .uploadReferenceImage(result.referenceImageBytes!);
       if (uploaded.error != null) {
         if (!mounted) {
           return;
@@ -73,23 +74,23 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
       return;
     }
     setState(() => _busy = false);
-    showRiderSnackBar(
-      context,
-      err ?? 'Requested. Waiting for Admin to confirm the cash arrived.',
-    );
+    showRiderSnackBar(context, err ?? context.l10n.handoverRequestedSnack);
   }
 
   @override
   Widget build(BuildContext context) {
-    final RiderProfile? profile =
-        ref.watch(riderProfileStreamProvider).valueOrNull;
-    final AsyncValue<List<RiderCashEntry>> entriesAsync =
-        ref.watch(riderOutstandingCashProvider);
-    final RiderCashSettlement? pending =
-        ref.watch(riderPendingCashSettlementProvider).valueOrNull;
+    final RiderProfile? profile = ref
+        .watch(riderProfileStreamProvider)
+        .valueOrNull;
+    final AsyncValue<List<RiderCashEntry>> entriesAsync = ref.watch(
+      riderOutstandingCashProvider,
+    );
+    final RiderCashSettlement? pending = ref
+        .watch(riderPendingCashSettlementProvider)
+        .valueOrNull;
     final RiderCashLimits limits =
         ref.watch(riderCashLimitsProvider).valueOrNull ??
-            const RiderCashLimits();
+        const RiderCashLimits();
 
     if (entriesAsync.hasError) {
       return Padding(
@@ -97,12 +98,11 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
         child: Text(
           userFacingError(
             entriesAsync.error!,
-            fallback: 'Could not load your cash in hand.',
+            fallback: context.l10n.cashInHandLoadError,
           ),
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: Theme.of(context).colorScheme.error),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.error,
+          ),
         ),
       );
     }
@@ -113,10 +113,12 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
     // a new settlement) the last is the oldest — the smallest amount a
     // partial handover must cover, matching the backend's oldest-first whole
     // -job selection in riderRequestCashSettlement.
-    final List<RiderCashEntry> openEntries =
-        entries.where((RiderCashEntry e) => e.status == 'open').toList();
-    final int? oldestOpenOwedLkr =
-        openEntries.isEmpty ? null : openEntries.last.owedLkr;
+    final List<RiderCashEntry> openEntries = entries
+        .where((RiderCashEntry e) => e.status == 'open')
+        .toList();
+    final int? oldestOpenOwedLkr = openEntries.isEmpty
+        ? null
+        : openEntries.last.owedLkr;
     final int cashInHand = profile?.cashInHandLkr ?? 0;
     final int owed = profile?.cashOwedToAdminLkr ?? 0;
     final int advanceCredit = profile?.cashAdvanceCreditLkr ?? 0;
@@ -141,19 +143,27 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
     // Same split as the two owed limits: shop money, and everything that is
     // BRUM's own (ride/delivery fee + service charge).
     final int brumAmount = serviceCharge + commission;
-    final int shopOwed =
-        (profile?.cashOwedShopLkr ?? productCash).clamp(0, owed);
+    final int shopOwed = (profile?.cashOwedShopLkr ?? productCash).clamp(
+      0,
+      owed,
+    );
     final int brumOwed = owed - shopOwed;
     final List<RiderCashBreakdownLine> owedBreakdown = <RiderCashBreakdownLine>[
       if (productCash > 0)
-        RiderCashBreakdownLine(label: 'Shop money', amountLkr: productCash),
+        RiderCashBreakdownLine(
+          label: context.l10n.shopMoney,
+          amountLkr: productCash,
+        ),
       if (brumAmount > 0)
         RiderCashBreakdownLine(label: 'BRUM fees', amountLkr: brumAmount),
     ];
 
     // Nothing collected, nothing pending, and no credit to show — don't take
     // up space.
-    if (cashInHand <= 0 && entries.isEmpty && pending == null && advanceCredit <= 0) {
+    if (cashInHand <= 0 &&
+        entries.isEmpty &&
+        pending == null &&
+        advanceCredit <= 0) {
       return const SizedBox.shrink();
     }
 
@@ -163,13 +173,12 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
       RiderCashLimits.ratio(brumOwed, limits.brumLkr),
       RiderCashLimits.ratio(shopOwed, limits.shopLkr),
     );
-    final Color meterColor =
-        held ? AppColors.errorRed : _meterColorFor(ratio);
+    final Color meterColor = held ? AppColors.errorRed : _meterColorFor(ratio);
     final String statusLabel = held
         ? 'CASH HOLD'
         : ratio >= 0.75
-            ? 'NEAR LIMIT'
-            : 'ACTIVE';
+        ? 'NEAR LIMIT'
+        : 'ACTIVE';
 
     final bool hasCollected = entries.isNotEmpty || cashInHand > 0;
 
@@ -215,7 +224,7 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
                         children: <Widget>[
                           Flexible(
                             child: Text(
-                              'You owe BRUM',
+                              context.l10n.youOweBrum,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.titleSmall?.copyWith(
@@ -283,7 +292,7 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
             if (limits.shopLkr > 0) ...<Widget>[
               const SizedBox(height: 12),
               _OwedMeter(
-                label: 'Shop money',
+                label: context.l10n.shopMoney,
                 owedLkr: shopOwed,
                 limitLkr: limits.shopLkr,
               ),
@@ -291,12 +300,12 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
             const SizedBox(height: 10),
             Text(
               held
-                  ? 'Over the limit. No new rides or deliveries until Admin '
-                      'confirms your handover.'
+                  ? context.l10n.cashOverLimitHeld
                   : limits.brumLkr <= 0 && limits.shopLkr <= 0
-                      ? 'Cash in hand ${LkrFormat.money(cashInHand)}.'
-                      : 'Cash in hand ${LkrFormat.money(cashInHand)}. New jobs '
-                          'pause once you go over a limit.',
+                  ? context.l10n.cashInHandAmount(LkrFormat.money(cashInHand))
+                  : context.l10n.cashInHandAmountWithLimit(
+                      LkrFormat.money(cashInHand),
+                    ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: held ? AppColors.errorRed : cs.onSurfaceVariant,
                 fontWeight: held ? FontWeight.w600 : FontWeight.w400,
@@ -334,7 +343,11 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
                   onPressed: (_busy || entries.isEmpty)
                       ? null
                       : () => _requestSettlement(
-                          owed, yourEarning, owedBreakdown, oldestOpenOwedLkr),
+                          owed,
+                          yourEarning,
+                          owedBreakdown,
+                          oldestOpenOwedLkr,
+                        ),
                   style: FilledButton.styleFrom(
                     backgroundColor: held ? AppColors.errorRed : cs.primary,
                     foregroundColor: held ? Colors.white : cs.onPrimary,
@@ -356,8 +369,10 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
                       : const Icon(Icons.upload_outlined, size: 18),
                   label: Text(
                     owed > 0
-                        ? 'Handover Cash · ${LkrFormat.money(owed)}'
-                        : 'Handover Cash',
+                        ? context.l10n.handoverCashButtonAmount(
+                            LkrFormat.money(owed),
+                          )
+                        : context.l10n.handoverCashButton,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -373,8 +388,8 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
 Color _meterColorFor(double ratio) => ratio >= 1.0
     ? AppColors.errorRed
     : ratio >= 0.65
-        ? AppColors.warningAmber
-        : AppColors.onlineGreen;
+    ? AppColors.warningAmber
+    : AppColors.onlineGreen;
 
 /// One owed amount against its own limit.
 class _OwedMeter extends StatelessWidget {
@@ -401,8 +416,9 @@ class _OwedMeter extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             Text(
@@ -451,7 +467,9 @@ class _SourceSplit extends StatelessWidget {
           children: <Widget>[
             Text(
               label,
-              style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
@@ -474,10 +492,10 @@ class _SourceSplit extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          stat('Food deliveries', foodCashLkr),
+          stat(context.l10n.foodDeliveriesLabel, foodCashLkr),
           Container(width: 1, height: 30, color: cs.outlineVariant),
           const SizedBox(width: 12),
-          stat('Rides', rideCashLkr),
+          stat(context.l10n.ridesLabel, rideCashLkr),
         ],
       ),
     );
@@ -514,7 +532,9 @@ class _OwedBreakdown extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
               ),
             ),
             Text(
@@ -573,15 +593,25 @@ class _OwedBreakdown extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (productCashLkr > 0 || brumAmount > 0) ...<Widget>[
-          if (productCashLkr > 0) itemLine('Shop money', LkrFormat.money(productCashLkr)),
-          if (brumAmount > 0) itemLine('BRUM fees', LkrFormat.money(brumAmount)),
+          if (productCashLkr > 0)
+            itemLine(context.l10n.shopMoney, LkrFormat.money(productCashLkr)),
+          if (brumAmount > 0)
+            itemLine('BRUM fees', LkrFormat.money(brumAmount)),
           const SizedBox(height: 6),
         ],
         Row(
           children: <Widget>[
-            tile(label: 'TO ADMIN', amountLkr: owed, color: AppColors.warningAmber),
+            tile(
+              label: 'TO ADMIN',
+              amountLkr: owed,
+              color: AppColors.warningAmber,
+            ),
             const SizedBox(width: 10),
-            tile(label: 'YOUR KEEP', amountLkr: yourEarningLkr, color: AppColors.onlineGreen),
+            tile(
+              label: 'YOUR KEEP',
+              amountLkr: yourEarningLkr,
+              color: AppColors.onlineGreen,
+            ),
           ],
         ),
       ],
@@ -608,10 +638,14 @@ class _CreditPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Icon(Icons.savings_outlined, size: 14, color: AppColors.onlineGreen),
+          const Icon(
+            Icons.savings_outlined,
+            size: 14,
+            color: AppColors.onlineGreen,
+          ),
           const SizedBox(width: 4),
           Text(
-            '+${LkrFormat.money(creditLkr)} credit',
+            context.l10n.creditBadge(LkrFormat.money(creditLkr)),
             style: theme.textTheme.labelSmall?.copyWith(
               color: AppColors.onlineGreen,
               fontWeight: FontWeight.w800,
@@ -644,12 +678,15 @@ class _AdvanceCreditBanner extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          const Icon(Icons.savings_outlined, size: 18, color: AppColors.onlineGreen),
+          const Icon(
+            Icons.savings_outlined,
+            size: 18,
+            color: AppColors.onlineGreen,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'You have ${LkrFormat.money(creditLkr)} credit from an earlier '
-              'over-deposit — it\'ll count against what you owe next.',
+              context.l10n.creditFromOverDeposit(LkrFormat.money(creditLkr)),
               style: theme.textTheme.bodySmall,
             ),
           ),
@@ -680,8 +717,9 @@ class _PendingBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Waiting for Admin to confirm '
-              '${LkrFormat.money(settlement.amountLkr)}.',
+              context.l10n.waitingAdminConfirmAmount(
+                LkrFormat.money(settlement.amountLkr),
+              ),
               style: theme.textTheme.bodySmall,
             ),
           ),

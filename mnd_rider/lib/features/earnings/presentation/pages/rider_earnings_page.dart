@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/features/subscription/presentation/providers/rider_active_plan_provider.dart';
@@ -61,7 +62,7 @@ class _RiderEarningsPageState extends ConsumerState<RiderEarningsPage> {
         walletAsync.valueOrNull ?? const RiderWallet.empty();
     final bool walletReady = walletAsync.hasValue && !walletAsync.hasError;
     final String? walletError = walletAsync.hasError
-        ? 'Could not load wallet. Pull to refresh or try again.'
+        ? context.l10n.earningsWalletLoadError
         : null;
     final bool creditMismatch =
         walletReady &&
@@ -89,7 +90,7 @@ class _RiderEarningsPageState extends ConsumerState<RiderEarningsPage> {
               pinned: true,
               automaticallyImplyLeading: false,
               title: Text(
-                'Earnings',
+                context.l10n.earningsTitle,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.2,
@@ -101,7 +102,7 @@ class _RiderEarningsPageState extends ConsumerState<RiderEarningsPage> {
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
                   child: IconButton.outlined(
-                    tooltip: 'Transactions & ledger',
+                    tooltip: context.l10n.earningsLedgerTooltip,
                     onPressed: () => context.push(RoutePaths.transactions),
                     style: IconButton.styleFrom(
                       side: BorderSide(color: cs.outlineVariant),
@@ -132,8 +133,7 @@ class _RiderEarningsPageState extends ConsumerState<RiderEarningsPage> {
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
                       child: _InlineAlert(
-                        message:
-                            'Completed trips are showing here, but the wallet has not been credited yet. If this lasts more than a few minutes, contact support with the order number.',
+                        message: context.l10n.earningsCreditMismatch,
                       ),
                     ),
                   const RiderCashAccountCard(),
@@ -143,7 +143,7 @@ class _RiderEarningsPageState extends ConsumerState<RiderEarningsPage> {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          'Performance',
+                          context.l10n.earningsPerformance,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
@@ -176,7 +176,7 @@ class _RiderEarningsPageState extends ConsumerState<RiderEarningsPage> {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          'Recent trips & deliveries',
+                          context.l10n.earningsRecentTrips,
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
@@ -197,8 +197,8 @@ class _RiderEarningsPageState extends ConsumerState<RiderEarningsPage> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   if (snapshot.lineItems.isEmpty)
-                    const _EmptyDeliveries(
-                      message: 'No completed deliveries or rides in this period.',
+                    _EmptyDeliveries(
+                      message: context.l10n.earningsNoTripsInPeriod,
                     )
                   else
                     ...snapshot.lineItems.map(
@@ -240,9 +240,9 @@ class _PeriodSwitcher extends StatelessWidget {
               Expanded(
                 child: _PeriodChip(
                   label: switch (period) {
-                    _EarningsPeriod.daily => 'Daily',
-                    _EarningsPeriod.weekly => 'Weekly',
-                    _EarningsPeriod.monthly => 'Monthly',
+                    _EarningsPeriod.daily => context.l10n.periodDaily,
+                    _EarningsPeriod.weekly => context.l10n.periodWeekly,
+                    _EarningsPeriod.monthly => context.l10n.periodMonthly,
                   },
                   selected: value == period,
                   onTap: () => onChanged(period),
@@ -307,8 +307,9 @@ class _PeriodSummaryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
-    final double avg =
-        snapshot.tripCount > 0 ? snapshot.netTotal / snapshot.tripCount : 0;
+    final double avg = snapshot.tripCount > 0
+        ? snapshot.netTotal / snapshot.tripCount
+        : 0;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -357,10 +358,12 @@ class _PeriodSummaryCard extends ConsumerWidget {
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.onlineGreen.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.pillRadius,
+                      ),
                     ),
                     child: Text(
-                      '0% Fee',
+                      context.l10n.zeroFeeBadge,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: AppColors.onlineGreen,
@@ -374,14 +377,14 @@ class _PeriodSummaryCard extends ConsumerWidget {
               children: <Widget>[
                 Expanded(
                   child: _MiniStat(
-                    label: 'Completed trips',
+                    label: context.l10n.completedTripsLabel,
                     value: '${snapshot.tripCount}',
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _MiniStat(
-                    label: 'Avg per trip',
+                    label: context.l10n.avgPerTripLabel,
                     value: LkrFormat.moneyDecimal(avg),
                   ),
                 ),
@@ -466,8 +469,8 @@ class _DeliveryTile extends StatelessWidget {
                 color: isRide
                     ? AppColors.onlineGreen.withValues(alpha: 0.14)
                     : (theme.brightness == Brightness.dark
-                        ? cs.primary.withValues(alpha: 0.16)
-                        : cs.primaryContainer),
+                          ? cs.primary.withValues(alpha: 0.16)
+                          : cs.primaryContainer),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -478,8 +481,8 @@ class _DeliveryTile extends StatelessWidget {
                 color: isRide
                     ? AppColors.onlineGreen
                     : (theme.brightness == Brightness.dark
-                        ? cs.primary
-                        : cs.onPrimaryContainer),
+                          ? cs.primary
+                          : cs.onPrimaryContainer),
               ),
             ),
             const SizedBox(width: 12),
@@ -513,9 +516,7 @@ class _DeliveryTile extends StatelessWidget {
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: cs.onSurface,
-                fontFeatures: const <FontFeature>[
-                  FontFeature.tabularFigures(),
-                ],
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
             ),
           ],
@@ -558,16 +559,16 @@ class _WithdrawalsSection extends StatelessWidget {
 
   final AsyncValue<List<RiderWithdrawal>> async;
 
-  String _statusLabel(RiderWithdrawalStatus status) {
+  String _statusLabel(BuildContext context, RiderWithdrawalStatus status) {
     switch (status) {
       case RiderWithdrawalStatus.pending:
-        return 'Pending';
+        return context.l10n.statusPending;
       case RiderWithdrawalStatus.approved:
-        return 'Approved';
+        return context.l10n.withdrawalApproved;
       case RiderWithdrawalStatus.rejected:
-        return 'Rejected — refunded';
+        return context.l10n.withdrawalRejectedRefunded;
       case RiderWithdrawalStatus.paid:
-        return 'Paid';
+        return context.l10n.statusPaid;
     }
   }
 
@@ -581,7 +582,7 @@ class _WithdrawalsSection extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.only(top: 16),
         child: Text(
-          'Could not load withdrawal requests.',
+          context.l10n.withdrawalsLoadError,
           style: theme.textTheme.bodySmall?.copyWith(color: cs.error),
         ),
       );
@@ -595,13 +596,15 @@ class _WithdrawalsSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'Payout requests',
+            context.l10n.payoutRequestsTitle,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
-          ...rows.take(8).map(
+          ...rows
+              .take(8)
+              .map(
                 (RiderWithdrawal w) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(
@@ -613,7 +616,7 @@ class _WithdrawalsSection extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        _statusLabel(w.status),
+                        _statusLabel(context, w.status),
                         style: theme.textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: w.status == RiderWithdrawalStatus.rejected
@@ -651,12 +654,7 @@ class _InlineAlert extends StatelessWidget {
         children: <Widget>[
           Icon(Icons.info_outline_rounded, size: 18, color: color),
           const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.bodySmall,
-            ),
-          ),
+          Expanded(child: Text(message, style: theme.textTheme.bodySmall)),
         ],
       ),
     );

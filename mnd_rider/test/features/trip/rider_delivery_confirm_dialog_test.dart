@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:mnd_rider/features/trip/presentation/widgets/rider_delivery_confirm_dialog.dart';
 
 Future<void> _pumpDialog(
@@ -11,6 +12,9 @@ Future<void> _pumpDialog(
 }) async {
   await tester.pumpWidget(
     MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        
       home: Scaffold(
         body: RiderDeliveryConfirmDialog(
           collectAmountLkr: collectAmountLkr,

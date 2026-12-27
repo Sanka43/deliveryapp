@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,10 +26,10 @@ class RiderCashHoldBanner extends ConsumerWidget {
     final int owed = ref.watch(riderCashOwedProvider);
     return _JobsPausedBanner(
       margin: margin,
-      title: 'Jobs paused · Handover needed',
+      title: context.l10n.jobsPausedHandoverTitle,
       message: owed > 0
-          ? 'Hand ${LkrFormat.money(owed)} to admin to resume rides.'
-          : 'Hand collected cash to admin to resume rides.',
+          ? context.l10n.handToAdminAmount(LkrFormat.money(owed))
+          : context.l10n.handToAdminGeneric,
       onTap: () => ref.read(riderShellTabIndexProvider.notifier).state =
           _earningsTabIndex,
     );
@@ -49,8 +50,8 @@ class RiderUnpaidRideBanner extends ConsumerWidget {
     }
     return _JobsPausedBanner(
       margin: margin,
-      title: 'Jobs paused · Payment not confirmed',
-      message: 'Tap to confirm the payment of your last ride.',
+      title: context.l10n.jobsPausedPaymentTitle,
+      message: context.l10n.tapToConfirmLastRidePayment,
       onTap: () => context.push('${RoutePaths.ride}/$tripId'),
     );
   }

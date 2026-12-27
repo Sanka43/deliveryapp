@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
@@ -140,20 +141,19 @@ class _RiderCashHandoverConfirmDialogState
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Amount you\'re bringing',
+                  context.l10n.handoverAmountHeading,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  widget.minimumLkr != null && widget.minimumLkr! < widget.owedLkr
-                      ? 'Lower this if you can\'t hand over the full amount '
-                          'right now — the rest stays outstanding for next '
-                          'time. Must be at least Rs. ${widget.minimumLkr} to '
-                          'cover your oldest job.'
-                      : 'Lower this if you can\'t hand over the full amount right '
-                          'now — the rest stays outstanding for next time.',
+                  widget.minimumLkr != null &&
+                          widget.minimumLkr! < widget.owedLkr
+                      ? context.l10n.handoverLowerHintMin(
+                          LkrFormat.money(widget.minimumLkr!),
+                        )
+                      : context.l10n.handoverLowerHint,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: cs.onSurfaceVariant,
                   ),
@@ -165,31 +165,34 @@ class _RiderCashHandoverConfirmDialogState
                   inputFormatters: <TextInputFormatter>[
                     FilteringTextInputFormatter.digitsOnly,
                   ],
-                  decoration: const InputDecoration(
-                    labelText: 'Amount (LKR)',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.amountLkrLabel,
                     prefixText: 'Rs. ',
                   ),
                   validator: (String? v) {
                     final int? n = int.tryParse(v?.trim() ?? '');
                     if (n == null || n <= 0) {
-                      return 'Enter an amount';
+                      return context.l10n.enterAmountError;
                     }
                     final int? min = widget.minimumLkr;
                     if (min != null && n < min) {
-                      return 'Enter at least Rs. $min to cover your oldest job';
+                      return context.l10n.handoverMinError(
+                        LkrFormat.money(min),
+                      );
                     }
                     return null;
                   },
                   onChanged: (_) => setState(() {}),
                 ),
-                if ((int.tryParse(_amount.text.trim()) ?? 0) > widget.owedLkr) ...<Widget>[
+                if ((int.tryParse(_amount.text.trim()) ?? 0) >
+                    widget.owedLkr) ...<Widget>[
                   const SizedBox(height: 6),
                   Text(
-                    'Bringing more than you owe (e.g. rounding up for a bank '
-                    'deposit machine that only takes round hundreds)? The '
-                    'extra Rs. '
-                    '${int.parse(_amount.text.trim()) - widget.owedLkr} is '
-                    'credited toward what you owe next time.',
+                    context.l10n.handoverOverpayNote(
+                      LkrFormat.money(
+                        int.parse(_amount.text.trim()) - widget.owedLkr,
+                      ),
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                     ),
@@ -197,7 +200,7 @@ class _RiderCashHandoverConfirmDialogState
                 ],
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Or deposit it to BRUM',
+                  context.l10n.depositToBrum,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -206,8 +209,8 @@ class _RiderCashHandoverConfirmDialogState
                 const BrumBankAccounts(),
                 const SizedBox(height: AppSpacing.md),
                 RiderPhotoPickerTile(
-                  label: 'Reference photo (optional)',
-                  hint: 'e.g. bank deposit slip',
+                  label: context.l10n.referencePhotoOptional,
+                  hint: context.l10n.referencePhotoHint,
                   icon: Icons.receipt_long_outlined,
                   bytes: _referenceBytes,
                   onPicked: (Uint8List bytes) {
@@ -218,9 +221,11 @@ class _RiderCashHandoverConfirmDialogState
                 _KeepBand(yourEarningLkr: widget.yourEarningLkr),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'This stays outstanding until Admin confirms they received it.',
+                  context.l10n.handoverOutstandingNote,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Row(
@@ -231,7 +236,7 @@ class _RiderCashHandoverConfirmDialogState
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
-                        child: const Text('Cancel'),
+                        child: Text(context.l10n.cancelButton),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
@@ -244,11 +249,13 @@ class _RiderCashHandoverConfirmDialogState
                           foregroundColor: cs.onPrimary,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                            borderRadius: BorderRadius.circular(
+                              AppSpacing.buttonRadius,
+                            ),
                           ),
                         ),
-                        child: const Text(
-                          'Request confirm',
+                        child: Text(
+                          context.l10n.requestConfirmButton,
                           style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -292,13 +299,17 @@ class _Header extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(
-                'Hand over cash?',
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                context.l10n.handoverDialogTitle,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
-                'Tells Admin you\'re bringing this in',
-                style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                context.l10n.handoverDialogSubtitle,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -325,7 +336,9 @@ class _OwedCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.warningAmber.withValues(alpha: isDark ? 0.16 : 0.1),
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        border: Border.all(color: AppColors.warningAmber.withValues(alpha: 0.4)),
+        border: Border.all(
+          color: AppColors.warningAmber.withValues(alpha: 0.4),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -347,15 +360,16 @@ class _OwedCard extends StatelessWidget {
               style: theme.textTheme.displaySmall?.copyWith(
                 color: cs.onSurface,
                 fontWeight: FontWeight.w800,
-                fontFeatures: const <FontFeature>[
-                  FontFeature.tabularFigures(),
-                ],
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
             ),
           ),
           if (breakdown.isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.sm),
-            Divider(height: 1, color: AppColors.warningAmber.withValues(alpha: 0.3)),
+            Divider(
+              height: 1,
+              color: AppColors.warningAmber.withValues(alpha: 0.3),
+            ),
             const SizedBox(height: AppSpacing.sm),
             for (final RiderCashBreakdownLine line in breakdown)
               Padding(
@@ -365,7 +379,9 @@ class _OwedCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         line.label,
-                        style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
                     ),
                     Text(
@@ -404,12 +420,18 @@ class _KeepBand extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          const Icon(Icons.check_circle_outline, size: 18, color: AppColors.onlineGreen),
+          const Icon(
+            Icons.check_circle_outline,
+            size: 18,
+            color: AppColors.onlineGreen,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'You keep',
-              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              context.l10n.youKeepLabel,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Text(
@@ -417,9 +439,7 @@ class _KeepBand extends StatelessWidget {
             style: theme.textTheme.titleMedium?.copyWith(
               color: AppColors.onlineGreen,
               fontWeight: FontWeight.w800,
-              fontFeatures: const <FontFeature>[
-                FontFeature.tabularFigures(),
-              ],
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
         ],

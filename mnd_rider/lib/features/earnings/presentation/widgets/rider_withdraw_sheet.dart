@@ -1,3 +1,5 @@
+import 'package:mnd_rider/core/utils/lkr_format.dart';
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,7 +63,7 @@ class _RiderWithdrawSheetState extends ConsumerState<_RiderWithdrawSheet> {
       return;
     }
     Navigator.of(context).pop();
-    showRiderSnackBar(context, 'Withdrawal request submitted.');
+    showRiderSnackBar(context, context.l10n.withdrawalSubmitted);
   }
 
   @override
@@ -78,26 +80,33 @@ class _RiderWithdrawSheetState extends ConsumerState<_RiderWithdrawSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
-              'Request withdrawal',
+              context.l10n.requestWithdrawalTitle,
               style: Theme.of(
                 context,
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(
-              'Available: Rs. ${wallet.balanceLkr.round()} · Min Rs. ${RiderEarningsRepository.minWithdrawalLkr.round()}',
+              context.l10n.withdrawAvailableMin(
+                LkrFormat.money(wallet.balanceLkr),
+                LkrFormat.money(RiderEarningsRepository.minWithdrawalLkr),
+              ),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: cs.onSurfaceVariant,
-                fontFeatures: const <FontFeature>[
-                  FontFeature.tabularFigures(),
-                ],
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
             ),
             const SizedBox(height: 20),
             SegmentedButton<String>(
-              segments: const <ButtonSegment<String>>[
-                ButtonSegment<String>(value: 'bank', label: Text('Bank')),
-                ButtonSegment<String>(value: 'mobile', label: Text('Mobile')),
+              segments: <ButtonSegment<String>>[
+                ButtonSegment<String>(
+                  value: 'bank',
+                  label: Text(context.l10n.bankLabel),
+                ),
+                ButtonSegment<String>(
+                  value: 'mobile',
+                  label: Text(context.l10n.mobileLabel),
+                ),
               ],
               selected: <String>{_method},
               onSelectionChanged: (Set<String> v) {
@@ -113,20 +122,22 @@ class _RiderWithdrawSheetState extends ConsumerState<_RiderWithdrawSheet> {
               inputFormatters: <TextInputFormatter>[
                 FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
               ],
-              decoration: const InputDecoration(
-                labelText: 'Amount (LKR)',
+              decoration: InputDecoration(
+                labelText: context.l10n.amountLkrLabel,
                 prefixText: 'Rs. ',
               ),
               validator: (String? v) {
                 final double? n = double.tryParse(v?.trim() ?? '');
                 if (n == null || n <= 0) {
-                  return 'Enter an amount';
+                  return context.l10n.enterAmountError;
                 }
                 if (n < RiderEarningsRepository.minWithdrawalLkr) {
-                  return 'Minimum Rs. ${RiderEarningsRepository.minWithdrawalLkr.round()}';
+                  return context.l10n.withdrawMinError(
+                    LkrFormat.money(RiderEarningsRepository.minWithdrawalLkr),
+                  );
                 }
                 if (n > wallet.balanceLkr) {
-                  return 'Exceeds available balance';
+                  return context.l10n.exceedsBalanceError;
                 }
                 return null;
               },
@@ -136,19 +147,19 @@ class _RiderWithdrawSheetState extends ConsumerState<_RiderWithdrawSheet> {
               controller: _account,
               decoration: InputDecoration(
                 labelText: _method == 'bank'
-                    ? 'Account number'
-                    : 'Mobile number',
+                    ? context.l10n.accountNumberLabel
+                    : context.l10n.mobileNumberLabel,
               ),
               validator: (String? v) {
                 if (v == null || v.trim().length < 4) {
-                  return 'Enter payout details';
+                  return context.l10n.enterPayoutDetailsError;
                 }
                 return null;
               },
             ),
             const SizedBox(height: 20),
             RiderPrimaryCta(
-              label: 'Submit request',
+              label: context.l10n.submitRequestButton,
               color: cs.primary,
               foregroundColor: cs.onPrimary,
               busy: _busy,

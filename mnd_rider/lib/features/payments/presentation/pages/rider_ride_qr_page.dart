@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,20 +41,20 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
   Future<void> _submit() async {
     final String reference = _reference.text.trim();
     if (_slip == null && !isUsablePaymentReference(reference)) {
-      setState(() => _error = reference.isEmpty
-          ? 'Type the reference number or take a photo of the payment.'
-          : 'That reference number is too short.');
+      setState(
+        () => _error = reference.isEmpty
+            ? context.l10n.qrReferenceOrPhotoError
+            : context.l10n.qrReferenceTooShort,
+      );
       return;
     }
     setState(() {
       _busy = true;
       _error = null;
     });
-    final String? err = await ref.read(rideQrPaymentRepositoryProvider).submit(
-          tripId: widget.tripId,
-          reference: reference,
-          slipBytes: _slip,
-        );
+    final String? err = await ref
+        .read(rideQrPaymentRepositoryProvider)
+        .submit(tripId: widget.tripId, reference: reference, slipBytes: _slip);
     if (!mounted) {
       return;
     }
@@ -81,10 +82,11 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Text(
-                'Customer pays',
+                context.l10n.customerPays,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: cs.onSurfaceVariant),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
               ),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -97,21 +99,23 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
                 ),
               ),
               const SizedBox(height: 16),
-              ref.watch(paymentAccountsProvider).when(
+              ref
+                  .watch(paymentAccountsProvider)
+                  .when(
                     loading: () => const SizedBox(
                       height: 280,
                       child: Center(child: CircularProgressIndicator()),
                     ),
                     error: (_, _) => Column(
                       children: <Widget>[
-                        const Text(
-                          'Could not load the QR. Check your connection.',
+                        Text(
+                          context.l10n.qrLoadError,
                           textAlign: TextAlign.center,
                         ),
                         TextButton(
                           onPressed: () =>
                               ref.invalidate(paymentAccountsProvider),
-                          child: const Text('Try again'),
+                          child: Text(context.l10n.tryAgainButton),
                         ),
                       ],
                     ),
@@ -119,16 +123,17 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
                   ),
               const SizedBox(height: 24),
               Text(
-                'After the customer pays',
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                context.l10n.afterCustomerPays,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
-                "Type the reference number from the customer's bank app, or "
-                'take a photo of it.',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: cs.onSurfaceVariant),
+                context.l10n.qrReferenceInstructions,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -138,15 +143,15 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
                 textCapitalization: TextCapitalization.characters,
                 autocorrect: false,
                 enableSuggestions: false,
-                decoration: const InputDecoration(
-                  labelText: 'Reference number',
+                decoration: InputDecoration(
+                  labelText: context.l10n.referenceNumberLabel,
                   counterText: '',
                 ),
               ),
               const SizedBox(height: 12),
               RiderPhotoPickerTile(
-                label: 'Payment photo',
-                hint: "The customer's payment screen or slip",
+                label: context.l10n.paymentPhotoLabel,
+                hint: context.l10n.paymentPhotoHint,
                 icon: Icons.receipt_long_rounded,
                 bytes: _slip,
                 onPicked: (Uint8List bytes) => setState(() {
@@ -163,18 +168,18 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
               ],
               const SizedBox(height: 20),
               RiderPrimaryCta(
-                label: 'Send for checking',
+                label: context.l10n.sendForChecking,
                 icon: Icons.send_rounded,
                 busy: _busy,
                 onPressed: _busy ? null : _submit,
               ),
               const SizedBox(height: 10),
               Text(
-                'BRUM checks the bank account, then adds your share to your '
-                'wallet. You can take other rides meanwhile.',
+                context.l10n.qrCheckingNote,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: cs.onSurfaceVariant),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -184,14 +189,11 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
   }
 
   Widget _buildAccounts(List<PaymentAccount> all) {
-    final List<PaymentAccount> accounts =
-        all.where((PaymentAccount a) => a.hasQr).toList();
+    final List<PaymentAccount> accounts = all
+        .where((PaymentAccount a) => a.hasQr)
+        .toList();
     if (accounts.isEmpty) {
-      return const Text(
-        'BRUM has no QR set up yet. Collect cash for this '
-        'ride.',
-        textAlign: TextAlign.center,
-      );
+      return Text(context.l10n.qrNotSetUp, textAlign: TextAlign.center);
     }
     final PaymentAccount selected = accounts.firstWhere(
       (PaymentAccount a) => a.id == _selectedId,
@@ -230,11 +232,11 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
                 semanticLabel: 'BRUM payment QR code',
                 loadingBuilder: (_, Widget child, ImageChunkEvent? p) =>
                     p == null
-                        ? child
-                        : const Center(child: CircularProgressIndicator()),
-                errorBuilder: (_, _, _) => const Center(
+                    ? child
+                    : const Center(child: CircularProgressIndicator()),
+                errorBuilder: (_, _, _) => Center(
                   child: Text(
-                    'Could not load the QR.\nCheck your connection.',
+                    context.l10n.qrLoadErrorShort,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.black87),
                   ),

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:mnd_rider/features/payments/data/payments_repository.dart';
 import 'package:mnd_rider/features/payments/domain/payment_account.dart';
 import 'package:mnd_rider/features/payments/presentation/pages/rider_ride_qr_page.dart';
@@ -41,6 +42,9 @@ Future<void> _pumpSheet(
 }) {
   return tester.pumpWidget(ProviderScope(
     child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        
       home: Scaffold(
         body: SingleChildScrollView(
           child: RiderRideSummarySheet(
@@ -187,6 +191,9 @@ void main() {
         ),
       ],
       child: const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        
         home: RiderRideQrPage(tripId: 't1', amountLkr: 850),
       ),
     ));

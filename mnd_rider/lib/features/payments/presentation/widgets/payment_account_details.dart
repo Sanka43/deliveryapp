@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,18 +15,18 @@ class BrumBankAccounts extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     Widget note(String text) => Text(
-          text,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        );
-    return ref.watch(paymentAccountsProvider).when(
+      text,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+    return ref
+        .watch(paymentAccountsProvider)
+        .when(
           loading: () => const LinearProgressIndicator(minHeight: 2),
-          error: (_, _) => note(
-            'Could not load the bank details. Check your connection.',
-          ),
+          error: (_, _) => note(context.l10n.bankDetailsLoadError),
           data: (List<PaymentAccount> accounts) => accounts.isEmpty
-              ? note('Bank details are not available yet. Contact BRUM.')
+              ? note(context.l10n.bankDetailsUnavailable)
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
@@ -48,7 +49,7 @@ class PaymentAccountDetails extends StatelessWidget {
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: account.accountNumber));
     if (context.mounted) {
-      showRiderSnackBar(context, 'Account number copied.');
+      showRiderSnackBar(context, context.l10n.accountNumberCopied);
     }
   }
 
@@ -58,35 +59,35 @@ class PaymentAccountDetails extends StatelessWidget {
     final ColorScheme cs = theme.colorScheme;
 
     Widget row(String label, Widget value) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            children: <Widget>[
-              Text(
-                label,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: cs.onSurfaceVariant),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Align(alignment: Alignment.centerRight, child: value),
-              ),
-            ],
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: <Widget>[
+          Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
           ),
-        );
+          const SizedBox(width: 12),
+          Expanded(
+            child: Align(alignment: Alignment.centerRight, child: value),
+          ),
+        ],
+      ),
+    );
     Widget text(String value) => Text(
-          value,
-          textAlign: TextAlign.end,
-          style:
-              theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-        );
+      value,
+      textAlign: TextAlign.end,
+      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        row('Bank', text(account.bankName)),
-        row('Account name', text(account.accountName)),
+        row(context.l10n.bankLabel, text(account.bankName)),
+        row(context.l10n.accountNameLabel, text(account.accountName)),
         row(
-          'Account number',
+          context.l10n.accountNumberLabel,
           InkWell(
             onTap: () => _copy(context),
             borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
@@ -109,14 +110,15 @@ class PaymentAccountDetails extends StatelessWidget {
                     Icons.copy_rounded,
                     size: 16,
                     color: cs.primary,
-                    semanticLabel: 'Copy',
+                    semanticLabel: context.l10n.copyButton,
                   ),
                 ],
               ),
             ),
           ),
         ),
-        if (account.branch.isNotEmpty) row('Branch', text(account.branch)),
+        if (account.branch.isNotEmpty)
+          row(context.l10n.branchLabel, text(account.branch)),
       ],
     );
   }

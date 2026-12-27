@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:mnd_rider/features/trips/data/rider_trips_repository.dart';
 import 'package:mnd_rider/features/trips/presentation/widgets/ride_start_pin_field.dart';
 
 Widget _host(Future<RideStartOutcome> Function(String) onSubmit) => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        
       home: Scaffold(body: RideStartPinField(onSubmit: onSubmit)),
     );
 

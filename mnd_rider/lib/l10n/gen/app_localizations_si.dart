@@ -78,4 +78,358 @@ class AppLocalizationsSi extends AppLocalizations {
   String distanceKm(String km) {
     return 'කි.මී. $km';
   }
+
+  @override
+  String get cancelButton => 'අවලංගු කරන්න';
+
+  @override
+  String get tryAgainButton => 'නැවත උත්සාහ කරන්න';
+
+  @override
+  String get statusPending => 'පොරොත්තුවෙන්';
+
+  @override
+  String get statusPaid => 'ගෙවා ඇත';
+
+  @override
+  String get bankLabel => 'බැංකුව';
+
+  @override
+  String get accountNumberLabel => 'ගිණුම් අංකය';
+
+  @override
+  String get amountLkrLabel => 'මුදල (LKR)';
+
+  @override
+  String get enterAmountError => 'මුදලක් ඇතුළත් කරන්න';
+
+  @override
+  String get shopMoney => 'කඩ මුදල්';
+
+  @override
+  String get earningsWalletLoadError =>
+      'Wallet එක පූරණය කළ නොහැකි විය. නැවුම් කිරීමට පහළට අදින්න හෝ නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get earningsTitle => 'ඉපැයීම්';
+
+  @override
+  String get earningsLedgerTooltip => 'ගනුදෙනු සහ ලෙජරය';
+
+  @override
+  String get earningsCreditMismatch =>
+      'අවසන් කළ ගමන් මෙහි පෙන්වයි, නමුත් wallet එකට තවම මුදල් බැර වී නැත. මෙය මිනිත්තු කිහිපයකට වඩා පැවතුණොත්, ඇණවුම් අංකය සමඟ support අමතන්න.';
+
+  @override
+  String get earningsPerformance => 'කාර්ය සාධනය';
+
+  @override
+  String get earningsRecentTrips => 'මෑත ගමන් සහ බෙදාහැරීම්';
+
+  @override
+  String get earningsNoTripsInPeriod =>
+      'මෙම කාලය තුළ අවසන් කළ බෙදාහැරීම් හෝ ගමන් නැත.';
+
+  @override
+  String get periodDaily => 'දෛනික';
+
+  @override
+  String get periodWeekly => 'සතිපතා';
+
+  @override
+  String get periodMonthly => 'මාසික';
+
+  @override
+  String get zeroFeeBadge => '0% ගාස්තු';
+
+  @override
+  String get completedTripsLabel => 'අවසන් කළ ගමන්';
+
+  @override
+  String get avgPerTripLabel => 'ගමනකට සාමාන්‍යය';
+
+  @override
+  String get withdrawalApproved => 'අනුමතයි';
+
+  @override
+  String get withdrawalRejectedRefunded => 'ප්‍රතික්ෂේපයි — ආපසු බැර කළා';
+
+  @override
+  String get withdrawalsLoadError =>
+      'මුදල් ආපසු ගැනීමේ ඉල්ලීම් පූරණය කළ නොහැකි විය.';
+
+  @override
+  String get payoutRequestsTitle => 'ගෙවීම් ඉල්ලීම්';
+
+  @override
+  String get transactionHistoryTitle => 'ගනුදෙනු ඉතිහාසය';
+
+  @override
+  String get transactionsLoadError => 'ගනුදෙනු පූරණය කළ නොහැකි විය.';
+
+  @override
+  String get transactionsEmptyTitle => 'තවම ගනුදෙනු නැත';
+
+  @override
+  String get transactionsEmptyBody => 'උපයා ගැනීමට බෙදාහැරීම් සම්පූර්ණ කරන්න.';
+
+  @override
+  String get statusFailed => 'අසාර්ථකයි';
+
+  @override
+  String get statusRejected => 'ප්‍රතික්ෂේපයි';
+
+  @override
+  String get statusCancelled => 'අවලංගුයි';
+
+  @override
+  String get statusCompleted => 'සම්පූර්ණයි';
+
+  @override
+  String get handoverRequestedSnack =>
+      'ඉල්ලීම යැව්වා. මුදල් ලැබුණු බව Admin තහවුරු කරන තුරු රැඳී සිටින්න.';
+
+  @override
+  String get cashInHandLoadError => 'ඔබ අත ඇති මුදල් පූරණය කළ නොහැකි විය.';
+
+  @override
+  String get youOweBrum => 'ඔබ BRUM වෙත ගෙවිය යුතුය';
+
+  @override
+  String get cashOverLimitHeld =>
+      'සීමාව ඉක්මවා ඇත. Admin ඔබේ භාරදීම තහවුරු කරන තුරු නව ගමන් හෝ බෙදාහැරීම් නැත.';
+
+  @override
+  String cashInHandAmount(String amount) {
+    return 'අත ඇති මුදල් $amount.';
+  }
+
+  @override
+  String cashInHandAmountWithLimit(String amount) {
+    return 'අත ඇති මුදල් $amount. සීමාවක් ඉක්මවූ විට නව jobs නතර වේ.';
+  }
+
+  @override
+  String handoverCashButtonAmount(String amount) {
+    return 'මුදල් භාර දෙන්න · $amount';
+  }
+
+  @override
+  String get handoverCashButton => 'මුදල් භාර දෙන්න';
+
+  @override
+  String get foodDeliveriesLabel => 'ආහාර බෙදාහැරීම්';
+
+  @override
+  String get ridesLabel => 'ගමන්';
+
+  @override
+  String creditBadge(String amount) {
+    return '+$amount බැර';
+  }
+
+  @override
+  String creditFromOverDeposit(String amount) {
+    return 'පෙර වැඩිපුර තැන්පතුවකින් ඔබට $amount බැරක් ඇත — එය ඊළඟට ගෙවිය යුතු මුදලින් අඩු කෙරේ.';
+  }
+
+  @override
+  String waitingAdminConfirmAmount(String amount) {
+    return '$amount Admin තහවුරු කරන තුරු රැඳී සිටී.';
+  }
+
+  @override
+  String get handoverAmountHeading => 'ඔබ ගෙන එන මුදල';
+
+  @override
+  String handoverLowerHintMin(String amount) {
+    return 'දැන් සම්පූර්ණ මුදල භාර දිය නොහැකි නම් මෙය අඩු කරන්න — ඉතිරිය ඊළඟ වරට හිඟ ලෙස පවතී. ඔබේ පැරණිම job එක ආවරණය කිරීමට අවම වශයෙන් $amount විය යුතුය.';
+  }
+
+  @override
+  String get handoverLowerHint =>
+      'දැන් සම්පූර්ණ මුදල භාර දිය නොහැකි නම් මෙය අඩු කරන්න — ඉතිරිය ඊළඟ වරට හිඟ ලෙස පවතී.';
+
+  @override
+  String handoverMinError(String amount) {
+    return 'ඔබේ පැරණිම job එක ආවරණය කිරීමට අවම වශයෙන් $amount ඇතුළත් කරන්න';
+  }
+
+  @override
+  String handoverOverpayNote(String amount) {
+    return 'ගෙවිය යුතු මුදලට වඩා ගෙන එනවාද (උදා. සියයට වට කළ මුදල් පමණක් ගන්නා බැංකු තැන්පතු යන්ත්‍රයක් සඳහා)? අතිරේක $amount ඊළඟ වර ගෙවිය යුතු මුදලට බැර කෙරේ.';
+  }
+
+  @override
+  String get depositToBrum => 'නැතහොත් එය BRUM වෙත තැන්පත් කරන්න';
+
+  @override
+  String get referencePhotoOptional => 'යොමු ඡායාරූපය (අත්‍යවශ්‍ය නැත)';
+
+  @override
+  String get referencePhotoHint => 'උදා. බැංකු තැන්පතු රිසිට්පත';
+
+  @override
+  String get handoverOutstandingNote =>
+      'Admin එය ලැබුණු බව තහවුරු කරන තුරු මෙය හිඟ ලෙස පවතී.';
+
+  @override
+  String get requestConfirmButton => 'තහවුරු කිරීම ඉල්ලන්න';
+
+  @override
+  String get handoverDialogTitle => 'මුදල් භාර දෙනවාද?';
+
+  @override
+  String get handoverDialogSubtitle => 'ඔබ මෙය ගෙන එන බව Admin ට දන්වයි';
+
+  @override
+  String get youKeepLabel => 'ඔබට ඉතිරි වන්නේ';
+
+  @override
+  String get jobsPausedHandoverTitle => 'Jobs නතර කර ඇත · භාරදීම අවශ්‍යයි';
+
+  @override
+  String handToAdminAmount(String amount) {
+    return 'ගමන් නැවත ආරම්භ කිරීමට $amount admin වෙත භාර දෙන්න.';
+  }
+
+  @override
+  String get handToAdminGeneric =>
+      'ගමන් නැවත ආරම්භ කිරීමට එකතු කළ මුදල් admin වෙත භාර දෙන්න.';
+
+  @override
+  String get jobsPausedPaymentTitle => 'Jobs නතර කර ඇත · ගෙවීම තහවුරු කර නැත';
+
+  @override
+  String get tapToConfirmLastRidePayment =>
+      'ඔබේ අවසාන ගමනේ ගෙවීම තහවුරු කිරීමට ඔබන්න.';
+
+  @override
+  String get last7Days => 'පසුගිය දින 7';
+
+  @override
+  String chartTooltip(String day, String amount, String trips) {
+    return '$day\n$amount\nගමන් $trips';
+  }
+
+  @override
+  String get todayLabel => 'අද';
+
+  @override
+  String get thisWeekLabel => 'මෙම සතිය';
+
+  @override
+  String get avgPerTripShort => 'සාමාන්‍යය / ගමන';
+
+  @override
+  String get wowGrowth => 'සතියෙන් සතියට වර්ධනය';
+
+  @override
+  String get vsLastWeek => 'පසුගිය සතියට සාපේක්ෂව';
+
+  @override
+  String get lifetimeEarned => 'මුළු ඉපැයීම';
+
+  @override
+  String get pendingPayout => 'පොරොත්තු ගෙවීම';
+
+  @override
+  String get withdrawButton => 'මුදල් ගන්න';
+
+  @override
+  String get ledgerButton => 'ලෙජරය';
+
+  @override
+  String get withdrawalSubmitted => 'මුදල් ආපසු ගැනීමේ ඉල්ලීම යැව්වා.';
+
+  @override
+  String get requestWithdrawalTitle => 'මුදල් ආපසු ගැනීම ඉල්ලන්න';
+
+  @override
+  String withdrawAvailableMin(String available, String min) {
+    return 'ලබා ගත හැකි: $available · අවම $min';
+  }
+
+  @override
+  String get mobileLabel => 'ජංගම';
+
+  @override
+  String withdrawMinError(String amount) {
+    return 'අවම $amount';
+  }
+
+  @override
+  String get exceedsBalanceError => 'ලබා ගත හැකි ශේෂය ඉක්මවයි';
+
+  @override
+  String get mobileNumberLabel => 'ජංගම අංකය';
+
+  @override
+  String get enterPayoutDetailsError => 'ගෙවීම් විස්තර ඇතුළත් කරන්න';
+
+  @override
+  String get submitRequestButton => 'ඉල්ලීම යවන්න';
+
+  @override
+  String get qrReferenceOrPhotoError =>
+      'යොමු අංකය ටයිප් කරන්න හෝ ගෙවීමේ ඡායාරූපයක් ගන්න.';
+
+  @override
+  String get qrReferenceTooShort => 'එම යොමු අංකය ඉතා කෙටියි.';
+
+  @override
+  String get customerPays => 'පාරිභෝගිකයා ගෙවන්නේ';
+
+  @override
+  String get qrLoadError =>
+      'QR පූරණය කළ නොහැකි විය. ඔබේ සම්බන්ධතාවය පරීක්ෂා කරන්න.';
+
+  @override
+  String get afterCustomerPays => 'පාරිභෝගිකයා ගෙවූ පසු';
+
+  @override
+  String get qrReferenceInstructions =>
+      'පාරිභෝගිකයාගේ බැංකු app එකේ යොමු අංකය ටයිප් කරන්න, නැතහොත් එහි ඡායාරූපයක් ගන්න.';
+
+  @override
+  String get referenceNumberLabel => 'යොමු අංකය';
+
+  @override
+  String get paymentPhotoLabel => 'ගෙවීමේ ඡායාරූපය';
+
+  @override
+  String get paymentPhotoHint => 'පාරිභෝගිකයාගේ ගෙවීම් තිරය හෝ රිසිට්පත';
+
+  @override
+  String get sendForChecking => 'පරීක්ෂාවට යවන්න';
+
+  @override
+  String get qrCheckingNote =>
+      'BRUM බැංකු ගිණුම පරීක්ෂා කර, ඔබේ කොටස wallet එකට එකතු කරයි. මේ අතරතුර ඔබට වෙනත් ගමන් ගත හැක.';
+
+  @override
+  String get qrNotSetUp => 'BRUM තවම QR සකසා නැත. මෙම ගමනට මුදලින් අයකර ගන්න.';
+
+  @override
+  String get qrLoadErrorShort =>
+      'QR පූරණය කළ නොහැකි විය.\nසම්බන්ධතාවය පරීක්ෂා කරන්න.';
+
+  @override
+  String get bankDetailsLoadError =>
+      'බැංකු විස්තර පූරණය කළ නොහැකි විය. ඔබේ සම්බන්ධතාවය පරීක්ෂා කරන්න.';
+
+  @override
+  String get bankDetailsUnavailable => 'බැංකු විස්තර තවම නැත. BRUM අමතන්න.';
+
+  @override
+  String get accountNumberCopied => 'ගිණුම් අංකය පිටපත් කළා.';
+
+  @override
+  String get accountNameLabel => 'ගිණුමේ නම';
+
+  @override
+  String get copyButton => 'පිටපත් කරන්න';
+
+  @override
+  String get branchLabel => 'ශාඛාව';
 }

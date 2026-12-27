@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -16,33 +17,36 @@ class RiderTransactionsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<List<RiderTransaction>> txns =
-        ref.watch(riderTransactionsProvider);
+    final AsyncValue<List<RiderTransaction>> txns = ref.watch(
+      riderTransactionsProvider,
+    );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Transaction history')),
+      appBar: AppBar(title: Text(context.l10n.transactionHistoryTitle)),
       body: RefreshIndicator(
         color: Theme.of(context).colorScheme.primary,
         onRefresh: () async {
           ref.invalidate(riderTransactionsProvider);
         },
         child: txns.when(
-          loading: () => const _TransactionsScroll(
-            child: RiderSkeletonList(count: 6),
-          ),
+          loading: () =>
+              const _TransactionsScroll(child: RiderSkeletonList(count: 6)),
           error: (Object e, _) => _TransactionsScroll(
             child: RiderErrorState(
-              message: userFacingError(e, fallback: 'Could not load transactions.'),
+              message: userFacingError(
+                e,
+                fallback: context.l10n.transactionsLoadError,
+              ),
               onRetry: () => ref.invalidate(riderTransactionsProvider),
             ),
           ),
           data: (List<RiderTransaction> list) {
             if (list.isEmpty) {
-              return const _TransactionsScroll(
+              return _TransactionsScroll(
                 child: RiderEmptyState(
                   icon: Icons.receipt_long_outlined,
-                  title: 'No transactions yet',
-                  subtitle: 'Complete deliveries to earn.',
+                  title: context.l10n.transactionsEmptyTitle,
+                  subtitle: context.l10n.transactionsEmptyBody,
                 ),
               );
             }
@@ -123,14 +127,19 @@ class _TransactionCard extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     txn.title,
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    <String>[txn.subtitle, when]
-                        .where((String s) => s.isNotEmpty)
-                        .join(' · '),
-                    style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    <String>[
+                      txn.subtitle,
+                      when,
+                    ].where((String s) => s.isNotEmpty).join(' · '),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -149,7 +158,10 @@ class _TransactionCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Text(_txnStatusLabel(txn), style: theme.textTheme.labelSmall),
+                Text(
+                  _txnStatusLabel(context, txn),
+                  style: theme.textTheme.labelSmall,
+                ),
               ],
             ),
           ],
@@ -159,15 +171,19 @@ class _TransactionCard extends StatelessWidget {
   }
 }
 
-String _txnStatusLabel(RiderTransaction t) {
+String _txnStatusLabel(BuildContext context, RiderTransaction t) {
   switch (t.status) {
     case RiderTransactionStatus.pending:
-      return 'Pending';
+      return context.l10n.statusPending;
     case RiderTransactionStatus.failed:
-      return 'Failed';
+      return context.l10n.statusFailed;
     case RiderTransactionStatus.cancelled:
-      return t.type == RiderTransactionType.withdrawal ? 'Rejected' : 'Cancelled';
+      return t.type == RiderTransactionType.withdrawal
+          ? context.l10n.statusRejected
+          : context.l10n.statusCancelled;
     case RiderTransactionStatus.completed:
-      return t.type == RiderTransactionType.withdrawal ? 'Paid' : 'Completed';
+      return t.type == RiderTransactionType.withdrawal
+          ? context.l10n.statusPaid
+          : context.l10n.statusCompleted;
   }
 }

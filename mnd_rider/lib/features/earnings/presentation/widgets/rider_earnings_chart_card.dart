@@ -1,3 +1,5 @@
+import 'package:mnd_rider/core/utils/lkr_format.dart';
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
@@ -6,10 +8,7 @@ import 'package:mnd_rider/core/constants/app_spacing.dart';
 import 'package:mnd_rider/features/earnings/domain/rider_earnings_chart_point.dart';
 
 class RiderEarningsChartCard extends StatelessWidget {
-  const RiderEarningsChartCard({
-    super.key,
-    required this.points,
-  });
+  const RiderEarningsChartCard({super.key, required this.points});
 
   final List<RiderEarningsChartPoint> points;
 
@@ -30,8 +29,8 @@ class RiderEarningsChartCard extends StatelessWidget {
     final double rawMax = points.isEmpty
         ? 0
         : points
-            .map((RiderEarningsChartPoint p) => p.earningsLkr)
-            .reduce(math.max);
+              .map((RiderEarningsChartPoint p) => p.earningsLkr)
+              .reduce(math.max);
     final double chartMaxY = rawMax <= 0 ? 1 : rawMax * 1.15;
     final double gridInterval = chartMaxY / 4;
     final List<BarChartGroupData> bars = <BarChartGroupData>[
@@ -42,7 +41,9 @@ class RiderEarningsChartCard extends StatelessWidget {
             BarChartRodData(
               toY: points[i].earningsLkr,
               width: 14,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(6),
+              ),
               color: cs.primary,
             ),
           ],
@@ -61,7 +62,7 @@ class RiderEarningsChartCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Last 7 days',
+              context.l10n.last7Days,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -76,10 +77,8 @@ class RiderEarningsChartCard extends StatelessWidget {
                     show: true,
                     drawVerticalLine: false,
                     horizontalInterval: gridInterval,
-                    getDrawingHorizontalLine: (double _) => FlLine(
-                      color: cs.surfaceContainerLow,
-                      strokeWidth: 1,
-                    ),
+                    getDrawingHorizontalLine: (double _) =>
+                        FlLine(color: cs.surfaceContainerLow, strokeWidth: 1),
                   ),
                   borderData: FlBorderData(show: false),
                   titlesData: FlTitlesData(
@@ -127,21 +126,27 @@ class RiderEarningsChartCard extends StatelessWidget {
                   barGroups: bars,
                   barTouchData: BarTouchData(
                     touchTooltipData: BarTouchTooltipData(
-                      getTooltipItem: (
-                        BarChartGroupData group,
-                        int groupIndex,
-                        BarChartRodData rod,
-                        int rodIndex,
-                      ) {
-                        final RiderEarningsChartPoint p = points[groupIndex];
-                        return BarTooltipItem(
-                          '${p.label}\nRs. ${p.earningsLkr.round()}\n${p.tripCount} trips',
-                          theme.textTheme.labelMedium!.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        );
-                      },
+                      getTooltipItem:
+                          (
+                            BarChartGroupData group,
+                            int groupIndex,
+                            BarChartRodData rod,
+                            int rodIndex,
+                          ) {
+                            final RiderEarningsChartPoint p =
+                                points[groupIndex];
+                            return BarTooltipItem(
+                              context.l10n.chartTooltip(
+                                p.label,
+                                LkrFormat.money(p.earningsLkr),
+                                '${p.tripCount}',
+                              ),
+                              theme.textTheme.labelMedium!.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            );
+                          },
                     ),
                   ),
                 ),
