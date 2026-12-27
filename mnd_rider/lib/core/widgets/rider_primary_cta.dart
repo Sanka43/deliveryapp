@@ -130,12 +130,18 @@ class RiderDangerCta extends StatelessWidget {
                   Icon(icon, size: 20, color: fg),
                   const SizedBox(width: 8),
                 ],
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: fg,
-                        fontWeight: FontWeight.w700,
-                      ),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            color: fg,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ),
                 ),
               ],
             ),
