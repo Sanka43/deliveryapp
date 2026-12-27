@@ -3,23 +3,26 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
+import 'package:mnd_rider/core/notifications/rider_push_l10n.dart';
 import 'package:mnd_rider/core/utils/geohash.dart';
 import 'package:mnd_rider/core/utils/report_error.dart';
 import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
+import 'package:mnd_rider/l10n/l10n.dart';
 
 final Provider<RiderLocationService> riderLocationServiceProvider =
     Provider<RiderLocationService>((Ref ref) {
-  final RiderLocationService service = RiderLocationService(
-    firestore: ref.watch(firestoreProvider),
-    auth: ref.watch(firebaseAuthProvider),
-  );
-  ref.onDispose(service.dispose);
-  return service;
-});
+      final RiderLocationService service = RiderLocationService(
+        firestore: ref.watch(firestoreProvider),
+        auth: ref.watch(firebaseAuthProvider),
+      );
+      ref.onDispose(service.dispose);
+      return service;
+    });
 
 /// Publishes GPS to `riders/{uid}` and `rider_locations/{uid}` (map tracking;
 /// `geohash` lives only on `rider_locations` for the `nearbyDrivers` query).
@@ -32,8 +35,8 @@ class RiderLocationService {
   RiderLocationService({
     required FirebaseFirestore firestore,
     required FirebaseAuth auth,
-  })  : _firestore = firestore,
-        _auth = auth;
+  }) : _firestore = firestore,
+       _auth = auth;
 
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
@@ -119,6 +122,9 @@ class RiderLocationService {
     return true;
   }
 
+  /// Foreground-service text; refreshed from the saved app language.
+  AppLocalizations _l10n = lookupAppLocalizations(const Locale('en'));
+
   Future<void> _restartTransport() async {
     _retryTimer?.cancel();
     _retryTimer = null;
@@ -131,32 +137,38 @@ class RiderLocationService {
     }
 
     await _publishPosition(u.uid, await _readPosition());
+    _l10n = await riderPushL10n();
 
-    _positionSub = Geolocator.getPositionStream(
-      locationSettings: _tripMode ? _tripSettings : _idleSettings,
-    ).listen(
-      (Position pos) async {
-        final User? user = _auth.currentUser;
-        if (user == null || !_running) {
-          return;
-        }
-        await _publishPosition(user.uid, pos);
-      },
-      // A dead stream (provider hiccup, transient GPS/emulator error) must
-      // not silently stop publishing forever — restart it. Without this a
-      // rider can show "online" with a live-tracking stream that quietly
-      // died minutes ago.
-      onError: (Object error) {
-        debugPrint('RiderLocationService: position stream error, retrying: $error');
-        _scheduleRetry();
-      },
-      onDone: () {
-        if (_running) {
-          debugPrint('RiderLocationService: position stream closed unexpectedly, retrying');
-          _scheduleRetry();
-        }
-      },
-    );
+    _positionSub =
+        Geolocator.getPositionStream(
+          locationSettings: _tripMode ? _tripSettings : _idleSettings,
+        ).listen(
+          (Position pos) async {
+            final User? user = _auth.currentUser;
+            if (user == null || !_running) {
+              return;
+            }
+            await _publishPosition(user.uid, pos);
+          },
+          // A dead stream (provider hiccup, transient GPS/emulator error) must
+          // not silently stop publishing forever — restart it. Without this a
+          // rider can show "online" with a live-tracking stream that quietly
+          // died minutes ago.
+          onError: (Object error) {
+            debugPrint(
+              'RiderLocationService: position stream error, retrying: $error',
+            );
+            _scheduleRetry();
+          },
+          onDone: () {
+            if (_running) {
+              debugPrint(
+                'RiderLocationService: position stream closed unexpectedly, retrying',
+              );
+              _scheduleRetry();
+            }
+          },
+        );
   }
 
   void _scheduleRetry() {
@@ -176,9 +188,9 @@ class RiderLocationService {
       return AndroidSettings(
         accuracy: LocationAccuracy.high,
         distanceFilter: 12,
-        foregroundNotificationConfig: const ForegroundNotificationConfig(
-          notificationTitle: 'Brum Driver — active delivery',
-          notificationText: 'Sharing your location for live tracking',
+        foregroundNotificationConfig: ForegroundNotificationConfig(
+          notificationTitle: _l10n.fgsTripTitle,
+          notificationText: _l10n.fgsTripText,
           enableWakeLock: true,
         ),
       );
@@ -206,9 +218,9 @@ class RiderLocationService {
         accuracy: LocationAccuracy.medium,
         distanceFilter: 25,
         intervalDuration: const Duration(seconds: 15),
-        foregroundNotificationConfig: const ForegroundNotificationConfig(
-          notificationTitle: 'Brum Driver — online',
-          notificationText: 'Waiting for delivery offers nearby',
+        foregroundNotificationConfig: ForegroundNotificationConfig(
+          notificationTitle: _l10n.fgsIdleTitle,
+          notificationText: _l10n.fgsIdleText,
         ),
       );
     }
@@ -276,8 +288,10 @@ class RiderLocationService {
       return _cachedRideVehicleType;
     }
     try {
-      final DocumentSnapshot<Map<String, dynamic>> snap =
-          await _firestore.collection(FirebaseCollections.riders).doc(uid).get();
+      final DocumentSnapshot<Map<String, dynamic>> snap = await _firestore
+          .collection(FirebaseCollections.riders)
+          .doc(uid)
+          .get();
       final RiderVehicleType? type = RiderVehicleType.fromFirestore(
         snap.data()?['vehicleType'] as String?,
       );
@@ -321,8 +335,9 @@ class RiderLocationService {
       // Presence is owned by RiderPresenceRepository (toggle + heartbeat).
       final GeoPoint point = GeoPoint(pos.latitude, pos.longitude);
       final String? rideVehicleType = await _resolveRideVehicleType(uid);
-      final DocumentReference<Map<String, dynamic>> locRef =
-          _firestore.collection(FirebaseCollections.riderLocations).doc(uid);
+      final DocumentReference<Map<String, dynamic>> locRef = _firestore
+          .collection(FirebaseCollections.riderLocations)
+          .doc(uid);
       _locationDocExists ??= (await locRef.get()).exists;
       if (!_running) {
         return;
@@ -350,8 +365,10 @@ class RiderLocationService {
         'latitude': pos.latitude,
         'longitude': pos.longitude,
         'location': point,
-        FirebaseCollections.riderLocationGeohash:
-            encodeGeohash(pos.latitude, pos.longitude),
+        FirebaseCollections.riderLocationGeohash: encodeGeohash(
+          pos.latitude,
+          pos.longitude,
+        ),
         'heading': pos.heading,
         if (_locationDocExists != true) 'online': false,
         'locationUpdatedAt': FieldValue.serverTimestamp(),

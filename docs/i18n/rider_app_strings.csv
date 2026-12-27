@@ -827,3 +827,7 @@ pushBodyPeak,Lots of orders near you. Go online!,ඔබ අසල orders ගො�
 pushPickupLine,Pickup: {place},ලබා ගැනීම: {place},எடுப்பு: {place},LOW,draft
 pushBodyNewRide,A passenger is waiting. Open the app to accept.,මගියෙක් රැඳී සිටී. භාර ගැනීමට යෙදුම විවෘත කරන්න.,ஒரு பயணி காத்திருக்கிறார். ஏற்க செயலியைத் திறக்கவும்.,LOW,draft
 pushBodyUnknown,You have a new notification.,ඔබට නව දැනුම්දීමක් ඇත.,உங்களுக்குப் புதிய அறிவிப்பு உள்ளது.,LOW,draft
+fgsTripTitle,Brum Driver — active delivery,Brum Driver — සක්‍රිය බෙදාහැරීම,Brum Driver — செயலில் உள்ள டெலிவரி,LOW,draft
+fgsTripText,Sharing your location for live tracking,සජීවී ලුහුබැඳීම සඳහා ඔබේ ස්ථානය බෙදාගනිමින්,நேரலைக் கண்காணிப்புக்காக உங்கள் இருப்பிடம் பகிரப்படுகிறது,LOW,draft
+fgsIdleTitle,Brum Driver — online,Brum Driver — online,Brum Driver — online,LOW,draft
+fgsIdleText,Waiting for delivery offers nearby,ළඟපාත බෙදාහැරීම් ඇණවුම් බලාපොරොත්තුවෙන්,அருகிலுள்ள டெலிவரி வாய்ப்புகளுக்காகக் காத்திருக்கிறது,LOW,draft

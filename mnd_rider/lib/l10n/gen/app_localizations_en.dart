@@ -2409,4 +2409,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushBodyUnknown => 'You have a new notification.';
+
+  @override
+  String get fgsTripTitle => 'Brum Driver — active delivery';
+
+  @override
+  String get fgsTripText => 'Sharing your location for live tracking';
+
+  @override
+  String get fgsIdleTitle => 'Brum Driver — online';
+
+  @override
+  String get fgsIdleText => 'Waiting for delivery offers nearby';
 }

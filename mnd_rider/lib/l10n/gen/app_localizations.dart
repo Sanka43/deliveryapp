@@ -4323,6 +4323,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have a new notification.'**
   String get pushBodyUnknown;
+
+  /// Foreground service notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Brum Driver — active delivery'**
+  String get fgsTripTitle;
+
+  /// Foreground service notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing your location for live tracking'**
+  String get fgsTripText;
+
+  /// Foreground service notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Brum Driver — online'**
+  String get fgsIdleTitle;
+
+  /// Foreground service notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for delivery offers nearby'**
+  String get fgsIdleText;
 }
 
 class _AppLocalizationsDelegate

@@ -703,5 +703,9 @@
   "pushBodyPeak": "ඔබ අසල orders ගොඩක්. Online වන්න!",
   "pushPickupLine": "ලබා ගැනීම: {place}",
   "pushBodyNewRide": "මගියෙක් රැඳී සිටී. භාර ගැනීමට යෙදුම විවෘත කරන්න.",
-  "pushBodyUnknown": "ඔබට නව දැනුම්දීමක් ඇත."
+  "pushBodyUnknown": "ඔබට නව දැනුම්දීමක් ඇත.",
+  "fgsTripTitle": "Brum Driver — සක්‍රිය බෙදාහැරීම",
+  "fgsTripText": "සජීවී ලුහුබැඳීම සඳහා ඔබේ ස්ථානය බෙදාගනිමින්",
+  "fgsIdleTitle": "Brum Driver — online",
+  "fgsIdleText": "ළඟපාත බෙදාහැරීම් ඇණවුම් බලාපොරොත්තුවෙන්"
 }

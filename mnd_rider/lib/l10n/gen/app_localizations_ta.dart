@@ -2444,4 +2444,18 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get pushBodyUnknown => 'உங்களுக்குப் புதிய அறிவிப்பு உள்ளது.';
+
+  @override
+  String get fgsTripTitle => 'Brum Driver — செயலில் உள்ள டெலிவரி';
+
+  @override
+  String get fgsTripText =>
+      'நேரலைக் கண்காணிப்புக்காக உங்கள் இருப்பிடம் பகிரப்படுகிறது';
+
+  @override
+  String get fgsIdleTitle => 'Brum Driver — online';
+
+  @override
+  String get fgsIdleText =>
+      'அருகிலுள்ள டெலிவரி வாய்ப்புகளுக்காகக் காத்திருக்கிறது';
 }

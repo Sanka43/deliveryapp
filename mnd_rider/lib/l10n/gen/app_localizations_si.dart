@@ -2404,4 +2404,16 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get pushBodyUnknown => 'ඔබට නව දැනුම්දීමක් ඇත.';
+
+  @override
+  String get fgsTripTitle => 'Brum Driver — සක්‍රිය බෙදාහැරීම';
+
+  @override
+  String get fgsTripText => 'සජීවී ලුහුබැඳීම සඳහා ඔබේ ස්ථානය බෙදාගනිමින්';
+
+  @override
+  String get fgsIdleTitle => 'Brum Driver — online';
+
+  @override
+  String get fgsIdleText => 'ළඟපාත බෙදාහැරීම් ඇණවුම් බලාපොරොත්තුවෙන්';
 }

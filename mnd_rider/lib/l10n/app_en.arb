@@ -3290,5 +3290,21 @@
   "pushBodyUnknown": "You have a new notification.",
   "@pushBodyUnknown": {
     "description": "Push body."
+  },
+  "fgsTripTitle": "Brum Driver — active delivery",
+  "@fgsTripTitle": {
+    "description": "Foreground service notification."
+  },
+  "fgsTripText": "Sharing your location for live tracking",
+  "@fgsTripText": {
+    "description": "Foreground service notification."
+  },
+  "fgsIdleTitle": "Brum Driver — online",
+  "@fgsIdleTitle": {
+    "description": "Foreground service notification."
+  },
+  "fgsIdleText": "Waiting for delivery offers nearby",
+  "@fgsIdleText": {
+    "description": "Foreground service notification."
   }
 }
