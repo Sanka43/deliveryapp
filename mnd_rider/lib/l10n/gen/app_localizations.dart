@@ -1060,7 +1060,7 @@ abstract class AppLocalizations {
   /// **'Confirm {amount} received'**
   String confirmAmountReceived(String amount);
 
-  /// Map marker for rider.
+  /// Map marker title.
   ///
   /// In en, this message translates to:
   /// **'You'**
@@ -2565,6 +2565,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delivery · Cancelled'**
   String get deliveryCancelled;
+
+  /// Semantics label.
+  ///
+  /// In en, this message translates to:
+  /// **'Recenter map on your location'**
+  String get recenterMapLabel;
+
+  /// Semantics label.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver profile and status'**
+  String get driverProfileStatusLabel;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY'**
+  String get todayCaps;
+
+  /// Status line.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 open job nearby} other{{count} open jobs nearby}}'**
+  String openJobsNearby(int count);
+
+  /// Status line.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for offers'**
+  String get searchingForOffers;
+
+  /// Status.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get youAreOfflineShort;
+
+  /// KPI pill.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get kpiDone;
+
+  /// KPI pill.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get kpiOpen;
+
+  /// Plan chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial · {remaining}'**
+  String trialRemaining(String remaining);
+
+  /// Plan chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay per ride'**
+  String get payPerRide;
+
+  /// Link.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans →'**
+  String get plansArrow;
+
+  /// Status.
+  ///
+  /// In en, this message translates to:
+  /// **'ONLINE · Accepting offers'**
+  String get onlineAcceptingOffers;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Offline'**
+  String get goOfflineButton;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'GO ONLINE'**
+  String get goOnlineCaps;
+
+  /// Name fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get driverFallbackName;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTION NEEDED'**
+  String get actionNeededCaps;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'VERIFICATION IN PROGRESS'**
+  String get verificationInProgressCaps;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Application not approved'**
+  String get applicationNotApproved;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for admin approval'**
+  String get waitingForAdminApproval;
+
+  /// Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Brum support if you think this is a mistake.'**
+  String get contactSupportIfMistake;
+
+  /// Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name} — you can go online as soon as our team verifies your documents.'**
+  String pendingApprovalHi(String name);
+
+  /// Banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents expired — renew now to keep taking jobs.'**
+  String get documentsExpiredRenew;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get renewButton;
+
+  /// Nav tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// Nav tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get navEarnings;
+
+  /// Nav tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
 }
 
 class _AppLocalizationsDelegate

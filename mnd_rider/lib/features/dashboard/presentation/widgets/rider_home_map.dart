@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -31,12 +32,14 @@ class RiderHomeMap extends ConsumerStatefulWidget {
 class _RiderHomeMapState extends ConsumerState<RiderHomeMap> {
   GoogleMapController? _controller;
   LatLng? _lastTarget;
-  BitmapDescriptor _selfIcon =
-      BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange);
+  BitmapDescriptor _selfIcon = BitmapDescriptor.defaultMarkerWithHue(
+    BitmapDescriptor.hueOrange,
+  );
 
   static const LatLng _defaultCenter = LatLng(6.9271, 79.8612);
 
-  RiderVehicleType get _vehicleType => widget.vehicleType ?? RiderVehicleType.bike;
+  RiderVehicleType get _vehicleType =>
+      widget.vehicleType ?? RiderVehicleType.bike;
 
   @override
   void initState() {
@@ -85,13 +88,15 @@ class _RiderHomeMapState extends ConsumerState<RiderHomeMap> {
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<RiderMapPosition?> location =
-        ref.watch(riderMapLocationProvider);
+    final AsyncValue<RiderMapPosition?> location = ref.watch(
+      riderMapLocationProvider,
+    );
     final RiderMapPosition? position = location.valueOrNull;
     final LatLng target = position?.latLng ?? _defaultCenter;
     final double? rawHeading = position?.heading;
-    final double heading =
-        (rawHeading != null && rawHeading >= 0) ? rawHeading : 0;
+    final double heading = (rawHeading != null && rawHeading >= 0)
+        ? rawHeading
+        : 0;
     final bool dark = Theme.of(context).brightness == Brightness.dark;
 
     ref.listen<AsyncValue<RiderMapPosition?>>(riderMapLocationProvider, (
@@ -123,7 +128,7 @@ class _RiderHomeMapState extends ConsumerState<RiderHomeMap> {
       markers: RiderMapsHelper.singleMarker(
         id: 'rider_home',
         position: target,
-        title: 'You',
+        title: context.l10n.youMarker,
         icon: _selfIcon,
         rotation: heading,
         flat: true,

@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -219,7 +220,7 @@ class _RecenterFab extends StatelessWidget {
           onTap: onPressed,
           child: Semantics(
             button: true,
-            label: 'Recenter map on your location',
+            label: context.l10n.recenterMapLabel,
             child: SizedBox(
               width: 50,
               height: 50,

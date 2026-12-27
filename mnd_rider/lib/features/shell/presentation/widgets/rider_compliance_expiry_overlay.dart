@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,16 +21,18 @@ class RiderComplianceExpiryOverlay extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final RiderProfile? profile =
-        ref.watch(riderProfileStreamProvider).valueOrNull;
+    final RiderProfile? profile = ref
+        .watch(riderProfileStreamProvider)
+        .valueOrNull;
 
     Widget? banner;
     if (profile != null && profile.isApprovedToDrive) {
-      final List<RiderComplianceDocStatus> statuses = riderComplianceDocStatuses(
-        licenseExpiresAt: profile.licenseExpiresAt,
-        insuranceExpiresAt: profile.insuranceExpiresAt,
-        revenueLicenseExpiresAt: profile.revenueLicenseExpiresAt,
-      );
+      final List<RiderComplianceDocStatus> statuses =
+          riderComplianceDocStatuses(
+            licenseExpiresAt: profile.licenseExpiresAt,
+            insuranceExpiresAt: profile.insuranceExpiresAt,
+            revenueLicenseExpiresAt: profile.revenueLicenseExpiresAt,
+          );
       final bool anyExpired = statuses.any((s) => s.isExpired);
       final bool anyExpiringSoon = statuses.any((s) => s.isExpiringSoon);
       final bool dismissed = ref.watch(_expiringSoonBannerDismissedProvider);
@@ -38,7 +41,7 @@ class RiderComplianceExpiryOverlay extends ConsumerWidget {
         banner = _ComplianceBanner(
           color: AppColors.errorRed,
           icon: Icons.error_outline_rounded,
-          message: 'Documents expired — renew now to keep taking jobs.',
+          message: context.l10n.documentsExpiredRenew,
           onTap: () => context.push(RoutePaths.renewDocuments),
         );
       } else if (anyExpiringSoon && !dismissed) {
@@ -50,7 +53,8 @@ class RiderComplianceExpiryOverlay extends ConsumerWidget {
               '$count document${count == 1 ? '' : 's'} expiring soon — renew to avoid interruption.',
           onTap: () => context.push(RoutePaths.renewDocuments),
           onDismiss: () =>
-              ref.read(_expiringSoonBannerDismissedProvider.notifier).state = true,
+              ref.read(_expiringSoonBannerDismissedProvider.notifier).state =
+                  true,
         );
       }
     }
@@ -95,19 +99,19 @@ class _ComplianceBanner extends StatelessWidget {
                 child: Text(
                   message,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: color,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
               Text(
-                'Renew',
+                context.l10n.renewButton,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.w800,
-                      decoration: TextDecoration.underline,
-                    ),
+                  color: color,
+                  fontWeight: FontWeight.w800,
+                  decoration: TextDecoration.underline,
+                ),
               ),
               if (onDismiss != null) ...<Widget>[
                 const SizedBox(width: 4),

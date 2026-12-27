@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -98,9 +99,11 @@ class RiderHomeStatsPanel extends ConsumerWidget {
                     child: Text(
                       isOnline
                           ? (hasOpen
-                                ? '${openJobsLabel(stats.openJobsCount)} nearby'
-                                : 'Searching for offers')
-                          : 'You\'re offline',
+                                ? context.l10n.openJobsNearby(
+                                    stats.openJobsCount,
+                                  )
+                                : context.l10n.searchingForOffers)
+                          : context.l10n.youAreOfflineShort,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
@@ -127,7 +130,7 @@ class RiderHomeStatsPanel extends ConsumerWidget {
                   Expanded(
                     child: _KpiPill(
                       value: stats.activeOrderCount,
-                      label: 'Active',
+                      label: context.l10n.activeBadge,
                       accent: stats.activeOrderCount > 0
                           ? AppColors.onlineGreen
                           : null,
@@ -136,13 +139,16 @@ class RiderHomeStatsPanel extends ConsumerWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: _KpiPill(value: stats.completedToday, label: 'Done'),
+                    child: _KpiPill(
+                      value: stats.completedToday,
+                      label: context.l10n.kpiDone,
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: _KpiPill(
                       value: stats.openJobsCount,
-                      label: 'Open',
+                      label: context.l10n.kpiOpen,
                       accent: hasOpen ? cs.primary : null,
                       onTap: openJobsTab,
                     ),
@@ -173,9 +179,6 @@ class RiderHomeStatsPanel extends ConsumerWidget {
       ),
     );
   }
-
-  static String openJobsLabel(int count) =>
-      count == 1 ? '1 open job' : '$count open jobs';
 }
 
 class _PassChip extends StatelessWidget {
@@ -198,7 +201,7 @@ class _PassChip extends StatelessWidget {
       bg = AppColors.brandPrimary.withValues(alpha: 0.14);
       fg = AppColors.brandPrimaryDark;
       icon = Icons.card_giftcard_rounded;
-      label = 'Trial · ${activePlan.remainingLabel}';
+      label = context.l10n.trialRemaining(activePlan.remainingLabel);
     } else {
       bg = AppColors.onlineGreen.withValues(alpha: 0.14);
       fg = AppColors.onlineGreen;
@@ -343,7 +346,7 @@ class _PayPerRideStrip extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  rates ?? 'Pay per ride',
+                  rates ?? context.l10n.payPerRide,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -355,7 +358,7 @@ class _PayPerRideStrip extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Plans →',
+                context.l10n.plansArrow,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: cs.onPrimaryContainer,
                   fontWeight: FontWeight.w800,
@@ -404,7 +407,7 @@ class _HeroOnlineButton extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'ONLINE · Accepting offers',
+                      context.l10n.onlineAcceptingOffers,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
@@ -426,7 +429,7 @@ class _HeroOnlineButton extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      'Go Offline',
+                      context.l10n.goOfflineButton,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: AppColors.onlineGreen,
                         fontWeight: FontWeight.w800,
@@ -459,7 +462,7 @@ class _HeroOnlineButton extends StatelessWidget {
           ),
         ),
         icon: const Icon(Icons.power_settings_new_rounded, size: 22),
-        label: const Text('GO ONLINE'),
+        label: Text(context.l10n.goOnlineCaps),
       ),
     );
   }

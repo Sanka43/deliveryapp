@@ -1413,4 +1413,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deliveryCancelled => 'Delivery · Cancelled';
+
+  @override
+  String get recenterMapLabel => 'Recenter map on your location';
+
+  @override
+  String get driverProfileStatusLabel => 'Driver profile and status';
+
+  @override
+  String get todayCaps => 'TODAY';
+
+  @override
+  String openJobsNearby(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open jobs nearby',
+      one: '1 open job nearby',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchingForOffers => 'Searching for offers';
+
+  @override
+  String get youAreOfflineShort => 'You\'re offline';
+
+  @override
+  String get kpiDone => 'Done';
+
+  @override
+  String get kpiOpen => 'Open';
+
+  @override
+  String trialRemaining(String remaining) {
+    return 'Trial · $remaining';
+  }
+
+  @override
+  String get payPerRide => 'Pay per ride';
+
+  @override
+  String get plansArrow => 'Plans →';
+
+  @override
+  String get onlineAcceptingOffers => 'ONLINE · Accepting offers';
+
+  @override
+  String get goOfflineButton => 'Go Offline';
+
+  @override
+  String get goOnlineCaps => 'GO ONLINE';
+
+  @override
+  String get driverFallbackName => 'Driver';
+
+  @override
+  String get actionNeededCaps => 'ACTION NEEDED';
+
+  @override
+  String get verificationInProgressCaps => 'VERIFICATION IN PROGRESS';
+
+  @override
+  String get applicationNotApproved => 'Application not approved';
+
+  @override
+  String get waitingForAdminApproval => 'Waiting for admin approval';
+
+  @override
+  String get contactSupportIfMistake =>
+      'Contact Brum support if you think this is a mistake.';
+
+  @override
+  String pendingApprovalHi(String name) {
+    return 'Hi $name — you can go online as soon as our team verifies your documents.';
+  }
+
+  @override
+  String get documentsExpiredRenew =>
+      'Documents expired — renew now to keep taking jobs.';
+
+  @override
+  String get renewButton => 'Renew';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navEarnings => 'Earnings';
+
+  @override
+  String get navProfile => 'Profile';
 }

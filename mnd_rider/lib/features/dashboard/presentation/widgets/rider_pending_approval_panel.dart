@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
@@ -19,19 +20,18 @@ class RiderPendingApprovalPanel extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
     final bool dark = theme.brightness == Brightness.dark;
-    final Color accent =
-        rejected ? AppColors.dropoffRed : AppColors.brandPrimary;
+    final Color accent = rejected
+        ? AppColors.dropoffRed
+        : AppColors.brandPrimary;
     final String name = profile?.fullName.isNotEmpty == true
         ? profile!.fullName
-        : 'Driver';
+        : context.l10n.driverFallbackName;
 
     return DecoratedBox(
       decoration: BoxDecoration(
         color: cs.surface.withValues(alpha: dark ? 0.96 : 0.99),
         borderRadius: BorderRadius.circular(AppSpacing.sheetRadius),
-        border: Border.all(
-          color: accent.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: Colors.black.withValues(alpha: dark ? 0.38 : 0.10),
@@ -53,9 +53,7 @@ class RiderPendingApprovalPanel extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
-                rejected
-                    ? Icons.block_rounded
-                    : Icons.verified_user_outlined,
+                rejected ? Icons.block_rounded : Icons.verified_user_outlined,
                 color: accent,
                 size: 24,
               ),
@@ -73,10 +71,14 @@ class RiderPendingApprovalPanel extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: accent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.pillRadius,
+                      ),
                     ),
                     child: Text(
-                      rejected ? 'ACTION NEEDED' : 'VERIFICATION IN PROGRESS',
+                      rejected
+                          ? context.l10n.actionNeededCaps
+                          : context.l10n.verificationInProgressCaps,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: accent,
                         fontWeight: FontWeight.w800,
@@ -88,8 +90,8 @@ class RiderPendingApprovalPanel extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     rejected
-                        ? 'Application not approved'
-                        : 'Waiting for admin approval',
+                        ? context.l10n.applicationNotApproved
+                        : context.l10n.waitingForAdminApproval,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: cs.onSurface,
@@ -98,8 +100,8 @@ class RiderPendingApprovalPanel extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     rejected
-                        ? 'Contact Brum support if you think this is a mistake.'
-                        : 'Hi $name — you can go online as soon as our team verifies your documents.',
+                        ? context.l10n.contactSupportIfMistake
+                        : context.l10n.pendingApprovalHi(name),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                       height: 1.4,

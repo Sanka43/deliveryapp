@@ -1431,4 +1431,97 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get deliveryCancelled => 'டெலிவரி · ரத்து';
+
+  @override
+  String get recenterMapLabel =>
+      'வரைபடத்தை உங்கள் இருப்பிடத்திற்கு மையப்படுத்து';
+
+  @override
+  String get driverProfileStatusLabel => 'ஓட்டுநர் சுயவிவரம் மற்றும் நிலை';
+
+  @override
+  String get todayCaps => 'இன்று';
+
+  @override
+  String openJobsNearby(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'அருகில் $count திறந்த வேலைகள்',
+      one: 'அருகில் 1 திறந்த வேலை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchingForOffers => 'வாய்ப்புகளைத் தேடுகிறது';
+
+  @override
+  String get youAreOfflineShort => 'நீங்கள் offline';
+
+  @override
+  String get kpiDone => 'முடிந்தது';
+
+  @override
+  String get kpiOpen => 'திறந்தவை';
+
+  @override
+  String trialRemaining(String remaining) {
+    return 'சோதனை · $remaining';
+  }
+
+  @override
+  String get payPerRide => 'சவாரிக்கு கட்டணம்';
+
+  @override
+  String get plansArrow => 'திட்டங்கள் →';
+
+  @override
+  String get onlineAcceptingOffers => 'ONLINE · வாய்ப்புகளை ஏற்கிறது';
+
+  @override
+  String get goOfflineButton => 'Offline ஆகு';
+
+  @override
+  String get goOnlineCaps => 'ONLINE ஆகு';
+
+  @override
+  String get driverFallbackName => 'ஓட்டுநர்';
+
+  @override
+  String get actionNeededCaps => 'நடவடிக்கை தேவை';
+
+  @override
+  String get verificationInProgressCaps => 'சரிபார்ப்பு நடைபெறுகிறது';
+
+  @override
+  String get applicationNotApproved => 'விண்ணப்பம் அனுமதிக்கப்படவில்லை';
+
+  @override
+  String get waitingForAdminApproval => 'Admin அனுமதிக்காகக் காத்திருக்கிறது';
+
+  @override
+  String get contactSupportIfMistake =>
+      'இது தவறு என்று நினைத்தால் Brum ஆதரவைத் தொடர்புகொள்ளவும்.';
+
+  @override
+  String pendingApprovalHi(String name) {
+    return 'வணக்கம் $name — எங்கள் குழு உங்கள் ஆவணங்களைச் சரிபார்த்தவுடன் நீங்கள் online ஆகலாம்.';
+  }
+
+  @override
+  String get documentsExpiredRenew =>
+      'ஆவணங்கள் காலாவதியாகின — வேலைகளைத் தொடர இப்போது புதுப்பிக்கவும்.';
+
+  @override
+  String get renewButton => 'புதுப்பி';
+
+  @override
+  String get navHome => 'முகப்பு';
+
+  @override
+  String get navEarnings => 'வருமானம்';
+
+  @override
+  String get navProfile => 'சுயவிவரம்';
 }

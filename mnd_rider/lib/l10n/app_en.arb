@@ -749,7 +749,7 @@
   },
   "youMarker": "You",
   "@youMarker": {
-    "description": "Map marker for rider."
+    "description": "Map marker title."
   },
   "stopNumber": "Stop {n}",
   "@stopNumber": {
@@ -1963,5 +1963,124 @@
   "deliveryCancelled": "Delivery · Cancelled",
   "@deliveryCancelled": {
     "description": "Row status."
+  },
+  "recenterMapLabel": "Recenter map on your location",
+  "@recenterMapLabel": {
+    "description": "Semantics label."
+  },
+  "driverProfileStatusLabel": "Driver profile and status",
+  "@driverProfileStatusLabel": {
+    "description": "Semantics label."
+  },
+  "todayCaps": "TODAY",
+  "@todayCaps": {
+    "description": "Label."
+  },
+  "openJobsNearby": "{count, plural, =1{1 open job nearby} other{{count} open jobs nearby}}",
+  "@openJobsNearby": {
+    "description": "Status line.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchingForOffers": "Searching for offers",
+  "@searchingForOffers": {
+    "description": "Status line."
+  },
+  "youAreOfflineShort": "You're offline",
+  "@youAreOfflineShort": {
+    "description": "Status."
+  },
+  "kpiDone": "Done",
+  "@kpiDone": {
+    "description": "KPI pill."
+  },
+  "kpiOpen": "Open",
+  "@kpiOpen": {
+    "description": "KPI pill."
+  },
+  "trialRemaining": "Trial · {remaining}",
+  "@trialRemaining": {
+    "description": "Plan chip.",
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "payPerRide": "Pay per ride",
+  "@payPerRide": {
+    "description": "Plan chip."
+  },
+  "plansArrow": "Plans →",
+  "@plansArrow": {
+    "description": "Link."
+  },
+  "onlineAcceptingOffers": "ONLINE · Accepting offers",
+  "@onlineAcceptingOffers": {
+    "description": "Status."
+  },
+  "goOfflineButton": "Go Offline",
+  "@goOfflineButton": {
+    "description": "Button."
+  },
+  "goOnlineCaps": "GO ONLINE",
+  "@goOnlineCaps": {
+    "description": "Button."
+  },
+  "driverFallbackName": "Driver",
+  "@driverFallbackName": {
+    "description": "Name fallback."
+  },
+  "actionNeededCaps": "ACTION NEEDED",
+  "@actionNeededCaps": {
+    "description": "Badge."
+  },
+  "verificationInProgressCaps": "VERIFICATION IN PROGRESS",
+  "@verificationInProgressCaps": {
+    "description": "Badge."
+  },
+  "applicationNotApproved": "Application not approved",
+  "@applicationNotApproved": {
+    "description": "Title."
+  },
+  "waitingForAdminApproval": "Waiting for admin approval",
+  "@waitingForAdminApproval": {
+    "description": "Title."
+  },
+  "contactSupportIfMistake": "Contact Brum support if you think this is a mistake.",
+  "@contactSupportIfMistake": {
+    "description": "Body."
+  },
+  "pendingApprovalHi": "Hi {name} — you can go online as soon as our team verifies your documents.",
+  "@pendingApprovalHi": {
+    "description": "Body.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsExpiredRenew": "Documents expired — renew now to keep taking jobs.",
+  "@documentsExpiredRenew": {
+    "description": "Banner."
+  },
+  "renewButton": "Renew",
+  "@renewButton": {
+    "description": "Button."
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Nav tab."
+  },
+  "navEarnings": "Earnings",
+  "@navEarnings": {
+    "description": "Nav tab."
+  },
+  "navProfile": "Profile",
+  "@navProfile": {
+    "description": "Nav tab."
   }
 }

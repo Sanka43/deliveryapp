@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
@@ -34,7 +35,7 @@ class RiderHomeProfileHeader extends ConsumerWidget {
       children: <Widget>[
         Semantics(
           button: true,
-          label: 'Driver profile and status',
+          label: context.l10n.driverProfileStatusLabel,
           child: RiderMapChrome(
             borderRadius: 30,
             padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
@@ -92,7 +93,9 @@ class RiderHomeProfileHeader extends ConsumerWidget {
                     ),
                     const SizedBox(height: 1),
                     Text(
-                      isOnline ? 'Online' : 'Offline',
+                      isOnline
+                          ? context.l10n.onlineLabel
+                          : context.l10n.offlineLabel,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: isOnline
@@ -147,7 +150,7 @@ class RiderHomeProfileHeader extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: <Widget>[
                           Text(
-                            'TODAY',
+                            context.l10n.todayCaps,
                             style: theme.textTheme.labelSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.7,

@@ -1410,4 +1410,96 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get deliveryCancelled => 'බෙදාහැරීම · අවලංගුයි';
+
+  @override
+  String get recenterMapLabel => 'සිතියම ඔබේ ස්ථානයට ගෙන එන්න';
+
+  @override
+  String get driverProfileStatusLabel => 'රියදුරු පැතිකඩ සහ තත්ත්වය';
+
+  @override
+  String get todayCaps => 'අද';
+
+  @override
+  String openJobsNearby(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ළඟපාත විවෘත jobs $countක්',
+      one: 'ළඟපාත විවෘත job 1ක්',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchingForOffers => 'ඇණවුම් සොයමින්';
+
+  @override
+  String get youAreOfflineShort => 'ඔබ offline';
+
+  @override
+  String get kpiDone => 'අවසන්';
+
+  @override
+  String get kpiOpen => 'විවෘත';
+
+  @override
+  String trialRemaining(String remaining) {
+    return 'අත්හදා බැලීම · $remaining';
+  }
+
+  @override
+  String get payPerRide => 'ගමනකට ගෙවන්න';
+
+  @override
+  String get plansArrow => 'සැලසුම් →';
+
+  @override
+  String get onlineAcceptingOffers => 'ONLINE · ඇණවුම් භාර ගනිමින්';
+
+  @override
+  String get goOfflineButton => 'Offline වන්න';
+
+  @override
+  String get goOnlineCaps => 'ONLINE වන්න';
+
+  @override
+  String get driverFallbackName => 'රියදුරු';
+
+  @override
+  String get actionNeededCaps => 'ක්‍රියාමාර්ගය අවශ්‍යයි';
+
+  @override
+  String get verificationInProgressCaps => 'තහවුරු කිරීම සිදුවෙමින්';
+
+  @override
+  String get applicationNotApproved => 'අයදුම්පත අනුමත නොවීය';
+
+  @override
+  String get waitingForAdminApproval => 'Admin අනුමැතිය බලාපොරොත්තුවෙන්';
+
+  @override
+  String get contactSupportIfMistake =>
+      'මෙය වැරැද්දක් යැයි සිතේ නම් Brum සහාය අමතන්න.';
+
+  @override
+  String pendingApprovalHi(String name) {
+    return 'ආයුබෝවන් $name — අපේ කණ්ඩායම ඔබේ ලේඛන තහවුරු කළ වහාම ඔබට online විය හැක.';
+  }
+
+  @override
+  String get documentsExpiredRenew =>
+      'ලේඛන කල් ඉකුත් වී ඇත — jobs දිගටම ගැනීමට දැන් අලුත් කරන්න.';
+
+  @override
+  String get renewButton => 'අලුත් කරන්න';
+
+  @override
+  String get navHome => 'මුල් පිටුව';
+
+  @override
+  String get navEarnings => 'ඉපැයීම්';
+
+  @override
+  String get navProfile => 'පැතිකඩ';
 }

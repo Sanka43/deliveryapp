@@ -413,3 +413,29 @@ rideCompleted,Ride · Completed,ගමන · සම්පූර්ණයි,ச�
 deliveryCompleted,Delivery · Completed,බෙදාහැරීම · සම්පූර්ණයි,டெலிவரி · முடிந்தது,LOW,draft
 rideCancelled,Ride · Cancelled,ගමන · අවලංගුයි,சவாரி · ரத்து,LOW,draft
 deliveryCancelled,Delivery · Cancelled,බෙදාහැරීම · අවලංගුයි,டெலிவரி · ரத்து,LOW,draft
+recenterMapLabel,Recenter map on your location,සිතියම ඔබේ ස්ථානයට ගෙන එන්න,வரைபடத்தை உங்கள் இருப்பிடத்திற்கு மையப்படுத்து,LOW,draft
+driverProfileStatusLabel,Driver profile and status,රියදුරු පැතිකඩ සහ තත්ත්වය,ஓட்டுநர் சுயவிவரம் மற்றும் நிலை,LOW,draft
+todayCaps,TODAY,අද,இன்று,LOW,draft
+openJobsNearby,"{count, plural, =1{1 open job nearby} other{{count} open jobs nearby}}","{count, plural, =1{ළඟපාත විවෘත job 1ක්} other{ළඟපාත විවෘත jobs {count}ක්}}","{count, plural, =1{அருகில் 1 திறந்த வேலை} other{அருகில் {count} திறந்த வேலைகள்}}",LOW,draft
+searchingForOffers,Searching for offers,ඇණවුම් සොයමින්,வாய்ப்புகளைத் தேடுகிறது,LOW,draft
+youAreOfflineShort,You're offline,ඔබ offline,நீங்கள் offline,LOW,draft
+kpiDone,Done,අවසන්,முடிந்தது,LOW,draft
+kpiOpen,Open,විවෘත,திறந்தவை,LOW,draft
+trialRemaining,Trial · {remaining},අත්හදා බැලීම · {remaining},சோதனை · {remaining},HIGH,draft
+payPerRide,Pay per ride,ගමනකට ගෙවන්න,சவாரிக்கு கட்டணம்,HIGH,draft
+plansArrow,Plans →,සැලසුම් →,திட்டங்கள் →,LOW,draft
+onlineAcceptingOffers,ONLINE · Accepting offers,ONLINE · ඇණවුම් භාර ගනිමින්,ONLINE · வாய்ப்புகளை ஏற்கிறது,LOW,draft
+goOfflineButton,Go Offline,Offline වන්න,Offline ஆகு,LOW,draft
+goOnlineCaps,GO ONLINE,ONLINE වන්න,ONLINE ஆகு,LOW,draft
+driverFallbackName,Driver,රියදුරු,ஓட்டுநர்,LOW,draft
+actionNeededCaps,ACTION NEEDED,ක්‍රියාමාර්ගය අවශ්‍යයි,நடவடிக்கை தேவை,LOW,draft
+verificationInProgressCaps,VERIFICATION IN PROGRESS,තහවුරු කිරීම සිදුවෙමින්,சரிபார்ப்பு நடைபெறுகிறது,LOW,draft
+applicationNotApproved,Application not approved,අයදුම්පත අනුමත නොවීය,விண்ணப்பம் அனுமதிக்கப்படவில்லை,LOW,draft
+waitingForAdminApproval,Waiting for admin approval,Admin අනුමැතිය බලාපොරොත්තුවෙන්,Admin அனுமதிக்காகக் காத்திருக்கிறது,LOW,draft
+contactSupportIfMistake,Contact Brum support if you think this is a mistake.,මෙය වැරැද්දක් යැයි සිතේ නම් Brum සහාය අමතන්න.,இது தவறு என்று நினைத்தால் Brum ஆதரவைத் தொடர்புகொள்ளவும்.,LOW,draft
+pendingApprovalHi,Hi {name} — you can go online as soon as our team verifies your documents.,ආයුබෝවන් {name} — අපේ කණ්ඩායම ඔබේ ලේඛන තහවුරු කළ වහාම ඔබට online විය හැක.,வணக்கம் {name} — எங்கள் குழு உங்கள் ஆவணங்களைச் சரிபார்த்தவுடன் நீங்கள் online ஆகலாம்.,LOW,draft
+documentsExpiredRenew,Documents expired — renew now to keep taking jobs.,ලේඛන කල් ඉකුත් වී ඇත — jobs දිගටම ගැනීමට දැන් අලුත් කරන්න.,ஆவணங்கள் காலாவதியாகின — வேலைகளைத் தொடர இப்போது புதுப்பிக்கவும்.,LOW,draft
+renewButton,Renew,අලුත් කරන්න,புதுப்பி,LOW,draft
+navHome,Home,මුල් පිටුව,முகப்பு,LOW,draft
+navEarnings,Earnings,ඉපැයීම්,வருமானம்,HIGH,draft
+navProfile,Profile,පැතිකඩ,சுயவிவரம்,LOW,draft

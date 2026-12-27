@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
@@ -18,7 +19,7 @@ class RiderFloatingNavBar extends StatelessWidget {
   static const double bottomGap = 8;
 
   static const List<({IconData icon, IconData selectedIcon, String label})>
-      _items = <({IconData icon, IconData selectedIcon, String label})>[
+  _items = <({IconData icon, IconData selectedIcon, String label})>[
     (
       icon: Icons.explore_outlined,
       selectedIcon: Icons.explore_rounded,
@@ -40,6 +41,13 @@ class RiderFloatingNavBar extends StatelessWidget {
       label: 'Profile',
     ),
   ];
+
+  static String _labelFor(BuildContext context, int index) => switch (index) {
+    0 => context.l10n.navHome,
+    1 => context.l10n.jobsTitle,
+    2 => context.l10n.navEarnings,
+    _ => context.l10n.navProfile,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +88,7 @@ class RiderFloatingNavBar extends StatelessWidget {
                 return Expanded(
                   child: _NavItem(
                     icon: selected ? item.selectedIcon : item.icon,
-                    label: item.label,
+                    label: _labelFor(context, index),
                     selected: selected,
                     onTap: () {
                       if (index != selectedIndex) {
@@ -153,12 +161,12 @@ class _NavItem extends StatelessWidget {
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
                 style: Theme.of(context).textTheme.labelSmall!.copyWith(
-                      color: fg,
-                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                      fontSize: 11,
-                      height: 1.05,
-                      letterSpacing: selected ? 0.1 : 0,
-                    ),
+                  color: fg,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  fontSize: 11,
+                  height: 1.05,
+                  letterSpacing: selected ? 0.1 : 0,
+                ),
                 child: Text(
                   label,
                   maxLines: 1,

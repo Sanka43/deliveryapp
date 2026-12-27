@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
@@ -31,7 +32,7 @@ class RiderOnlineToggleCard extends StatelessWidget {
       ),
       child: SwitchListTile(
         title: Text(
-          isOnline ? 'You\'re online' : 'You\'re offline',
+          isOnline ? 'You\'re online' : context.l10n.youAreOfflineShort,
           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         subtitle: Text(
