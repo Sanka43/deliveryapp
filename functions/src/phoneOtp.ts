@@ -285,7 +285,7 @@ export const requestPhoneOtp = onCall(
     secrets: [smslenzApiKey],
     timeoutSeconds: 30,
     memory: "256MiB",
-    concurrency: 80,
+    cpu: "gcf_gen1",
   },
   async (request) => {
     const e164 = requirePhoneE164(request.data?.phone);
@@ -399,9 +399,8 @@ export const verifyPhoneOtp = onCall(
     region: REGION,
     invoker: "public",
     timeoutSeconds: 30,
-    minInstances: 1,
     memory: "256MiB",
-    concurrency: 80,
+    cpu: "gcf_gen1",
   },
   async (request) => {
     const e164 = requirePhoneE164(request.data?.phone);

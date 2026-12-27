@@ -314,7 +314,7 @@ export function vendorDocFromFirestore(
  */
 export const syncVendorOpenHours = onSchedule(
   {
-    schedule: "every 1 minutes",
+    schedule: "every 5 minutes",
     timeZone: "Asia/Colombo",
     region: "asia-south1",
     timeoutSeconds: 120,

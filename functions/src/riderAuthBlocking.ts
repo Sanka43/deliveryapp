@@ -5,20 +5,17 @@ import {HttpsError, beforeUserCreated} from "firebase-functions/v2/identity";
  * (`rider.{digits}@riders.mnd.app`). Real riders verify phone OTP first, then
  * link email/password onto that same Auth user (no new-user create).
  *
- * Requires Firebase Auth Blocking Functions / Identity Platform enabled.
- * Region must stay on the Auth blocking default (us-east1) so Identity
- * Platform can invoke this trigger; requires firebase-functions >= 7.2.2
- * for correct run.app / cloudfunctions.net audience verification.
+ * Requires Firebase Auth Blocking Functions / Identity Platform enabled
+ * (firebase-functions >= 7.2.2 for run.app audience verification).
+ * Runs in asia-south1 with no min instance: the handler does no I/O and
+ * gcf_gen1 CPU keeps idle cost at zero. If cold starts ever breach the ~7s
+ * blocking deadline again, set minInstances: 1 here (gcf_gen1 keeps it cheap).
  */
 export const blockSyntheticRiderEmailSignup = beforeUserCreated(
   {
-    region: "us-east1",
-    // Auth blocking must finish within ~7s. Cold starts in us-east1 routinely
-    // exceed that and fail customer/rider phone OTP with
-    // "Cloud function deadline exceeded" (auth/internal-error).
-    minInstances: 1,
+    region: "asia-south1",
     memory: "256MiB",
-    concurrency: 80,
+    cpu: "gcf_gen1",
   },
   (event) => {
     const email = (event.data?.email ?? "").trim().toLowerCase();
