@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
@@ -77,7 +78,7 @@ class RiderRideRequestCard extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Text(
-                'NEW RIDE OFFER',
+                context.l10n.offerNewRide,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: cs.onSurfaceVariant,
                   fontWeight: FontWeight.w800,
@@ -123,10 +124,10 @@ class RiderRideRequestCard extends StatelessWidget {
                   ),
                   child: Text(
                     trip.isOnlinePayment
-                        ? 'Paid online'
+                        ? context.l10n.paidOnline
                         : trip.choseQr
-                            ? 'QR payment'
-                            : 'Cash on trip',
+                            ? context.l10n.qrPayment
+                            : context.l10n.cashOnTrip,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: trip.isOnlinePayment
                           ? AppColors.onlineGreen
@@ -177,7 +178,7 @@ class RiderRideRequestCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        '${trip.distanceKm.toStringAsFixed(1)} km',
+                        context.l10n.distanceKm(trip.distanceKm.toStringAsFixed(1)),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: cs.onSurface,
                           fontWeight: FontWeight.w700,
@@ -214,7 +215,7 @@ class RiderRideRequestCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: RiderDangerCta(
-                  label: 'Reject',
+                  label: context.l10n.rejectButton,
                   height: AppSpacing.ctaHeight,
                   onPressed: accepting ? null : onReject,
                 ),
@@ -223,7 +224,7 @@ class RiderRideRequestCard extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: RiderPrimaryCta(
-                  label: 'Accept',
+                  label: context.l10n.acceptButton,
                   icon: Icons.check_rounded,
                   busy: accepting,
                   height: AppSpacing.ctaHeightLg,
@@ -362,7 +363,7 @@ class _RouteLine extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                 _RouteLabel(
-                  label: 'PICKUP',
+                  label: context.l10n.pickupLabel,
                   address: pickup,
                   color: AppColors.pickupGreen,
                   theme: theme,
@@ -370,7 +371,7 @@ class _RouteLine extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 _RouteLabel(
-                  label: 'DROPOFF',
+                  label: context.l10n.dropoffLabel,
                   address: dropoff,
                   color: AppColors.dropoffRed,
                   theme: theme,

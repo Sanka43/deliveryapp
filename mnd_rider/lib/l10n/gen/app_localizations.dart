@@ -135,6 +135,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip'**
   String get skipButton;
+
+  /// Badge on a delivery offer card.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW DELIVERY'**
+  String get offerNewDelivery;
+
+  /// Badge on a ride offer card.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW RIDE OFFER'**
+  String get offerNewRide;
+
+  /// Shown instead of the fee when it is set after the trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee after trip'**
+  String get offerFeeAfterTrip;
+
+  /// Cash to collect: products already paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect delivery only · paid products'**
+  String get offerCollectDeliveryOnly;
+
+  /// Cash to collect: products and delivery fee.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect products + delivery'**
+  String get offerCollectProductsAndDelivery;
+
+  /// Glossary #16.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery fee'**
+  String get deliveryFee;
+
+  /// Reject an offer. Glossary #2.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get rejectButton;
+
+  /// Accept an offer. Glossary #1.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get acceptButton;
+
+  /// Route leg label. Glossary #4.
+  ///
+  /// In en, this message translates to:
+  /// **'PICKUP'**
+  String get pickupLabel;
+
+  /// Route leg label. Glossary #5.
+  ///
+  /// In en, this message translates to:
+  /// **'DROPOFF'**
+  String get dropoffLabel;
+
+  /// Ride payment method.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid online'**
+  String get paidOnline;
+
+  /// Ride payment method.
+  ///
+  /// In en, this message translates to:
+  /// **'QR payment'**
+  String get qrPayment;
+
+  /// Ride payment method.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on trip'**
+  String get cashOnTrip;
+
+  /// Snackbar when an offer times out.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer expired — another rider may take it.'**
+  String get offerExpired;
+
+  /// Accept failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not accept order'**
+  String get couldNotAcceptOrder;
+
+  /// Distance; km is pre-formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String distanceKm(String km);
 }
 
 class _AppLocalizationsDelegate

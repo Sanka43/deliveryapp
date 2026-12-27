@@ -1,0 +1,17 @@
+key,en,si,ta,risk,status
+offerNewDelivery,NEW DELIVERY,නව ඇණවුමක්,புதிய ஆர்டர்,LOW,draft
+offerNewRide,NEW RIDE OFFER,නව ගමන් ඉල්ලීමක්,புதிய சவாரி கோரிக்கை,LOW,draft
+offerFeeAfterTrip,Fee after trip,ගාස්තුව ගමනෙන් පසු,கட்டணம் பயணத்துக்குப் பின்,HIGH,draft
+offerCollectDeliveryOnly,Collect delivery only · paid products,බෙදාහැරීමේ ගාස්තුව පමණක් අයකර ගන්න · භාණ්ඩ ගෙවා ඇත,டெலிவரி கட்டணம் மட்டும் வசூலிக்கவும் · பொருட்கள் செலுத்தப்பட்டது,HIGH,draft
+offerCollectProductsAndDelivery,Collect products + delivery,භාණ්ඩ + බෙදාහැරීමේ ගාස්තුව අයකර ගන්න,பொருட்கள் + டெலிவரி கட்டணம் வசூலிக்கவும்,HIGH,draft
+deliveryFee,Delivery fee,බෙදාහැරීමේ ගාස්තුව,டெலிவரி கட்டணம்,HIGH,glossary
+rejectButton,Reject,ප්‍රතික්ෂේප කරන්න,நிராகரிக்கவும்,HIGH,glossary
+acceptButton,Accept,පිළිගන්න,ஏற்கவும்,HIGH,glossary
+pickupLabel,PICKUP,රැගෙන යන ස්ථානය,பெறும் இடம்,HIGH,glossary
+dropoffLabel,DROPOFF,බාර දෙන ස්ථානය,ஒப்படைக்கும் இடம்,HIGH,glossary
+paidOnline,Paid online,ඔන්ලයින් ගෙවා ඇත,ஆன்லைனில் செலுத்தப்பட்டது,HIGH,draft
+qrPayment,QR payment,QR ගෙවීම,QR கட்டணம்,HIGH,draft
+cashOnTrip,Cash on trip,ගමනේදී මුදලින් ගෙවීම,பயணத்தில் பணம்,HIGH,draft
+offerExpired,Offer expired — another rider may take it.,ඉල්ලීම කල් ඉකුත් විය — වෙනත් රයිඩර් කෙනෙක් එය ගන්නට පුළුවන්.,கோரிக்கை காலாவதியானது — வேறு ரைடர் எடுக்கலாம்.,HIGH,draft
+couldNotAcceptOrder,Could not accept order,ඇණවුම පිළිගැනීමට නොහැකි විය,ஆர்டரை ஏற்க முடியவில்லை,HIGH,draft
+distanceKm,{km} km,කි.මී. {km},{km} கி.மீ.,LOW,draft

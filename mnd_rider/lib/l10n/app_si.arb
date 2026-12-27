@@ -5,5 +5,21 @@
   "languagePickerTitle": "ඔබේ භාෂාව තෝරන්න",
   "languagePickerSubtitle": "මෙය පසුව Settings තුළින් වෙනස් කළ හැක.",
   "continueButton": "ඉදිරියට",
-  "skipButton": "මඟ හරින්න"
+  "skipButton": "මඟ හරින්න",
+  "offerNewDelivery": "නව ඇණවුමක්",
+  "offerNewRide": "නව ගමන් ඉල්ලීමක්",
+  "offerFeeAfterTrip": "ගාස්තුව ගමනෙන් පසු",
+  "offerCollectDeliveryOnly": "බෙදාහැරීමේ ගාස්තුව පමණක් අයකර ගන්න · භාණ්ඩ ගෙවා ඇත",
+  "offerCollectProductsAndDelivery": "භාණ්ඩ + බෙදාහැරීමේ ගාස්තුව අයකර ගන්න",
+  "deliveryFee": "බෙදාහැරීමේ ගාස්තුව",
+  "rejectButton": "ප්‍රතික්ෂේප කරන්න",
+  "acceptButton": "පිළිගන්න",
+  "pickupLabel": "රැගෙන යන ස්ථානය",
+  "dropoffLabel": "බාර දෙන ස්ථානය",
+  "paidOnline": "ඔන්ලයින් ගෙවා ඇත",
+  "qrPayment": "QR ගෙවීම",
+  "cashOnTrip": "ගමනේදී මුදලින් ගෙවීම",
+  "offerExpired": "ඉල්ලීම කල් ඉකුත් විය — වෙනත් රයිඩර් කෙනෙක් එය ගන්නට පුළුවන්.",
+  "couldNotAcceptOrder": "ඇණවුම පිළිගැනීමට නොහැකි විය",
+  "distanceKm": "කි.මී. {km}"
 }

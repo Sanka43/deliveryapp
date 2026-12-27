@@ -25,4 +25,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get skipButton => 'Skip';
+
+  @override
+  String get offerNewDelivery => 'NEW DELIVERY';
+
+  @override
+  String get offerNewRide => 'NEW RIDE OFFER';
+
+  @override
+  String get offerFeeAfterTrip => 'Fee after trip';
+
+  @override
+  String get offerCollectDeliveryOnly =>
+      'Collect delivery only · paid products';
+
+  @override
+  String get offerCollectProductsAndDelivery => 'Collect products + delivery';
+
+  @override
+  String get deliveryFee => 'Delivery fee';
+
+  @override
+  String get rejectButton => 'Reject';
+
+  @override
+  String get acceptButton => 'Accept';
+
+  @override
+  String get pickupLabel => 'PICKUP';
+
+  @override
+  String get dropoffLabel => 'DROPOFF';
+
+  @override
+  String get paidOnline => 'Paid online';
+
+  @override
+  String get qrPayment => 'QR payment';
+
+  @override
+  String get cashOnTrip => 'Cash on trip';
+
+  @override
+  String get offerExpired => 'Offer expired — another rider may take it.';
+
+  @override
+  String get couldNotAcceptOrder => 'Could not accept order';
+
+  @override
+  String distanceKm(String km) {
+    return '$km km';
+  }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -181,7 +182,7 @@ class _RiderOrderRequestOverlayHostState
     if (timedOut && mounted) {
       showRiderSnackBar(
         context,
-        'Offer expired — another rider may take it.',
+        context.l10n.offerExpired,
       );
     }
     // Chain to the next pending job (dismissed ids are filtered upstream).
@@ -280,7 +281,7 @@ class _RiderOrderRequestOverlayHostState
       setState(() => _accepting = false);
       showRiderSnackBar(
         context,
-        result.error ?? 'Could not accept order',
+        result.error ?? context.l10n.couldNotAcceptOrder,
       );
       final String msg = (result.error ?? '').toLowerCase();
       final bool gone = msg.contains('no longer available') ||

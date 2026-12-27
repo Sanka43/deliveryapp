@@ -5,5 +5,21 @@
   "languagePickerTitle": "உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",
   "languagePickerSubtitle": "இதை பின்னர் Settings இல் மாற்றலாம்.",
   "continueButton": "தொடரவும்",
-  "skipButton": "தவிர்"
+  "skipButton": "தவிர்",
+  "offerNewDelivery": "புதிய ஆர்டர்",
+  "offerNewRide": "புதிய சவாரி கோரிக்கை",
+  "offerFeeAfterTrip": "கட்டணம் பயணத்துக்குப் பின்",
+  "offerCollectDeliveryOnly": "டெலிவரி கட்டணம் மட்டும் வசூலிக்கவும் · பொருட்கள் செலுத்தப்பட்டது",
+  "offerCollectProductsAndDelivery": "பொருட்கள் + டெலிவரி கட்டணம் வசூலிக்கவும்",
+  "deliveryFee": "டெலிவரி கட்டணம்",
+  "rejectButton": "நிராகரிக்கவும்",
+  "acceptButton": "ஏற்கவும்",
+  "pickupLabel": "பெறும் இடம்",
+  "dropoffLabel": "ஒப்படைக்கும் இடம்",
+  "paidOnline": "ஆன்லைனில் செலுத்தப்பட்டது",
+  "qrPayment": "QR கட்டணம்",
+  "cashOnTrip": "பயணத்தில் பணம்",
+  "offerExpired": "கோரிக்கை காலாவதியானது — வேறு ரைடர் எடுக்கலாம்.",
+  "couldNotAcceptOrder": "ஆர்டரை ஏற்க முடியவில்லை",
+  "distanceKm": "{km} கி.மீ."
 }
