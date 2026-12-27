@@ -2082,5 +2082,81 @@
   "navProfile": "Profile",
   "@navProfile": {
     "description": "Nav tab."
+  },
+  "youAreOnlineShort": "You're online",
+  "@youAreOnlineShort": {
+    "description": "Status."
+  },
+  "readyForDeliveryOffers": "Ready for delivery offers",
+  "@readyForDeliveryOffers": {
+    "description": "Subtitle."
+  },
+  "goOnlineToReceiveJobs": "Go online to receive jobs",
+  "@goOnlineToReceiveJobs": {
+    "description": "Subtitle."
+  },
+  "loadingEllipsis": "Loading…",
+  "@loadingEllipsis": {
+    "description": "Loading text."
+  },
+  "newVersionAvailable": "A new version of Brum Driver is available. Please update to keep using the app.",
+  "@newVersionAvailable": {
+    "description": "Body."
+  },
+  "updateRequiredTitle": "Update Required",
+  "@updateRequiredTitle": {
+    "description": "Title."
+  },
+  "updateNowButton": "Update Now",
+  "@updateNowButton": {
+    "description": "Button."
+  },
+  "reportNotAvailable": "Report not available. Generate a report first.",
+  "@reportNotAvailable": {
+    "description": "Fallback."
+  },
+  "goToReports": "Go to reports",
+  "@goToReports": {
+    "description": "Button."
+  },
+  "profileNotAvailable": "Profile not available. Open your profile first.",
+  "@profileNotAvailable": {
+    "description": "Fallback."
+  },
+  "goToSettings": "Go to settings",
+  "@goToSettings": {
+    "description": "Button."
+  },
+  "pageNotFound": "This page could not be found.",
+  "@pageNotFound": {
+    "description": "404."
+  },
+  "loadingTrip": "Loading trip…",
+  "@loadingTrip": {
+    "description": "Loading."
+  },
+  "rideNotFound": "Ride not found",
+  "@rideNotFound": {
+    "description": "Empty."
+  },
+  "loadingRide": "Loading ride…",
+  "@loadingRide": {
+    "description": "Loading."
+  },
+  "notificationsTitle": "Notifications",
+  "@notificationsTitle": {
+    "description": "Title."
+  },
+  "markAllRead": "Mark all read",
+  "@markAllRead": {
+    "description": "Button."
+  },
+  "noNotificationsYet": "No notifications yet",
+  "@noNotificationsYet": {
+    "description": "Empty."
+  },
+  "updateFallbackTitle": "Update",
+  "@updateFallbackTitle": {
+    "description": "Untitled notification."
   }
 }

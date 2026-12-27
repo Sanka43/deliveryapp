@@ -1524,4 +1524,64 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get navProfile => 'சுயவிவரம்';
+
+  @override
+  String get youAreOnlineShort => 'நீங்கள் online';
+
+  @override
+  String get readyForDeliveryOffers => 'டெலிவரி வாய்ப்புகளுக்குத் தயார்';
+
+  @override
+  String get goOnlineToReceiveJobs => 'வேலைகளைப் பெற online ஆகவும்';
+
+  @override
+  String get loadingEllipsis => 'ஏற்றுகிறது…';
+
+  @override
+  String get newVersionAvailable =>
+      'Brum Driver இன் புதிய பதிப்பு கிடைக்கிறது. செயலியைத் தொடர்ந்து பயன்படுத்தப் புதுப்பிக்கவும்.';
+
+  @override
+  String get updateRequiredTitle => 'புதுப்பிப்பு தேவை';
+
+  @override
+  String get updateNowButton => 'இப்போது புதுப்பி';
+
+  @override
+  String get reportNotAvailable =>
+      'அறிக்கை இல்லை. முதலில் ஒரு அறிக்கையை உருவாக்கவும்.';
+
+  @override
+  String get goToReports => 'அறிக்கைகளுக்குச் செல்';
+
+  @override
+  String get profileNotAvailable =>
+      'சுயவிவரம் இல்லை. முதலில் உங்கள் சுயவிவரத்தைத் திறக்கவும்.';
+
+  @override
+  String get goToSettings => 'அமைப்புகளுக்குச் செல்';
+
+  @override
+  String get pageNotFound => 'இந்தப் பக்கத்தைக் கண்டுபிடிக்க முடியவில்லை.';
+
+  @override
+  String get loadingTrip => 'பயணம் ஏற்றப்படுகிறது…';
+
+  @override
+  String get rideNotFound => 'சவாரி கிடைக்கவில்லை';
+
+  @override
+  String get loadingRide => 'சவாரி ஏற்றப்படுகிறது…';
+
+  @override
+  String get notificationsTitle => 'அறிவிப்புகள்';
+
+  @override
+  String get markAllRead => 'அனைத்தையும் படித்ததாகக் குறி';
+
+  @override
+  String get noNotificationsYet => 'இன்னும் அறிவிப்புகள் இல்லை';
+
+  @override
+  String get updateFallbackTitle => 'புதுப்பிப்பு';
 }

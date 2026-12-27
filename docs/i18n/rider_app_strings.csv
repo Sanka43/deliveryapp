@@ -439,3 +439,22 @@ renewButton,Renew,අලුත් කරන්න,புதுப்பி,LOW,d
 navHome,Home,මුල් පිටුව,முகப்பு,LOW,draft
 navEarnings,Earnings,ඉපැයීම්,வருமானம்,HIGH,draft
 navProfile,Profile,පැතිකඩ,சுயவிவரம்,LOW,draft
+youAreOnlineShort,You're online,ඔබ online,நீங்கள் online,LOW,draft
+readyForDeliveryOffers,Ready for delivery offers,බෙදාහැරීම් භාර ගැනීමට සූදානම්,டெலிவரி வாய்ப்புகளுக்குத் தயார்,LOW,draft
+goOnlineToReceiveJobs,Go online to receive jobs,Jobs ලැබීමට online වන්න,வேலைகளைப் பெற online ஆகவும்,LOW,draft
+loadingEllipsis,Loading…,පූරණය වෙමින්…,ஏற்றுகிறது…,LOW,draft
+newVersionAvailable,A new version of Brum Driver is available. Please update to keep using the app.,Brum Driver හි නව අනුවාදයක් තිබේ. යෙදුම දිගටම භාවිත කිරීමට යාවත්කාලීන කරන්න.,Brum Driver இன் புதிய பதிப்பு கிடைக்கிறது. செயலியைத் தொடர்ந்து பயன்படுத்தப் புதுப்பிக்கவும்.,LOW,draft
+updateRequiredTitle,Update Required,යාවත්කාලීන කිරීම අවශ්‍යයි,புதுப்பிப்பு தேவை,LOW,draft
+updateNowButton,Update Now,දැන් යාවත්කාලීන කරන්න,இப்போது புதுப்பி,LOW,draft
+reportNotAvailable,Report not available. Generate a report first.,වාර්තාව නැත. පළමුව වාර්තාවක් සාදන්න.,அறிக்கை இல்லை. முதலில் ஒரு அறிக்கையை உருவாக்கவும்.,LOW,draft
+goToReports,Go to reports,වාර්තා වෙත යන්න,அறிக்கைகளுக்குச் செல்,LOW,draft
+profileNotAvailable,Profile not available. Open your profile first.,පැතිකඩ නැත. පළමුව ඔබේ පැතිකඩ විවෘත කරන්න.,சுயவிவரம் இல்லை. முதலில் உங்கள் சுயவிவரத்தைத் திறக்கவும்.,LOW,draft
+goToSettings,Go to settings,සැකසුම් වෙත යන්න,அமைப்புகளுக்குச் செல்,LOW,draft
+pageNotFound,This page could not be found.,මෙම පිටුව සොයාගත නොහැක.,இந்தப் பக்கத்தைக் கண்டுபிடிக்க முடியவில்லை.,LOW,draft
+loadingTrip,Loading trip…,ගමන පූරණය වෙමින්…,பயணம் ஏற்றப்படுகிறது…,LOW,draft
+rideNotFound,Ride not found,ගමන හමු නොවීය,சவாரி கிடைக்கவில்லை,LOW,draft
+loadingRide,Loading ride…,ගමන පූරණය වෙමින්…,சவாரி ஏற்றப்படுகிறது…,LOW,draft
+notificationsTitle,Notifications,දැනුම්දීම්,அறிவிப்புகள்,LOW,draft
+markAllRead,Mark all read,සියල්ල කියවූ ලෙස සලකුණු කරන්න,அனைத்தையும் படித்ததாகக் குறி,LOW,draft
+noNotificationsYet,No notifications yet,තවම දැනුම්දීම් නැත,இன்னும் அறிவிப்புகள் இல்லை,LOW,draft
+updateFallbackTitle,Update,යාවත්කාලීනය,புதுப்பிப்பு,LOW,draft

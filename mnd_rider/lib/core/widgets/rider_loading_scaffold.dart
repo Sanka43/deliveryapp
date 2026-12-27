@@ -1,11 +1,12 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// In-app loading scaffold — brand mark + message (trip/ride routes).
 class RiderLoadingScaffold extends StatelessWidget {
-  const RiderLoadingScaffold({super.key, this.message = 'Loading…'});
+  const RiderLoadingScaffold({super.key, this.message});
 
-  final String message;
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -41,20 +42,21 @@ class RiderLoadingScaffold extends StatelessWidget {
                 child: Image.asset(
                   'assets/images/branding/app_icon.png',
                   fit: BoxFit.cover,
-                  errorBuilder: (
-                    BuildContext context,
-                    Object error,
-                    StackTrace? stackTrace,
-                  ) {
-                    return ColoredBox(
-                      color: cs.primary,
-                      child: Icon(
-                        Icons.two_wheeler_rounded,
-                        color: cs.onPrimary,
-                        size: 30,
-                      ),
-                    );
-                  },
+                  errorBuilder:
+                      (
+                        BuildContext context,
+                        Object error,
+                        StackTrace? stackTrace,
+                      ) {
+                        return ColoredBox(
+                          color: cs.primary,
+                          child: Icon(
+                            Icons.two_wheeler_rounded,
+                            color: cs.onPrimary,
+                            size: 30,
+                          ),
+                        );
+                      },
                 ),
               ),
               const SizedBox(height: 28),
@@ -69,7 +71,7 @@ class RiderLoadingScaffold extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text(
-                message,
+                message ?? context.l10n.loadingEllipsis,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
                   color: cs.onSurfaceVariant,

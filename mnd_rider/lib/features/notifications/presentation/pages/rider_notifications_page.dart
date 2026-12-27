@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -48,14 +49,15 @@ class RiderNotificationsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<List<RiderInboxNotification>> async =
-        ref.watch(riderInboxNotificationsProvider);
+    final AsyncValue<List<RiderInboxNotification>> async = ref.watch(
+      riderInboxNotificationsProvider,
+    );
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(context.l10n.notificationsTitle),
         actions: <Widget>[
           TextButton(
             onPressed: () async {
@@ -72,7 +74,7 @@ class RiderNotificationsPage extends ConsumerWidget {
                   .read(riderNotificationsRepositoryProvider)
                   .markAllRead(unread);
             },
-            child: const Text('Mark all read'),
+            child: Text(context.l10n.markAllRead),
           ),
         ],
       ),
@@ -86,9 +88,9 @@ class RiderNotificationsPage extends ConsumerWidget {
         ),
         data: (List<RiderInboxNotification> rows) {
           if (rows.isEmpty) {
-            return const RiderEmptyState(
+            return RiderEmptyState(
               icon: Icons.notifications_none_rounded,
-              title: 'No notifications yet',
+              title: context.l10n.noNotificationsYet,
             );
           }
           return ListView.separated(
@@ -98,9 +100,7 @@ class RiderNotificationsPage extends ConsumerWidget {
             itemBuilder: (BuildContext context, int i) {
               final RiderInboxNotification n = rows[i];
               return Material(
-                color: n.read
-                    ? cs.surface
-                    : cs.primary.withValues(alpha: 0.08),
+                color: n.read ? cs.surface : cs.primary.withValues(alpha: 0.08),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                   side: BorderSide(
@@ -155,7 +155,9 @@ class RiderNotificationsPage extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
-                                n.title.isEmpty ? 'Update' : n.title,
+                                n.title.isEmpty
+                                    ? context.l10n.updateFallbackTitle
+                                    : n.title,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -172,7 +174,11 @@ class RiderNotificationsPage extends ConsumerWidget {
                               if (n.createdAt != null) ...<Widget>[
                                 const SizedBox(height: 6),
                                 Text(
-                                  n.createdAt!.toLocal().toString().split('.').first,
+                                  n.createdAt!
+                                      .toLocal()
+                                      .toString()
+                                      .split('.')
+                                      .first,
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: cs.onSurfaceVariant,
                                   ),

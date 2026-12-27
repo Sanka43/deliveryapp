@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// The "you must update" card. There is no way to dismiss it.
@@ -30,7 +31,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     final String? message = widget.message;
     final String body = (message != null && message.isNotEmpty)
         ? message
-        : 'A new version of Brum Driver is available. Please update to keep using the app.';
+        : context.l10n.newVersionAvailable;
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -67,7 +68,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               ),
               const SizedBox(height: 18),
               Text(
-                'Update Required',
+                context.l10n.updateRequiredTitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 18,
@@ -109,7 +110,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                               ),
                             )
                           : Text(
-                              'Update Now',
+                              context.l10n.updateNowButton,
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,

@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,8 +70,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
 
       // Signed-in riders should never see first-run onboarding.
       if (signedIn && onOnboarding) {
-        final AsyncValue<bool> profileGate =
-            ref.read(riderHasCompleteProfileProvider);
+        final AsyncValue<bool> profileGate = ref.read(
+          riderHasCompleteProfileProvider,
+        );
         if (profileGate.isLoading) {
           return RoutePaths.splash;
         }
@@ -88,8 +90,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
 
       if (!signedIn) {
         if (loc == RoutePaths.otp) {
-          final bool hasOtp =
-              ref.read(riderPhoneAuthProvider).hasPendingOtpSession;
+          final bool hasOtp = ref
+              .read(riderPhoneAuthProvider)
+              .hasPendingOtpSession;
           if (!hasOtp) {
             return RoutePaths.login;
           }
@@ -101,7 +104,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
         return RoutePaths.login;
       }
 
-      final AsyncValue<bool> profileGate = ref.read(riderHasCompleteProfileProvider);
+      final AsyncValue<bool> profileGate = ref.read(
+        riderHasCompleteProfileProvider,
+      );
       // Profile stream remounts on uid change — wait so we don't bounce a
       // completed rider from /home → /auth/register during the first snapshot.
       if (profileGate.isLoading || profileGate.isRefreshing) {
@@ -109,9 +114,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       }
       if (profileGate.hasError) {
         // Offline / permission-denied is not "incomplete registration".
-        if (onAuth &&
-            loc != RoutePaths.login &&
-            loc != RoutePaths.otp) {
+        if (onAuth && loc != RoutePaths.login && loc != RoutePaths.otp) {
           return RoutePaths.shell;
         }
         return null;
@@ -217,14 +220,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: RoutePaths.reportPreview,
-        builder: (_, GoRouterState state) {
+        builder: (BuildContext context, GoRouterState state) {
           final RiderReportPreviewArgs? args =
               state.extra as RiderReportPreviewArgs?;
           if (args == null) {
-            return const _RouteFallbackPage(
-              message: 'Report not available. Generate a report first.',
+            return _RouteFallbackPage(
+              message: context.l10n.reportNotAvailable,
               fallbackPath: RoutePaths.report,
-              fallbackLabel: 'Go to reports',
+              fallbackLabel: context.l10n.goToReports,
             );
           }
           return RiderReportPreviewPage(args: args);
@@ -236,13 +239,13 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: RoutePaths.profileEdit,
-        builder: (_, GoRouterState state) {
+        builder: (BuildContext context, GoRouterState state) {
           final RiderProfile? profile = state.extra as RiderProfile?;
           if (profile == null || profile.uid.isEmpty) {
-            return const _RouteFallbackPage(
-              message: 'Profile not available. Open your profile first.',
+            return _RouteFallbackPage(
+              message: context.l10n.profileNotAvailable,
               fallbackPath: RoutePaths.settings,
-              fallbackLabel: 'Go to settings',
+              fallbackLabel: context.l10n.goToSettings,
             );
           }
           return RiderEditProfilePage(initialProfile: profile);
@@ -255,17 +258,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: RoutePaths.deleteAccount,
         builder: (_, _) => const RiderDeleteAccountPage(),
-
       ),
       GoRoute(
         path: RoutePaths.riderPlans,
         builder: (_, _) => const RiderPlanPurchasePage(),
-
       ),
     ],
-    errorBuilder: (_, GoRouterState state) => const Scaffold(
-      body: Center(child: Text('This page could not be found.')),
-    ),
+    errorBuilder: (BuildContext context, GoRouterState state) =>
+        Scaffold(body: Center(child: Text(context.l10n.pageNotFound))),
   );
 });
 
@@ -313,21 +313,21 @@ class _TripLoader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<RiderOrderDetail?> order =
-        ref.watch(riderOrderDetailProvider(orderId));
+    final AsyncValue<RiderOrderDetail?> order = ref.watch(
+      riderOrderDetailProvider(orderId),
+    );
     return order.when(
       data: (RiderOrderDetail? d) {
         if (d == null) {
-          return const Scaffold(
-            body: Center(child: Text('Order not found')),
+          return Scaffold(
+            body: Center(child: Text(context.l10n.orderNotFound)),
           );
         }
         return RiderTripNavigationPage(order: d);
       },
-      loading: () => const RiderLoadingScaffold(message: 'Loading trip…'),
-      error: (Object e, _) => Scaffold(
-        body: Center(child: Text(userFacingError(e))),
-      ),
+      loading: () => RiderLoadingScaffold(message: context.l10n.loadingTrip),
+      error: (Object e, _) =>
+          Scaffold(body: Center(child: Text(userFacingError(e)))),
     );
   }
 }
@@ -339,21 +339,19 @@ class _RideLoader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<RiderPassengerTrip?> trip =
-        ref.watch(riderPassengerTripProvider(tripId));
+    final AsyncValue<RiderPassengerTrip?> trip = ref.watch(
+      riderPassengerTripProvider(tripId),
+    );
     return trip.when(
       data: (RiderPassengerTrip? t) {
         if (t == null) {
-          return const Scaffold(
-            body: Center(child: Text('Ride not found')),
-          );
+          return Scaffold(body: Center(child: Text(context.l10n.rideNotFound)));
         }
         return RiderRideNavigationPage(trip: t);
       },
-      loading: () => const RiderLoadingScaffold(message: 'Loading ride…'),
-      error: (Object e, _) => Scaffold(
-        body: Center(child: Text(userFacingError(e))),
-      ),
+      loading: () => RiderLoadingScaffold(message: context.l10n.loadingRide),
+      error: (Object e, _) =>
+          Scaffold(body: Center(child: Text(userFacingError(e)))),
     );
   }
 }

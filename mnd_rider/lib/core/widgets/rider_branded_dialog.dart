@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
 
@@ -9,14 +10,14 @@ class RiderBrandedDialog extends StatelessWidget {
     required this.title,
     required this.message,
     required this.confirmLabel,
-    this.cancelLabel = 'Cancel',
+    this.cancelLabel,
     this.isDestructive = false,
   });
 
   final String title;
   final String message;
   final String confirmLabel;
-  final String cancelLabel;
+  final String? cancelLabel;
   final bool isDestructive;
 
   @override
@@ -39,13 +40,16 @@ class RiderBrandedDialog extends StatelessWidget {
           children: <Widget>[
             Text(
               title,
-              style:
-                  theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               message,
-              style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Row(
@@ -53,7 +57,7 @@ class RiderBrandedDialog extends StatelessWidget {
                 Expanded(
                   child: TextButton(
                     onPressed: () => Navigator.pop(context, false),
-                    child: Text(cancelLabel),
+                    child: Text(cancelLabel ?? context.l10n.cancelButton),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -62,11 +66,15 @@ class RiderBrandedDialog extends StatelessWidget {
                     onPressed: () => Navigator.pop(context, true),
                     style: FilledButton.styleFrom(
                       backgroundColor: isDestructive ? cs.error : cs.primary,
-                      foregroundColor: isDestructive ? cs.onError : cs.onPrimary,
+                      foregroundColor: isDestructive
+                          ? cs.onError
+                          : cs.onPrimary,
                       minimumSize: const Size.fromHeight(AppSpacing.touchMin),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.buttonRadius,
+                        ),
                       ),
                     ),
                     child: Text(confirmLabel),
@@ -88,7 +96,7 @@ Future<bool> showRiderConfirmDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
   bool isDestructive = false,
 }) async {
   final bool? result = await showDialog<bool>(

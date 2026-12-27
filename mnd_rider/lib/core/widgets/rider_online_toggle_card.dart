@@ -26,17 +26,25 @@ class RiderOnlineToggleCard extends StatelessWidget {
             : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         border: Border.all(
-          color: isOnline ? AppColors.onlineGreen : theme.colorScheme.outlineVariant,
+          color: isOnline
+              ? AppColors.onlineGreen
+              : theme.colorScheme.outlineVariant,
           width: 1.5,
         ),
       ),
       child: SwitchListTile(
         title: Text(
-          isOnline ? 'You\'re online' : context.l10n.youAreOfflineShort,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          isOnline
+              ? context.l10n.youAreOnlineShort
+              : context.l10n.youAreOfflineShort,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
         subtitle: Text(
-          isOnline ? 'Ready for delivery offers' : 'Go online to receive jobs',
+          isOnline
+              ? context.l10n.readyForDeliveryOffers
+              : context.l10n.goOnlineToReceiveJobs,
         ),
         value: isOnline,
         activeThumbColor: AppColors.onlineGreen,

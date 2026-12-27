@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/widgets/rider_primary_cta.dart';
 
@@ -10,13 +11,13 @@ class RiderErrorState extends StatelessWidget {
     required this.message,
     this.onRetry,
     this.icon = Icons.cloud_off_outlined,
-    this.retryLabel = 'Try again',
+    this.retryLabel,
   });
 
   final String message;
   final VoidCallback? onRetry;
   final IconData icon;
-  final String retryLabel;
+  final String? retryLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -41,12 +42,14 @@ class RiderErrorState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
           ),
           if (onRetry != null) ...<Widget>[
             const SizedBox(height: 20),
             RiderPrimaryCta(
-              label: retryLabel,
+              label: retryLabel ?? context.l10n.tryAgainButton,
               icon: Icons.refresh_rounded,
               onPressed: onRetry,
               color: cs.primary,

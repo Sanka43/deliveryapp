@@ -2721,6 +2721,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile'**
   String get navProfile;
+
+  /// Status.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re online'**
+  String get youAreOnlineShort;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for delivery offers'**
+  String get readyForDeliveryOffers;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online to receive jobs'**
+  String get goOnlineToReceiveJobs;
+
+  /// Loading text.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loadingEllipsis;
+
+  /// Body.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of Brum Driver is available. Please update to keep using the app.'**
+  String get newVersionAvailable;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Required'**
+  String get updateRequiredTitle;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Now'**
+  String get updateNowButton;
+
+  /// Fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Report not available. Generate a report first.'**
+  String get reportNotAvailable;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to reports'**
+  String get goToReports;
+
+  /// Fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile not available. Open your profile first.'**
+  String get profileNotAvailable;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to settings'**
+  String get goToSettings;
+
+  /// 404.
+  ///
+  /// In en, this message translates to:
+  /// **'This page could not be found.'**
+  String get pageNotFound;
+
+  /// Loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading trip…'**
+  String get loadingTrip;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride not found'**
+  String get rideNotFound;
+
+  /// Loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading ride…'**
+  String get loadingRide;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get markAllRead;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get noNotificationsYet;
+
+  /// Untitled notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateFallbackTitle;
 }
 
 class _AppLocalizationsDelegate

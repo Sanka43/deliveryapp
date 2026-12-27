@@ -1505,4 +1505,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navProfile => 'Profile';
+
+  @override
+  String get youAreOnlineShort => 'You\'re online';
+
+  @override
+  String get readyForDeliveryOffers => 'Ready for delivery offers';
+
+  @override
+  String get goOnlineToReceiveJobs => 'Go online to receive jobs';
+
+  @override
+  String get loadingEllipsis => 'Loading…';
+
+  @override
+  String get newVersionAvailable =>
+      'A new version of Brum Driver is available. Please update to keep using the app.';
+
+  @override
+  String get updateRequiredTitle => 'Update Required';
+
+  @override
+  String get updateNowButton => 'Update Now';
+
+  @override
+  String get reportNotAvailable =>
+      'Report not available. Generate a report first.';
+
+  @override
+  String get goToReports => 'Go to reports';
+
+  @override
+  String get profileNotAvailable =>
+      'Profile not available. Open your profile first.';
+
+  @override
+  String get goToSettings => 'Go to settings';
+
+  @override
+  String get pageNotFound => 'This page could not be found.';
+
+  @override
+  String get loadingTrip => 'Loading trip…';
+
+  @override
+  String get rideNotFound => 'Ride not found';
+
+  @override
+  String get loadingRide => 'Loading ride…';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String get noNotificationsYet => 'No notifications yet';
+
+  @override
+  String get updateFallbackTitle => 'Update';
 }

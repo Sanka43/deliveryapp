@@ -1502,4 +1502,62 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get navProfile => 'පැතිකඩ';
+
+  @override
+  String get youAreOnlineShort => 'ඔබ online';
+
+  @override
+  String get readyForDeliveryOffers => 'බෙදාහැරීම් භාර ගැනීමට සූදානම්';
+
+  @override
+  String get goOnlineToReceiveJobs => 'Jobs ලැබීමට online වන්න';
+
+  @override
+  String get loadingEllipsis => 'පූරණය වෙමින්…';
+
+  @override
+  String get newVersionAvailable =>
+      'Brum Driver හි නව අනුවාදයක් තිබේ. යෙදුම දිගටම භාවිත කිරීමට යාවත්කාලීන කරන්න.';
+
+  @override
+  String get updateRequiredTitle => 'යාවත්කාලීන කිරීම අවශ්‍යයි';
+
+  @override
+  String get updateNowButton => 'දැන් යාවත්කාලීන කරන්න';
+
+  @override
+  String get reportNotAvailable => 'වාර්තාව නැත. පළමුව වාර්තාවක් සාදන්න.';
+
+  @override
+  String get goToReports => 'වාර්තා වෙත යන්න';
+
+  @override
+  String get profileNotAvailable => 'පැතිකඩ නැත. පළමුව ඔබේ පැතිකඩ විවෘත කරන්න.';
+
+  @override
+  String get goToSettings => 'සැකසුම් වෙත යන්න';
+
+  @override
+  String get pageNotFound => 'මෙම පිටුව සොයාගත නොහැක.';
+
+  @override
+  String get loadingTrip => 'ගමන පූරණය වෙමින්…';
+
+  @override
+  String get rideNotFound => 'ගමන හමු නොවීය';
+
+  @override
+  String get loadingRide => 'ගමන පූරණය වෙමින්…';
+
+  @override
+  String get notificationsTitle => 'දැනුම්දීම්';
+
+  @override
+  String get markAllRead => 'සියල්ල කියවූ ලෙස සලකුණු කරන්න';
+
+  @override
+  String get noNotificationsYet => 'තවම දැනුම්දීම් නැත';
+
+  @override
+  String get updateFallbackTitle => 'යාවත්කාලීනය';
 }
