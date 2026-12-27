@@ -68,3 +68,4 @@ flutter:
     - assets/images/branding/app_icon.png
     - assets/images/branding/app_logo.png
     - assets/vehicles/
+    - google_fonts/
