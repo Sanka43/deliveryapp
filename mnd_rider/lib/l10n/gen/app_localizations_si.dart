@@ -1220,4 +1220,194 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get slipUploadTag => 'රිසිට්පත උඩුගත කිරීම';
+
+  @override
+  String get statusReadyForPickup => 'ලබා ගැනීමට සූදානම්';
+
+  @override
+  String get statusOnTheWay => 'මඟදී';
+
+  @override
+  String get statusAccepted => 'භාර ගත්තා';
+
+  @override
+  String get statusAssigned => 'පවරා ඇත';
+
+  @override
+  String get jobsTitle => 'Jobs';
+
+  @override
+  String get tripHistoryTooltip => 'බෙදාහැරීම් ඉතිහාසය';
+
+  @override
+  String get approvalPending => 'අනුමැතිය පොරොත්තුවෙන්';
+
+  @override
+  String get adminMustApprove =>
+      'jobs ගැනීමට පෙර Admin ඔබේ පැතිකඩ අනුමත කළ යුතුය.';
+
+  @override
+  String get openDeliveries => 'විවෘත බෙදාහැරීම්';
+
+  @override
+  String get liveLabel => 'සජීවී';
+
+  @override
+  String get offlineLabel => 'Offline';
+
+  @override
+  String get onlineLabel => 'Online';
+
+  @override
+  String get myDeliveries => 'මගේ බෙදාහැරීම්';
+
+  @override
+  String get viewAllButton => 'සියල්ල බලන්න';
+
+  @override
+  String get couldNotLoadDeliveries =>
+      'බෙදාහැරීම් පූරණය කළ නොහැක. යාවත්කාලීන කිරීමට පහළට අදින්න.';
+
+  @override
+  String get filterAllJobs => 'සියලු Jobs';
+
+  @override
+  String get filterDeliveries => 'බෙදාහැරීම්';
+
+  @override
+  String get filterPassengerRides => 'මගී ගමන්';
+
+  @override
+  String get youAreOffline => 'ඔබ දැනට offline';
+
+  @override
+  String get goOnlineForOffers =>
+      'සජීවී බෙදාහැරීම් ලබා ගැනීමට Home වෙතින් online වන්න.';
+
+  @override
+  String get homeArrowButton => 'Home →';
+
+  @override
+  String get activeDeliveryCaps => 'සක්‍රිය බෙදාහැරීම';
+
+  @override
+  String get assignedAfterApproval =>
+      'අනුමැතියෙන් පසු පවරන ලද බෙදාහැරීම් මෙහි පෙන්වයි.';
+
+  @override
+  String get acceptedJobsAppearHere =>
+      'ඔබ බෙදාහරින අතරතුර භාර ගත් jobs මෙහි පෙන්වයි.';
+
+  @override
+  String get goOnlineToClaim =>
+      'ඇණවුම් ලබා ගෙන බෙදාහැරීමට Home වෙතින් online වන්න.';
+
+  @override
+  String get couldNotLoadJobs => 'Jobs පූරණය කළ නොහැක';
+
+  @override
+  String get noOpenJobsNearby => 'ළඟපාත විවෘත jobs නැත';
+
+  @override
+  String get stayOnlineForOffers =>
+      'Online සිටින්න — නව බෙදාහැරීම් මෙහි පෙන්වයි.';
+
+  @override
+  String get finishCurrentDeliveryFirst => 'පළමුව වත්මන් බෙදාහැරීම අවසන් කරන්න';
+
+  @override
+  String get claimJobButton => 'Job ලබා ගන්න';
+
+  @override
+  String get payoutCaps => 'ගෙවීම';
+
+  @override
+  String get pickupCaps => 'ලබා ගැනීම';
+
+  @override
+  String get dropoffCaps => 'බැස්සවීම';
+
+  @override
+  String get orderDetailsTitle => 'ඇණවුම් විස්තර';
+
+  @override
+  String get orderNotFound => 'ඇණවුම හමු නොවීය';
+
+  @override
+  String get emergencyOrderNote =>
+      'හදිසි ඇණවුම — පාරිභෝගිකයා ඉක්මන් බෙදාහැරීමක් ඉල්ලා ඇත';
+
+  @override
+  String scheduledForWhen(String when) {
+    return '$when සඳහා සැලසුම් කර ඇත';
+  }
+
+  @override
+  String get subtotalLabel => 'උප එකතුව';
+
+  @override
+  String get discountLabel => 'වට්ටම';
+
+  @override
+  String get codToCollect => 'එකතු කළ යුතු COD';
+
+  @override
+  String get phoneLabel => 'දුරකථනය';
+
+  @override
+  String get noteLabel => 'සටහන';
+
+  @override
+  String get itemsLabel => 'අයිතම';
+
+  @override
+  String get callShopButton => 'සාප්පුවට අමතන්න';
+
+  @override
+  String get callCustomerButton => 'පාරිභෝගිකයාට අමතන්න';
+
+  @override
+  String get continueTripButton => 'ගමන දිගටම';
+
+  @override
+  String get emergencyBadge => 'හදිසි';
+
+  @override
+  String scheduledBadge(String when) {
+    return 'සැලසුම් කළේ $when';
+  }
+
+  @override
+  String get tripHistoryTitle => 'ගමන් ඉතිහාසය';
+
+  @override
+  String get noRidesYet => 'තවම ගමන් නැත';
+
+  @override
+  String get noDeliveriesYet => 'තවම බෙදාහැරීම් නැත';
+
+  @override
+  String get noDeliveriesOrRidesYet => 'තවම බෙදාහැරීම් හෝ ගමන් නැත';
+
+  @override
+  String get completedTripsShowHere =>
+      'සම්පූර්ණ කළ ගමන් සහ බෙදාහැරීම් මෙහි පෙන්වයි.';
+
+  @override
+  String get filterAll => 'සියල්ල';
+
+  @override
+  String get loadMoreButton => 'තවත් පෙන්වන්න';
+
+  @override
+  String get rideCompleted => 'ගමන · සම්පූර්ණයි';
+
+  @override
+  String get deliveryCompleted => 'බෙදාහැරීම · සම්පූර්ණයි';
+
+  @override
+  String get rideCancelled => 'ගමන · අවලංගුයි';
+
+  @override
+  String get deliveryCancelled => 'බෙදාහැරීම · අවලංගුයි';
 }

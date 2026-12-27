@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -43,7 +44,10 @@ class _RiderOpenJobsSectionState extends ConsumerState<RiderOpenJobsSection> {
     setState(() => _acceptingId = null);
 
     if (!result.isSuccess) {
-      showRiderSnackBar(context, result.error ?? 'Could not accept order');
+      showRiderSnackBar(
+        context,
+        result.error ?? context.l10n.couldNotAcceptOrder,
+      );
       return;
     }
     final String tripId = result.tripOrderId ?? request.orderId;
@@ -71,15 +75,15 @@ class _RiderOpenJobsSectionState extends ConsumerState<RiderOpenJobsSection> {
         ],
       ),
       error: (Object e, _) => _EmptyAvailable(
-        title: 'Couldn\'t load jobs',
+        title: context.l10n.couldNotLoadJobs,
         body: userFacingError(e),
         onRetry: () => ref.invalidate(rawOpenDeliveryRequestsProvider),
       ),
       data: (List<RiderDeliveryRequest> jobs) {
         if (jobs.isEmpty) {
-          return const _EmptyAvailable(
-            title: 'No open jobs nearby',
-            body: 'Stay online — new delivery offers will show up here.',
+          return _EmptyAvailable(
+            title: context.l10n.noOpenJobsNearby,
+            body: context.l10n.stayOnlineForOffers,
           );
         }
 
@@ -94,7 +98,7 @@ class _RiderOpenJobsSectionState extends ConsumerState<RiderOpenJobsSection> {
                 busy: acceptingThis,
                 blocked: hasActiveDelivery || _acceptingId != null,
                 blockedReason: hasActiveDelivery
-                    ? 'Finish current delivery first'
+                    ? context.l10n.finishCurrentDeliveryFirst
                     : null,
                 onAccept: () => _accept(job),
               ),
@@ -152,7 +156,7 @@ class _EmptyAvailable extends StatelessWidget {
             TextButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Try again'),
+              label: Text(context.l10n.tryAgainButton),
             ),
           ],
         ],
@@ -235,9 +239,9 @@ class _OpenJobCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
     final String payout = job.feeAfterTrip
-        ? 'Fee after trip'
+        ? context.l10n.offerFeeAfterTrip
         : LkrFormat.money(job.estimatedEarningsLkr);
-    final String acceptLabel = blockedReason ?? 'Claim Job';
+    final String acceptLabel = blockedReason ?? context.l10n.claimJobButton;
 
     return Material(
       color: cs.surface,
@@ -274,7 +278,7 @@ class _OpenJobCard extends StatelessWidget {
                           if (job.productsPaid)
                             _MetaChip(
                               icon: Icons.verified_outlined,
-                              label: 'Paid',
+                              label: context.l10n.statusPaid,
                               bg: AppColors.onlineGreen.withValues(alpha: 0.12),
                               fg: AppColors.onlineGreen,
                             ),
@@ -319,9 +323,11 @@ class _OpenJobCard extends StatelessWidget {
                     children: <Widget>[
                       if (!job.feeAfterTrip)
                         Text(
-                          'PAYOUT',
+                          context.l10n.payoutCaps,
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: cs.onPrimaryContainer.withValues(alpha: 0.75),
+                            color: cs.onPrimaryContainer.withValues(
+                              alpha: 0.75,
+                            ),
                             fontWeight: FontWeight.w800,
                             fontSize: 9,
                             letterSpacing: 0.5,
@@ -507,7 +513,7 @@ class _RouteStrip extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'PICKUP',
+                  context.l10n.pickupCaps,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: AppColors.pickupGreen,
                     fontWeight: FontWeight.w800,
@@ -526,7 +532,7 @@ class _RouteStrip extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'DROPOFF',
+                  context.l10n.dropoffCaps,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: AppColors.dropoffRed,
                     fontWeight: FontWeight.w800,

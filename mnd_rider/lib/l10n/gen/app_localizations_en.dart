@@ -1223,4 +1223,194 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get slipUploadTag => 'SLIP UPLOAD';
+
+  @override
+  String get statusReadyForPickup => 'Ready for pickup';
+
+  @override
+  String get statusOnTheWay => 'On the way';
+
+  @override
+  String get statusAccepted => 'Accepted';
+
+  @override
+  String get statusAssigned => 'Assigned';
+
+  @override
+  String get jobsTitle => 'Jobs';
+
+  @override
+  String get tripHistoryTooltip => 'Delivery history';
+
+  @override
+  String get approvalPending => 'Approval pending';
+
+  @override
+  String get adminMustApprove =>
+      'An admin must approve your profile before you can take jobs.';
+
+  @override
+  String get openDeliveries => 'Open deliveries';
+
+  @override
+  String get liveLabel => 'Live';
+
+  @override
+  String get offlineLabel => 'Offline';
+
+  @override
+  String get onlineLabel => 'Online';
+
+  @override
+  String get myDeliveries => 'My deliveries';
+
+  @override
+  String get viewAllButton => 'View all';
+
+  @override
+  String get couldNotLoadDeliveries =>
+      'Could not load deliveries. Pull to refresh.';
+
+  @override
+  String get filterAllJobs => 'All Jobs';
+
+  @override
+  String get filterDeliveries => 'Deliveries';
+
+  @override
+  String get filterPassengerRides => 'Passenger Rides';
+
+  @override
+  String get youAreOffline => 'You\'re currently offline';
+
+  @override
+  String get goOnlineForOffers =>
+      'Go online from Home to receive live delivery offers.';
+
+  @override
+  String get homeArrowButton => 'Home →';
+
+  @override
+  String get activeDeliveryCaps => 'ACTIVE DELIVERY';
+
+  @override
+  String get assignedAfterApproval =>
+      'Assigned deliveries will show here after approval.';
+
+  @override
+  String get acceptedJobsAppearHere =>
+      'Accepted jobs will appear here while you deliver.';
+
+  @override
+  String get goOnlineToClaim =>
+      'Go online from Home to claim and deliver orders.';
+
+  @override
+  String get couldNotLoadJobs => 'Couldn\'t load jobs';
+
+  @override
+  String get noOpenJobsNearby => 'No open jobs nearby';
+
+  @override
+  String get stayOnlineForOffers =>
+      'Stay online — new delivery offers will show up here.';
+
+  @override
+  String get finishCurrentDeliveryFirst => 'Finish current delivery first';
+
+  @override
+  String get claimJobButton => 'Claim Job';
+
+  @override
+  String get payoutCaps => 'PAYOUT';
+
+  @override
+  String get pickupCaps => 'PICKUP';
+
+  @override
+  String get dropoffCaps => 'DROPOFF';
+
+  @override
+  String get orderDetailsTitle => 'Order details';
+
+  @override
+  String get orderNotFound => 'Order not found';
+
+  @override
+  String get emergencyOrderNote =>
+      'Emergency order — customer requested a rush delivery';
+
+  @override
+  String scheduledForWhen(String when) {
+    return 'Scheduled for $when';
+  }
+
+  @override
+  String get subtotalLabel => 'Subtotal';
+
+  @override
+  String get discountLabel => 'Discount';
+
+  @override
+  String get codToCollect => 'COD to collect';
+
+  @override
+  String get phoneLabel => 'Phone';
+
+  @override
+  String get noteLabel => 'Note';
+
+  @override
+  String get itemsLabel => 'Items';
+
+  @override
+  String get callShopButton => 'Call shop';
+
+  @override
+  String get callCustomerButton => 'Call customer';
+
+  @override
+  String get continueTripButton => 'Continue trip';
+
+  @override
+  String get emergencyBadge => 'Emergency';
+
+  @override
+  String scheduledBadge(String when) {
+    return 'Scheduled $when';
+  }
+
+  @override
+  String get tripHistoryTitle => 'Trip history';
+
+  @override
+  String get noRidesYet => 'No rides yet';
+
+  @override
+  String get noDeliveriesYet => 'No deliveries yet';
+
+  @override
+  String get noDeliveriesOrRidesYet => 'No deliveries or rides yet';
+
+  @override
+  String get completedTripsShowHere =>
+      'Completed trips and rides will show up here.';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get loadMoreButton => 'Load more';
+
+  @override
+  String get rideCompleted => 'Ride · Completed';
+
+  @override
+  String get deliveryCompleted => 'Delivery · Completed';
+
+  @override
+  String get rideCancelled => 'Ride · Cancelled';
+
+  @override
+  String get deliveryCancelled => 'Delivery · Cancelled';
 }

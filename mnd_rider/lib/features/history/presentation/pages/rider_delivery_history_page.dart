@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
@@ -15,30 +16,33 @@ class RiderDeliveryHistoryPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<RiderDeliveryHistoryItem> allItems =
-        ref.watch(riderDeliveryHistoryProvider);
+    final List<RiderDeliveryHistoryItem> allItems = ref.watch(
+      riderDeliveryHistoryProvider,
+    );
     final RiderHistoryFilter filter = ref.watch(riderHistoryFilterProvider);
     final List<RiderDeliveryHistoryItem> items = switch (filter) {
       RiderHistoryFilter.all => allItems,
-      RiderHistoryFilter.delivery => allItems
-          .where((RiderDeliveryHistoryItem i) =>
-              i.kind == RiderHistoryKind.delivery)
-          .toList(growable: false),
-      RiderHistoryFilter.ride => allItems
-          .where(
-              (RiderDeliveryHistoryItem i) => i.kind == RiderHistoryKind.ride)
-          .toList(growable: false),
+      RiderHistoryFilter.delivery =>
+        allItems
+            .where(
+              (RiderDeliveryHistoryItem i) =>
+                  i.kind == RiderHistoryKind.delivery,
+            )
+            .toList(growable: false),
+      RiderHistoryFilter.ride =>
+        allItems
+            .where(
+              (RiderDeliveryHistoryItem i) => i.kind == RiderHistoryKind.ride,
+            )
+            .toList(growable: false),
     };
     final bool hasMore = ref.watch(riderDeliveryHistoryHasMoreProvider);
-    final bool loadingMore = ref
-            .watch(riderDeliveredHistoryPagedProvider)
-            .isLoading ||
+    final bool loadingMore =
+        ref.watch(riderDeliveredHistoryPagedProvider).isLoading ||
         ref.watch(riderCompletedTripsProvider).isLoading;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Trip history'),
-      ),
+      appBar: AppBar(title: Text(context.l10n.tripHistoryTitle)),
       body: Column(
         children: <Widget>[
           Padding(
@@ -52,22 +56,25 @@ class RiderDeliveryHistoryPage extends ConsumerWidget {
           Expanded(
             child: items.isEmpty
                 ? (loadingMore
-                    ? const RiderSkeletonList(count: 5)
-                    : RiderEmptyState(
-                        icon: switch (filter) {
-                          RiderHistoryFilter.ride => Icons.two_wheeler_rounded,
-                          RiderHistoryFilter.delivery =>
-                            Icons.delivery_dining_rounded,
-                          RiderHistoryFilter.all =>
-                            Icons.local_shipping_outlined,
-                        },
-                        title: switch (filter) {
-                          RiderHistoryFilter.ride => 'No rides yet',
-                          RiderHistoryFilter.delivery => 'No deliveries yet',
-                          RiderHistoryFilter.all => 'No deliveries or rides yet',
-                        },
-                        subtitle: 'Completed trips and rides will show up here.',
-                      ))
+                      ? const RiderSkeletonList(count: 5)
+                      : RiderEmptyState(
+                          icon: switch (filter) {
+                            RiderHistoryFilter.ride =>
+                              Icons.two_wheeler_rounded,
+                            RiderHistoryFilter.delivery =>
+                              Icons.delivery_dining_rounded,
+                            RiderHistoryFilter.all =>
+                              Icons.local_shipping_outlined,
+                          },
+                          title: switch (filter) {
+                            RiderHistoryFilter.ride => context.l10n.noRidesYet,
+                            RiderHistoryFilter.delivery =>
+                              context.l10n.noDeliveriesYet,
+                            RiderHistoryFilter.all =>
+                              context.l10n.noDeliveriesOrRidesYet,
+                          },
+                          subtitle: context.l10n.completedTripsShowHere,
+                        ))
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                     itemCount: items.length + (hasMore ? 1 : 0),
@@ -80,9 +87,11 @@ class RiderDeliveryHistoryPage extends ConsumerWidget {
                           onTap: loadingMore
                               ? null
                               : () => ref
-                                  .read(riderHistoryPageMultiplierProvider
-                                      .notifier)
-                                  .state++,
+                                    .read(
+                                      riderHistoryPageMultiplierProvider
+                                          .notifier,
+                                    )
+                                    .state++,
                         );
                       }
                       return _HistoryCard(
@@ -99,10 +108,7 @@ class RiderDeliveryHistoryPage extends ConsumerWidget {
 }
 
 class _HistoryFilterBar extends StatelessWidget {
-  const _HistoryFilterBar({
-    required this.selected,
-    required this.onChanged,
-  });
+  const _HistoryFilterBar({required this.selected, required this.onChanged});
 
   final RiderHistoryFilter selected;
   final ValueChanged<RiderHistoryFilter> onChanged;
@@ -114,9 +120,9 @@ class _HistoryFilterBar extends StatelessWidget {
       style: SegmentedButton.styleFrom(
         visualDensity: VisualDensity.compact,
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        textStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+        textStyle: Theme.of(
+          context,
+        ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         selectedBackgroundColor: cs.primary,
         selectedForegroundColor: cs.onPrimary,
         backgroundColor: cs.surface,
@@ -126,19 +132,19 @@ class _HistoryFilterBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
         ),
       ),
-      segments: const <ButtonSegment<RiderHistoryFilter>>[
+      segments: <ButtonSegment<RiderHistoryFilter>>[
         ButtonSegment<RiderHistoryFilter>(
           value: RiderHistoryFilter.all,
-          label: Text('All'),
+          label: Text(context.l10n.filterAll),
         ),
         ButtonSegment<RiderHistoryFilter>(
           value: RiderHistoryFilter.delivery,
-          label: Text('Delivery'),
+          label: Text(context.l10n.deliveryLabel),
           icon: Icon(Icons.delivery_dining_rounded, size: 15),
         ),
         ButtonSegment<RiderHistoryFilter>(
           value: RiderHistoryFilter.ride,
-          label: Text('Rides'),
+          label: Text(context.l10n.ridesLabel),
           icon: Icon(Icons.two_wheeler_rounded, size: 15),
         ),
       ],
@@ -168,7 +174,7 @@ class _LoadMoreRow extends StatelessWidget {
               )
             : TextButton(
                 onPressed: onTap,
-                child: const Text('Load more'),
+                child: Text(context.l10n.loadMoreButton),
               ),
       ),
     );
@@ -176,10 +182,7 @@ class _LoadMoreRow extends StatelessWidget {
 }
 
 class _HistoryCard extends StatelessWidget {
-  const _HistoryCard({
-    required this.item,
-    required this.formatMoney,
-  });
+  const _HistoryCard({required this.item, required this.formatMoney});
 
   final RiderDeliveryHistoryItem item;
   final String Function(double) formatMoney;
@@ -188,8 +191,7 @@ class _HistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
-    final Color statusColor =
-        item.completed ? AppColors.onlineGreen : cs.error;
+    final Color statusColor = item.completed ? AppColors.onlineGreen : cs.error;
 
     return Material(
       color: cs.surfaceContainerLow,
@@ -248,11 +250,11 @@ class _HistoryCard extends StatelessWidget {
                     Text(
                       item.completed
                           ? (item.kind == RiderHistoryKind.ride
-                              ? 'Ride · Completed'
-                              : 'Delivery · Completed')
+                                ? context.l10n.rideCompleted
+                                : context.l10n.deliveryCompleted)
                           : (item.kind == RiderHistoryKind.ride
-                              ? 'Ride · Cancelled'
-                              : 'Delivery · Cancelled'),
+                                ? context.l10n.rideCancelled
+                                : context.l10n.deliveryCancelled),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: statusColor,
                         fontWeight: FontWeight.w700,
@@ -273,10 +275,7 @@ class _HistoryCard extends StatelessWidget {
               text: item.pickupLabel,
             ),
             const SizedBox(height: 6),
-            _MiniRow(
-              icon: Icons.location_on_outlined,
-              text: item.dropoffLabel,
-            ),
+            _MiniRow(icon: Icons.location_on_outlined, text: item.dropoffLabel),
             const SizedBox(height: 8),
             Text(
               item.referenceForDisplay,
@@ -336,10 +335,7 @@ class _MiniRow extends StatelessWidget {
         Icon(icon, size: 18, color: AppColors.offlineGrey),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
-            text,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          child: Text(text, style: Theme.of(context).textTheme.bodySmall),
         ),
       ],
     );

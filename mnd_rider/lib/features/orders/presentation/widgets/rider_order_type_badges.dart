@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 
@@ -35,15 +36,17 @@ class RiderOrderTypeBadges extends StatelessWidget {
       runSpacing: 4,
       children: <Widget>[
         if (isEmergency)
-          const _Pill(
+          _Pill(
             icon: Icons.bolt_rounded,
-            label: 'Emergency',
+            label: context.l10n.emergencyBadge,
             color: AppColors.warningAmber,
           ),
         if (scheduledFor != null)
           _Pill(
             icon: Icons.schedule_rounded,
-            label: 'Scheduled ${formatScheduledFor(scheduledFor!)}',
+            label: context.l10n.scheduledBadge(
+              formatScheduledFor(scheduledFor!),
+            ),
             color: Theme.of(context).colorScheme.primary,
           ),
       ],
@@ -75,9 +78,9 @@ class _Pill extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

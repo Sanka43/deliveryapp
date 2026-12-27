@@ -2211,6 +2211,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SLIP UPLOAD'**
   String get slipUploadTag;
+
+  /// Order status.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup'**
+  String get statusReadyForPickup;
+
+  /// Order status.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get statusOnTheWay;
+
+  /// Order status.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get statusAccepted;
+
+  /// Order status.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get statusAssigned;
+
+  /// Tab title.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs'**
+  String get jobsTitle;
+
+  /// Tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery history'**
+  String get tripHistoryTooltip;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval pending'**
+  String get approvalPending;
+
+  /// Body.
+  ///
+  /// In en, this message translates to:
+  /// **'An admin must approve your profile before you can take jobs.'**
+  String get adminMustApprove;
+
+  /// Section.
+  ///
+  /// In en, this message translates to:
+  /// **'Open deliveries'**
+  String get openDeliveries;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get liveLabel;
+
+  /// Status.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offlineLabel;
+
+  /// Status.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get onlineLabel;
+
+  /// Section.
+  ///
+  /// In en, this message translates to:
+  /// **'My deliveries'**
+  String get myDeliveries;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get viewAllButton;
+
+  /// Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load deliveries. Pull to refresh.'**
+  String get couldNotLoadDeliveries;
+
+  /// Filter.
+  ///
+  /// In en, this message translates to:
+  /// **'All Jobs'**
+  String get filterAllJobs;
+
+  /// Filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries'**
+  String get filterDeliveries;
+
+  /// Filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger Rides'**
+  String get filterPassengerRides;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re currently offline'**
+  String get youAreOffline;
+
+  /// Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online from Home to receive live delivery offers.'**
+  String get goOnlineForOffers;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Home →'**
+  String get homeArrowButton;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE DELIVERY'**
+  String get activeDeliveryCaps;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned deliveries will show here after approval.'**
+  String get assignedAfterApproval;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted jobs will appear here while you deliver.'**
+  String get acceptedJobsAppearHere;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online from Home to claim and deliver orders.'**
+  String get goOnlineToClaim;
+
+  /// Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load jobs'**
+  String get couldNotLoadJobs;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No open jobs nearby'**
+  String get noOpenJobsNearby;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay online — new delivery offers will show up here.'**
+  String get stayOnlineForOffers;
+
+  /// Blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish current delivery first'**
+  String get finishCurrentDeliveryFirst;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim Job'**
+  String get claimJobButton;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'PAYOUT'**
+  String get payoutCaps;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'PICKUP'**
+  String get pickupCaps;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'DROPOFF'**
+  String get dropoffCaps;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Order details'**
+  String get orderDetailsTitle;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Order not found'**
+  String get orderNotFound;
+
+  /// Banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency order — customer requested a rush delivery'**
+  String get emergencyOrderNote;
+
+  /// Banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for {when}'**
+  String scheduledForWhen(String when);
+
+  /// Money row.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get subtotalLabel;
+
+  /// Money row.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get discountLabel;
+
+  /// Money row.
+  ///
+  /// In en, this message translates to:
+  /// **'COD to collect'**
+  String get codToCollect;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get phoneLabel;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get noteLabel;
+
+  /// Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get itemsLabel;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Call shop'**
+  String get callShopButton;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Call customer'**
+  String get callCustomerButton;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue trip'**
+  String get continueTripButton;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get emergencyBadge;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled {when}'**
+  String scheduledBadge(String when);
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip history'**
+  String get tripHistoryTitle;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No rides yet'**
+  String get noRidesYet;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No deliveries yet'**
+  String get noDeliveriesYet;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No deliveries or rides yet'**
+  String get noDeliveriesOrRidesYet;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed trips and rides will show up here.'**
+  String get completedTripsShowHere;
+
+  /// Segment.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMoreButton;
+
+  /// Row status.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride · Completed'**
+  String get rideCompleted;
+
+  /// Row status.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery · Completed'**
+  String get deliveryCompleted;
+
+  /// Row status.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride · Cancelled'**
+  String get rideCancelled;
+
+  /// Row status.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery · Cancelled'**
+  String get deliveryCancelled;
 }
 
 class _AppLocalizationsDelegate

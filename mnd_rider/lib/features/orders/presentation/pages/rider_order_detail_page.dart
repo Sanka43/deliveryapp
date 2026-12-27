@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,22 +16,22 @@ import 'package:mnd_rider/features/orders/presentation/providers/vendor_phone_pr
 import 'package:mnd_rider/features/orders/presentation/widgets/rider_order_type_badges.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-String _humanOrderStatus(String raw) {
+String _humanOrderStatus(BuildContext context, String raw) {
   switch (raw.trim().toLowerCase()) {
     case 'ready_for_pickup':
     case 'ready':
-      return 'Ready for pickup';
+      return context.l10n.statusReadyForPickup;
     case 'picked_up':
-      return 'Picked up';
+      return context.l10n.pickedUpButton;
     case 'on_the_way':
     case 'out_for_delivery':
-      return 'On the way';
+      return context.l10n.statusOnTheWay;
     case 'delivered':
-      return 'Delivered';
+      return context.l10n.deliveredButton;
     case 'cancelled':
-      return 'Cancelled';
+      return context.l10n.statusCancelled;
     case 'accepted':
-      return 'Accepted';
+      return context.l10n.statusAccepted;
     default:
       return raw.replaceAll('_', ' ');
   }
@@ -48,7 +49,7 @@ class RiderOrderDetailPage extends ConsumerWidget {
     }
     final Uri uri = Uri(scheme: 'tel', path: digits);
     if (!await launchUrl(uri) && context.mounted) {
-      showRiderSnackBar(context, 'Could not open phone dialer');
+      showRiderSnackBar(context, context.l10n.couldNotOpenDialer);
     }
   }
 
@@ -60,11 +61,11 @@ class RiderOrderDetailPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
-      appBar: AppBar(title: const Text('Order details')),
+      appBar: AppBar(title: Text(context.l10n.orderDetailsTitle)),
       body: orderAsync.when(
         data: (RiderOrderDetail? order) {
           if (order == null) {
-            return const Center(child: Text('Order not found'));
+            return Center(child: Text(context.l10n.orderNotFound));
           }
           final String? shopPhone = ref
               .watch(vendorPhoneProvider(order.vendorId))
@@ -180,7 +181,7 @@ class _Body extends StatelessWidget {
                       borderRadius: BorderRadius.circular(99),
                     ),
                     child: Text(
-                      _humanOrderStatus(order.status),
+                      _humanOrderStatus(context, order.status),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: statusColor,
                         fontWeight: FontWeight.w700,
@@ -223,7 +224,7 @@ class _Body extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Emergency order — customer requested a rush delivery',
+                          context.l10n.emergencyOrderNote,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: AppColors.errorRed,
                             fontWeight: FontWeight.w700,
@@ -253,15 +254,13 @@ class _Body extends StatelessWidget {
                   ),
                   child: Row(
                     children: <Widget>[
-                      Icon(
-                        Icons.schedule_rounded,
-                        color: cs.primary,
-                        size: 18,
-                      ),
+                      Icon(Icons.schedule_rounded, color: cs.primary, size: 18),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Scheduled for ${formatScheduledFor(order.scheduledFor!)}',
+                          context.l10n.scheduledForWhen(
+                            formatScheduledFor(order.scheduledFor!),
+                          ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: cs.primary,
                             fontWeight: FontWeight.w700,
@@ -299,7 +298,7 @@ class _Body extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Prepaid online — no cash to collect',
+                          context.l10n.paidOnlineNoCash,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: AppColors.onlineGreen,
                             fontWeight: FontWeight.w700,
@@ -310,16 +309,28 @@ class _Body extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _MoneyRow(label: 'Delivery fee', amount: order.deliveryFeeLkr),
+                _MoneyRow(
+                  label: context.l10n.deliveryFee,
+                  amount: order.deliveryFeeLkr,
+                ),
               ] else ...<Widget>[
                 if (!order.productsPaid)
-                  _MoneyRow(label: 'Subtotal', amount: order.subtotalLkr),
+                  _MoneyRow(
+                    label: context.l10n.subtotalLabel,
+                    amount: order.subtotalLkr,
+                  ),
                 if (order.discountLkr > 0)
-                  _MoneyRow(label: 'Discount', amount: -order.discountLkr),
-                _MoneyRow(label: 'Delivery fee', amount: order.deliveryFeeLkr),
+                  _MoneyRow(
+                    label: context.l10n.discountLabel,
+                    amount: -order.discountLkr,
+                  ),
+                _MoneyRow(
+                  label: context.l10n.deliveryFee,
+                  amount: order.deliveryFeeLkr,
+                ),
                 if (order.serviceChargeLkr > 0)
                   _MoneyRow(
-                    label: 'Service charge',
+                    label: context.l10n.serviceChargeLabel,
                     amount: order.serviceChargeLkr,
                   ),
                 const SizedBox(height: 8),
@@ -332,7 +343,7 @@ class _Body extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        'COD to collect',
+                        context.l10n.codToCollect,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.onSurface,
@@ -363,21 +374,21 @@ class _Body extends StatelessWidget {
               if ((order.pickupAddress ?? '').isNotEmpty) ...<Widget>[
                 _AddressRow(
                   icon: Icons.store_mall_directory_outlined,
-                  label: 'Pickup',
+                  label: context.l10n.pickupTitle,
                   text: order.pickupAddress!,
                 ),
                 const SizedBox(height: 12),
               ],
               _AddressRow(
                 icon: Icons.location_on_outlined,
-                label: 'Dropoff',
+                label: context.l10n.dropoffTitle,
                 text: order.dropoffAddressSingleLine,
               ),
               if (order.deliveryAddress.phone.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 12),
                 _AddressRow(
                   icon: Icons.phone_outlined,
-                  label: 'Phone',
+                  label: context.l10n.phoneLabel,
                   text: order.deliveryAddress.phone,
                 ),
               ],
@@ -385,7 +396,7 @@ class _Body extends StatelessWidget {
                 const SizedBox(height: 12),
                 _AddressRow(
                   icon: Icons.sticky_note_2_outlined,
-                  label: 'Note',
+                  label: context.l10n.noteLabel,
                   text: order.deliveryNote!,
                 ),
               ],
@@ -398,7 +409,7 @@ class _Body extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Items',
+                context.l10n.itemsLabel,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: cs.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
@@ -442,7 +453,7 @@ class _Body extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onCallShop,
               icon: const Icon(Icons.storefront_outlined),
-              label: const Text('Call shop'),
+              label: Text(context.l10n.callShopButton),
             ),
           ),
           const SizedBox(height: 10),
@@ -453,13 +464,13 @@ class _Body extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onCallCustomer,
               icon: const Icon(Icons.phone_outlined),
-              label: const Text('Call customer'),
+              label: Text(context.l10n.callCustomerButton),
             ),
           ),
         if (onContinueTrip != null) ...<Widget>[
           const SizedBox(height: 10),
           RiderPrimaryCta(
-            label: 'Continue trip',
+            label: context.l10n.continueTripButton,
             icon: Icons.navigation_rounded,
             color: cs.primary,
             foregroundColor: cs.onPrimary,

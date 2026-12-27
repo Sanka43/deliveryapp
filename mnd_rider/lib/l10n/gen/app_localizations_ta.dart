@@ -1239,4 +1239,196 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get slipUploadTag => 'சீட்டுப் பதிவேற்றம்';
+
+  @override
+  String get statusReadyForPickup => 'எடுக்கத் தயார்';
+
+  @override
+  String get statusOnTheWay => 'வழியில்';
+
+  @override
+  String get statusAccepted => 'ஏற்கப்பட்டது';
+
+  @override
+  String get statusAssigned => 'ஒதுக்கப்பட்டது';
+
+  @override
+  String get jobsTitle => 'வேலைகள்';
+
+  @override
+  String get tripHistoryTooltip => 'டெலிவரி வரலாறு';
+
+  @override
+  String get approvalPending => 'அனுமதி நிலுவையில்';
+
+  @override
+  String get adminMustApprove =>
+      'வேலைகளை எடுக்கும் முன் Admin உங்கள் சுயவிவரத்தை அனுமதிக்க வேண்டும்.';
+
+  @override
+  String get openDeliveries => 'திறந்த டெலிவரிகள்';
+
+  @override
+  String get liveLabel => 'நேரலை';
+
+  @override
+  String get offlineLabel => 'Offline';
+
+  @override
+  String get onlineLabel => 'Online';
+
+  @override
+  String get myDeliveries => 'எனது டெலிவரிகள்';
+
+  @override
+  String get viewAllButton => 'அனைத்தையும் காண்';
+
+  @override
+  String get couldNotLoadDeliveries =>
+      'டெலிவரிகளை ஏற்ற முடியவில்லை. புதுப்பிக்க இழுக்கவும்.';
+
+  @override
+  String get filterAllJobs => 'அனைத்து வேலைகள்';
+
+  @override
+  String get filterDeliveries => 'டெலிவரிகள்';
+
+  @override
+  String get filterPassengerRides => 'பயணிகள் சவாரிகள்';
+
+  @override
+  String get youAreOffline => 'நீங்கள் தற்போது offline';
+
+  @override
+  String get goOnlineForOffers =>
+      'நேரலை டெலிவரி வாய்ப்புகளைப் பெற Home இலிருந்து online ஆகவும்.';
+
+  @override
+  String get homeArrowButton => 'Home →';
+
+  @override
+  String get activeDeliveryCaps => 'செயலில் உள்ள டெலிவரி';
+
+  @override
+  String get assignedAfterApproval =>
+      'அனுமதிக்குப் பின் ஒதுக்கப்பட்ட டெலிவரிகள் இங்கே காட்டப்படும்.';
+
+  @override
+  String get acceptedJobsAppearHere =>
+      'நீங்கள் டெலிவரி செய்யும்போது ஏற்ற வேலைகள் இங்கே தோன்றும்.';
+
+  @override
+  String get goOnlineToClaim =>
+      'ஆர்டர்களைப் பெற்று டெலிவரி செய்ய Home இலிருந்து online ஆகவும்.';
+
+  @override
+  String get couldNotLoadJobs => 'வேலைகளை ஏற்ற முடியவில்லை';
+
+  @override
+  String get noOpenJobsNearby => 'அருகில் திறந்த வேலைகள் இல்லை';
+
+  @override
+  String get stayOnlineForOffers =>
+      'Online ஆக இருங்கள் — புதிய டெலிவரி வாய்ப்புகள் இங்கே தோன்றும்.';
+
+  @override
+  String get finishCurrentDeliveryFirst =>
+      'முதலில் தற்போதைய டெலிவரியை முடிக்கவும்';
+
+  @override
+  String get claimJobButton => 'வேலையைப் பெறு';
+
+  @override
+  String get payoutCaps => 'கொடுப்பனவு';
+
+  @override
+  String get pickupCaps => 'எடுப்பு';
+
+  @override
+  String get dropoffCaps => 'இறக்கம்';
+
+  @override
+  String get orderDetailsTitle => 'ஆர்டர் விவரங்கள்';
+
+  @override
+  String get orderNotFound => 'ஆர்டர் கிடைக்கவில்லை';
+
+  @override
+  String get emergencyOrderNote =>
+      'அவசர ஆர்டர் — வாடிக்கையாளர் விரைவு டெலிவரி கோரினார்';
+
+  @override
+  String scheduledForWhen(String when) {
+    return '$when க்குத் திட்டமிடப்பட்டது';
+  }
+
+  @override
+  String get subtotalLabel => 'துணைத் தொகை';
+
+  @override
+  String get discountLabel => 'தள்ளுபடி';
+
+  @override
+  String get codToCollect => 'வசூலிக்க வேண்டிய COD';
+
+  @override
+  String get phoneLabel => 'தொலைபேசி';
+
+  @override
+  String get noteLabel => 'குறிப்பு';
+
+  @override
+  String get itemsLabel => 'பொருட்கள்';
+
+  @override
+  String get callShopButton => 'கடையை அழை';
+
+  @override
+  String get callCustomerButton => 'வாடிக்கையாளரை அழை';
+
+  @override
+  String get continueTripButton => 'பயணத்தைத் தொடர்';
+
+  @override
+  String get emergencyBadge => 'அவசரம்';
+
+  @override
+  String scheduledBadge(String when) {
+    return 'திட்டமிடப்பட்டது $when';
+  }
+
+  @override
+  String get tripHistoryTitle => 'பயண வரலாறு';
+
+  @override
+  String get noRidesYet => 'இன்னும் சவாரிகள் இல்லை';
+
+  @override
+  String get noDeliveriesYet => 'இன்னும் டெலிவரிகள் இல்லை';
+
+  @override
+  String get noDeliveriesOrRidesYet =>
+      'இன்னும் டெலிவரிகள் அல்லது சவாரிகள் இல்லை';
+
+  @override
+  String get completedTripsShowHere =>
+      'முடிந்த பயணங்களும் சவாரிகளும் இங்கே தோன்றும்.';
+
+  @override
+  String get filterAll => 'அனைத்தும்';
+
+  @override
+  String get loadMoreButton => 'மேலும் ஏற்று';
+
+  @override
+  String get rideCompleted => 'சவாரி · முடிந்தது';
+
+  @override
+  String get deliveryCompleted => 'டெலிவரி · முடிந்தது';
+
+  @override
+  String get rideCancelled => 'சவாரி · ரத்து';
+
+  @override
+  String get deliveryCancelled => 'டெலிவரி · ரத்து';
 }

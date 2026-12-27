@@ -1717,5 +1717,251 @@
   "slipUploadTag": "SLIP UPLOAD",
   "@slipUploadTag": {
     "description": "Tag."
+  },
+  "statusReadyForPickup": "Ready for pickup",
+  "@statusReadyForPickup": {
+    "description": "Order status."
+  },
+  "statusOnTheWay": "On the way",
+  "@statusOnTheWay": {
+    "description": "Order status."
+  },
+  "statusAccepted": "Accepted",
+  "@statusAccepted": {
+    "description": "Order status."
+  },
+  "statusAssigned": "Assigned",
+  "@statusAssigned": {
+    "description": "Order status."
+  },
+  "jobsTitle": "Jobs",
+  "@jobsTitle": {
+    "description": "Tab title."
+  },
+  "tripHistoryTooltip": "Delivery history",
+  "@tripHistoryTooltip": {
+    "description": "Tooltip."
+  },
+  "approvalPending": "Approval pending",
+  "@approvalPending": {
+    "description": "Title."
+  },
+  "adminMustApprove": "An admin must approve your profile before you can take jobs.",
+  "@adminMustApprove": {
+    "description": "Body."
+  },
+  "openDeliveries": "Open deliveries",
+  "@openDeliveries": {
+    "description": "Section."
+  },
+  "liveLabel": "Live",
+  "@liveLabel": {
+    "description": "Badge."
+  },
+  "offlineLabel": "Offline",
+  "@offlineLabel": {
+    "description": "Status."
+  },
+  "onlineLabel": "Online",
+  "@onlineLabel": {
+    "description": "Status."
+  },
+  "myDeliveries": "My deliveries",
+  "@myDeliveries": {
+    "description": "Section."
+  },
+  "viewAllButton": "View all",
+  "@viewAllButton": {
+    "description": "Button."
+  },
+  "couldNotLoadDeliveries": "Could not load deliveries. Pull to refresh.",
+  "@couldNotLoadDeliveries": {
+    "description": "Error."
+  },
+  "filterAllJobs": "All Jobs",
+  "@filterAllJobs": {
+    "description": "Filter."
+  },
+  "filterDeliveries": "Deliveries",
+  "@filterDeliveries": {
+    "description": "Filter."
+  },
+  "filterPassengerRides": "Passenger Rides",
+  "@filterPassengerRides": {
+    "description": "Filter."
+  },
+  "youAreOffline": "You're currently offline",
+  "@youAreOffline": {
+    "description": "Title."
+  },
+  "goOnlineForOffers": "Go online from Home to receive live delivery offers.",
+  "@goOnlineForOffers": {
+    "description": "Body."
+  },
+  "homeArrowButton": "Home →",
+  "@homeArrowButton": {
+    "description": "Button."
+  },
+  "activeDeliveryCaps": "ACTIVE DELIVERY",
+  "@activeDeliveryCaps": {
+    "description": "Label."
+  },
+  "assignedAfterApproval": "Assigned deliveries will show here after approval.",
+  "@assignedAfterApproval": {
+    "description": "Empty."
+  },
+  "acceptedJobsAppearHere": "Accepted jobs will appear here while you deliver.",
+  "@acceptedJobsAppearHere": {
+    "description": "Empty."
+  },
+  "goOnlineToClaim": "Go online from Home to claim and deliver orders.",
+  "@goOnlineToClaim": {
+    "description": "Empty."
+  },
+  "couldNotLoadJobs": "Couldn't load jobs",
+  "@couldNotLoadJobs": {
+    "description": "Error."
+  },
+  "noOpenJobsNearby": "No open jobs nearby",
+  "@noOpenJobsNearby": {
+    "description": "Empty."
+  },
+  "stayOnlineForOffers": "Stay online — new delivery offers will show up here.",
+  "@stayOnlineForOffers": {
+    "description": "Empty."
+  },
+  "finishCurrentDeliveryFirst": "Finish current delivery first",
+  "@finishCurrentDeliveryFirst": {
+    "description": "Blocked."
+  },
+  "claimJobButton": "Claim Job",
+  "@claimJobButton": {
+    "description": "Button."
+  },
+  "payoutCaps": "PAYOUT",
+  "@payoutCaps": {
+    "description": "Label."
+  },
+  "pickupCaps": "PICKUP",
+  "@pickupCaps": {
+    "description": "Label."
+  },
+  "dropoffCaps": "DROPOFF",
+  "@dropoffCaps": {
+    "description": "Label."
+  },
+  "orderDetailsTitle": "Order details",
+  "@orderDetailsTitle": {
+    "description": "Title."
+  },
+  "orderNotFound": "Order not found",
+  "@orderNotFound": {
+    "description": "Empty."
+  },
+  "emergencyOrderNote": "Emergency order — customer requested a rush delivery",
+  "@emergencyOrderNote": {
+    "description": "Banner."
+  },
+  "scheduledForWhen": "Scheduled for {when}",
+  "@scheduledForWhen": {
+    "description": "Banner.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "subtotalLabel": "Subtotal",
+  "@subtotalLabel": {
+    "description": "Money row."
+  },
+  "discountLabel": "Discount",
+  "@discountLabel": {
+    "description": "Money row."
+  },
+  "codToCollect": "COD to collect",
+  "@codToCollect": {
+    "description": "Money row."
+  },
+  "phoneLabel": "Phone",
+  "@phoneLabel": {
+    "description": "Label."
+  },
+  "noteLabel": "Note",
+  "@noteLabel": {
+    "description": "Label."
+  },
+  "itemsLabel": "Items",
+  "@itemsLabel": {
+    "description": "Heading."
+  },
+  "callShopButton": "Call shop",
+  "@callShopButton": {
+    "description": "Button."
+  },
+  "callCustomerButton": "Call customer",
+  "@callCustomerButton": {
+    "description": "Button."
+  },
+  "continueTripButton": "Continue trip",
+  "@continueTripButton": {
+    "description": "Button."
+  },
+  "emergencyBadge": "Emergency",
+  "@emergencyBadge": {
+    "description": "Badge."
+  },
+  "scheduledBadge": "Scheduled {when}",
+  "@scheduledBadge": {
+    "description": "Badge.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "tripHistoryTitle": "Trip history",
+  "@tripHistoryTitle": {
+    "description": "Title."
+  },
+  "noRidesYet": "No rides yet",
+  "@noRidesYet": {
+    "description": "Empty."
+  },
+  "noDeliveriesYet": "No deliveries yet",
+  "@noDeliveriesYet": {
+    "description": "Empty."
+  },
+  "noDeliveriesOrRidesYet": "No deliveries or rides yet",
+  "@noDeliveriesOrRidesYet": {
+    "description": "Empty."
+  },
+  "completedTripsShowHere": "Completed trips and rides will show up here.",
+  "@completedTripsShowHere": {
+    "description": "Empty."
+  },
+  "filterAll": "All",
+  "@filterAll": {
+    "description": "Segment."
+  },
+  "loadMoreButton": "Load more",
+  "@loadMoreButton": {
+    "description": "Button."
+  },
+  "rideCompleted": "Ride · Completed",
+  "@rideCompleted": {
+    "description": "Row status."
+  },
+  "deliveryCompleted": "Delivery · Completed",
+  "@deliveryCompleted": {
+    "description": "Row status."
+  },
+  "rideCancelled": "Ride · Cancelled",
+  "@rideCancelled": {
+    "description": "Row status."
+  },
+  "deliveryCancelled": "Delivery · Cancelled",
+  "@deliveryCancelled": {
+    "description": "Row status."
   }
 }

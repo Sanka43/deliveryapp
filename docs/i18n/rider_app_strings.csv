@@ -354,3 +354,62 @@ cardPaymentSubtitle,"Visa, Mastercard, Genie, eZ Cash · Instant","Visa, Masterc
 bankTransferCdm,Bank Transfer / CDM,බැංකු මාරුව / CDM,வங்கிப் பரிமாற்றம் / CDM,HIGH,draft
 bankTransferSubtitle,Deposit to bank & upload slip · Admin verified,බැංකුවට තැන්පත් කර රිසිට්පත උඩුගත කරන්න · Admin තහවුරු කරයි,வங்கியில் வைப்பு செய்து சீட்டைப் பதிவேற்றவும் · Admin சரிபார்ப்பு,HIGH,draft
 slipUploadTag,SLIP UPLOAD,රිසිට්පත උඩුගත කිරීම,சீட்டுப் பதிவேற்றம்,LOW,draft
+statusReadyForPickup,Ready for pickup,ලබා ගැනීමට සූදානම්,எடுக்கத் தயார்,LOW,draft
+statusOnTheWay,On the way,මඟදී,வழியில்,LOW,draft
+statusAccepted,Accepted,භාර ගත්තා,ஏற்கப்பட்டது,LOW,draft
+statusAssigned,Assigned,පවරා ඇත,ஒதுக்கப்பட்டது,LOW,draft
+jobsTitle,Jobs,Jobs,வேலைகள்,LOW,draft
+tripHistoryTooltip,Delivery history,බෙදාහැරීම් ඉතිහාසය,டெலிவரி வரலாறு,LOW,draft
+approvalPending,Approval pending,අනුමැතිය පොරොත්තුවෙන්,அனுமதி நிலுவையில்,LOW,draft
+adminMustApprove,An admin must approve your profile before you can take jobs.,jobs ගැනීමට පෙර Admin ඔබේ පැතිකඩ අනුමත කළ යුතුය.,வேலைகளை எடுக்கும் முன் Admin உங்கள் சுயவிவரத்தை அனுமதிக்க வேண்டும்.,LOW,draft
+openDeliveries,Open deliveries,විවෘත බෙදාහැරීම්,திறந்த டெலிவரிகள்,LOW,draft
+liveLabel,Live,සජීවී,நேரலை,LOW,draft
+offlineLabel,Offline,Offline,Offline,LOW,draft
+onlineLabel,Online,Online,Online,LOW,draft
+myDeliveries,My deliveries,මගේ බෙදාහැරීම්,எனது டெலிவரிகள்,LOW,draft
+viewAllButton,View all,සියල්ල බලන්න,அனைத்தையும் காண்,LOW,draft
+couldNotLoadDeliveries,Could not load deliveries. Pull to refresh.,බෙදාහැරීම් පූරණය කළ නොහැක. යාවත්කාලීන කිරීමට පහළට අදින්න.,டெலிவரிகளை ஏற்ற முடியவில்லை. புதுப்பிக்க இழுக்கவும்.,LOW,draft
+filterAllJobs,All Jobs,සියලු Jobs,அனைத்து வேலைகள்,LOW,draft
+filterDeliveries,Deliveries,බෙදාහැරීම්,டெலிவரிகள்,LOW,draft
+filterPassengerRides,Passenger Rides,මගී ගමන්,பயணிகள் சவாரிகள்,LOW,draft
+youAreOffline,You're currently offline,ඔබ දැනට offline,நீங்கள் தற்போது offline,LOW,draft
+goOnlineForOffers,Go online from Home to receive live delivery offers.,සජීවී බෙදාහැරීම් ලබා ගැනීමට Home වෙතින් online වන්න.,நேரலை டெலிவரி வாய்ப்புகளைப் பெற Home இலிருந்து online ஆகவும்.,LOW,draft
+homeArrowButton,Home →,Home →,Home →,LOW,draft
+activeDeliveryCaps,ACTIVE DELIVERY,සක්‍රිය බෙදාහැරීම,செயலில் உள்ள டெலிவரி,LOW,draft
+assignedAfterApproval,Assigned deliveries will show here after approval.,අනුමැතියෙන් පසු පවරන ලද බෙදාහැරීම් මෙහි පෙන්වයි.,அனுமதிக்குப் பின் ஒதுக்கப்பட்ட டெலிவரிகள் இங்கே காட்டப்படும்.,LOW,draft
+acceptedJobsAppearHere,Accepted jobs will appear here while you deliver.,ඔබ බෙදාහරින අතරතුර භාර ගත් jobs මෙහි පෙන්වයි.,நீங்கள் டெலிவரி செய்யும்போது ஏற்ற வேலைகள் இங்கே தோன்றும்.,LOW,draft
+goOnlineToClaim,Go online from Home to claim and deliver orders.,ඇණවුම් ලබා ගෙන බෙදාහැරීමට Home වෙතින් online වන්න.,ஆர்டர்களைப் பெற்று டெலிவரி செய்ய Home இலிருந்து online ஆகவும்.,LOW,draft
+couldNotLoadJobs,Couldn't load jobs,Jobs පූරණය කළ නොහැක,வேலைகளை ஏற்ற முடியவில்லை,LOW,draft
+noOpenJobsNearby,No open jobs nearby,ළඟපාත විවෘත jobs නැත,அருகில் திறந்த வேலைகள் இல்லை,LOW,draft
+stayOnlineForOffers,Stay online — new delivery offers will show up here.,Online සිටින්න — නව බෙදාහැරීම් මෙහි පෙන්වයි.,Online ஆக இருங்கள் — புதிய டெலிவரி வாய்ப்புகள் இங்கே தோன்றும்.,LOW,draft
+finishCurrentDeliveryFirst,Finish current delivery first,පළමුව වත්මන් බෙදාහැරීම අවසන් කරන්න,முதலில் தற்போதைய டெலிவரியை முடிக்கவும்,LOW,draft
+claimJobButton,Claim Job,Job ලබා ගන්න,வேலையைப் பெறு,LOW,draft
+payoutCaps,PAYOUT,ගෙවීම,கொடுப்பனவு,HIGH,draft
+pickupCaps,PICKUP,ලබා ගැනීම,எடுப்பு,LOW,draft
+dropoffCaps,DROPOFF,බැස්සවීම,இறக்கம்,LOW,draft
+orderDetailsTitle,Order details,ඇණවුම් විස්තර,ஆர்டர் விவரங்கள்,LOW,draft
+orderNotFound,Order not found,ඇණවුම හමු නොවීය,ஆர்டர் கிடைக்கவில்லை,LOW,draft
+emergencyOrderNote,Emergency order — customer requested a rush delivery,හදිසි ඇණවුම — පාරිභෝගිකයා ඉක්මන් බෙදාහැරීමක් ඉල්ලා ඇත,அவசர ஆர்டர் — வாடிக்கையாளர் விரைவு டெலிவரி கோரினார்,LOW,draft
+scheduledForWhen,Scheduled for {when},{when} සඳහා සැලසුම් කර ඇත,{when} க்குத் திட்டமிடப்பட்டது,LOW,draft
+subtotalLabel,Subtotal,උප එකතුව,துணைத் தொகை,HIGH,draft
+discountLabel,Discount,වට්ටම,தள்ளுபடி,HIGH,draft
+codToCollect,COD to collect,එකතු කළ යුතු COD,வசூலிக்க வேண்டிய COD,HIGH,draft
+phoneLabel,Phone,දුරකථනය,தொலைபேசி,LOW,draft
+noteLabel,Note,සටහන,குறிப்பு,LOW,draft
+itemsLabel,Items,අයිතම,பொருட்கள்,LOW,draft
+callShopButton,Call shop,සාප්පුවට අමතන්න,கடையை அழை,LOW,draft
+callCustomerButton,Call customer,පාරිභෝගිකයාට අමතන්න,வாடிக்கையாளரை அழை,LOW,draft
+continueTripButton,Continue trip,ගමන දිගටම,பயணத்தைத் தொடர்,LOW,draft
+emergencyBadge,Emergency,හදිසි,அவசரம்,LOW,draft
+scheduledBadge,Scheduled {when},සැලසුම් කළේ {when},திட்டமிடப்பட்டது {when},LOW,draft
+tripHistoryTitle,Trip history,ගමන් ඉතිහාසය,பயண வரலாறு,LOW,draft
+noRidesYet,No rides yet,තවම ගමන් නැත,இன்னும் சவாரிகள் இல்லை,LOW,draft
+noDeliveriesYet,No deliveries yet,තවම බෙදාහැරීම් නැත,இன்னும் டெலிவரிகள் இல்லை,LOW,draft
+noDeliveriesOrRidesYet,No deliveries or rides yet,තවම බෙදාහැරීම් හෝ ගමන් නැත,இன்னும் டெலிவரிகள் அல்லது சவாரிகள் இல்லை,LOW,draft
+completedTripsShowHere,Completed trips and rides will show up here.,සම්පූර්ණ කළ ගමන් සහ බෙදාහැරීම් මෙහි පෙන්වයි.,முடிந்த பயணங்களும் சவாரிகளும் இங்கே தோன்றும்.,LOW,draft
+filterAll,All,සියල්ල,அனைத்தும்,LOW,draft
+loadMoreButton,Load more,තවත් පෙන්වන්න,மேலும் ஏற்று,LOW,draft
+rideCompleted,Ride · Completed,ගමන · සම්පූර්ණයි,சவாரி · முடிந்தது,LOW,draft
+deliveryCompleted,Delivery · Completed,බෙදාහැරීම · සම්පූර්ණයි,டெலிவரி · முடிந்தது,LOW,draft
+rideCancelled,Ride · Cancelled,ගමන · අවලංගුයි,சவாரி · ரத்து,LOW,draft
+deliveryCancelled,Delivery · Cancelled,බෙදාහැරීම · අවලංගුයි,டெலிவரி · ரத்து,LOW,draft

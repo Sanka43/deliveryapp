@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,22 +26,22 @@ enum _JobsFilter { all, deliveries, rides }
 class RiderJobsTabPage extends ConsumerStatefulWidget {
   const RiderJobsTabPage({super.key});
 
-  static String humanStatus(String raw) {
+  static String humanStatus(BuildContext context, String raw) {
     switch (raw.trim().toLowerCase()) {
       case 'ready_for_pickup':
       case 'ready':
-        return 'Ready for pickup';
+        return context.l10n.statusReadyForPickup;
       case 'picked_up':
-        return 'Picked up';
+        return context.l10n.pickedUpButton;
       case 'on_the_way':
       case 'out_for_delivery':
-        return 'On the way';
+        return context.l10n.statusOnTheWay;
       case 'delivered':
-        return 'Delivered';
+        return context.l10n.deliveredButton;
       case 'accepted':
-        return 'Accepted';
+        return context.l10n.statusAccepted;
       case 'assigned':
-        return 'Assigned';
+        return context.l10n.statusAssigned;
       default:
         return raw.replaceAll('_', ' ');
     }
@@ -57,8 +58,9 @@ class _RiderJobsTabPageState extends ConsumerState<RiderJobsTabPage> {
   Widget build(BuildContext context) {
     final RiderDashboardState dash = ref.watch(riderDashboardProvider);
     final bool approved = ref.watch(riderIsApprovedToDriveProvider);
-    final AsyncValue<List<RiderAssignedOrder>> assigned =
-        ref.watch(assignedRiderOrdersProvider);
+    final AsyncValue<List<RiderAssignedOrder>> assigned = ref.watch(
+      assignedRiderOrdersProvider,
+    );
     final String? activeId = ref.watch(activeRiderOrderIdProvider);
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
@@ -86,7 +88,7 @@ class _RiderJobsTabPageState extends ConsumerState<RiderJobsTabPage> {
                 children: <Widget>[
                   Flexible(
                     child: Text(
-                      'Jobs',
+                      context.l10n.jobsTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.headlineSmall?.copyWith(
@@ -104,7 +106,7 @@ class _RiderJobsTabPageState extends ConsumerState<RiderJobsTabPage> {
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
                   child: IconButton.outlined(
-                    tooltip: 'Delivery history',
+                    tooltip: context.l10n.tripHistoryTooltip,
                     onPressed: () => context.push(RoutePaths.history),
                     style: IconButton.styleFrom(
                       side: BorderSide(color: cs.outlineVariant),
@@ -122,151 +124,155 @@ class _RiderJobsTabPageState extends ConsumerState<RiderJobsTabPage> {
                 16 + riderFloatingNavTotalHeight(context),
               ),
               sliver: SliverList(
-                delegate: SliverChildListDelegate(
-                  <Widget>[
-                    // Modern segmented filter bar
-                    _JobsFilterBar(
-                      selected: _filter,
-                      onChanged: (_JobsFilter next) {
-                        setState(() => _filter = next);
-                      },
+                delegate: SliverChildListDelegate(<Widget>[
+                  // Modern segmented filter bar
+                  _JobsFilterBar(
+                    selected: _filter,
+                    onChanged: (_JobsFilter next) {
+                      setState(() => _filter = next);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  if (!approved) ...<Widget>[
+                    _NoticeBanner(
+                      tone: AppColors.warningAmber,
+                      title: context.l10n.approvalPending,
+                      body: context.l10n.adminMustApprove,
                     ),
                     const SizedBox(height: 16),
-                    if (!approved) ...<Widget>[
-                      const _NoticeBanner(
-                        tone: AppColors.warningAmber,
-                        title: 'Approval pending',
-                        body:
-                            'An admin must approve your profile before you can take jobs.',
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    if (activeId != null) ...<Widget>[
-                      ref.watch(riderOrderDetailProvider(activeId)).when(
-                            data: (RiderOrderDetail? order) {
-                              if (order == null) {
-                                return const SizedBox.shrink();
-                              }
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 16),
-                                child: _ActiveTripBanner(
-                                  storeName: order.storeName,
-                                  status: RiderJobsTabPage.humanStatus(
-                                    order.status,
-                                  ),
-                                  reference: order.referenceForDisplay,
-                                  onContinue: () => context.push(
-                                    '${RoutePaths.trip}/${order.id}',
-                                    extra: order,
-                                  ),
-                                ),
-                              );
-                            },
-                            loading: () => const Padding(
-                              padding: EdgeInsets.only(bottom: 16),
-                              child: LinearProgressIndicator(minHeight: 2),
-                            ),
-                            error: (_, _) => const SizedBox.shrink(),
-                          ),
-                    ],
-                    const RiderUnpaidRideBanner(
-                      margin: EdgeInsets.only(bottom: 16),
-                    ),
-                    const RiderCashHoldBanner(
-                      margin: EdgeInsets.only(bottom: 16),
-                    ),
-                    if (approved &&
-                        (_filter == _JobsFilter.all ||
-                            _filter == _JobsFilter.deliveries)) ...<Widget>[
-                      _SectionLabel(
-                        title: 'Open deliveries',
-                        trailing: dash.isOnline ? 'Live' : 'Offline',
-                      ),
-                      const SizedBox(height: 10),
-                      if (!dash.isOnline)
-                        _OfflineNoticeCard(
-                          onOpenHome: () {
-                            ref.read(riderShellTabIndexProvider.notifier).state =
-                                0;
-                          },
-                        )
-                      else
-                        const RiderOpenJobsSection(),
-                      const SizedBox(height: 22),
-                    ],
-                    if (approved &&
-                        (_filter == _JobsFilter.all ||
-                            _filter == _JobsFilter.rides)) ...<Widget>[
-                      const RiderPassengerRidesSection(),
-                      const SizedBox(height: 22),
-                    ],
-                    if (_filter != _JobsFilter.rides) ...<Widget>[
-                      _SectionLabel(
-                        title: 'My deliveries',
-                        trailingAction: TextButton(
-                          onPressed: () => context.push(RoutePaths.history),
-                          style: TextButton.styleFrom(
-                            foregroundColor: cs.primary,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: const Text('View all'),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      assigned.when(
-                        data: (List<RiderAssignedOrder> list) {
-                          if (list.isEmpty) {
-                            return _EmptyDeliveries(
-                              isOnline: dash.isOnline,
-                              approved: approved,
-                            );
-                          }
-                          return Column(
-                            children: list.map((RiderAssignedOrder o) {
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: _AssignedOrderTile(
-                                  storeName: o.storeName,
-                                  status: RiderJobsTabPage.humanStatus(o.status),
-                                  amount: LkrFormat.money(o.totalLkr),
-                                  isEmergency: o.isEmergency,
-                                  scheduledFor: o.scheduledFor,
-                                  onTap: () => context.push(
-                                    '${RoutePaths.orderDetail}/${o.id}',
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          );
-                        },
-                        loading: () => const RiderSkeletonList(
-                          count: 2,
-                          showLeading: false,
-                          padding: EdgeInsets.zero,
-                        ),
-                        error: (Object e, _) {
-                          if (!approved || isFirestorePermissionDenied(e)) {
-                            return _EmptyDeliveries(
-                              isOnline: dash.isOnline,
-                              approved: approved,
-                            );
-                          }
-                          return RiderErrorState(
-                            message: userFacingError(
-                              e,
-                              fallback:
-                                  'Could not load deliveries. Pull to refresh.',
-                            ),
-                            onRetry: () =>
-                                ref.invalidate(assignedRiderOrdersProvider),
-                          );
-                        },
-                      ),
-                    ],
                   ],
-                ),
+                  if (activeId != null) ...<Widget>[
+                    ref
+                        .watch(riderOrderDetailProvider(activeId))
+                        .when(
+                          data: (RiderOrderDetail? order) {
+                            if (order == null) {
+                              return const SizedBox.shrink();
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: _ActiveTripBanner(
+                                storeName: order.storeName,
+                                status: RiderJobsTabPage.humanStatus(
+                                  context,
+                                  order.status,
+                                ),
+                                reference: order.referenceForDisplay,
+                                onContinue: () => context.push(
+                                  '${RoutePaths.trip}/${order.id}',
+                                  extra: order,
+                                ),
+                              ),
+                            );
+                          },
+                          loading: () => const Padding(
+                            padding: EdgeInsets.only(bottom: 16),
+                            child: LinearProgressIndicator(minHeight: 2),
+                          ),
+                          error: (_, _) => const SizedBox.shrink(),
+                        ),
+                  ],
+                  const RiderUnpaidRideBanner(
+                    margin: EdgeInsets.only(bottom: 16),
+                  ),
+                  const RiderCashHoldBanner(
+                    margin: EdgeInsets.only(bottom: 16),
+                  ),
+                  if (approved &&
+                      (_filter == _JobsFilter.all ||
+                          _filter == _JobsFilter.deliveries)) ...<Widget>[
+                    _SectionLabel(
+                      title: context.l10n.openDeliveries,
+                      trailing: dash.isOnline
+                          ? context.l10n.liveLabel
+                          : context.l10n.offlineLabel,
+                    ),
+                    const SizedBox(height: 10),
+                    if (!dash.isOnline)
+                      _OfflineNoticeCard(
+                        onOpenHome: () {
+                          ref.read(riderShellTabIndexProvider.notifier).state =
+                              0;
+                        },
+                      )
+                    else
+                      const RiderOpenJobsSection(),
+                    const SizedBox(height: 22),
+                  ],
+                  if (approved &&
+                      (_filter == _JobsFilter.all ||
+                          _filter == _JobsFilter.rides)) ...<Widget>[
+                    const RiderPassengerRidesSection(),
+                    const SizedBox(height: 22),
+                  ],
+                  if (_filter != _JobsFilter.rides) ...<Widget>[
+                    _SectionLabel(
+                      title: context.l10n.myDeliveries,
+                      trailingAction: TextButton(
+                        onPressed: () => context.push(RoutePaths.history),
+                        style: TextButton.styleFrom(
+                          foregroundColor: cs.primary,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(context.l10n.viewAllButton),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    assigned.when(
+                      data: (List<RiderAssignedOrder> list) {
+                        if (list.isEmpty) {
+                          return _EmptyDeliveries(
+                            isOnline: dash.isOnline,
+                            approved: approved,
+                          );
+                        }
+                        return Column(
+                          children: list.map((RiderAssignedOrder o) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: _AssignedOrderTile(
+                                storeName: o.storeName,
+                                status: RiderJobsTabPage.humanStatus(
+                                  context,
+                                  o.status,
+                                ),
+                                amount: LkrFormat.money(o.totalLkr),
+                                isEmergency: o.isEmergency,
+                                scheduledFor: o.scheduledFor,
+                                onTap: () => context.push(
+                                  '${RoutePaths.orderDetail}/${o.id}',
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        );
+                      },
+                      loading: () => const RiderSkeletonList(
+                        count: 2,
+                        showLeading: false,
+                        padding: EdgeInsets.zero,
+                      ),
+                      error: (Object e, _) {
+                        if (!approved || isFirestorePermissionDenied(e)) {
+                          return _EmptyDeliveries(
+                            isOnline: dash.isOnline,
+                            approved: approved,
+                          );
+                        }
+                        return RiderErrorState(
+                          message: userFacingError(
+                            e,
+                            fallback: context.l10n.couldNotLoadDeliveries,
+                          ),
+                          onRetry: () =>
+                              ref.invalidate(assignedRiderOrdersProvider),
+                        );
+                      },
+                    ),
+                  ],
+                ]),
               ),
             ),
           ],
@@ -283,8 +289,7 @@ class _ReadOnlyStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color tone =
-        isOnline ? AppColors.onlineGreen : AppColors.offlineGrey;
+    final Color tone = isOnline ? AppColors.onlineGreen : AppColors.offlineGrey;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
@@ -301,12 +306,12 @@ class _ReadOnlyStatusBadge extends StatelessWidget {
           ),
           const SizedBox(width: 5),
           Text(
-            isOnline ? 'Online' : 'Offline',
+            isOnline ? context.l10n.onlineLabel : context.l10n.offlineLabel,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: tone,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 11,
-                ),
+              color: tone,
+              fontWeight: FontWeight.w800,
+              fontSize: 11,
+            ),
           ),
         ],
       ),
@@ -315,10 +320,7 @@ class _ReadOnlyStatusBadge extends StatelessWidget {
 }
 
 class _JobsFilterBar extends StatelessWidget {
-  const _JobsFilterBar({
-    required this.selected,
-    required this.onChanged,
-  });
+  const _JobsFilterBar({required this.selected, required this.onChanged});
 
   final _JobsFilter selected;
   final ValueChanged<_JobsFilter> onChanged;
@@ -341,9 +343,9 @@ class _JobsFilterBar extends StatelessWidget {
           children: _JobsFilter.values.map((_JobsFilter item) {
             final bool isSelected = item == selected;
             final String label = switch (item) {
-              _JobsFilter.all => 'All Jobs',
-              _JobsFilter.deliveries => 'Deliveries',
-              _JobsFilter.rides => 'Passenger Rides',
+              _JobsFilter.all => context.l10n.filterAllJobs,
+              _JobsFilter.deliveries => context.l10n.filterDeliveries,
+              _JobsFilter.rides => context.l10n.filterPassengerRides,
             };
             return Expanded(
               child: Material(
@@ -418,7 +420,7 @@ class _OfflineNoticeCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'You\'re currently offline',
+                    context.l10n.youAreOffline,
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: cs.onSurface,
@@ -426,7 +428,7 @@ class _OfflineNoticeCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Go online from Home to receive live delivery offers.',
+                    context.l10n.goOnlineForOffers,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                       height: 1.3,
@@ -442,7 +444,7 @@ class _OfflineNoticeCard extends StatelessWidget {
                 foregroundColor: cs.primary,
                 textStyle: const TextStyle(fontWeight: FontWeight.w800),
               ),
-              child: const Text('Home →'),
+              child: Text(context.l10n.homeArrowButton),
             ),
           ],
         ),
@@ -471,19 +473,19 @@ class _SectionLabel extends StatelessWidget {
           child: Text(
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0,
-                  color: cs.onSurface,
-                ),
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0,
+              color: cs.onSurface,
+            ),
           ),
         ),
         if (trailing != null)
           Text(
             trailing!,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: cs.onSurfaceVariant,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ?trailingAction,
       ],
@@ -518,17 +520,17 @@ class _NoticeBanner extends StatelessWidget {
           Text(
             title,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: cs.onSurface,
-                ),
+              fontWeight: FontWeight.w700,
+              color: cs.onSurface,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             body,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  height: 1.35,
-                ),
+              color: cs.onSurfaceVariant,
+              height: 1.35,
+            ),
           ),
         ],
       ),
@@ -594,7 +596,7 @@ class _ActiveTripBanner extends StatelessWidget {
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              'ACTIVE DELIVERY',
+                              context.l10n.activeDeliveryCaps,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.labelSmall?.copyWith(
@@ -627,8 +629,10 @@ class _ActiveTripBanner extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.brandPrimary,
                     borderRadius: BorderRadius.circular(12),
@@ -637,7 +641,7 @@ class _ActiveTripBanner extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Text(
-                        'Continue',
+                        context.l10n.continueButton,
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: AppColors.onBrand,
                           fontWeight: FontWeight.w800,
@@ -772,10 +776,7 @@ class _AssignedOrderTile extends StatelessWidget {
 }
 
 class _EmptyDeliveries extends StatelessWidget {
-  const _EmptyDeliveries({
-    required this.isOnline,
-    required this.approved,
-  });
+  const _EmptyDeliveries({required this.isOnline, required this.approved});
 
   final bool isOnline;
   final bool approved;
@@ -784,10 +785,10 @@ class _EmptyDeliveries extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
     final String body = !approved
-        ? 'Assigned deliveries will show here after approval.'
+        ? context.l10n.assignedAfterApproval
         : isOnline
-            ? 'Accepted jobs will appear here while you deliver.'
-            : 'Go online from Home to claim and deliver orders.';
+        ? context.l10n.acceptedJobsAppearHere
+        : context.l10n.goOnlineToClaim;
 
     return Container(
       width: double.infinity,
@@ -801,10 +802,10 @@ class _EmptyDeliveries extends StatelessWidget {
         body,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: cs.onSurfaceVariant,
-              fontWeight: FontWeight.w500,
-              height: 1.4,
-            ),
+          color: cs.onSurfaceVariant,
+          fontWeight: FontWeight.w500,
+          height: 1.4,
+        ),
       ),
     );
   }
