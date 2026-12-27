@@ -21,44 +21,58 @@ class RiderEarningsStatsGrid extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         final bool wide = constraints.maxWidth >= 520;
         final int crossAxisCount = wide ? 4 : 2;
-        return GridView.count(
-          crossAxisCount: crossAxisCount,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: wide ? 1.35 : 1.2,
-          children: <Widget>[
-            _StatTile(
-              icon: Icons.local_shipping_outlined,
-              label: context.l10n.todayLabel,
-              value: '${stats.todayDeliveries}',
-              caption: 'deliveries',
+        final List<Widget> tiles = <Widget>[
+          _StatTile(
+            icon: Icons.local_shipping_outlined,
+            label: context.l10n.todayLabel,
+            value: '${stats.todayDeliveries}',
+            caption: 'deliveries',
+          ),
+          _StatTile(
+            icon: Icons.calendar_view_week_outlined,
+            label: context.l10n.thisWeekLabel,
+            value: '${stats.weekDeliveries}',
+            caption: 'deliveries',
+          ),
+          _StatTile(
+            icon: Icons.payments_outlined,
+            label: context.l10n.avgPerTripShort,
+            value: LkrFormat.moneyDecimal(stats.avgEarningPerTripLkr),
+            caption: 'earnings',
+          ),
+          _StatTile(
+            icon: Icons.trending_up_rounded,
+            label: context.l10n.wowGrowth,
+            value:
+                '${weekGrowthPercent >= 0 ? '+' : ''}${weekGrowthPercent.toStringAsFixed(1)}%',
+            caption: context.l10n.vsLastWeek,
+            accent: weekGrowthPercent >= 0
+                ? AppColors.onlineGreen
+                : AppColors.errorRed,
+          ),
+        ];
+        // Rows sized to content (no fixed aspect ratio) so long si/ta labels
+        // can wrap to two lines without overflowing the tile.
+        final List<Widget> rows = <Widget>[];
+        for (int i = 0; i < tiles.length; i += crossAxisCount) {
+          if (rows.isNotEmpty) rows.add(const SizedBox(height: 10));
+          final List<Widget> cells = <Widget>[];
+          for (int j = i; j < i + crossAxisCount; j++) {
+            if (j > i) cells.add(const SizedBox(width: 10));
+            cells.add(
+              Expanded(child: j < tiles.length ? tiles[j] : const SizedBox()),
+            );
+          }
+          rows.add(
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: cells,
+              ),
             ),
-            _StatTile(
-              icon: Icons.calendar_view_week_outlined,
-              label: context.l10n.thisWeekLabel,
-              value: '${stats.weekDeliveries}',
-              caption: 'deliveries',
-            ),
-            _StatTile(
-              icon: Icons.payments_outlined,
-              label: context.l10n.avgPerTripShort,
-              value: LkrFormat.moneyDecimal(stats.avgEarningPerTripLkr),
-              caption: 'earnings',
-            ),
-            _StatTile(
-              icon: Icons.trending_up_rounded,
-              label: context.l10n.wowGrowth,
-              value:
-                  '${weekGrowthPercent >= 0 ? '+' : ''}${weekGrowthPercent.toStringAsFixed(1)}%',
-              caption: context.l10n.vsLastWeek,
-              accent: weekGrowthPercent >= 0
-                  ? AppColors.onlineGreen
-                  : AppColors.errorRed,
-            ),
-          ],
-        );
+          );
+        }
+        return Column(mainAxisSize: MainAxisSize.min, children: rows);
       },
     );
   }
@@ -97,7 +111,7 @@ class _StatTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Icon(icon, size: 20, color: highlight),
-            const Spacer(),
+            const SizedBox(height: 12),
             Text(
               label,
               style: theme.textTheme.labelMedium?.copyWith(
