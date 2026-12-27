@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mnd_rider/features/language/data/rider_locale_remote.dart';
 import 'package:mnd_rider/features/language/domain/rider_language.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -42,6 +43,7 @@ class RiderLocaleNotifier extends AsyncNotifier<RiderLocaleState> {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(kRiderLocalePrefKey, language.code);
     state = AsyncData<RiderLocaleState>(_state(language.code));
+    await _pushRemote();
   }
 
   /// Back to the phone default: removes the saved value (never writes '').
@@ -49,6 +51,31 @@ class RiderLocaleNotifier extends AsyncNotifier<RiderLocaleState> {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.remove(kRiderLocalePrefKey);
     state = AsyncData<RiderLocaleState>(_state(null));
+    // Rules deny deleting `locale`: write the resolved phone language instead.
+    await _pushRemote();
+  }
+
+  /// Once after sign-in: write only if the doc value differs.
+  Future<void> syncAfterSignIn() async {
+    final RiderLocaleState s = await future;
+    try {
+      final String? remote = await ref.read(riderLocaleRemoteProvider).read();
+      if (remote != s.language.code) {
+        await ref.read(riderLocaleRemoteProvider).write(s.language);
+      }
+    } catch (_) {
+      // Offline or denied: the local choice still applies; retried next sign-in.
+    }
+  }
+
+  Future<void> _pushRemote() async {
+    final RiderLanguage? lang = state.valueOrNull?.language;
+    if (lang == null) return;
+    try {
+      await ref.read(riderLocaleRemoteProvider).write(lang);
+    } catch (_) {
+      // Best effort; syncAfterSignIn repairs it later.
+    }
   }
 }
 

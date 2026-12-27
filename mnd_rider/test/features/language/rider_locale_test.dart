@@ -2,15 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mnd_rider/features/language/data/rider_locale_remote.dart';
 import 'package:mnd_rider/features/language/domain/rider_language.dart';
 import 'package:mnd_rider/features/language/presentation/providers/rider_locale_provider.dart';
 import 'package:mnd_rider/features/language/presentation/widgets/first_run_language_gate.dart';
 import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-ProviderContainer _container(List<Locale> phone) => ProviderContainer(
-  overrides: [phoneLocalesProvider.overrideWithValue(phone)],
-);
+class _FakeRemote implements RiderLocaleRemote {
+  _FakeRemote([this.value]);
+  String? value;
+  final List<Object?> writes = <Object?>[];
+
+  @override
+  Future<String?> read() async => value;
+
+  @override
+  Future<void> write(RiderLanguage language) async {
+    writes.add(language.code);
+    value = language.code;
+  }
+}
+
+ProviderContainer _container(List<Locale> phone, [RiderLocaleRemote? remote]) =>
+    ProviderContainer(
+      overrides: [
+        phoneLocalesProvider.overrideWithValue(phone),
+        riderLocaleRemoteProvider.overrideWithValue(remote ?? _FakeRemote()),
+      ],
+    );
 
 void main() {
   group('resolveRiderLanguage', () {
@@ -46,6 +66,54 @@ void main() {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       expect(prefs.containsKey(kRiderLocalePrefKey), isFalse);
       expect(b.read(localeProvider).value!.language, RiderLanguage.en);
+      b.dispose();
+    });
+  });
+
+  group('riders/{uid}.locale write', () {
+    setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
+    test('pick writes the chosen code', () async {
+      final _FakeRemote r = _FakeRemote();
+      final ProviderContainer c = _container(const [Locale('en')], r);
+      await c.read(localeProvider.future);
+      await c.read(localeProvider.notifier).setLanguage(RiderLanguage.si);
+      expect(r.writes, <Object?>['si']);
+      c.dispose();
+    });
+
+    test('phone language writes the resolved locale, never delete/null/empty', () async {
+      for (final (List<Locale> phone, String want) in <(List<Locale>, String)>[
+        (const [Locale('ta', 'LK')], 'ta'),
+        (const [Locale('si')], 'si'),
+        (const [Locale('fr')], 'en'),
+        (const <Locale>[], 'en'),
+      ]) {
+        SharedPreferences.setMockInitialValues(<String, Object>{kRiderLocalePrefKey: 'en'});
+        final _FakeRemote r = _FakeRemote('en');
+        final ProviderContainer c = _container(phone, r);
+        await c.read(localeProvider.future);
+        await c.read(localeProvider.notifier).followPhone();
+        expect(r.writes, <Object?>[want]);
+        expect(r.writes, everyElement(isA<String>().having((String s) => s, 'code', isNotEmpty)));
+        expect(r.value, want);
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        expect(prefs.containsKey(kRiderLocalePrefKey), isFalse);
+        c.dispose();
+      }
+    });
+
+    test('sign-in sync writes only when the doc differs', () async {
+      final _FakeRemote same = _FakeRemote('si');
+      final ProviderContainer a = _container(const [Locale('si')], same);
+      await a.read(localeProvider.notifier).syncAfterSignIn();
+      expect(same.writes, isEmpty);
+      a.dispose();
+
+      final _FakeRemote missing = _FakeRemote();
+      final ProviderContainer b = _container(const [Locale('ta')], missing);
+      await b.read(localeProvider.notifier).syncAfterSignIn();
+      expect(missing.writes, <Object?>['ta']);
       b.dispose();
     });
   });
