@@ -4,6 +4,8 @@ class FirebaseCollections {
   /// Auth-backed profiles (customer, vendor, rider, admin); path `customers/{uid}`.
   static const String customers = 'customers';
   static const String riders = 'riders';
+  /// Optional `riders/{uid}` UI language: 'en' | 'si' | 'ta' (missing = 'en').
+  static const String riderLocale = 'locale';
   static const String vendors = 'vendors';
   static const String products = 'products';
   static const String admins = 'admins';

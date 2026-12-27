@@ -5,6 +5,8 @@ class FirebaseCollections {
   /// Passenger ride trips (hail / book a ride).
   static const String trips = 'trips';
   static const String riders = 'riders';
+  /// Optional `riders/{uid}` UI language: 'en' | 'si' | 'ta' (missing = 'en').
+  static const String riderLocale = 'locale';
   static const String vendors = 'vendors';
   static const String system = 'system';
   static const String orderSequenceDocId = 'order_sequence';

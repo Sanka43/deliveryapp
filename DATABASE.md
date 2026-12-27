@@ -335,6 +335,7 @@ Subcollections `usage_shards/{shardId}` and `customer_usage/{uid}` are Cloud-Fun
 | Field | Type | Notes |
 |-------|------|--------|
 | `acceptsPassengerRides` | bool | Rider self-toggle in Settings. Missing/absent treated as `true` (opt-out, not opt-in). Gates only *new* ride offers — an already-accepted trip stays visible/completable regardless. |
+| `locale` | string, optional | Rider app UI language: `'en'`, `'si'` or `'ta'` only (rules deny null, `''` and anything else). Missing = `'en'`. Rider writes own doc only (`locale` + optional `updatedAt`). No backfill, no index. |
 
 **Compliance document fields:**
 
