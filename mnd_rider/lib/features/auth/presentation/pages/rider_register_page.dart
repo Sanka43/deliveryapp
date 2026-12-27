@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -64,11 +65,11 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
       RiderRegistrationValidator();
 
   static const int _stepCount = 3;
-  static const List<String> _stepTitles = <String>[
-    'Personal details',
-    'Documents',
-    'Vehicle & licenses',
-  ];
+  static String _stepTitle(BuildContext context, int step) => switch (step) {
+    0 => context.l10n.personalDetails,
+    1 => context.l10n.documentsTitle,
+    _ => context.l10n.vehicleAndLicenses,
+  };
 
   int _currentStep = 0;
   final PageController _pageController = PageController();
@@ -186,7 +187,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
 
   Future<void> _submit() async {
     if (!_termsAccepted) {
-      _showSnack('Please agree to the Terms of Service and Privacy Policy.');
+      _showSnack(context.l10n.agreeToTermsError);
       return;
     }
     _syncForm();
@@ -231,11 +232,11 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
 
     if (verificationId == null || verificationId.isEmpty) {
       final String? err = ref.read(riderPhoneAuthProvider).errorMessage;
-      _showSnack(err ?? 'Could not send verification code. Please try again.');
+      _showSnack(err ?? context.l10n.couldNotSendCode);
       return;
     }
 
-    _showSnack('Verification code sent to ${_formatPhoneForSnack(e164)}');
+    _showSnack(context.l10n.codeSentTo(_formatPhoneForSnack(e164)));
     context.go(RoutePaths.otp);
   }
 
@@ -301,7 +302,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
 
   String _formatDate(DateTime? date) {
     if (date == null) {
-      return 'Select expiry date';
+      return context.l10n.selectExpiryDate;
     }
     return DateFormat('dd MMM yyyy').format(date);
   }
@@ -450,9 +451,12 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _sectionTitle('Personal details', 'Name, phone, NIC and city'),
+        _sectionTitle(
+          context.l10n.personalDetails,
+          context.l10n.namePhoneNicCity,
+        ),
         const SizedBox(height: 16),
-        _fieldLabel('Full name'),
+        _fieldLabel(context.l10n.fullNameLabel),
         const SizedBox(height: 8),
         TextFormField(
           controller: _name,
@@ -460,12 +464,12 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           style: _fieldTextStyle(),
           cursorColor: _accent,
           decoration: _fieldDecoration(
-            hint: 'Your full name',
+            hint: context.l10n.yourFullName,
             errorText: _fieldError('fullName'),
           ),
         ),
         _gap(16),
-        _fieldLabel('Phone number'),
+        _fieldLabel(context.l10n.phoneNumberLabel),
         const SizedBox(height: 8),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -509,7 +513,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           ],
         ),
         _gap(16),
-        _fieldLabel('NIC number'),
+        _fieldLabel(context.l10n.nicNumberLabel),
         const SizedBox(height: 8),
         TextFormField(
           controller: _nic,
@@ -518,12 +522,12 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           style: _fieldTextStyle(),
           cursorColor: _accent,
           decoration: _fieldDecoration(
-            hint: 'NIC number',
+            hint: context.l10n.nicNumberLabel,
             errorText: _fieldError('nicNumber'),
           ),
         ),
         _gap(16),
-        _fieldLabel('City'),
+        _fieldLabel(context.l10n.cityLabel),
         const SizedBox(height: 8),
         TextFormField(
           controller: _city,
@@ -531,12 +535,12 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           style: _fieldTextStyle(),
           cursorColor: _accent,
           decoration: _fieldDecoration(
-            hint: 'City',
+            hint: context.l10n.cityLabel,
             errorText: _fieldError('city'),
           ),
         ),
         _gap(16),
-        _fieldLabel('What work do you want to do?'),
+        _fieldLabel(context.l10n.whatWorkQuestion),
         if (_fieldError('serviceTypes') != null) ...<Widget>[
           const SizedBox(height: 6),
           Text(
@@ -591,7 +595,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
         ),
         const SizedBox(height: 4),
         Text(
-          'You can select both if you want to do everything.',
+          context.l10n.selectBothHint,
           style: GoogleFonts.plusJakartaSans(
             color: _muted,
             fontSize: 12,
@@ -606,11 +610,14 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _sectionTitle('Documents', 'Clear photos help approval go faster'),
+        _sectionTitle(
+          context.l10n.documentsTitle,
+          context.l10n.clearPhotosHelp,
+        ),
         const SizedBox(height: 16),
         RiderPhotoPickerTile(
-          label: 'Profile photo',
-          hint: 'Clear face photo',
+          label: context.l10n.profilePhotoLabel,
+          hint: context.l10n.clearFacePhoto,
           bytes: _profilePhotoBytes,
           errorText: _fieldError('profilePhoto'),
           icon: Icons.person_outline,
@@ -619,8 +626,8 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
         ),
         _gap(14),
         RiderPhotoPickerTile(
-          label: 'Driving license (front)',
-          hint: 'Front of license',
+          label: context.l10n.licenseFront,
+          hint: context.l10n.frontOfLicense,
           bytes: _licensePhotoFrontBytes,
           errorText: _fieldError('licensePhotoFront'),
           icon: Icons.badge_outlined,
@@ -629,8 +636,8 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
         ),
         _gap(14),
         RiderPhotoPickerTile(
-          label: 'Driving license (back)',
-          hint: 'Back of license',
+          label: context.l10n.licenseBack,
+          hint: context.l10n.backOfLicense,
           bytes: _licensePhotoBackBytes,
           errorText: _fieldError('licensePhotoBack'),
           icon: Icons.badge_outlined,
@@ -646,11 +653,11 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _sectionTitle(
-          'Vehicle & licenses',
-          'Vehicle, insurance and revenue license',
+          context.l10n.vehicleAndLicenses,
+          context.l10n.vehicleInsuranceRevenue,
         ),
         const SizedBox(height: 16),
-        _fieldLabel('Vehicle type'),
+        _fieldLabel(context.l10n.vehicleTypeLabel),
         if (_fieldError('vehicleType') != null) ...<Widget>[
           const SizedBox(height: 6),
           Text(
@@ -698,7 +705,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           }).toList(),
         ),
         _gap(16),
-        _fieldLabel('Vehicle number'),
+        _fieldLabel(context.l10n.vehicleNumberLabel),
         const SizedBox(height: 8),
         TextFormField(
           controller: _vehicleNumber,
@@ -707,15 +714,15 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           style: _fieldTextStyle(),
           cursorColor: _accent,
           decoration: _fieldDecoration(
-            hint: 'Vehicle number',
+            hint: context.l10n.vehicleNumberLabel,
             errorText: _fieldError('vehicleNumber'),
           ),
         ),
         _gap(14),
-        _fieldLabel('Vehicle photos'),
+        _fieldLabel(context.l10n.vehiclePhotos),
         const SizedBox(height: 4),
         Text(
-          'Upload front, back, left and right views',
+          context.l10n.uploadFourViews,
           style: GoogleFonts.plusJakartaSans(
             color: _muted,
             fontSize: 13,
@@ -727,7 +734,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
         ...RiderVehiclePhotoSide.values.expand((RiderVehiclePhotoSide side) {
           return <Widget>[
             RiderPhotoPickerTile(
-              label: 'Vehicle — ${side.label}',
+              label: context.l10n.vehicleSidePhoto(side.label),
               hint: side.hint,
               bytes: _vehiclePhotos[side],
               errorText: _fieldError(side.fieldErrorKey),
@@ -740,7 +747,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           ];
         }),
         _dateField(
-          label: 'Driving license expiry date',
+          label: context.l10n.licenseExpiryDate,
           value: _licenseExpiresAt,
           errorText: _fieldError('licenseExpiresAt'),
           onTap: busy
@@ -753,8 +760,8 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
         ),
         _gap(14),
         RiderPhotoPickerTile(
-          label: 'Insurance photo',
-          hint: 'Insurance certificate / card',
+          label: context.l10n.insurancePhoto,
+          hint: context.l10n.insuranceCertHint,
           bytes: _insurancePhotoBytes,
           errorText: _fieldError('insurancePhoto'),
           icon: Icons.health_and_safety_outlined,
@@ -763,7 +770,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
         ),
         _gap(14),
         _dateField(
-          label: 'Insurance expiry date',
+          label: context.l10n.insuranceExpiryDate,
           value: _insuranceExpiresAt,
           errorText: _fieldError('insuranceExpiresAt'),
           onTap: busy
@@ -776,8 +783,8 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
         ),
         _gap(14),
         RiderPhotoPickerTile(
-          label: 'Revenue license photo',
-          hint: 'Revenue license document',
+          label: context.l10n.revenueLicensePhoto,
+          hint: context.l10n.revenueLicenseDocHint,
           bytes: _revenueLicensePhotoBytes,
           errorText: _fieldError('revenueLicensePhoto'),
           icon: Icons.description_outlined,
@@ -786,7 +793,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
         ),
         _gap(14),
         _dateField(
-          label: 'Revenue license expiry date',
+          label: context.l10n.revenueLicenseExpiryDate,
           value: _revenueLicenseExpiresAt,
           errorText: _fieldError('revenueLicenseExpiresAt'),
           onTap: busy
@@ -840,7 +847,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              Text('I agree to the ', style: bodyStyle),
+              Text(context.l10n.iAgreeToThe, style: bodyStyle),
               GestureDetector(
                 onTap: busy
                     ? null
@@ -848,9 +855,9 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                         context,
                         type: RiderLegalPolicyType.terms,
                       ),
-                child: Text('Terms of Service', style: linkStyle),
+                child: Text(context.l10n.termsOfService, style: linkStyle),
               ),
-              Text(' and ', style: bodyStyle),
+              Text(context.l10n.andConnector, style: bodyStyle),
               GestureDetector(
                 onTap: busy
                     ? null
@@ -858,7 +865,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                         context,
                         type: RiderLegalPolicyType.privacy,
                       ),
-                child: Text('Privacy Policy', style: linkStyle),
+                child: Text(context.l10n.privacyPolicy, style: linkStyle),
               ),
             ],
           ),
@@ -905,7 +912,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
-                                _stepTitles[_currentStep],
+                                _stepTitle(context, _currentStep),
                                 style: GoogleFonts.plusJakartaSans(
                                   color: _ink,
                                   fontSize: 22,
@@ -914,7 +921,10 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                                 ),
                               ),
                               Text(
-                                'Step ${_currentStep + 1} of $_stepCount',
+                                context.l10n.stepOfTotal(
+                                  '${_currentStep + 1}',
+                                  '$_stepCount',
+                                ),
                                 style: GoogleFonts.plusJakartaSans(
                                   color: _muted,
                                   fontSize: 12,
@@ -999,7 +1009,7 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                                       onPressed: busy ? null : _goNext,
                                       style: riderAuthButtonStyle(),
                                       child: Text(
-                                        'Next',
+                                        context.l10n.nextButton,
                                         style: GoogleFonts.plusJakartaSans(
                                           fontWeight: FontWeight.w700,
                                           fontSize: 16,
@@ -1025,7 +1035,9 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                                               ),
                                             )
                                           : Text(
-                                              'Verify phone & register',
+                                              context
+                                                  .l10n
+                                                  .verifyPhoneAndRegister,
                                               style:
                                                   GoogleFonts.plusJakartaSans(
                                                     fontWeight: FontWeight.w700,
@@ -1054,11 +1066,11 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                                       color: _muted,
                                     ),
                                     children: <InlineSpan>[
-                                      const TextSpan(
-                                        text: 'Already registered? ',
+                                      TextSpan(
+                                        text: context.l10n.alreadyRegistered,
                                       ),
                                       TextSpan(
-                                        text: 'Sign in',
+                                        text: context.l10n.signInLink,
                                         style: GoogleFonts.plusJakartaSans(
                                           fontWeight: FontWeight.w700,
                                           color: _accent,

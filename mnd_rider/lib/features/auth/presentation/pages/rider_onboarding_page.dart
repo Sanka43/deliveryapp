@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +13,8 @@ class RiderOnboardingPage extends ConsumerStatefulWidget {
   const RiderOnboardingPage({super.key});
 
   @override
-  ConsumerState<RiderOnboardingPage> createState() => _RiderOnboardingPageState();
+  ConsumerState<RiderOnboardingPage> createState() =>
+      _RiderOnboardingPageState();
 }
 
 class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
@@ -24,23 +26,9 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
   int _index = 0;
 
   static const List<_OnboardingSlide> _slides = <_OnboardingSlide>[
-    _OnboardingSlide(
-      imageAsset: 'assets/images/onboarding/deliver.jpg',
-      title: 'Deliver with Brum',
-      body:
-          'Accept nearby jobs, navigate pickups and dropoffs, and earn on every trip.',
-    ),
-    _OnboardingSlide(
-      imageAsset: 'assets/images/onboarding/earnings.jpg',
-      title: 'Track your earnings',
-      body: 'See daily, weekly, and monthly payouts in one clean dashboard.',
-    ),
-    _OnboardingSlide(
-      imageAsset: 'assets/images/onboarding/verified.jpg',
-      title: 'Stay verified',
-      body:
-          'Upload your license and vehicle details once — then go online in seconds.',
-    ),
+    _OnboardingSlide(imageAsset: 'assets/images/onboarding/deliver.jpg'),
+    _OnboardingSlide(imageAsset: 'assets/images/onboarding/earnings.jpg'),
+    _OnboardingSlide(imageAsset: 'assets/images/onboarding/verified.jpg'),
   ];
 
   @override
@@ -51,12 +39,10 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
       duration: const Duration(milliseconds: 380),
     );
     _copyFade = CurvedAnimation(parent: _copyController, curve: Curves.easeOut);
-    _copySlide = Tween<Offset>(
-      begin: const Offset(0, 0.05),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _copyController, curve: Curves.easeOutCubic),
-    );
+    _copySlide = Tween<Offset>(begin: const Offset(0, 0.05), end: Offset.zero)
+        .animate(
+          CurvedAnimation(parent: _copyController, curve: Curves.easeOutCubic),
+        );
     _copyController.forward();
   }
 
@@ -90,10 +76,16 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
     _copyController.forward(from: 0);
   }
 
+  static (String, String) _slideText(BuildContext context, int i) =>
+      switch (i) {
+        0 => (context.l10n.onboardingTitle1, context.l10n.onboardingBody1),
+        1 => (context.l10n.onboardingTitle2, context.l10n.onboardingBody2),
+        _ => (context.l10n.onboardingTitle3, context.l10n.onboardingBody3),
+      };
+
   @override
   Widget build(BuildContext context) {
     final bool isLast = _index == _slides.length - 1;
-    final _OnboardingSlide slide = _slides[_index];
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
@@ -118,8 +110,8 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
                   filterQuality: FilterQuality.medium,
                   errorBuilder:
                       (BuildContext context, Object error, StackTrace? stack) {
-                    return const ColoredBox(color: AppColors.darkCanvas);
-                  },
+                        return const ColoredBox(color: AppColors.darkCanvas);
+                      },
                 );
               },
             ),
@@ -156,7 +148,7 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
                           ),
                         ),
                         child: Text(
-                          'Skip',
+                          context.l10n.skipButton,
                           style: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.w600,
                             fontSize: 15,
@@ -183,7 +175,7 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              slide.title,
+                              _slideText(context, _index).$1,
                               style: GoogleFonts.plusJakartaSans(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
@@ -194,7 +186,7 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              slide.body,
+                              _slideText(context, _index).$2,
                               style: GoogleFonts.plusJakartaSans(
                                 color: Colors.white.withValues(alpha: 0.78),
                                 fontWeight: FontWeight.w500,
@@ -243,7 +235,9 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
                           ),
                         ),
                         child: Text(
-                          isLast ? 'Get started' : 'Next',
+                          isLast
+                              ? context.l10n.getStartedButton
+                              : context.l10n.nextButton,
                           style: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.w700,
                             fontSize: 16,
@@ -263,13 +257,7 @@ class _RiderOnboardingPageState extends ConsumerState<RiderOnboardingPage>
 }
 
 class _OnboardingSlide {
-  const _OnboardingSlide({
-    required this.imageAsset,
-    required this.title,
-    required this.body,
-  });
+  const _OnboardingSlide({required this.imageAsset});
 
   final String imageAsset;
-  final String title;
-  final String body;
 }

@@ -1957,4 +1957,297 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get previewButton => 'Preview';
+
+  @override
+  String get onboardingTitle1 => 'Deliver with Brum';
+
+  @override
+  String get onboardingBody1 =>
+      'Accept nearby jobs, navigate pickups and dropoffs, and earn on every trip.';
+
+  @override
+  String get onboardingTitle2 => 'Track your earnings';
+
+  @override
+  String get onboardingBody2 =>
+      'See daily, weekly, and monthly payouts in one clean dashboard.';
+
+  @override
+  String get onboardingTitle3 => 'Stay verified';
+
+  @override
+  String get onboardingBody3 =>
+      'Upload your license and vehicle details once — then go online in seconds.';
+
+  @override
+  String get getStartedButton => 'Get started';
+
+  @override
+  String get nextButton => 'Next';
+
+  @override
+  String get enterFullCode => 'Enter the full 6-digit code';
+
+  @override
+  String get verificationExpiredRequestNew =>
+      'Phone verification expired. Request a new OTP.';
+
+  @override
+  String get sessionMissing => 'Signed in, but session is missing. Try again.';
+
+  @override
+  String get verificationExpiredGoBack =>
+      'Phone verification expired. Go back and try again.';
+
+  @override
+  String get couldNotResendOtp => 'Could not resend OTP. Try again.';
+
+  @override
+  String get otpResent => 'OTP code resent successfully.';
+
+  @override
+  String get backTooltip => 'Back';
+
+  @override
+  String get enterOtpTitle => 'Enter OTP';
+
+  @override
+  String get enterCodeToFinishRegistration =>
+      'Enter the 6-digit code to finish registration';
+
+  @override
+  String get enterCodeSentTo => 'Enter the 6-digit code sent to';
+
+  @override
+  String get verifyAndSubmit => 'Verify & submit';
+
+  @override
+  String get verifyAndContinue => 'Verify & continue';
+
+  @override
+  String resendInSeconds(String seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get didntGetCode => 'Didn\'t get the code?';
+
+  @override
+  String get resendButton => 'Resend';
+
+  @override
+  String otpDigitLabel(String n, String total) {
+    return 'OTP digit $n of $total';
+  }
+
+  @override
+  String get numberNotRegistered =>
+      'This number is not registered as a rider yet. Tap Register below.';
+
+  @override
+  String get welcomeBack => 'Welcome back';
+
+  @override
+  String get enterPhoneForCode => 'Enter your phone number to get a code';
+
+  @override
+  String get createAccountWithRegister =>
+      'Create an account with Register below.';
+
+  @override
+  String get stillNotRegistered => 'Still not registered? ';
+
+  @override
+  String get newRider => 'New rider? ';
+
+  @override
+  String get registerLink => 'Register';
+
+  @override
+  String get signInToStartEarning => 'Sign in to start earning';
+
+  @override
+  String get agreeToTermsError =>
+      'Please agree to the Terms of Service and Privacy Policy.';
+
+  @override
+  String get couldNotSendCode =>
+      'Could not send verification code. Please try again.';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'Verification code sent to $phone';
+  }
+
+  @override
+  String get selectExpiryDate => 'Select expiry date';
+
+  @override
+  String get namePhoneNicCity => 'Name, phone, NIC and city';
+
+  @override
+  String get yourFullName => 'Your full name';
+
+  @override
+  String get phoneNumberLabel => 'Phone number';
+
+  @override
+  String get whatWorkQuestion => 'What work do you want to do?';
+
+  @override
+  String get selectBothHint =>
+      'You can select both if you want to do everything.';
+
+  @override
+  String get clearPhotosHelp => 'Clear photos help approval go faster';
+
+  @override
+  String get clearFacePhoto => 'Clear face photo';
+
+  @override
+  String get licenseFront => 'Driving license (front)';
+
+  @override
+  String get frontOfLicense => 'Front of license';
+
+  @override
+  String get licenseBack => 'Driving license (back)';
+
+  @override
+  String get backOfLicense => 'Back of license';
+
+  @override
+  String get vehicleAndLicenses => 'Vehicle & licenses';
+
+  @override
+  String get vehicleInsuranceRevenue =>
+      'Vehicle, insurance and revenue license';
+
+  @override
+  String get vehicleTypeLabel => 'Vehicle type';
+
+  @override
+  String get vehiclePhotos => 'Vehicle photos';
+
+  @override
+  String get uploadFourViews => 'Upload front, back, left and right views';
+
+  @override
+  String vehicleSidePhoto(String side) {
+    return 'Vehicle — $side';
+  }
+
+  @override
+  String get licenseExpiryDate => 'Driving license expiry date';
+
+  @override
+  String get insurancePhoto => 'Insurance photo';
+
+  @override
+  String get insuranceCertHint => 'Insurance certificate / card';
+
+  @override
+  String get insuranceExpiryDate => 'Insurance expiry date';
+
+  @override
+  String get revenueLicensePhoto => 'Revenue license photo';
+
+  @override
+  String get revenueLicenseDocHint => 'Revenue license document';
+
+  @override
+  String get revenueLicenseExpiryDate => 'Revenue license expiry date';
+
+  @override
+  String get iAgreeToThe => 'I agree to the ';
+
+  @override
+  String get termsOfService => 'Terms of Service';
+
+  @override
+  String get andConnector => ' and ';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String stepOfTotal(String step, String total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get verifyPhoneAndRegister => 'Verify phone & register';
+
+  @override
+  String get alreadyRegistered => 'Already registered? ';
+
+  @override
+  String get signInLink => 'Sign in';
+
+  @override
+  String get couldNotFinishRegistration =>
+      'Could not finish registration. Check your details and try again.';
+
+  @override
+  String get registrationSubmitted =>
+      'Registration submitted. An admin must approve your account before you can drive.';
+
+  @override
+  String get submittingRegistration => 'Submitting registration';
+
+  @override
+  String get uploadingPhotosWait =>
+      'Uploading your photos and creating your rider profile. Please wait…';
+
+  @override
+  String get splashTagline => 'Deliver nearby. Earn every trip.';
+
+  @override
+  String get gettingReady => 'Getting ready…';
+
+  @override
+  String get photoAccessNeeded => 'Photo access needed';
+
+  @override
+  String get photoPermissionBody =>
+      'Brum Driver needs permission to read photos for registration. Open Settings, tap Permissions, then allow Photos (or Files and media).';
+
+  @override
+  String get cameraAccessNeeded => 'Camera access needed';
+
+  @override
+  String get cameraPermissionBody =>
+      'Brum Driver needs camera access to capture registration documents. Open Settings, tap Permissions, then allow Camera.';
+
+  @override
+  String get openSettingsButton => 'Open Settings';
+
+  @override
+  String get photoAccessRequired =>
+      'Photo access is required to upload documents.';
+
+  @override
+  String get cameraAccessRequired =>
+      'Camera access is required to capture documents.';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get useYourCamera => 'Use your camera';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get pickExistingImage => 'Pick an existing image';
+
+  @override
+  String get photoSelected => 'Photo selected';
+
+  @override
+  String get tapToTakeOrChoose => 'Tap to take photo or choose from gallery';
 }

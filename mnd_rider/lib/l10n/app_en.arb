@@ -2678,5 +2678,388 @@
   "previewButton": "Preview",
   "@previewButton": {
     "description": "Button."
+  },
+  "onboardingTitle1": "Deliver with Brum",
+  "@onboardingTitle1": {
+    "description": "Onboarding."
+  },
+  "onboardingBody1": "Accept nearby jobs, navigate pickups and dropoffs, and earn on every trip.",
+  "@onboardingBody1": {
+    "description": "Onboarding."
+  },
+  "onboardingTitle2": "Track your earnings",
+  "@onboardingTitle2": {
+    "description": "Onboarding."
+  },
+  "onboardingBody2": "See daily, weekly, and monthly payouts in one clean dashboard.",
+  "@onboardingBody2": {
+    "description": "Onboarding."
+  },
+  "onboardingTitle3": "Stay verified",
+  "@onboardingTitle3": {
+    "description": "Onboarding."
+  },
+  "onboardingBody3": "Upload your license and vehicle details once — then go online in seconds.",
+  "@onboardingBody3": {
+    "description": "Onboarding."
+  },
+  "getStartedButton": "Get started",
+  "@getStartedButton": {
+    "description": "Button."
+  },
+  "nextButton": "Next",
+  "@nextButton": {
+    "description": "Button."
+  },
+  "enterFullCode": "Enter the full 6-digit code",
+  "@enterFullCode": {
+    "description": "Error."
+  },
+  "verificationExpiredRequestNew": "Phone verification expired. Request a new OTP.",
+  "@verificationExpiredRequestNew": {
+    "description": "Snackbar."
+  },
+  "sessionMissing": "Signed in, but session is missing. Try again.",
+  "@sessionMissing": {
+    "description": "Snackbar."
+  },
+  "verificationExpiredGoBack": "Phone verification expired. Go back and try again.",
+  "@verificationExpiredGoBack": {
+    "description": "Snackbar."
+  },
+  "couldNotResendOtp": "Could not resend OTP. Try again.",
+  "@couldNotResendOtp": {
+    "description": "Snackbar."
+  },
+  "otpResent": "OTP code resent successfully.",
+  "@otpResent": {
+    "description": "Snackbar."
+  },
+  "backTooltip": "Back",
+  "@backTooltip": {
+    "description": "Tooltip."
+  },
+  "enterOtpTitle": "Enter OTP",
+  "@enterOtpTitle": {
+    "description": "Title."
+  },
+  "enterCodeToFinishRegistration": "Enter the 6-digit code to finish registration",
+  "@enterCodeToFinishRegistration": {
+    "description": "Subtitle."
+  },
+  "enterCodeSentTo": "Enter the 6-digit code sent to",
+  "@enterCodeSentTo": {
+    "description": "Subtitle, phone follows."
+  },
+  "verifyAndSubmit": "Verify & submit",
+  "@verifyAndSubmit": {
+    "description": "Button."
+  },
+  "verifyAndContinue": "Verify & continue",
+  "@verifyAndContinue": {
+    "description": "Button."
+  },
+  "resendInSeconds": "Resend in {seconds}s",
+  "@resendInSeconds": {
+    "description": "Timer.",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "didntGetCode": "Didn't get the code?",
+  "@didntGetCode": {
+    "description": "Prompt."
+  },
+  "resendButton": "Resend",
+  "@resendButton": {
+    "description": "Button."
+  },
+  "otpDigitLabel": "OTP digit {n} of {total}",
+  "@otpDigitLabel": {
+    "description": "Semantics.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "numberNotRegistered": "This number is not registered as a rider yet. Tap Register below.",
+  "@numberNotRegistered": {
+    "description": "Snackbar."
+  },
+  "welcomeBack": "Welcome back",
+  "@welcomeBack": {
+    "description": "Title."
+  },
+  "enterPhoneForCode": "Enter your phone number to get a code",
+  "@enterPhoneForCode": {
+    "description": "Subtitle."
+  },
+  "createAccountWithRegister": "Create an account with Register below.",
+  "@createAccountWithRegister": {
+    "description": "Hint."
+  },
+  "stillNotRegistered": "Still not registered? ",
+  "@stillNotRegistered": {
+    "description": "Prompt, link follows."
+  },
+  "newRider": "New rider? ",
+  "@newRider": {
+    "description": "Prompt, link follows."
+  },
+  "registerLink": "Register",
+  "@registerLink": {
+    "description": "Link."
+  },
+  "signInToStartEarning": "Sign in to start earning",
+  "@signInToStartEarning": {
+    "description": "Subtitle."
+  },
+  "agreeToTermsError": "Please agree to the Terms of Service and Privacy Policy.",
+  "@agreeToTermsError": {
+    "description": "Snackbar."
+  },
+  "couldNotSendCode": "Could not send verification code. Please try again.",
+  "@couldNotSendCode": {
+    "description": "Snackbar."
+  },
+  "codeSentTo": "Verification code sent to {phone}",
+  "@codeSentTo": {
+    "description": "Snackbar.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "selectExpiryDate": "Select expiry date",
+  "@selectExpiryDate": {
+    "description": "Field."
+  },
+  "namePhoneNicCity": "Name, phone, NIC and city",
+  "@namePhoneNicCity": {
+    "description": "Subtitle."
+  },
+  "yourFullName": "Your full name",
+  "@yourFullName": {
+    "description": "Hint."
+  },
+  "phoneNumberLabel": "Phone number",
+  "@phoneNumberLabel": {
+    "description": "Field."
+  },
+  "whatWorkQuestion": "What work do you want to do?",
+  "@whatWorkQuestion": {
+    "description": "Field."
+  },
+  "selectBothHint": "You can select both if you want to do everything.",
+  "@selectBothHint": {
+    "description": "Hint."
+  },
+  "clearPhotosHelp": "Clear photos help approval go faster",
+  "@clearPhotosHelp": {
+    "description": "Subtitle."
+  },
+  "clearFacePhoto": "Clear face photo",
+  "@clearFacePhoto": {
+    "description": "Hint."
+  },
+  "licenseFront": "Driving license (front)",
+  "@licenseFront": {
+    "description": "Label."
+  },
+  "frontOfLicense": "Front of license",
+  "@frontOfLicense": {
+    "description": "Hint."
+  },
+  "licenseBack": "Driving license (back)",
+  "@licenseBack": {
+    "description": "Label."
+  },
+  "backOfLicense": "Back of license",
+  "@backOfLicense": {
+    "description": "Hint."
+  },
+  "vehicleAndLicenses": "Vehicle & licenses",
+  "@vehicleAndLicenses": {
+    "description": "Section."
+  },
+  "vehicleInsuranceRevenue": "Vehicle, insurance and revenue license",
+  "@vehicleInsuranceRevenue": {
+    "description": "Subtitle."
+  },
+  "vehicleTypeLabel": "Vehicle type",
+  "@vehicleTypeLabel": {
+    "description": "Field."
+  },
+  "vehiclePhotos": "Vehicle photos",
+  "@vehiclePhotos": {
+    "description": "Field."
+  },
+  "uploadFourViews": "Upload front, back, left and right views",
+  "@uploadFourViews": {
+    "description": "Hint."
+  },
+  "vehicleSidePhoto": "Vehicle — {side}",
+  "@vehicleSidePhoto": {
+    "description": "Label.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "licenseExpiryDate": "Driving license expiry date",
+  "@licenseExpiryDate": {
+    "description": "Field."
+  },
+  "insurancePhoto": "Insurance photo",
+  "@insurancePhoto": {
+    "description": "Label."
+  },
+  "insuranceCertHint": "Insurance certificate / card",
+  "@insuranceCertHint": {
+    "description": "Hint."
+  },
+  "insuranceExpiryDate": "Insurance expiry date",
+  "@insuranceExpiryDate": {
+    "description": "Field."
+  },
+  "revenueLicensePhoto": "Revenue license photo",
+  "@revenueLicensePhoto": {
+    "description": "Label."
+  },
+  "revenueLicenseDocHint": "Revenue license document",
+  "@revenueLicenseDocHint": {
+    "description": "Hint."
+  },
+  "revenueLicenseExpiryDate": "Revenue license expiry date",
+  "@revenueLicenseExpiryDate": {
+    "description": "Field."
+  },
+  "iAgreeToThe": "I agree to the ",
+  "@iAgreeToThe": {
+    "description": "Consent prefix."
+  },
+  "termsOfService": "Terms of Service",
+  "@termsOfService": {
+    "description": "Link."
+  },
+  "andConnector": " and ",
+  "@andConnector": {
+    "description": "Connector."
+  },
+  "privacyPolicy": "Privacy Policy",
+  "@privacyPolicy": {
+    "description": "Link."
+  },
+  "stepOfTotal": "Step {step} of {total}",
+  "@stepOfTotal": {
+    "description": "Progress.",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyPhoneAndRegister": "Verify phone & register",
+  "@verifyPhoneAndRegister": {
+    "description": "Button."
+  },
+  "alreadyRegistered": "Already registered? ",
+  "@alreadyRegistered": {
+    "description": "Prompt."
+  },
+  "signInLink": "Sign in",
+  "@signInLink": {
+    "description": "Link."
+  },
+  "couldNotFinishRegistration": "Could not finish registration. Check your details and try again.",
+  "@couldNotFinishRegistration": {
+    "description": "Snackbar."
+  },
+  "registrationSubmitted": "Registration submitted. An admin must approve your account before you can drive.",
+  "@registrationSubmitted": {
+    "description": "Snackbar."
+  },
+  "submittingRegistration": "Submitting registration",
+  "@submittingRegistration": {
+    "description": "Title."
+  },
+  "uploadingPhotosWait": "Uploading your photos and creating your rider profile. Please wait…",
+  "@uploadingPhotosWait": {
+    "description": "Body."
+  },
+  "splashTagline": "Deliver nearby. Earn every trip.",
+  "@splashTagline": {
+    "description": "Tagline."
+  },
+  "gettingReady": "Getting ready…",
+  "@gettingReady": {
+    "description": "Loading."
+  },
+  "photoAccessNeeded": "Photo access needed",
+  "@photoAccessNeeded": {
+    "description": "Dialog title."
+  },
+  "photoPermissionBody": "Brum Driver needs permission to read photos for registration. Open Settings, tap Permissions, then allow Photos (or Files and media).",
+  "@photoPermissionBody": {
+    "description": "Dialog body."
+  },
+  "cameraAccessNeeded": "Camera access needed",
+  "@cameraAccessNeeded": {
+    "description": "Dialog title."
+  },
+  "cameraPermissionBody": "Brum Driver needs camera access to capture registration documents. Open Settings, tap Permissions, then allow Camera.",
+  "@cameraPermissionBody": {
+    "description": "Dialog body."
+  },
+  "openSettingsButton": "Open Settings",
+  "@openSettingsButton": {
+    "description": "Button."
+  },
+  "photoAccessRequired": "Photo access is required to upload documents.",
+  "@photoAccessRequired": {
+    "description": "Snackbar."
+  },
+  "cameraAccessRequired": "Camera access is required to capture documents.",
+  "@cameraAccessRequired": {
+    "description": "Snackbar."
+  },
+  "addPhoto": "Add photo",
+  "@addPhoto": {
+    "description": "Sheet title."
+  },
+  "takePhoto": "Take photo",
+  "@takePhoto": {
+    "description": "Option."
+  },
+  "useYourCamera": "Use your camera",
+  "@useYourCamera": {
+    "description": "Option hint."
+  },
+  "chooseFromGallery": "Choose from gallery",
+  "@chooseFromGallery": {
+    "description": "Option."
+  },
+  "pickExistingImage": "Pick an existing image",
+  "@pickExistingImage": {
+    "description": "Option hint."
+  },
+  "photoSelected": "Photo selected",
+  "@photoSelected": {
+    "description": "Status."
+  },
+  "tapToTakeOrChoose": "Tap to take photo or choose from gallery",
+  "@tapToTakeOrChoose": {
+    "description": "Hint."
   }
 }

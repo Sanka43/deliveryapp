@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,9 +57,7 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
     final String? error = ref.read(riderPhoneAuthProvider).errorMessage;
     if (error != null) {
       if (_isNotRegisteredError(error)) {
-        _showSnack(
-          'This number is not registered as a rider yet. Tap Register below.',
-        );
+        _showSnack(context.l10n.numberNotRegistered);
       } else {
         _showSnack(error);
       }
@@ -126,7 +125,7 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
                             _LoginCard(
                               children: <Widget>[
                                 Text(
-                                  'Welcome back',
+                                  context.l10n.welcomeBack,
                                   style: GoogleFonts.plusJakartaSans(
                                     color: _ink,
                                     fontSize: 22,
@@ -135,7 +134,7 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Enter your phone number to get a code',
+                                  context.l10n.enterPhoneForCode,
                                   style: GoogleFonts.plusJakartaSans(
                                     color: _muted,
                                     fontSize: 14,
@@ -181,7 +180,7 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
                                   if (notRegistered) ...<Widget>[
                                     const SizedBox(height: 6),
                                     Text(
-                                      'Create an account with Register below.',
+                                      context.l10n.createAccountWithRegister,
                                       style: GoogleFonts.plusJakartaSans(
                                         color: _muted,
                                         fontSize: 13,
@@ -210,7 +209,7 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
                                             mainAxisSize: MainAxisSize.min,
                                             children: <Widget>[
                                               Text(
-                                                'Continue',
+                                                context.l10n.continueButton,
                                                 style:
                                                     GoogleFonts.plusJakartaSans(
                                                       fontWeight:
@@ -250,11 +249,11 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
                                       children: <InlineSpan>[
                                         TextSpan(
                                           text: notRegistered
-                                              ? 'Still not registered? '
-                                              : 'New rider? ',
+                                              ? context.l10n.stillNotRegistered
+                                              : context.l10n.newRider,
                                         ),
                                         TextSpan(
-                                          text: 'Register',
+                                          text: context.l10n.registerLink,
                                           style: GoogleFonts.plusJakartaSans(
                                             fontWeight: FontWeight.w700,
                                             color: _accent,
@@ -395,7 +394,7 @@ class _LoginHeader extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Sign in to start earning',
+            context.l10n.signInToStartEarning,
             textAlign: TextAlign.center,
             style: GoogleFonts.plusJakartaSans(
               color: AppColors.textMuted,

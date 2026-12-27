@@ -1982,4 +1982,303 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get previewButton => 'முன்னோட்டம்';
+
+  @override
+  String get onboardingTitle1 => 'Brum உடன் டெலிவரி செய்யுங்கள்';
+
+  @override
+  String get onboardingBody1 =>
+      'அருகிலுள்ள வேலைகளை ஏற்று, எடுப்பு மற்றும் இறக்க இடங்களுக்குச் சென்று, ஒவ்வொரு பயணத்திலும் சம்பாதியுங்கள்.';
+
+  @override
+  String get onboardingTitle2 => 'உங்கள் வருமானத்தைக் கண்காணியுங்கள்';
+
+  @override
+  String get onboardingBody2 =>
+      'தினசரி, வாராந்திர மற்றும் மாதாந்திர கொடுப்பனவுகளை ஒரே dashboard இல் பாருங்கள்.';
+
+  @override
+  String get onboardingTitle3 => 'சரிபார்க்கப்பட்டவராக இருங்கள்';
+
+  @override
+  String get onboardingBody3 =>
+      'உங்கள் உரிமம் மற்றும் வாகன விவரங்களை ஒருமுறை பதிவேற்றுங்கள் — பின் நொடிகளில் online ஆகுங்கள்.';
+
+  @override
+  String get getStartedButton => 'தொடங்குங்கள்';
+
+  @override
+  String get nextButton => 'அடுத்து';
+
+  @override
+  String get enterFullCode => 'முழு 6 இலக்கக் குறியீட்டை உள்ளிடவும்';
+
+  @override
+  String get verificationExpiredRequestNew =>
+      'தொலைபேசி சரிபார்ப்பு காலாவதியானது. புதிய OTP கோரவும்.';
+
+  @override
+  String get sessionMissing =>
+      'உள்நுழைந்தது, ஆனால் அமர்வு இல்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get verificationExpiredGoBack =>
+      'தொலைபேசி சரிபார்ப்பு காலாவதியானது. பின்சென்று மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get couldNotResendOtp =>
+      'OTP ஐ மீண்டும் அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get otpResent => 'OTP குறியீடு மீண்டும் அனுப்பப்பட்டது.';
+
+  @override
+  String get backTooltip => 'பின்செல்';
+
+  @override
+  String get enterOtpTitle => 'OTP உள்ளிடவும்';
+
+  @override
+  String get enterCodeToFinishRegistration =>
+      'பதிவை முடிக்க 6 இலக்கக் குறியீட்டை உள்ளிடவும்';
+
+  @override
+  String get enterCodeSentTo => 'அனுப்பப்பட்ட 6 இலக்கக் குறியீட்டை உள்ளிடவும்:';
+
+  @override
+  String get verifyAndSubmit => 'சரிபார்த்து சமர்ப்பி';
+
+  @override
+  String get verifyAndContinue => 'சரிபார்த்து தொடர்';
+
+  @override
+  String resendInSeconds(String seconds) {
+    return '$seconds வினாடியில் மீண்டும் அனுப்பு';
+  }
+
+  @override
+  String get didntGetCode => 'குறியீடு கிடைக்கவில்லையா?';
+
+  @override
+  String get resendButton => 'மீண்டும் அனுப்பு';
+
+  @override
+  String otpDigitLabel(String n, String total) {
+    return 'OTP இலக்கம் $n / $total';
+  }
+
+  @override
+  String get numberNotRegistered =>
+      'இந்த எண் இன்னும் ரைடராகப் பதிவு செய்யப்படவில்லை. கீழே Register ஐத் தட்டவும்.';
+
+  @override
+  String get welcomeBack => 'மீண்டும் வருக';
+
+  @override
+  String get enterPhoneForCode =>
+      'குறியீட்டைப் பெற உங்கள் தொலைபேசி எண்ணை உள்ளிடவும்';
+
+  @override
+  String get createAccountWithRegister =>
+      'கீழே Register மூலம் கணக்கை உருவாக்கவும்.';
+
+  @override
+  String get stillNotRegistered => 'இன்னும் பதிவு செய்யவில்லையா? ';
+
+  @override
+  String get newRider => 'புதிய ரைடரா? ';
+
+  @override
+  String get registerLink => 'பதிவு செய்';
+
+  @override
+  String get signInToStartEarning => 'சம்பாதிக்கத் தொடங்க உள்நுழையவும்';
+
+  @override
+  String get agreeToTermsError =>
+      'சேவை விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கைக்கு ஒப்புக்கொள்ளவும்.';
+
+  @override
+  String get couldNotSendCode =>
+      'சரிபார்ப்புக் குறியீட்டை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'சரிபார்ப்புக் குறியீடு $phone க்கு அனுப்பப்பட்டது';
+  }
+
+  @override
+  String get selectExpiryDate => 'காலாவதி தேதியைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get namePhoneNicCity => 'பெயர், தொலைபேசி, NIC மற்றும் நகரம்';
+
+  @override
+  String get yourFullName => 'உங்கள் முழுப் பெயர்';
+
+  @override
+  String get phoneNumberLabel => 'தொலைபேசி எண்';
+
+  @override
+  String get whatWorkQuestion => 'நீங்கள் என்ன வேலை செய்ய விரும்புகிறீர்கள்?';
+
+  @override
+  String get selectBothHint =>
+      'அனைத்தையும் செய்ய விரும்பினால் இரண்டையும் தேர்ந்தெடுக்கலாம்.';
+
+  @override
+  String get clearPhotosHelp => 'தெளிவான புகைப்படங்கள் அனுமதியை வேகப்படுத்தும்';
+
+  @override
+  String get clearFacePhoto => 'தெளிவான முகப் புகைப்படம்';
+
+  @override
+  String get licenseFront => 'ஓட்டுநர் உரிமம் (முன்புறம்)';
+
+  @override
+  String get frontOfLicense => 'உரிமத்தின் முன்புறம்';
+
+  @override
+  String get licenseBack => 'ஓட்டுநர் உரிமம் (பின்புறம்)';
+
+  @override
+  String get backOfLicense => 'உரிமத்தின் பின்புறம்';
+
+  @override
+  String get vehicleAndLicenses => 'வாகனம் & உரிமங்கள்';
+
+  @override
+  String get vehicleInsuranceRevenue =>
+      'வாகனம், காப்பீடு மற்றும் வருவாய் உரிமம்';
+
+  @override
+  String get vehicleTypeLabel => 'வாகன வகை';
+
+  @override
+  String get vehiclePhotos => 'வாகனப் புகைப்படங்கள்';
+
+  @override
+  String get uploadFourViews =>
+      'முன், பின், இடது மற்றும் வலது காட்சிகளைப் பதிவேற்றவும்';
+
+  @override
+  String vehicleSidePhoto(String side) {
+    return 'வாகனம் — $side';
+  }
+
+  @override
+  String get licenseExpiryDate => 'ஓட்டுநர் உரிமக் காலாவதி தேதி';
+
+  @override
+  String get insurancePhoto => 'காப்பீட்டுப் புகைப்படம்';
+
+  @override
+  String get insuranceCertHint => 'காப்பீட்டுச் சான்றிதழ் / அட்டை';
+
+  @override
+  String get insuranceExpiryDate => 'காப்பீட்டுக் காலாவதி தேதி';
+
+  @override
+  String get revenueLicensePhoto => 'வருவாய் உரிமப் புகைப்படம்';
+
+  @override
+  String get revenueLicenseDocHint => 'வருவாய் உரிம ஆவணம்';
+
+  @override
+  String get revenueLicenseExpiryDate => 'வருவாய் உரிமக் காலாவதி தேதி';
+
+  @override
+  String get iAgreeToThe => 'நான் ஒப்புக்கொள்கிறேன்: ';
+
+  @override
+  String get termsOfService => 'சேவை விதிமுறைகள்';
+
+  @override
+  String get andConnector => ' மற்றும் ';
+
+  @override
+  String get privacyPolicy => 'தனியுரிமைக் கொள்கை';
+
+  @override
+  String stepOfTotal(String step, String total) {
+    return 'படி $step / $total';
+  }
+
+  @override
+  String get verifyPhoneAndRegister => 'தொலைபேசியைச் சரிபார்த்து பதிவு செய்';
+
+  @override
+  String get alreadyRegistered => 'ஏற்கனவே பதிவு செய்தீர்களா? ';
+
+  @override
+  String get signInLink => 'உள்நுழை';
+
+  @override
+  String get couldNotFinishRegistration =>
+      'பதிவை முடிக்க முடியவில்லை. விவரங்களைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get registrationSubmitted =>
+      'பதிவு சமர்ப்பிக்கப்பட்டது. நீங்கள் ஓட்டும் முன் Admin உங்கள் கணக்கை அனுமதிக்க வேண்டும்.';
+
+  @override
+  String get submittingRegistration => 'பதிவு சமர்ப்பிக்கப்படுகிறது';
+
+  @override
+  String get uploadingPhotosWait =>
+      'உங்கள் புகைப்படங்களைப் பதிவேற்றி ரைடர் சுயவிவரத்தை உருவாக்குகிறது. காத்திருக்கவும்…';
+
+  @override
+  String get splashTagline =>
+      'அருகில் டெலிவரி செய்யுங்கள். ஒவ்வொரு பயணத்திலும் சம்பாதியுங்கள்.';
+
+  @override
+  String get gettingReady => 'தயாராகிறது…';
+
+  @override
+  String get photoAccessNeeded => 'புகைப்பட அணுகல் தேவை';
+
+  @override
+  String get photoPermissionBody =>
+      'பதிவுக்குப் புகைப்படங்களைப் படிக்க Brum Driver க்கு அனுமதி தேவை. Settings ஐத் திறந்து, Permissions ஐத் தட்டி, Photos (அல்லது Files and media) ஐ அனுமதிக்கவும்.';
+
+  @override
+  String get cameraAccessNeeded => 'கேமரா அணுகல் தேவை';
+
+  @override
+  String get cameraPermissionBody =>
+      'பதிவு ஆவணங்களைப் படம் பிடிக்க Brum Driver க்கு கேமரா அணுகல் தேவை. Settings ஐத் திறந்து, Permissions ஐத் தட்டி, Camera ஐ அனுமதிக்கவும்.';
+
+  @override
+  String get openSettingsButton => 'Settings ஐத் திற';
+
+  @override
+  String get photoAccessRequired =>
+      'ஆவணங்களைப் பதிவேற்றப் புகைப்பட அணுகல் தேவை.';
+
+  @override
+  String get cameraAccessRequired =>
+      'ஆவணங்களைப் படம் பிடிக்க கேமரா அணுகல் தேவை.';
+
+  @override
+  String get addPhoto => 'புகைப்படம் சேர்';
+
+  @override
+  String get takePhoto => 'புகைப்படம் எடு';
+
+  @override
+  String get useYourCamera => 'உங்கள் கேமராவைப் பயன்படுத்தவும்';
+
+  @override
+  String get chooseFromGallery => 'கேலரியிலிருந்து தேர்வுசெய்';
+
+  @override
+  String get pickExistingImage => 'ஏற்கனவே உள்ள படத்தைத் தேர்வுசெய்';
+
+  @override
+  String get photoSelected => 'புகைப்படம் தேர்ந்தெடுக்கப்பட்டது';
+
+  @override
+  String get tapToTakeOrChoose =>
+      'புகைப்படம் எடுக்க அல்லது கேலரியிலிருந்து தேர்வுசெய்யத் தட்டவும்';
 }

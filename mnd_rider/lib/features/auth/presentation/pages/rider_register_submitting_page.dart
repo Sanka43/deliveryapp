@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,17 +41,19 @@ class _RiderRegisterSubmittingPageState
   }
 
   Future<void> _submit() async {
-    final bool ok =
-        await ref.read(riderRegistrationSubmitProvider.notifier).submit();
+    final bool ok = await ref
+        .read(riderRegistrationSubmitProvider.notifier)
+        .submit();
     if (!mounted) {
       return;
     }
 
     if (!ok) {
-      final RiderRegistrationSubmitState state =
-          ref.read(riderRegistrationSubmitProvider);
-      final String message = state.errorMessage ??
-          'Could not finish registration. Check your details and try again.';
+      final RiderRegistrationSubmitState state = ref.read(
+        riderRegistrationSubmitProvider,
+      );
+      final String message =
+          state.errorMessage ?? context.l10n.couldNotFinishRegistration;
       showRiderSnackBar(context, message);
       context.go(RoutePaths.register);
       return;
@@ -58,7 +61,7 @@ class _RiderRegisterSubmittingPageState
 
     showRiderSnackBar(
       context,
-      'Registration submitted. An admin must approve your account before you can drive.',
+      context.l10n.registrationSubmitted,
       duration: const Duration(seconds: 5),
     );
     ref.read(riderPhoneAuthProvider.notifier).clearSession();
@@ -94,7 +97,7 @@ class _RiderRegisterSubmittingPageState
                         ),
                         const SizedBox(height: 28),
                         Text(
-                          'Submitting registration',
+                          context.l10n.submittingRegistration,
                           textAlign: TextAlign.center,
                           style: GoogleFonts.plusJakartaSans(
                             color: _ink,
@@ -104,7 +107,7 @@ class _RiderRegisterSubmittingPageState
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Uploading your photos and creating your rider profile. Please wait…',
+                          context.l10n.uploadingPhotosWait,
                           textAlign: TextAlign.center,
                           style: GoogleFonts.plusJakartaSans(
                             color: _muted,

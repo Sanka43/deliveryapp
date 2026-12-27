@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,15 +55,13 @@ class _RiderSplashPageState extends ConsumerState<RiderSplashPage>
       parent: _enter,
       curve: const Interval(0.25, 0.7, curve: Curves.easeOut),
     );
-    _copySlide = Tween<Offset>(
-      begin: const Offset(0, 0.12),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _enter,
-        curve: const Interval(0.25, 0.75, curve: Curves.easeOutCubic),
-      ),
-    );
+    _copySlide = Tween<Offset>(begin: const Offset(0, 0.12), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _enter,
+            curve: const Interval(0.25, 0.75, curve: Curves.easeOutCubic),
+          ),
+        );
     _footerFade = CurvedAnimation(
       parent: _enter,
       curve: const Interval(0.55, 1, curve: Curves.easeOut),
@@ -114,9 +113,7 @@ class _RiderSplashPageState extends ConsumerState<RiderSplashPage>
           try {
             if (attempt > 0) {
               ref.invalidate(riderAuthProfileProvider);
-              await Future<void>.delayed(
-                Duration(milliseconds: 350 * attempt),
-              );
+              await Future<void>.delayed(Duration(milliseconds: 350 * attempt));
             }
             profile = await ref.read(riderAuthProfileProvider.future);
             profileError = null;
@@ -151,8 +148,9 @@ class _RiderSplashPageState extends ConsumerState<RiderSplashPage>
         ref.read(riderOnboardingCompleteProvider).valueOrNull ?? false;
     if (!onboardingDone) {
       // Prefs may still be loading on cold start.
-      final bool resolved =
-          await ref.read(riderOnboardingCompleteProvider.future);
+      final bool resolved = await ref.read(
+        riderOnboardingCompleteProvider.future,
+      );
       if (!mounted) {
         return;
       }
@@ -213,7 +211,7 @@ class _RiderSplashPageState extends ConsumerState<RiderSplashPage>
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              'Deliver nearby. Earn every trip.',
+                              context.l10n.splashTagline,
                               textAlign: TextAlign.center,
                               style: GoogleFonts.plusJakartaSans(
                                 color: AppColors.textMuted,
@@ -235,17 +233,18 @@ class _RiderSplashPageState extends ConsumerState<RiderSplashPage>
                         child: Lottie.asset(
                           'assets/animations/delivery_bike.json',
                           fit: BoxFit.contain,
-                          errorBuilder: (
-                            BuildContext context,
-                            Object error,
-                            StackTrace? stackTrace,
-                          ) {
-                            return const Icon(
-                              Icons.two_wheeler_rounded,
-                              size: 56,
-                              color: AppColors.brandPrimary,
-                            );
-                          },
+                          errorBuilder:
+                              (
+                                BuildContext context,
+                                Object error,
+                                StackTrace? stackTrace,
+                              ) {
+                                return const Icon(
+                                  Icons.two_wheeler_rounded,
+                                  size: 56,
+                                  color: AppColors.brandPrimary,
+                                );
+                              },
                         ),
                       ),
                     ),
@@ -352,20 +351,17 @@ class _SplashBrandMark extends StatelessWidget {
         'assets/images/branding/app_icon.png',
         fit: BoxFit.cover,
         filterQuality: FilterQuality.high,
-        errorBuilder: (
-          BuildContext context,
-          Object error,
-          StackTrace? stackTrace,
-        ) {
-          return const ColoredBox(
-            color: AppColors.brandPrimary,
-            child: Icon(
-              Icons.two_wheeler_rounded,
-              size: 52,
-              color: AppColors.onBrand,
-            ),
-          );
-        },
+        errorBuilder:
+            (BuildContext context, Object error, StackTrace? stackTrace) {
+              return const ColoredBox(
+                color: AppColors.brandPrimary,
+                child: Icon(
+                  Icons.two_wheeler_rounded,
+                  size: 52,
+                  color: AppColors.onBrand,
+                ),
+              );
+            },
       ),
     );
   }
@@ -413,7 +409,7 @@ class _SplashProgress extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          'Getting ready…',
+          context.l10n.gettingReady,
           style: GoogleFonts.plusJakartaSans(
             color: AppColors.textMuted,
             fontSize: 13,

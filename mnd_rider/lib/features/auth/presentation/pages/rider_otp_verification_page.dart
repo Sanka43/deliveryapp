@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -170,7 +171,7 @@ class _RiderOtpVerificationPageState
   Future<void> _verify() async {
     final String otp = _otpCode;
     if (!RegExp(r'^\d{6}$').hasMatch(otp)) {
-      setState(() => _otpError = 'Enter the full 6-digit code');
+      setState(() => _otpError = context.l10n.enterFullCode);
       return;
     }
 
@@ -181,7 +182,7 @@ class _RiderOtpVerificationPageState
         verificationId.isEmpty ||
         e164Phone == null ||
         e164Phone.isEmpty) {
-      _showSnack('Phone verification expired. Request a new OTP.');
+      _showSnack(context.l10n.verificationExpiredRequestNew);
       context.go(RoutePaths.login);
       return;
     }
@@ -211,7 +212,7 @@ class _RiderOtpVerificationPageState
         ref.read(riderAuthStateProvider).valueOrNull?.uid ??
         '';
     if (uid.isEmpty) {
-      _showSnack('Signed in, but session is missing. Try again.');
+      _showSnack(context.l10n.sessionMissing);
       context.go(RoutePaths.login);
       return;
     }
@@ -259,7 +260,7 @@ class _RiderOtpVerificationPageState
     final RiderPhoneAuthState session = ref.read(riderPhoneAuthProvider);
     final String? e164 = session.e164Phone;
     if (e164 == null || e164.isEmpty) {
-      _showSnack('Phone verification expired. Go back and try again.');
+      _showSnack(context.l10n.verificationExpiredGoBack);
       return;
     }
 
@@ -277,14 +278,14 @@ class _RiderOtpVerificationPageState
 
     if (verificationId == null || verificationId.isEmpty) {
       final String? err = ref.read(riderPhoneAuthProvider).errorMessage;
-      _showSnack(err ?? 'Could not resend OTP. Try again.');
+      _showSnack(err ?? context.l10n.couldNotResendOtp);
       return;
     }
 
     _clearOtp();
     setState(() => _otpError = null);
     _startCountdown();
-    _showSnack('OTP code resent successfully.');
+    _showSnack(context.l10n.otpResent);
   }
 
   String _formatPhone(String e164) {
@@ -352,7 +353,7 @@ class _RiderOtpVerificationPageState
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: IconButton(
-                        tooltip: 'Back',
+                        tooltip: context.l10n.backTooltip,
                         onPressed: busy
                             ? null
                             : () {
@@ -406,7 +407,7 @@ class _RiderOtpVerificationPageState
                                         CrossAxisAlignment.stretch,
                                     children: <Widget>[
                                       Text(
-                                        'Enter OTP',
+                                        context.l10n.enterOtpTitle,
                                         style: GoogleFonts.plusJakartaSans(
                                           color: _ink,
                                           fontSize: 22,
@@ -416,8 +417,10 @@ class _RiderOtpVerificationPageState
                                       const SizedBox(height: 6),
                                       Text(
                                         isRegisterIntent
-                                            ? 'Enter the 6-digit code to finish registration'
-                                            : 'Enter the 6-digit code sent to',
+                                            ? context
+                                                  .l10n
+                                                  .enterCodeToFinishRegistration
+                                            : context.l10n.enterCodeSentTo,
                                         style: GoogleFonts.plusJakartaSans(
                                           color: _muted,
                                           fontSize: 14,
@@ -473,8 +476,12 @@ class _RiderOtpVerificationPageState
                                                 )
                                               : Text(
                                                   isRegisterIntent
-                                                      ? 'Verify & submit'
-                                                      : 'Verify & continue',
+                                                      ? context
+                                                            .l10n
+                                                            .verifyAndSubmit
+                                                      : context
+                                                            .l10n
+                                                            .verifyAndContinue,
                                                   style:
                                                       GoogleFonts.plusJakartaSans(
                                                         fontWeight:
@@ -487,8 +494,10 @@ class _RiderOtpVerificationPageState
                                       const SizedBox(height: 16),
                                       Text(
                                         _secondsRemaining > 0
-                                            ? 'Resend in ${_secondsRemaining}s'
-                                            : "Didn't get the code?",
+                                            ? context.l10n.resendInSeconds(
+                                                '$_secondsRemaining',
+                                              )
+                                            : context.l10n.didntGetCode,
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.plusJakartaSans(
                                           color: _muted,
@@ -506,7 +515,7 @@ class _RiderOtpVerificationPageState
                                               .withValues(alpha: 0.4),
                                         ),
                                         child: Text(
-                                          'Resend',
+                                          context.l10n.resendButton,
                                           style: GoogleFonts.plusJakartaSans(
                                             fontWeight: FontWeight.w700,
                                             fontSize: 14,
@@ -583,7 +592,10 @@ class _OtpBoxes extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: Semantics(
-                label: 'OTP digit ${index + 1} of ${controllers.length}',
+                label: context.l10n.otpDigitLabel(
+                  '${index + 1}',
+                  '${controllers.length}',
+                ),
                 textField: true,
                 child: TextField(
                   controller: controllers[index],

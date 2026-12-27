@@ -1952,4 +1952,296 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get previewButton => 'පෙරදසුන';
+
+  @override
+  String get onboardingTitle1 => 'Brum සමඟ බෙදාහරින්න';
+
+  @override
+  String get onboardingBody1 =>
+      'ළඟපාත jobs භාර ගන්න, ලබා ගැනීම් සහ බැස්සවීම් වෙත යන්න, සෑම ගමනකින්ම උපයන්න.';
+
+  @override
+  String get onboardingTitle2 => 'ඔබේ ඉපැයීම් බලන්න';
+
+  @override
+  String get onboardingBody2 =>
+      'දෛනික, සතිපතා සහ මාසික ගෙවීම් එක් පැහැදිලි dashboard එකක බලන්න.';
+
+  @override
+  String get onboardingTitle3 => 'තහවුරු වී සිටින්න';
+
+  @override
+  String get onboardingBody3 =>
+      'ඔබේ බලපත්‍රය සහ වාහන විස්තර එක් වරක් උඩුගත කරන්න — ඉන්පසු තත්පර කිහිපයකින් online වන්න.';
+
+  @override
+  String get getStartedButton => 'අරඹන්න';
+
+  @override
+  String get nextButton => 'ඊළඟ';
+
+  @override
+  String get enterFullCode => 'ඉලක්කම් 6 කේතය සම්පූර්ණයෙන් ඇතුළත් කරන්න';
+
+  @override
+  String get verificationExpiredRequestNew =>
+      'දුරකථන තහවුරු කිරීම කල් ඉකුත් විය. නව OTP එකක් ඉල්ලන්න.';
+
+  @override
+  String get sessionMissing => 'පිවිසුණා, නමුත් සැසිය නැත. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get verificationExpiredGoBack =>
+      'දුරකථන තහවුරු කිරීම කල් ඉකුත් විය. ආපසු ගොස් නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get couldNotResendOtp => 'OTP නැවත යැවිය නොහැක. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get otpResent => 'OTP කේතය නැවත යැව්වා.';
+
+  @override
+  String get backTooltip => 'ආපසු';
+
+  @override
+  String get enterOtpTitle => 'OTP ඇතුළත් කරන්න';
+
+  @override
+  String get enterCodeToFinishRegistration =>
+      'ලියාපදිංචිය අවසන් කිරීමට ඉලක්කම් 6 කේතය ඇතුළත් කරන්න';
+
+  @override
+  String get enterCodeSentTo => 'යැවූ ඉලක්කම් 6 කේතය ඇතුළත් කරන්න:';
+
+  @override
+  String get verifyAndSubmit => 'තහවුරු කර යවන්න';
+
+  @override
+  String get verifyAndContinue => 'තහවුරු කර ඉදිරියට';
+
+  @override
+  String resendInSeconds(String seconds) {
+    return 'තත්පර $secondsකින් නැවත යවන්න';
+  }
+
+  @override
+  String get didntGetCode => 'කේතය ලැබුණේ නැද්ද?';
+
+  @override
+  String get resendButton => 'නැවත යවන්න';
+
+  @override
+  String otpDigitLabel(String n, String total) {
+    return 'OTP ඉලක්කම $total න් $n';
+  }
+
+  @override
+  String get numberNotRegistered =>
+      'මෙම අංකය තවම රයිඩර් ලෙස ලියාපදිංචි කර නැත. පහත Register තට්ටු කරන්න.';
+
+  @override
+  String get welcomeBack => 'නැවත සාදරයෙන් පිළිගනිමු';
+
+  @override
+  String get enterPhoneForCode =>
+      'කේතයක් ලබා ගැනීමට ඔබේ දුරකථන අංකය ඇතුළත් කරන්න';
+
+  @override
+  String get createAccountWithRegister => 'පහත Register මඟින් ගිණුමක් සාදන්න.';
+
+  @override
+  String get stillNotRegistered => 'තවම ලියාපදිංචි නැද්ද? ';
+
+  @override
+  String get newRider => 'නව රයිඩර්ද? ';
+
+  @override
+  String get registerLink => 'ලියාපදිංචි වන්න';
+
+  @override
+  String get signInToStartEarning => 'ඉපැයීම ආරම්භ කිරීමට පිවිසෙන්න';
+
+  @override
+  String get agreeToTermsError =>
+      'කරුණාකර සේවා නියම සහ රහස්‍යතා ප්‍රතිපත්තියට එකඟ වන්න.';
+
+  @override
+  String get couldNotSendCode =>
+      'තහවුරු කිරීමේ කේතය යැවිය නොහැක. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'තහවුරු කිරීමේ කේතය $phone වෙත යැව්වා';
+  }
+
+  @override
+  String get selectExpiryDate => 'කල් ඉකුත් දිනය තෝරන්න';
+
+  @override
+  String get namePhoneNicCity => 'නම, දුරකථනය, NIC සහ නගරය';
+
+  @override
+  String get yourFullName => 'ඔබේ සම්පූර්ණ නම';
+
+  @override
+  String get phoneNumberLabel => 'දුරකථන අංකය';
+
+  @override
+  String get whatWorkQuestion => 'ඔබට කුමන වැඩද කිරීමට අවශ්‍ය?';
+
+  @override
+  String get selectBothHint => 'සියල්ල කිරීමට අවශ්‍ය නම් දෙකම තෝරන්න.';
+
+  @override
+  String get clearPhotosHelp => 'පැහැදිලි ඡායාරූප අනුමැතිය ඉක්මන් කරයි';
+
+  @override
+  String get clearFacePhoto => 'පැහැදිලි මුහුණේ ඡායාරූපය';
+
+  @override
+  String get licenseFront => 'රියදුරු බලපත්‍රය (ඉදිරිපස)';
+
+  @override
+  String get frontOfLicense => 'බලපත්‍රයේ ඉදිරිපස';
+
+  @override
+  String get licenseBack => 'රියදුරු බලපත්‍රය (පසුපස)';
+
+  @override
+  String get backOfLicense => 'බලපත්‍රයේ පසුපස';
+
+  @override
+  String get vehicleAndLicenses => 'වාහනය සහ බලපත්‍ර';
+
+  @override
+  String get vehicleInsuranceRevenue => 'වාහනය, රක්ෂණය සහ ආදායම් බලපත්‍රය';
+
+  @override
+  String get vehicleTypeLabel => 'වාහන වර්ගය';
+
+  @override
+  String get vehiclePhotos => 'වාහන ඡායාරූප';
+
+  @override
+  String get uploadFourViews => 'ඉදිරිපස, පසුපස, වම් සහ දකුණු පැති උඩුගත කරන්න';
+
+  @override
+  String vehicleSidePhoto(String side) {
+    return 'වාහනය — $side';
+  }
+
+  @override
+  String get licenseExpiryDate => 'රියදුරු බලපත්‍රය කල් ඉකුත් දිනය';
+
+  @override
+  String get insurancePhoto => 'රක්ෂණ ඡායාරූපය';
+
+  @override
+  String get insuranceCertHint => 'රක්ෂණ සහතිකය / කාඩ්පත';
+
+  @override
+  String get insuranceExpiryDate => 'රක්ෂණය කල් ඉකුත් දිනය';
+
+  @override
+  String get revenueLicensePhoto => 'ආදායම් බලපත්‍ර ඡායාරූපය';
+
+  @override
+  String get revenueLicenseDocHint => 'ආදායම් බලපත්‍ර ලේඛනය';
+
+  @override
+  String get revenueLicenseExpiryDate => 'ආදායම් බලපත්‍රය කල් ඉකුත් දිනය';
+
+  @override
+  String get iAgreeToThe => 'මම එකඟ වෙමි: ';
+
+  @override
+  String get termsOfService => 'සේවා නියම';
+
+  @override
+  String get andConnector => ' සහ ';
+
+  @override
+  String get privacyPolicy => 'රහස්‍යතා ප්‍රතිපත්තිය';
+
+  @override
+  String stepOfTotal(String step, String total) {
+    return 'පියවර $total න් $step';
+  }
+
+  @override
+  String get verifyPhoneAndRegister => 'දුරකථනය තහවුරු කර ලියාපදිංචි වන්න';
+
+  @override
+  String get alreadyRegistered => 'දැනටමත් ලියාපදිංචිද? ';
+
+  @override
+  String get signInLink => 'පිවිසෙන්න';
+
+  @override
+  String get couldNotFinishRegistration =>
+      'ලියාපදිංචිය අවසන් කළ නොහැක. විස්තර පරීක්ෂා කර නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get registrationSubmitted =>
+      'ලියාපදිංචිය යැව්වා. රිය පැදවීමට පෙර Admin ඔබේ ගිණුම අනුමත කළ යුතුය.';
+
+  @override
+  String get submittingRegistration => 'ලියාපදිංචිය යවමින්';
+
+  @override
+  String get uploadingPhotosWait =>
+      'ඔබේ ඡායාරූප උඩුගත කර රයිඩර් පැතිකඩ සාදමින්. කරුණාකර රැඳී සිටින්න…';
+
+  @override
+  String get splashTagline => 'ළඟපාත බෙදාහරින්න. සෑම ගමනකින්ම උපයන්න.';
+
+  @override
+  String get gettingReady => 'සූදානම් වෙමින්…';
+
+  @override
+  String get photoAccessNeeded => 'ඡායාරූප ප්‍රවේශය අවශ්‍යයි';
+
+  @override
+  String get photoPermissionBody =>
+      'ලියාපදිංචිය සඳහා ඡායාරූප කියවීමට Brum Driver හට අවසර අවශ්‍යයි. Settings විවෘත කර, Permissions තට්ටු කර, Photos (හෝ Files and media) ඉඩ දෙන්න.';
+
+  @override
+  String get cameraAccessNeeded => 'කැමරා ප්‍රවේශය අවශ්‍යයි';
+
+  @override
+  String get cameraPermissionBody =>
+      'ලියාපදිංචි ලේඛන ඡායාරූප ගැනීමට Brum Driver හට කැමරා ප්‍රවේශය අවශ්‍යයි. Settings විවෘත කර, Permissions තට්ටු කර, Camera ඉඩ දෙන්න.';
+
+  @override
+  String get openSettingsButton => 'Settings විවෘත කරන්න';
+
+  @override
+  String get photoAccessRequired =>
+      'ලේඛන උඩුගත කිරීමට ඡායාරූප ප්‍රවේශය අවශ්‍යයි.';
+
+  @override
+  String get cameraAccessRequired =>
+      'ලේඛන ඡායාරූප ගැනීමට කැමරා ප්‍රවේශය අවශ්‍යයි.';
+
+  @override
+  String get addPhoto => 'ඡායාරූපය එක් කරන්න';
+
+  @override
+  String get takePhoto => 'ඡායාරූපයක් ගන්න';
+
+  @override
+  String get useYourCamera => 'ඔබේ කැමරාව භාවිත කරන්න';
+
+  @override
+  String get chooseFromGallery => 'ගැලරියෙන් තෝරන්න';
+
+  @override
+  String get pickExistingImage => 'පවතින රූපයක් තෝරන්න';
+
+  @override
+  String get photoSelected => 'ඡායාරූපය තෝරා ගත්තා';
+
+  @override
+  String get tapToTakeOrChoose =>
+      'ඡායාරූපයක් ගැනීමට හෝ ගැලරියෙන් තේරීමට තට්ටු කරන්න';
 }

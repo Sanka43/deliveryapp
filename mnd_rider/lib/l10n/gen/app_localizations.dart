@@ -3543,6 +3543,534 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preview'**
   String get previewButton;
+
+  /// Onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver with Brum'**
+  String get onboardingTitle1;
+
+  /// Onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept nearby jobs, navigate pickups and dropoffs, and earn on every trip.'**
+  String get onboardingBody1;
+
+  /// Onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your earnings'**
+  String get onboardingTitle2;
+
+  /// Onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'See daily, weekly, and monthly payouts in one clean dashboard.'**
+  String get onboardingBody2;
+
+  /// Onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay verified'**
+  String get onboardingTitle3;
+
+  /// Onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload your license and vehicle details once — then go online in seconds.'**
+  String get onboardingBody3;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get getStartedButton;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get nextButton;
+
+  /// Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the full 6-digit code'**
+  String get enterFullCode;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone verification expired. Request a new OTP.'**
+  String get verificationExpiredRequestNew;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in, but session is missing. Try again.'**
+  String get sessionMissing;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone verification expired. Go back and try again.'**
+  String get verificationExpiredGoBack;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not resend OTP. Try again.'**
+  String get couldNotResendOtp;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP code resent successfully.'**
+  String get otpResent;
+
+  /// Tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get backTooltip;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter OTP'**
+  String get enterOtpTitle;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code to finish registration'**
+  String get enterCodeToFinishRegistration;
+
+  /// Subtitle, phone follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code sent to'**
+  String get enterCodeSentTo;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify & submit'**
+  String get verifyAndSubmit;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify & continue'**
+  String get verifyAndContinue;
+
+  /// Timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds}s'**
+  String resendInSeconds(String seconds);
+
+  /// Prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t get the code?'**
+  String get didntGetCode;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend'**
+  String get resendButton;
+
+  /// Semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP digit {n} of {total}'**
+  String otpDigitLabel(String n, String total);
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is not registered as a rider yet. Tap Register below.'**
+  String get numberNotRegistered;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get welcomeBack;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number to get a code'**
+  String get enterPhoneForCode;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account with Register below.'**
+  String get createAccountWithRegister;
+
+  /// Prompt, link follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Still not registered? '**
+  String get stillNotRegistered;
+
+  /// Prompt, link follows.
+  ///
+  /// In en, this message translates to:
+  /// **'New rider? '**
+  String get newRider;
+
+  /// Link.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get registerLink;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to start earning'**
+  String get signInToStartEarning;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Please agree to the Terms of Service and Privacy Policy.'**
+  String get agreeToTermsError;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send verification code. Please try again.'**
+  String get couldNotSendCode;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code sent to {phone}'**
+  String codeSentTo(String phone);
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Select expiry date'**
+  String get selectExpiryDate;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, phone, NIC and city'**
+  String get namePhoneNicCity;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your full name'**
+  String get yourFullName;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phoneNumberLabel;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'What work do you want to do?'**
+  String get whatWorkQuestion;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can select both if you want to do everything.'**
+  String get selectBothHint;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear photos help approval go faster'**
+  String get clearPhotosHelp;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear face photo'**
+  String get clearFacePhoto;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving license (front)'**
+  String get licenseFront;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Front of license'**
+  String get frontOfLicense;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving license (back)'**
+  String get licenseBack;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Back of license'**
+  String get backOfLicense;
+
+  /// Section.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle & licenses'**
+  String get vehicleAndLicenses;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle, insurance and revenue license'**
+  String get vehicleInsuranceRevenue;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle type'**
+  String get vehicleTypeLabel;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle photos'**
+  String get vehiclePhotos;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload front, back, left and right views'**
+  String get uploadFourViews;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle — {side}'**
+  String vehicleSidePhoto(String side);
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving license expiry date'**
+  String get licenseExpiryDate;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance photo'**
+  String get insurancePhoto;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance certificate / card'**
+  String get insuranceCertHint;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance expiry date'**
+  String get insuranceExpiryDate;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue license photo'**
+  String get revenueLicensePhoto;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue license document'**
+  String get revenueLicenseDocHint;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue license expiry date'**
+  String get revenueLicenseExpiryDate;
+
+  /// Consent prefix.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the '**
+  String get iAgreeToThe;
+
+  /// Link.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get termsOfService;
+
+  /// Connector.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get andConnector;
+
+  /// Link.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// Progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String stepOfTotal(String step, String total);
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify phone & register'**
+  String get verifyPhoneAndRegister;
+
+  /// Prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Already registered? '**
+  String get alreadyRegistered;
+
+  /// Link.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInLink;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not finish registration. Check your details and try again.'**
+  String get couldNotFinishRegistration;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration submitted. An admin must approve your account before you can drive.'**
+  String get registrationSubmitted;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting registration'**
+  String get submittingRegistration;
+
+  /// Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading your photos and creating your rider profile. Please wait…'**
+  String get uploadingPhotosWait;
+
+  /// Tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver nearby. Earn every trip.'**
+  String get splashTagline;
+
+  /// Loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting ready…'**
+  String get gettingReady;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo access needed'**
+  String get photoAccessNeeded;
+
+  /// Dialog body.
+  ///
+  /// In en, this message translates to:
+  /// **'Brum Driver needs permission to read photos for registration. Open Settings, tap Permissions, then allow Photos (or Files and media).'**
+  String get photoPermissionBody;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access needed'**
+  String get cameraAccessNeeded;
+
+  /// Dialog body.
+  ///
+  /// In en, this message translates to:
+  /// **'Brum Driver needs camera access to capture registration documents. Open Settings, tap Permissions, then allow Camera.'**
+  String get cameraPermissionBody;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettingsButton;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo access is required to upload documents.'**
+  String get photoAccessRequired;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is required to capture documents.'**
+  String get cameraAccessRequired;
+
+  /// Sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addPhoto;
+
+  /// Option.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// Option hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your camera'**
+  String get useYourCamera;
+
+  /// Option.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseFromGallery;
+
+  /// Option hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an existing image'**
+  String get pickExistingImage;
+
+  /// Status.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo selected'**
+  String get photoSelected;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to take photo or choose from gallery'**
+  String get tapToTakeOrChoose;
 }
 
 class _AppLocalizationsDelegate

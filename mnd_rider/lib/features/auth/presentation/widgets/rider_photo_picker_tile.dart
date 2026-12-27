@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -69,10 +70,8 @@ class RiderPhotoPickerTile extends StatelessWidget {
       }
       await _showOpenSettingsDialog(
         context,
-        title: 'Photo access needed',
-        message:
-            'Brum Driver needs permission to read photos for registration. '
-            'Open Settings, tap Permissions, then allow Photos (or Files and media).',
+        title: context.l10n.photoAccessNeeded,
+        message: context.l10n.photoPermissionBody,
       );
       return false;
     }
@@ -93,10 +92,8 @@ class RiderPhotoPickerTile extends StatelessWidget {
         }
         await _showOpenSettingsDialog(
           context,
-          title: 'Photo access needed',
-          message:
-              'Brum Driver needs permission to read photos for registration. '
-              'Open Settings, tap Permissions, then allow Photos (or Files and media).',
+          title: context.l10n.photoAccessNeeded,
+          message: context.l10n.photoPermissionBody,
         );
         return false;
       }
@@ -108,10 +105,8 @@ class RiderPhotoPickerTile extends StatelessWidget {
       }
       await _showOpenSettingsDialog(
         context,
-        title: 'Photo access needed',
-        message:
-            'Brum Driver needs permission to read photos for registration. '
-            'Open Settings, tap Permissions, then allow Photos (or Files and media).',
+        title: context.l10n.photoAccessNeeded,
+        message: context.l10n.photoPermissionBody,
       );
       return false;
     }
@@ -135,10 +130,8 @@ class RiderPhotoPickerTile extends StatelessWidget {
       }
       await _showOpenSettingsDialog(
         context,
-        title: 'Camera access needed',
-        message:
-            'Brum Driver needs camera access to capture registration documents. '
-            'Open Settings, tap Permissions, then allow Camera.',
+        title: context.l10n.cameraAccessNeeded,
+        message: context.l10n.cameraPermissionBody,
       );
       return false;
     }
@@ -154,10 +147,8 @@ class RiderPhotoPickerTile extends StatelessWidget {
       }
       await _showOpenSettingsDialog(
         context,
-        title: 'Camera access needed',
-        message:
-            'Brum Driver needs camera access to capture registration documents. '
-            'Open Settings, tap Permissions, then allow Camera.',
+        title: context.l10n.cameraAccessNeeded,
+        message: context.l10n.cameraPermissionBody,
       );
       return false;
     }
@@ -177,7 +168,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
       context,
       title: title,
       message: message,
-      confirmLabel: 'Open Settings',
+      confirmLabel: context.l10n.openSettingsButton,
     );
     if (openSettings) {
       await openAppSettings();
@@ -194,7 +185,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
     showRiderSnackBar(
       context,
       message,
-      actionLabel: 'Settings',
+      actionLabel: context.l10n.settingsTitle,
       onAction: openAppSettings,
     );
   }
@@ -236,7 +227,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
           if (context.mounted) {
             await _showDeniedSnackBar(
               context,
-              message: 'Photo access is required to upload documents.',
+              message: context.l10n.photoAccessRequired,
             );
           }
           return;
@@ -251,7 +242,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
       if (context.mounted) {
         await _showDeniedSnackBar(
           context,
-          message: 'Photo access is required to upload documents.',
+          message: context.l10n.photoAccessRequired,
         );
       }
       return;
@@ -266,7 +257,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
       if (context.mounted) {
         await _showDeniedSnackBar(
           context,
-          message: 'Camera access is required to capture documents.',
+          message: context.l10n.cameraAccessRequired,
         );
       }
       return;
@@ -303,15 +294,16 @@ class RiderPhotoPickerTile extends StatelessWidget {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: (dark ? Colors.white : cs.onSurface)
-                          .withValues(alpha: 0.22),
+                      color: (dark ? Colors.white : cs.onSurface).withValues(
+                        alpha: 0.22,
+                      ),
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  'Add photo',
+                  context.l10n.addPhoto,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: titleColor,
                     fontWeight: FontWeight.w700,
@@ -331,14 +323,14 @@ class RiderPhotoPickerTile extends StatelessWidget {
                     color: dark ? AppColors.brandPrimary : cs.primary,
                   ),
                   title: Text(
-                    'Take photo',
+                    context.l10n.takePhoto,
                     style: TextStyle(
                       color: titleColor,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   subtitle: Text(
-                    'Use your camera',
+                    context.l10n.useYourCamera,
                     style: TextStyle(color: subtitleColor),
                   ),
                   onTap: () => Navigator.pop(ctx, ImageSource.camera),
@@ -349,14 +341,14 @@ class RiderPhotoPickerTile extends StatelessWidget {
                     color: dark ? AppColors.brandPrimary : cs.primary,
                   ),
                   title: Text(
-                    'Choose from gallery',
+                    context.l10n.chooseFromGallery,
                     style: TextStyle(
                       color: titleColor,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   subtitle: Text(
-                    'Pick an existing image',
+                    context.l10n.pickExistingImage,
                     style: TextStyle(color: subtitleColor),
                   ),
                   onTap: () => Navigator.pop(ctx, ImageSource.gallery),
@@ -389,8 +381,8 @@ class RiderPhotoPickerTile extends StatelessWidget {
     final Color border = hasError
         ? (dark ? AppColors.errorRed : cs.error)
         : (dark
-            ? AppColors.authMist.withValues(alpha: 0.12)
-            : cs.outlineVariant.withValues(alpha: 0.6));
+              ? AppColors.authMist.withValues(alpha: 0.12)
+              : cs.outlineVariant.withValues(alpha: 0.6));
     final Color labelColor = dark ? AppColors.authMist : cs.onSurface;
     final Color hintColor = dark
         ? AppColors.authMist.withValues(alpha: 0.55)
@@ -424,10 +416,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-                border: Border.all(
-                  color: border,
-                  width: hasError ? 1.5 : 1,
-                ),
+                border: Border.all(color: border, width: hasError ? 1.5 : 1),
               ),
               child: Row(
                 children: <Widget>[
@@ -450,7 +439,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          bytes != null ? 'Photo selected' : hint,
+                          bytes != null ? context.l10n.photoSelected : hint,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: labelColor,
@@ -458,7 +447,7 @@ class RiderPhotoPickerTile extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Tap to take photo or choose from gallery',
+                          context.l10n.tapToTakeOrChoose,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: hintColor,
                           ),

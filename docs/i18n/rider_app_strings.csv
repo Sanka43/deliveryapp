@@ -576,3 +576,91 @@ ratingCaps,RATING,ශ්‍රේණිගත කිරීම,மதிப்ப
 accountCaps,ACCOUNT,ගිණුම,கணக்கு,LOW,draft
 rideAlertSound,Ride alert sound,ගමන් දැනුම්දීම් හඬ,சவாரி அறிவிப்பு ஒலி,LOW,draft
 previewButton,Preview,පෙරදසුන,முன்னோட்டம்,LOW,draft
+onboardingTitle1,Deliver with Brum,Brum සමඟ බෙදාහරින්න,Brum உடன் டெலிவரி செய்யுங்கள்,LOW,draft
+onboardingBody1,"Accept nearby jobs, navigate pickups and dropoffs, and earn on every trip.","ළඟපාත jobs භාර ගන්න, ලබා ගැනීම් සහ බැස්සවීම් වෙත යන්න, සෑම ගමනකින්ම උපයන්න.","அருகிலுள்ள வேலைகளை ஏற்று, எடுப்பு மற்றும் இறக்க இடங்களுக்குச் சென்று, ஒவ்வொரு பயணத்திலும் சம்பாதியுங்கள்.",LOW,draft
+onboardingTitle2,Track your earnings,ඔබේ ඉපැයීම් බලන්න,உங்கள் வருமானத்தைக் கண்காணியுங்கள்,HIGH,draft
+onboardingBody2,"See daily, weekly, and monthly payouts in one clean dashboard.","දෛනික, සතිපතා සහ මාසික ගෙවීම් එක් පැහැදිලි dashboard එකක බලන්න.","தினசரி, வாராந்திர மற்றும் மாதாந்திர கொடுப்பனவுகளை ஒரே dashboard இல் பாருங்கள்.",HIGH,draft
+onboardingTitle3,Stay verified,තහවුරු වී සිටින්න,சரிபார்க்கப்பட்டவராக இருங்கள்,LOW,draft
+onboardingBody3,Upload your license and vehicle details once — then go online in seconds.,ඔබේ බලපත්‍රය සහ වාහන විස්තර එක් වරක් උඩුගත කරන්න — ඉන්පසු තත්පර කිහිපයකින් online වන්න.,உங்கள் உரிமம் மற்றும் வாகன விவரங்களை ஒருமுறை பதிவேற்றுங்கள் — பின் நொடிகளில் online ஆகுங்கள்.,LOW,draft
+getStartedButton,Get started,අරඹන්න,தொடங்குங்கள்,LOW,draft
+nextButton,Next,ඊළඟ,அடுத்து,LOW,draft
+enterFullCode,Enter the full 6-digit code,ඉලක්කම් 6 කේතය සම්පූර්ණයෙන් ඇතුළත් කරන්න,முழு 6 இலக்கக் குறியீட்டை உள்ளிடவும்,LOW,draft
+verificationExpiredRequestNew,Phone verification expired. Request a new OTP.,දුරකථන තහවුරු කිරීම කල් ඉකුත් විය. නව OTP එකක් ඉල්ලන්න.,தொலைபேசி சரிபார்ப்பு காலாவதியானது. புதிய OTP கோரவும்.,LOW,draft
+sessionMissing,"Signed in, but session is missing. Try again.","පිවිසුණා, නමුත් සැසිය නැත. නැවත උත්සාහ කරන්න.","உள்நுழைந்தது, ஆனால் அமர்வு இல்லை. மீண்டும் முயற்சிக்கவும்.",LOW,draft
+verificationExpiredGoBack,Phone verification expired. Go back and try again.,දුරකථන තහවුරු කිරීම කල් ඉකුත් විය. ආපසු ගොස් නැවත උත්සාහ කරන්න.,தொலைபேசி சரிபார்ப்பு காலாவதியானது. பின்சென்று மீண்டும் முயற்சிக்கவும்.,LOW,draft
+couldNotResendOtp,Could not resend OTP. Try again.,OTP නැවත යැවිය නොහැක. නැවත උත්සාහ කරන්න.,OTP ஐ மீண்டும் அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.,LOW,draft
+otpResent,OTP code resent successfully.,OTP කේතය නැවත යැව්වා.,OTP குறியீடு மீண்டும் அனுப்பப்பட்டது.,LOW,draft
+backTooltip,Back,ආපසු,பின்செல்,LOW,draft
+enterOtpTitle,Enter OTP,OTP ඇතුළත් කරන්න,OTP உள்ளிடவும்,LOW,draft
+enterCodeToFinishRegistration,Enter the 6-digit code to finish registration,ලියාපදිංචිය අවසන් කිරීමට ඉලක්කම් 6 කේතය ඇතුළත් කරන්න,பதிவை முடிக்க 6 இலக்கக் குறியீட்டை உள்ளிடவும்,LOW,draft
+enterCodeSentTo,Enter the 6-digit code sent to,යැවූ ඉලක්කම් 6 කේතය ඇතුළත් කරන්න:,அனுப்பப்பட்ட 6 இலக்கக் குறியீட்டை உள்ளிடவும்:,LOW,draft
+verifyAndSubmit,Verify & submit,තහවුරු කර යවන්න,சரிபார்த்து சமர்ப்பி,LOW,draft
+verifyAndContinue,Verify & continue,තහවුරු කර ඉදිරියට,சரிபார்த்து தொடர்,LOW,draft
+resendInSeconds,Resend in {seconds}s,තත්පර {seconds}කින් නැවත යවන්න,{seconds} வினாடியில் மீண்டும் அனுப்பு,LOW,draft
+didntGetCode,Didn't get the code?,කේතය ලැබුණේ නැද්ද?,குறியீடு கிடைக்கவில்லையா?,LOW,draft
+resendButton,Resend,නැවත යවන්න,மீண்டும் அனுப்பு,LOW,draft
+otpDigitLabel,OTP digit {n} of {total},OTP ඉලක්කම {total} න් {n},OTP இலக்கம் {n} / {total},LOW,draft
+numberNotRegistered,This number is not registered as a rider yet. Tap Register below.,මෙම අංකය තවම රයිඩර් ලෙස ලියාපදිංචි කර නැත. පහත Register තට්ටු කරන්න.,இந்த எண் இன்னும் ரைடராகப் பதிவு செய்யப்படவில்லை. கீழே Register ஐத் தட்டவும்.,LOW,draft
+welcomeBack,Welcome back,නැවත සාදරයෙන් පිළිගනිමු,மீண்டும் வருக,LOW,draft
+enterPhoneForCode,Enter your phone number to get a code,කේතයක් ලබා ගැනීමට ඔබේ දුරකථන අංකය ඇතුළත් කරන්න,குறியீட்டைப் பெற உங்கள் தொலைபேசி எண்ணை உள்ளிடவும்,LOW,draft
+createAccountWithRegister,Create an account with Register below.,පහත Register මඟින් ගිණුමක් සාදන්න.,கீழே Register மூலம் கணக்கை உருவாக்கவும்.,LOW,draft
+stillNotRegistered,Still not registered? ,තවම ලියාපදිංචි නැද්ද? ,இன்னும் பதிவு செய்யவில்லையா? ,LOW,draft
+newRider,New rider? ,නව රයිඩර්ද? ,புதிய ரைடரா? ,LOW,draft
+registerLink,Register,ලියාපදිංචි වන්න,பதிவு செய்,LOW,draft
+signInToStartEarning,Sign in to start earning,ඉපැයීම ආරම්භ කිරීමට පිවිසෙන්න,சம்பாதிக்கத் தொடங்க உள்நுழையவும்,LOW,draft
+agreeToTermsError,Please agree to the Terms of Service and Privacy Policy.,කරුණාකර සේවා නියම සහ රහස්‍යතා ප්‍රතිපත්තියට එකඟ වන්න.,சேவை விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கைக்கு ஒப்புக்கொள்ளவும்.,LOW,draft
+couldNotSendCode,Could not send verification code. Please try again.,තහවුරු කිරීමේ කේතය යැවිය නොහැක. නැවත උත්සාහ කරන්න.,சரிபார்ப்புக் குறியீட்டை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.,LOW,draft
+codeSentTo,Verification code sent to {phone},තහවුරු කිරීමේ කේතය {phone} වෙත යැව්වා,சரிபார்ப்புக் குறியீடு {phone} க்கு அனுப்பப்பட்டது,LOW,draft
+selectExpiryDate,Select expiry date,කල් ඉකුත් දිනය තෝරන්න,காலாவதி தேதியைத் தேர்ந்தெடுக்கவும்,LOW,draft
+namePhoneNicCity,"Name, phone, NIC and city","නම, දුරකථනය, NIC සහ නගරය","பெயர், தொலைபேசி, NIC மற்றும் நகரம்",LOW,draft
+yourFullName,Your full name,ඔබේ සම්පූර්ණ නම,உங்கள் முழுப் பெயர்,LOW,draft
+phoneNumberLabel,Phone number,දුරකථන අංකය,தொலைபேசி எண்,LOW,draft
+whatWorkQuestion,What work do you want to do?,ඔබට කුමන වැඩද කිරීමට අවශ්‍ය?,நீங்கள் என்ன வேலை செய்ய விரும்புகிறீர்கள்?,LOW,draft
+selectBothHint,You can select both if you want to do everything.,සියල්ල කිරීමට අවශ්‍ය නම් දෙකම තෝරන්න.,அனைத்தையும் செய்ய விரும்பினால் இரண்டையும் தேர்ந்தெடுக்கலாம்.,LOW,draft
+clearPhotosHelp,Clear photos help approval go faster,පැහැදිලි ඡායාරූප අනුමැතිය ඉක්මන් කරයි,தெளிவான புகைப்படங்கள் அனுமதியை வேகப்படுத்தும்,LOW,draft
+clearFacePhoto,Clear face photo,පැහැදිලි මුහුණේ ඡායාරූපය,தெளிவான முகப் புகைப்படம்,LOW,draft
+licenseFront,Driving license (front),රියදුරු බලපත්‍රය (ඉදිරිපස),ஓட்டுநர் உரிமம் (முன்புறம்),LOW,draft
+frontOfLicense,Front of license,බලපත්‍රයේ ඉදිරිපස,உரிமத்தின் முன்புறம்,LOW,draft
+licenseBack,Driving license (back),රියදුරු බලපත්‍රය (පසුපස),ஓட்டுநர் உரிமம் (பின்புறம்),LOW,draft
+backOfLicense,Back of license,බලපත්‍රයේ පසුපස,உரிமத்தின் பின்புறம்,LOW,draft
+vehicleAndLicenses,Vehicle & licenses,වාහනය සහ බලපත්‍ර,வாகனம் & உரிமங்கள்,LOW,draft
+vehicleInsuranceRevenue,"Vehicle, insurance and revenue license","වාහනය, රක්ෂණය සහ ආදායම් බලපත්‍රය","வாகனம், காப்பீடு மற்றும் வருவாய் உரிமம்",LOW,draft
+vehicleTypeLabel,Vehicle type,වාහන වර්ගය,வாகன வகை,LOW,draft
+vehiclePhotos,Vehicle photos,වාහන ඡායාරූප,வாகனப் புகைப்படங்கள்,LOW,draft
+uploadFourViews,"Upload front, back, left and right views","ඉදිරිපස, පසුපස, වම් සහ දකුණු පැති උඩුගත කරන්න","முன், பின், இடது மற்றும் வலது காட்சிகளைப் பதிவேற்றவும்",LOW,draft
+vehicleSidePhoto,Vehicle — {side},වාහනය — {side},வாகனம் — {side},LOW,draft
+licenseExpiryDate,Driving license expiry date,රියදුරු බලපත්‍රය කල් ඉකුත් දිනය,ஓட்டுநர் உரிமக் காலாவதி தேதி,LOW,draft
+insurancePhoto,Insurance photo,රක්ෂණ ඡායාරූපය,காப்பீட்டுப் புகைப்படம்,LOW,draft
+insuranceCertHint,Insurance certificate / card,රක්ෂණ සහතිකය / කාඩ්පත,காப்பீட்டுச் சான்றிதழ் / அட்டை,LOW,draft
+insuranceExpiryDate,Insurance expiry date,රක්ෂණය කල් ඉකුත් දිනය,காப்பீட்டுக் காலாவதி தேதி,LOW,draft
+revenueLicensePhoto,Revenue license photo,ආදායම් බලපත්‍ර ඡායාරූපය,வருவாய் உரிமப் புகைப்படம்,LOW,draft
+revenueLicenseDocHint,Revenue license document,ආදායම් බලපත්‍ර ලේඛනය,வருவாய் உரிம ஆவணம்,LOW,draft
+revenueLicenseExpiryDate,Revenue license expiry date,ආදායම් බලපත්‍රය කල් ඉකුත් දිනය,வருவாய் உரிமக் காலாவதி தேதி,LOW,draft
+iAgreeToThe,I agree to the ,මම එකඟ වෙමි: ,நான் ஒப்புக்கொள்கிறேன்: ,LOW,draft
+termsOfService,Terms of Service,සේවා නියම,சேவை விதிமுறைகள்,LOW,draft
+andConnector, and , සහ , மற்றும் ,LOW,draft
+privacyPolicy,Privacy Policy,රහස්‍යතා ප්‍රතිපත්තිය,தனியுரிமைக் கொள்கை,LOW,draft
+stepOfTotal,Step {step} of {total},පියවර {total} න් {step},படி {step} / {total},LOW,draft
+verifyPhoneAndRegister,Verify phone & register,දුරකථනය තහවුරු කර ලියාපදිංචි වන්න,தொலைபேசியைச் சரிபார்த்து பதிவு செய்,LOW,draft
+alreadyRegistered,Already registered? ,දැනටමත් ලියාපදිංචිද? ,ஏற்கனவே பதிவு செய்தீர்களா? ,LOW,draft
+signInLink,Sign in,පිවිසෙන්න,உள்நுழை,LOW,draft
+couldNotFinishRegistration,Could not finish registration. Check your details and try again.,ලියාපදිංචිය අවසන් කළ නොහැක. විස්තර පරීක්ෂා කර නැවත උත්සාහ කරන්න.,பதிவை முடிக்க முடியவில்லை. விவரங்களைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.,LOW,draft
+registrationSubmitted,Registration submitted. An admin must approve your account before you can drive.,ලියාපදිංචිය යැව්වා. රිය පැදවීමට පෙර Admin ඔබේ ගිණුම අනුමත කළ යුතුය.,பதிவு சமர்ப்பிக்கப்பட்டது. நீங்கள் ஓட்டும் முன் Admin உங்கள் கணக்கை அனுமதிக்க வேண்டும்.,LOW,draft
+submittingRegistration,Submitting registration,ලියාපදිංචිය යවමින්,பதிவு சமர்ப்பிக்கப்படுகிறது,LOW,draft
+uploadingPhotosWait,Uploading your photos and creating your rider profile. Please wait…,ඔබේ ඡායාරූප උඩුගත කර රයිඩර් පැතිකඩ සාදමින්. කරුණාකර රැඳී සිටින්න…,உங்கள் புகைப்படங்களைப் பதிவேற்றி ரைடர் சுயவிவரத்தை உருவாக்குகிறது. காத்திருக்கவும்…,LOW,draft
+splashTagline,Deliver nearby. Earn every trip.,ළඟපාත බෙදාහරින්න. සෑම ගමනකින්ම උපයන්න.,அருகில் டெலிவரி செய்யுங்கள். ஒவ்வொரு பயணத்திலும் சம்பாதியுங்கள்.,LOW,draft
+gettingReady,Getting ready…,සූදානම් වෙමින්…,தயாராகிறது…,LOW,draft
+photoAccessNeeded,Photo access needed,ඡායාරූප ප්‍රවේශය අවශ්‍යයි,புகைப்பட அணுகல் தேவை,LOW,draft
+photoPermissionBody,"Brum Driver needs permission to read photos for registration. Open Settings, tap Permissions, then allow Photos (or Files and media).","ලියාපදිංචිය සඳහා ඡායාරූප කියවීමට Brum Driver හට අවසර අවශ්‍යයි. Settings විවෘත කර, Permissions තට්ටු කර, Photos (හෝ Files and media) ඉඩ දෙන්න.","பதிவுக்குப் புகைப்படங்களைப் படிக்க Brum Driver க்கு அனுமதி தேவை. Settings ஐத் திறந்து, Permissions ஐத் தட்டி, Photos (அல்லது Files and media) ஐ அனுமதிக்கவும்.",LOW,draft
+cameraAccessNeeded,Camera access needed,කැමරා ප්‍රවේශය අවශ්‍යයි,கேமரா அணுகல் தேவை,LOW,draft
+cameraPermissionBody,"Brum Driver needs camera access to capture registration documents. Open Settings, tap Permissions, then allow Camera.","ලියාපදිංචි ලේඛන ඡායාරූප ගැනීමට Brum Driver හට කැමරා ප්‍රවේශය අවශ්‍යයි. Settings විවෘත කර, Permissions තට්ටු කර, Camera ඉඩ දෙන්න.","பதிவு ஆவணங்களைப் படம் பிடிக்க Brum Driver க்கு கேமரா அணுகல் தேவை. Settings ஐத் திறந்து, Permissions ஐத் தட்டி, Camera ஐ அனுமதிக்கவும்.",LOW,draft
+openSettingsButton,Open Settings,Settings විවෘත කරන්න,Settings ஐத் திற,LOW,draft
+photoAccessRequired,Photo access is required to upload documents.,ලේඛන උඩුගත කිරීමට ඡායාරූප ප්‍රවේශය අවශ්‍යයි.,ஆவணங்களைப் பதிவேற்றப் புகைப்பட அணுகல் தேவை.,LOW,draft
+cameraAccessRequired,Camera access is required to capture documents.,ලේඛන ඡායාරූප ගැනීමට කැමරා ප්‍රවේශය අවශ්‍යයි.,ஆவணங்களைப் படம் பிடிக்க கேமரா அணுகல் தேவை.,LOW,draft
+addPhoto,Add photo,ඡායාරූපය එක් කරන්න,புகைப்படம் சேர்,LOW,draft
+takePhoto,Take photo,ඡායාරූපයක් ගන්න,புகைப்படம் எடு,LOW,draft
+useYourCamera,Use your camera,ඔබේ කැමරාව භාවිත කරන්න,உங்கள் கேமராவைப் பயன்படுத்தவும்,LOW,draft
+chooseFromGallery,Choose from gallery,ගැලරියෙන් තෝරන්න,கேலரியிலிருந்து தேர்வுசெய்,LOW,draft
+pickExistingImage,Pick an existing image,පවතින රූපයක් තෝරන්න,ஏற்கனவே உள்ள படத்தைத் தேர்வுசெய்,LOW,draft
+photoSelected,Photo selected,ඡායාරූපය තෝරා ගත්තා,புகைப்படம் தேர்ந்தெடுக்கப்பட்டது,LOW,draft
+tapToTakeOrChoose,Tap to take photo or choose from gallery,ඡායාරූපයක් ගැනීමට හෝ ගැලරියෙන් තේරීමට තට්ටු කරන්න,புகைப்படம் எடுக்க அல்லது கேலரியிலிருந்து தேர்வுசெய்யத் தட்டவும்,LOW,draft
