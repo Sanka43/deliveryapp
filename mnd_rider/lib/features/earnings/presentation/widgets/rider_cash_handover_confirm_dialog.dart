@@ -344,7 +344,7 @@ class _OwedCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            'OWED TO ADMIN',
+            context.l10n.owedToAdminCaps,
             style: theme.textTheme.labelSmall?.copyWith(
               color: cs.onSurfaceVariant,
               fontWeight: FontWeight.w800,

@@ -49,8 +49,7 @@ class RiderComplianceExpiryOverlay extends ConsumerWidget {
         banner = _ComplianceBanner(
           color: AppColors.warningAmber,
           icon: Icons.warning_amber_rounded,
-          message:
-              '$count document${count == 1 ? '' : 's'} expiring soon — renew to avoid interruption.',
+          message: context.l10n.docsExpiringSoon(count),
           onTap: () => context.push(RoutePaths.renewDocuments),
           onDismiss: () =>
               ref.read(_expiringSoonBannerDismissedProvider.notifier).state =

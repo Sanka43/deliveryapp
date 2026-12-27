@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -111,14 +112,17 @@ class _RiderSlideToConfirmState extends State<RiderSlideToConfirm>
       builder: (BuildContext context, BoxConstraints constraints) {
         _trackWidth = constraints.maxWidth;
         final double progress = _maxDrag == 0 ? 0 : _dragPixels / _maxDrag;
-        final double fillWidth = (_dragPixels + _thumbSize + 8)
-            .clamp(0.0, constraints.maxWidth);
+        final double fillWidth = (_dragPixels + _thumbSize + 8).clamp(
+          0.0,
+          constraints.maxWidth,
+        );
 
         return Semantics(
           button: true,
           enabled: _enabled,
-          label:
-              _enabled ? '${widget.label}, slide to confirm' : widget.label,
+          label: _enabled
+              ? context.l10n.slideToConfirmLabel(widget.label)
+              : widget.label,
           child: Container(
             height: widget.height,
             decoration: BoxDecoration(

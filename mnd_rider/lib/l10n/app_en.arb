@@ -1649,7 +1649,7 @@
   },
   "activeCaps": "ACTIVE",
   "@activeCaps": {
-    "description": "Badge."
+    "description": "Status badge."
   },
   "perDayPrice": "{amount}/day",
   "@perDayPrice": {
@@ -3061,5 +3061,123 @@
   "tapToTakeOrChoose": "Tap to take photo or choose from gallery",
   "@tapToTakeOrChoose": {
     "description": "Hint."
+  },
+  "brumFeesLabel": "BRUM fees",
+  "@brumFeesLabel": {
+    "description": "Money row."
+  },
+  "cashHoldCaps": "CASH HOLD",
+  "@cashHoldCaps": {
+    "description": "Status badge."
+  },
+  "nearLimitCaps": "NEAR LIMIT",
+  "@nearLimitCaps": {
+    "description": "Status badge."
+  },
+  "toAdminCaps": "TO ADMIN",
+  "@toAdminCaps": {
+    "description": "Money label."
+  },
+  "yourKeepCaps": "YOUR KEEP",
+  "@yourKeepCaps": {
+    "description": "Money label."
+  },
+  "owedToAdminCaps": "OWED TO ADMIN",
+  "@owedToAdminCaps": {
+    "description": "Money label."
+  },
+  "availableBalanceCaps": "AVAILABLE BALANCE",
+  "@availableBalanceCaps": {
+    "description": "Money label."
+  },
+  "onlineJobsCaps": "ONLINE JOBS",
+  "@onlineJobsCaps": {
+    "description": "Money label."
+  },
+  "qrNumber": "QR {n}",
+  "@qrNumber": {
+    "description": "QR tab.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "brumPaymentQrLabel": "BRUM payment QR code",
+  "@brumPaymentQrLabel": {
+    "description": "Semantics."
+  },
+  "docsExpiringSoon": "{count, plural, =1{1 document expiring soon — renew to avoid interruption.} other{{count} documents expiring soon — renew to avoid interruption.}}",
+  "@docsExpiringSoon": {
+    "description": "Banner.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "slideToConfirmLabel": "{label}, slide to confirm",
+  "@slideToConfirmLabel": {
+    "description": "Semantics.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "todayEarningsSemantics": "Today's earnings, {amount}. Tap to view earnings details",
+  "@todayEarningsSemantics": {
+    "description": "Semantics.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "nearbyAreaFallback": "a nearby area",
+  "@nearbyAreaFallback": {
+    "description": "Peak zone name fallback."
+  },
+  "peakZoneBusy": "Lots of orders in {area} right now",
+  "@peakZoneBusy": {
+    "description": "Peak banner title.",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "moreZones": " · +{count} more",
+  "@moreZones": {
+    "description": "Suffix.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "kmAwayMore": "{km} km away{more}",
+  "@kmAwayMore": {
+    "description": "Peak banner.",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "kmAwayMoreGoOnline": "{km} km away{more} · Go online",
+  "@kmAwayMoreGoOnline": {
+    "description": "Peak banner.",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
   }
 }

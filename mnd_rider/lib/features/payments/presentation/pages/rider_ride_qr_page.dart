@@ -74,7 +74,7 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
     final ColorScheme cs = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('QR payment')),
+      appBar: AppBar(title: Text(context.l10n.qrPayment)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -209,7 +209,7 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
             children: <Widget>[
               for (final (int i, PaymentAccount a) in accounts.indexed)
                 ChoiceChip(
-                  label: Text('QR ${i + 1}'),
+                  label: Text(context.l10n.qrNumber('${i + 1}')),
                   selected: a.id == selected.id,
                   onSelected: (_) => setState(() => _selectedId = a.id),
                 ),
@@ -229,7 +229,7 @@ class _RiderRideQrPageState extends ConsumerState<RiderRideQrPage> {
                 selected.qrImageUrl,
                 key: ValueKey<String>(selected.qrImageUrl),
                 fit: BoxFit.contain,
-                semanticLabel: 'BRUM payment QR code',
+                semanticLabel: context.l10n.brumPaymentQrLabel,
                 loadingBuilder: (_, Widget child, ImageChunkEvent? p) =>
                     p == null
                     ? child

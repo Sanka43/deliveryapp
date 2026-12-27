@@ -2128,7 +2128,7 @@ abstract class AppLocalizations {
   /// **'POPULAR'**
   String get popularBadge;
 
-  /// Badge.
+  /// Status badge.
   ///
   /// In en, this message translates to:
   /// **'ACTIVE'**
@@ -4071,6 +4071,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to take photo or choose from gallery'**
   String get tapToTakeOrChoose;
+
+  /// Money row.
+  ///
+  /// In en, this message translates to:
+  /// **'BRUM fees'**
+  String get brumFeesLabel;
+
+  /// Status badge.
+  ///
+  /// In en, this message translates to:
+  /// **'CASH HOLD'**
+  String get cashHoldCaps;
+
+  /// Status badge.
+  ///
+  /// In en, this message translates to:
+  /// **'NEAR LIMIT'**
+  String get nearLimitCaps;
+
+  /// Money label.
+  ///
+  /// In en, this message translates to:
+  /// **'TO ADMIN'**
+  String get toAdminCaps;
+
+  /// Money label.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR KEEP'**
+  String get yourKeepCaps;
+
+  /// Money label.
+  ///
+  /// In en, this message translates to:
+  /// **'OWED TO ADMIN'**
+  String get owedToAdminCaps;
+
+  /// Money label.
+  ///
+  /// In en, this message translates to:
+  /// **'AVAILABLE BALANCE'**
+  String get availableBalanceCaps;
+
+  /// Money label.
+  ///
+  /// In en, this message translates to:
+  /// **'ONLINE JOBS'**
+  String get onlineJobsCaps;
+
+  /// QR tab.
+  ///
+  /// In en, this message translates to:
+  /// **'QR {n}'**
+  String qrNumber(String n);
+
+  /// Semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'BRUM payment QR code'**
+  String get brumPaymentQrLabel;
+
+  /// Banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document expiring soon — renew to avoid interruption.} other{{count} documents expiring soon — renew to avoid interruption.}}'**
+  String docsExpiringSoon(int count);
+
+  /// Semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, slide to confirm'**
+  String slideToConfirmLabel(String label);
+
+  /// Semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s earnings, {amount}. Tap to view earnings details'**
+  String todayEarningsSemantics(String amount);
+
+  /// Peak zone name fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'a nearby area'**
+  String get nearbyAreaFallback;
+
+  /// Peak banner title.
+  ///
+  /// In en, this message translates to:
+  /// **'Lots of orders in {area} right now'**
+  String peakZoneBusy(String area);
+
+  /// Suffix.
+  ///
+  /// In en, this message translates to:
+  /// **' · +{count} more'**
+  String moreZones(String count);
+
+  /// Peak banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km away{more}'**
+  String kmAwayMore(String km, String more);
+
+  /// Peak banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km away{more} · Go online'**
+  String kmAwayMoreGoOnline(String km, String more);
 }
 
 class _AppLocalizationsDelegate

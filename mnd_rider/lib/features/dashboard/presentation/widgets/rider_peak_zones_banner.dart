@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/features/dashboard/presentation/providers/rider_peak_zones_provider.dart';
@@ -25,8 +26,10 @@ class RiderPeakZonesBanner extends ConsumerWidget {
     final RiderPeakZone top = zones.first;
     final String area = top.label?.trim().isNotEmpty == true
         ? top.label!.trim()
-        : 'ළඟ area එකක';
-    final String more = zones.length > 1 ? ' · +${zones.length - 1} more' : '';
+        : context.l10n.nearbyAreaFallback;
+    final String more = zones.length > 1
+        ? context.l10n.moreZones('${zones.length - 1}')
+        : '';
     final String km = top.distanceKm.toStringAsFixed(1);
     final ColorScheme cs = Theme.of(context).colorScheme;
 
@@ -51,7 +54,7 @@ class RiderPeakZonesBanner extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Text(
-                        '$area එකේ දැන් orders ගොඩක්',
+                        context.l10n.peakZoneBusy(area),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -61,8 +64,8 @@ class RiderPeakZonesBanner extends ConsumerWidget {
                       ),
                       Text(
                         isOnline
-                            ? '$km km away$more'
-                            : '$km km away$more · Online වෙන්න',
+                            ? context.l10n.kmAwayMore(km, more)
+                            : context.l10n.kmAwayMoreGoOnline(km, more),
                         style: TextStyle(
                           color: cs.onPrimary.withValues(alpha: 0.9),
                           fontSize: 12,

@@ -2281,4 +2281,82 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get tapToTakeOrChoose =>
       'புகைப்படம் எடுக்க அல்லது கேலரியிலிருந்து தேர்வுசெய்யத் தட்டவும்';
+
+  @override
+  String get brumFeesLabel => 'BRUM கட்டணங்கள்';
+
+  @override
+  String get cashHoldCaps => 'பணம் நிறுத்தம்';
+
+  @override
+  String get nearLimitCaps => 'வரம்பை நெருங்குகிறது';
+
+  @override
+  String get toAdminCaps => 'ADMIN க்கு';
+
+  @override
+  String get yourKeepCaps => 'உங்களுக்கு';
+
+  @override
+  String get owedToAdminCaps => 'ADMIN க்குச் செலுத்த வேண்டியது';
+
+  @override
+  String get availableBalanceCaps => 'கிடைக்கும் இருப்பு';
+
+  @override
+  String get onlineJobsCaps => 'ONLINE வேலைகள்';
+
+  @override
+  String qrNumber(String n) {
+    return 'QR $n';
+  }
+
+  @override
+  String get brumPaymentQrLabel => 'BRUM கட்டண QR குறியீடு';
+
+  @override
+  String docsExpiringSoon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count ஆவணங்கள் விரைவில் காலாவதியாகும் — இடையூறு தவிர்க்கப் புதுப்பிக்கவும்.',
+      one:
+          '1 ஆவணம் விரைவில் காலாவதியாகும் — இடையூறு தவிர்க்கப் புதுப்பிக்கவும்.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String slideToConfirmLabel(String label) {
+    return '$label, உறுதிப்படுத்த நகர்த்தவும்';
+  }
+
+  @override
+  String todayEarningsSemantics(String amount) {
+    return 'இன்றைய வருமானம் $amount. விவரங்களைக் காணத் தட்டவும்';
+  }
+
+  @override
+  String get nearbyAreaFallback => 'அருகிலுள்ள பகுதி';
+
+  @override
+  String peakZoneBusy(String area) {
+    return '$area இல் இப்போது நிறைய ஆர்டர்கள்';
+  }
+
+  @override
+  String moreZones(String count) {
+    return ' · மேலும் $count';
+  }
+
+  @override
+  String kmAwayMore(String km, String more) {
+    return '$km கி.மீ. தொலைவில்$more';
+  }
+
+  @override
+  String kmAwayMoreGoOnline(String km, String more) {
+    return '$km கி.மீ. தொலைவில்$more · Online ஆகுங்கள்';
+  }
 }

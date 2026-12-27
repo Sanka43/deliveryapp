@@ -2250,4 +2250,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tapToTakeOrChoose => 'Tap to take photo or choose from gallery';
+
+  @override
+  String get brumFeesLabel => 'BRUM fees';
+
+  @override
+  String get cashHoldCaps => 'CASH HOLD';
+
+  @override
+  String get nearLimitCaps => 'NEAR LIMIT';
+
+  @override
+  String get toAdminCaps => 'TO ADMIN';
+
+  @override
+  String get yourKeepCaps => 'YOUR KEEP';
+
+  @override
+  String get owedToAdminCaps => 'OWED TO ADMIN';
+
+  @override
+  String get availableBalanceCaps => 'AVAILABLE BALANCE';
+
+  @override
+  String get onlineJobsCaps => 'ONLINE JOBS';
+
+  @override
+  String qrNumber(String n) {
+    return 'QR $n';
+  }
+
+  @override
+  String get brumPaymentQrLabel => 'BRUM payment QR code';
+
+  @override
+  String docsExpiringSoon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents expiring soon — renew to avoid interruption.',
+      one: '1 document expiring soon — renew to avoid interruption.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String slideToConfirmLabel(String label) {
+    return '$label, slide to confirm';
+  }
+
+  @override
+  String todayEarningsSemantics(String amount) {
+    return 'Today\'s earnings, $amount. Tap to view earnings details';
+  }
+
+  @override
+  String get nearbyAreaFallback => 'a nearby area';
+
+  @override
+  String peakZoneBusy(String area) {
+    return 'Lots of orders in $area right now';
+  }
+
+  @override
+  String moreZones(String count) {
+    return ' · +$count more';
+  }
+
+  @override
+  String kmAwayMore(String km, String more) {
+    return '$km km away$more';
+  }
+
+  @override
+  String kmAwayMoreGoOnline(String km, String more) {
+    return '$km km away$more · Go online';
+  }
 }

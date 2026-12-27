@@ -155,7 +155,10 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
           amountLkr: productCash,
         ),
       if (brumAmount > 0)
-        RiderCashBreakdownLine(label: 'BRUM fees', amountLkr: brumAmount),
+        RiderCashBreakdownLine(
+          label: context.l10n.brumFeesLabel,
+          amountLkr: brumAmount,
+        ),
     ];
 
     // Nothing collected, nothing pending, and no credit to show — don't take
@@ -175,10 +178,10 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
     );
     final Color meterColor = held ? AppColors.errorRed : _meterColorFor(ratio);
     final String statusLabel = held
-        ? 'CASH HOLD'
+        ? context.l10n.cashHoldCaps
         : ratio >= 0.75
-        ? 'NEAR LIMIT'
-        : 'ACTIVE';
+        ? context.l10n.nearLimitCaps
+        : context.l10n.activeCaps;
 
     final bool hasCollected = entries.isNotEmpty || cashInHand > 0;
 
@@ -284,7 +287,7 @@ class _RiderCashAccountCardState extends ConsumerState<RiderCashAccountCard> {
             if (limits.brumLkr > 0) ...<Widget>[
               const SizedBox(height: 14),
               _OwedMeter(
-                label: 'BRUM fees',
+                label: context.l10n.brumFeesLabel,
                 owedLkr: brumOwed,
                 limitLkr: limits.brumLkr,
               ),
@@ -596,19 +599,19 @@ class _OwedBreakdown extends StatelessWidget {
           if (productCashLkr > 0)
             itemLine(context.l10n.shopMoney, LkrFormat.money(productCashLkr)),
           if (brumAmount > 0)
-            itemLine('BRUM fees', LkrFormat.money(brumAmount)),
+            itemLine(context.l10n.brumFeesLabel, LkrFormat.money(brumAmount)),
           const SizedBox(height: 6),
         ],
         Row(
           children: <Widget>[
             tile(
-              label: 'TO ADMIN',
+              label: context.l10n.toAdminCaps,
               amountLkr: owed,
               color: AppColors.warningAmber,
             ),
             const SizedBox(width: 10),
             tile(
-              label: 'YOUR KEEP',
+              label: context.l10n.yourKeepCaps,
               amountLkr: yourEarningLkr,
               color: AppColors.onlineGreen,
             ),

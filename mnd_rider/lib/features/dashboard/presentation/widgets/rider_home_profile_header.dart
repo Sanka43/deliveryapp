@@ -117,8 +117,9 @@ class RiderHomeProfileHeader extends ConsumerWidget {
             alignment: Alignment.centerRight,
             child: Semantics(
               button: true,
-              label:
-                  "Today's earnings, ${LkrFormat.moneyDecimal(todayEarningsLkr)}. Tap to view earnings details",
+              label: context.l10n.todayEarningsSemantics(
+                LkrFormat.moneyDecimal(todayEarningsLkr),
+              ),
               child: RiderMapChrome(
                 borderRadius: 30,
                 padding: const EdgeInsets.fromLTRB(8, 6, 14, 6),

@@ -68,7 +68,7 @@ class RiderWalletCard extends StatelessWidget {
               children: <Widget>[
                 Flexible(
                   child: Text(
-                    'AVAILABLE BALANCE',
+                    context.l10n.availableBalanceCaps,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(
@@ -89,7 +89,7 @@ class RiderWalletCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
                   ),
                   child: Text(
-                    'ONLINE JOBS',
+                    context.l10n.onlineJobsCaps,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: AppColors.brandSecondary,
                       fontWeight: FontWeight.w800,
