@@ -602,4 +602,312 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deliveredButton => 'Delivered';
+
+  @override
+  String get stopGeneric => 'Stop';
+
+  @override
+  String get phaseToPickup => 'To pickup';
+
+  @override
+  String get phaseAtPickup => 'At pickup';
+
+  @override
+  String get phaseToStop1 => 'To stop 1';
+
+  @override
+  String get phaseAtStop1 => 'At stop 1';
+
+  @override
+  String get phaseToStop2 => 'To stop 2';
+
+  @override
+  String get phaseAtStop2 => 'At stop 2';
+
+  @override
+  String get phaseOnTrip => 'On trip';
+
+  @override
+  String get phaseAtDropoff => 'At dropoff';
+
+  @override
+  String get enterStartPinTitle => 'Enter Start PIN';
+
+  @override
+  String get enterStartPinMessage =>
+      'Ask the customer for the 4-digit Start PIN shown in their BRUM app.';
+
+  @override
+  String get startTripButton => 'Start trip';
+
+  @override
+  String get locationUnavailableRetry =>
+      'Could not get your current location. Try again.';
+
+  @override
+  String get couldNotCompleteTrip => 'Could not complete trip.';
+
+  @override
+  String get enterDropoffPinTitle => 'Enter drop-off PIN';
+
+  @override
+  String get enterDropoffPinMessage =>
+      'You\'re away from the pinned drop-off. Ask the passenger for the PIN shown on their ride screen to complete this ride.';
+
+  @override
+  String get completeRideButton => 'Complete ride';
+
+  @override
+  String get qrSentChecking => 'Sent. BRUM is checking the payment.';
+
+  @override
+  String get cancelRideTitle => 'Cancel this ride?';
+
+  @override
+  String get cancelRideMessage =>
+      'The passenger will be notified and the trip will end.';
+
+  @override
+  String get cancelRideButton => 'Cancel ride';
+
+  @override
+  String get keepButton => 'Keep';
+
+  @override
+  String get rideWasCancelled => 'This ride was cancelled';
+
+  @override
+  String get passengerCancelledRide =>
+      'The passenger cancelled this ride. Nothing more to do here.';
+
+  @override
+  String get backToRides => 'Back to rides';
+
+  @override
+  String get rideDetailsTitle => 'Ride details';
+
+  @override
+  String waitingAtStopN(String n) {
+    return 'Waiting at stop $n';
+  }
+
+  @override
+  String get midRideWait => 'Mid-ride wait';
+
+  @override
+  String get phaseToDropoff => 'To dropoff';
+
+  @override
+  String continueFromStopN(String n) {
+    return 'Continue from stop $n';
+  }
+
+  @override
+  String get resumeTrip => 'Resume trip';
+
+  @override
+  String get arrivedButton => 'Arrived';
+
+  @override
+  String get arrivedAtStop1 => 'Arrived at stop 1';
+
+  @override
+  String get arrivedAtStop2 => 'Arrived at stop 2';
+
+  @override
+  String get completeButton => 'Complete';
+
+  @override
+  String get pickupTitle => 'Pickup';
+
+  @override
+  String get dropoffTitle => 'Dropoff';
+
+  @override
+  String get callPassenger => 'Call passenger';
+
+  @override
+  String get onlinePaymentAfterRide =>
+      'Online payment — collected after the ride, no cash now';
+
+  @override
+  String passengerPaysQrAtEnd(String amount) {
+    return 'Passenger pays $amount by QR at the end';
+  }
+
+  @override
+  String collectCashFromPassenger(String amount) {
+    return 'Collect $amount cash from passenger';
+  }
+
+  @override
+  String get waitPauseTrip => 'Wait / Pause trip';
+
+  @override
+  String get waitingAtStop => 'Waiting at stop';
+
+  @override
+  String get waitingTimerActive => 'Waiting timer active';
+
+  @override
+  String get midRideWaitingRecorded => 'Mid-ride waiting recorded';
+
+  @override
+  String get tooManyWrongPins => 'Too many wrong PINs. Try again in 2 minutes.';
+
+  @override
+  String get wrongPin =>
+      'Wrong PIN. Ask the passenger to check their BRUM app.';
+
+  @override
+  String get enterStartPinPrompt => 'Enter the 4-digit Start PIN';
+
+  @override
+  String get startPinHelp =>
+      'Ask the passenger for the PIN in their BRUM app. The trip starts when it matches.';
+
+  @override
+  String get rideStatusSearching => 'Looking for rider';
+
+  @override
+  String get rideStatusHeadToPickup => 'Head to pickup';
+
+  @override
+  String get rideStatusArrived => 'Arrived at pickup';
+
+  @override
+  String get rideStatusInProgress => 'Trip in progress';
+
+  @override
+  String get passengerRidesTitle => 'Passenger rides';
+
+  @override
+  String get qrPaymentRejected => 'QR payment rejected';
+
+  @override
+  String get confirmPaymentStatus => 'Confirm payment';
+
+  @override
+  String get qrPaymentBeingChecked => 'QR payment being checked';
+
+  @override
+  String get notPaidReported => 'Not paid · reported';
+
+  @override
+  String get noPassengerRides =>
+      'No passenger rides for your vehicle right now.';
+
+  @override
+  String get busyOnAnotherJob => 'Busy on another job';
+
+  @override
+  String get acceptRide => 'Accept Ride';
+
+  @override
+  String get rideAccepted => 'Ride accepted.';
+
+  @override
+  String vehicleDistanceChip(String vehicle, String km) {
+    return '$vehicle · $km km';
+  }
+
+  @override
+  String get collectCash => 'Collect cash';
+
+  @override
+  String get estFareCaps => 'EST. FARE';
+
+  @override
+  String get cashInHandTitle => 'Did you get cash in hand?';
+
+  @override
+  String get cashInHandMessage =>
+      'If the customer paid by QR, do not press this. The QR payment will be cancelled and this money will count as cash you hold for BRUM.';
+
+  @override
+  String get yesIHaveCash => 'Yes, I have the cash';
+
+  @override
+  String get goBackButton => 'Go back';
+
+  @override
+  String get customerDidntPayTitle => 'Customer didn\'t pay?';
+
+  @override
+  String get customerDidntPayMessage =>
+      'BRUM will be told and you can take new jobs. Nothing is added to your wallet unless the customer pays later.';
+
+  @override
+  String get reportButton => 'Report';
+
+  @override
+  String get rideCompletedTitle => 'Ride completed';
+
+  @override
+  String includesLongerDropoff(String amount) {
+    return 'Includes $amount for the longer drop-off';
+  }
+
+  @override
+  String includesWaiting(String amount, int mins) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mins,
+      locale: localeName,
+      other: '$mins mins',
+      one: '1 min',
+    );
+    return 'Includes $amount for $_temp0 waiting';
+  }
+
+  @override
+  String kmValue(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get doneButton => 'Done';
+
+  @override
+  String amountQrConfirmed(String amount) {
+    return '$amount QR payment confirmed';
+  }
+
+  @override
+  String amountCashConfirmed(String amount) {
+    return '$amount cash payment confirmed';
+  }
+
+  @override
+  String amountPaidOnline(String amount) {
+    return '$amount paid online';
+  }
+
+  @override
+  String get qrCheckingWait =>
+      'BRUM is checking the QR payment. This screen changes by itself when it is confirmed, and then you can take new jobs.';
+
+  @override
+  String get cashReceived => 'Cash received';
+
+  @override
+  String get paymentRefunded => 'This payment was refunded.';
+
+  @override
+  String get reportedUnpaid =>
+      'You reported that the customer didn\'t pay. BRUM will follow up.';
+
+  @override
+  String qrRejectedWithReason(String reason) {
+    return 'QR payment rejected: $reason';
+  }
+
+  @override
+  String get paymentNotConfirmedYet => 'Payment not confirmed yet.';
+
+  @override
+  String get customerPaysOnlineNow =>
+      'Customer pays online now. No cash to collect.';
+
+  @override
+  String get customerDidntPay => 'Customer didn\'t pay';
 }

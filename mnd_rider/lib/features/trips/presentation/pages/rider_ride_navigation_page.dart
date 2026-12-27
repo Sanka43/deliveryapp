@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -161,7 +162,7 @@ class _RiderRideNavigationPageState
 
   String _stopLabel(int index) {
     if (index < 0 || index >= _trip.stops.length) {
-      return 'Stop';
+      return context.l10n.stopGeneric;
     }
     return _trip.stops[index].label;
   }
@@ -186,31 +187,34 @@ class _RiderRideNavigationPageState
   (String, RiderStatusPillTone) _phaseChrome(RiderTripPhase phase) {
     switch (phase) {
       case RiderTripPhase.navigateToVendor:
-        return ('To pickup', RiderStatusPillTone.arriving);
+        return (context.l10n.phaseToPickup, RiderStatusPillTone.arriving);
       case RiderTripPhase.atVendor:
-        return ('At pickup', RiderStatusPillTone.warning);
+        return (context.l10n.phaseAtPickup, RiderStatusPillTone.warning);
       case RiderTripPhase.navigateToStop1:
-        return ('To stop 1', RiderStatusPillTone.arriving);
+        return (context.l10n.phaseToStop1, RiderStatusPillTone.arriving);
       case RiderTripPhase.atStop1:
-        return ('At stop 1', RiderStatusPillTone.warning);
+        return (context.l10n.phaseAtStop1, RiderStatusPillTone.warning);
       case RiderTripPhase.navigateToStop2:
-        return ('To stop 2', RiderStatusPillTone.arriving);
+        return (context.l10n.phaseToStop2, RiderStatusPillTone.arriving);
       case RiderTripPhase.atStop2:
-        return ('At stop 2', RiderStatusPillTone.warning);
+        return (context.l10n.phaseAtStop2, RiderStatusPillTone.warning);
       case RiderTripPhase.navigateToCustomer:
-        return ('On trip', RiderStatusPillTone.delivering);
+        return (context.l10n.phaseOnTrip, RiderStatusPillTone.delivering);
       case RiderTripPhase.atCustomer:
-        return ('At dropoff', RiderStatusPillTone.delivering);
+        return (context.l10n.phaseAtDropoff, RiderStatusPillTone.delivering);
     }
   }
 
   Future<void> _openMaps({LatLng? target, required String address}) async {
     final String tripVehicle = _trip.vehicleType.trim().toLowerCase();
-    final RiderVehicleType? profileVehicle =
-        ref.read(riderProfileStreamProvider).valueOrNull?.vehicleType;
-    final bool isBike = tripVehicle == 'bike' ||
-        profileVehicle == RiderVehicleType.bike;
-    final bool isWheel = tripVehicle == 'wheel' ||
+    final RiderVehicleType? profileVehicle = ref
+        .read(riderProfileStreamProvider)
+        .valueOrNull
+        ?.vehicleType;
+    final bool isBike =
+        tripVehicle == 'bike' || profileVehicle == RiderVehicleType.bike;
+    final bool isWheel =
+        tripVehicle == 'wheel' ||
         profileVehicle == RiderVehicleType.threeWheeler;
     final bool avoidHighways = isBike || isWheel;
 
@@ -224,7 +228,7 @@ class _RiderRideNavigationPageState
     if (!mounted || ok) {
       return;
     }
-    showRiderSnackBar(context, 'Could not open Google Maps');
+    showRiderSnackBar(context, context.l10n.couldNotOpenMaps);
   }
 
   Future<void> _callPassenger() async {
@@ -234,7 +238,7 @@ class _RiderRideNavigationPageState
     }
     final Uri uri = Uri(scheme: 'tel', path: digits);
     if (!await launchUrl(uri) && mounted) {
-      showRiderSnackBar(context, 'Could not open phone dialer');
+      showRiderSnackBar(context, context.l10n.couldNotOpenDialer);
     }
   }
 
@@ -268,10 +272,9 @@ class _RiderRideNavigationPageState
         pin = await showDialog<String>(
           context: context,
           builder: (BuildContext ctx) => _RidePinDialog(
-            title: 'Enter Start PIN',
-            message: 'Ask the customer for the 4-digit Start PIN shown in '
-                'their BRUM app.',
-            confirmLabel: 'Start trip',
+            title: context.l10n.enterStartPinTitle,
+            message: context.l10n.enterStartPinMessage,
+            confirmLabel: context.l10n.startTripButton,
             errorText: error,
           ),
         );
@@ -311,10 +314,7 @@ class _RiderRideNavigationPageState
     final LatLng? pos = ref.read(riderTripMapPositionProvider);
     if (pos == null) {
       setState(() => _busy = false);
-      showRiderSnackBar(
-        context,
-        'Could not get your current location. Try again.',
-      );
+      showRiderSnackBar(context, context.l10n.locationUnavailableRetry);
       return;
     }
     final RideCompletionOutcome outcome = await ref
@@ -342,7 +342,10 @@ class _RiderRideNavigationPageState
       }
       return;
     }
-    showRiderSnackBar(context, outcome.error ?? 'Could not complete trip.');
+    showRiderSnackBar(
+      context,
+      outcome.error ?? context.l10n.couldNotCompleteTrip,
+    );
   }
 
   /// Asks the rider for the passenger's drop-off PIN — shown once they're
@@ -351,10 +354,9 @@ class _RiderRideNavigationPageState
     return showDialog<String>(
       context: context,
       builder: (BuildContext ctx) => _RidePinDialog(
-        title: 'Enter drop-off PIN',
-        message: "You're away from the pinned drop-off. Ask the passenger "
-            'for the PIN shown on their ride screen to complete this ride.',
-        confirmLabel: 'Complete ride',
+        title: context.l10n.enterDropoffPinTitle,
+        message: context.l10n.enterDropoffPinMessage,
+        confirmLabel: context.l10n.completeRideButton,
         errorText: errorText,
       ),
     );
@@ -377,7 +379,7 @@ class _RiderRideNavigationPageState
       ),
     );
     if (sent == true && mounted) {
-      showRiderSnackBar(context, 'Sent. BRUM is checking the payment.');
+      showRiderSnackBar(context, context.l10n.qrSentChecking);
     }
   }
 
@@ -421,10 +423,10 @@ class _RiderRideNavigationPageState
   Future<void> _cancel() async {
     final bool ok = await showRiderConfirmDialog(
       context,
-      title: 'Cancel this ride?',
-      message: 'The passenger will be notified and the trip will end.',
-      confirmLabel: 'Cancel ride',
-      cancelLabel: 'Keep',
+      title: context.l10n.cancelRideTitle,
+      message: context.l10n.cancelRideMessage,
+      confirmLabel: context.l10n.cancelRideButton,
+      cancelLabel: context.l10n.keepButton,
       isDestructive: true,
     );
     if (ok) {
@@ -455,7 +457,7 @@ class _RiderRideNavigationPageState
                       Icon(Icons.cancel_rounded, color: cs.error, size: 56),
                       const SizedBox(height: 16),
                       Text(
-                        'This ride was cancelled',
+                        context.l10n.rideWasCancelled,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w700,
@@ -464,7 +466,7 @@ class _RiderRideNavigationPageState
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'The passenger cancelled this ride. Nothing more to do here.',
+                        context.l10n.passengerCancelledRide,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: cs.onSurfaceVariant,
@@ -472,7 +474,7 @@ class _RiderRideNavigationPageState
                       ),
                       const SizedBox(height: 28),
                       RiderPrimaryCta(
-                        label: 'Back to rides',
+                        label: context.l10n.backToRides,
                         expanded: false,
                         color: cs.primary,
                         onPressed: () => context.pop(),
@@ -485,7 +487,7 @@ class _RiderRideNavigationPageState
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                 child: Semantics(
                   button: true,
-                  label: 'Back',
+                  label: context.l10n.backButton,
                   child: RiderMapChrome(
                     padding: EdgeInsets.zero,
                     borderRadius: 99,
@@ -514,7 +516,7 @@ class _RiderRideNavigationPageState
     if (_showSummary || _trip.status.trim().toLowerCase() == 'completed') {
       return Scaffold(
         backgroundColor: cs.surfaceContainerLowest,
-        appBar: AppBar(title: const Text('Ride details')),
+        appBar: AppBar(title: Text(context.l10n.rideDetailsTitle)),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
@@ -536,9 +538,8 @@ class _RiderRideNavigationPageState
     // CTAs follow Firestore status/stop progress, not proximity chrome.
     final RiderTripPhase ctaPhase = _basePhase;
     final String mapsAddress = _legAddress(phase);
-    final (String rawPhaseLabel, RiderStatusPillTone rawPhaseTone) = _phaseChrome(
-      phase,
-    );
+    final (String rawPhaseLabel, RiderStatusPillTone rawPhaseTone) =
+        _phaseChrome(phase);
     final bool isInProgress =
         _trip.status.trim().toLowerCase() == 'in_progress';
     final bool isWaiting = isInProgress && _trip.isWaiting;
@@ -548,17 +549,20 @@ class _RiderRideNavigationPageState
         _trip.currentStopIndex < _trip.stops.length;
     final String phaseLabel = isWaiting
         ? (isStopWaiting
-            ? 'Waiting at stop ${_trip.currentStopIndex + 1}'
-            : 'Mid-ride wait')
+              ? context.l10n.waitingAtStopN('${_trip.currentStopIndex + 1}')
+              : context.l10n.midRideWait)
         : rawPhaseLabel;
-    final RiderStatusPillTone phaseTone =
-        isWaiting ? RiderStatusPillTone.warning : rawPhaseTone;
+    final RiderStatusPillTone phaseTone = isWaiting
+        ? RiderStatusPillTone.warning
+        : rawPhaseTone;
     final LatLng? target = _legTarget(phase);
     final RiderTripEtaSnapshot eta = ref.watch(
       riderTripEtaProvider(
         RiderTripEtaInput(
           target: target,
-          label: pickupLeg ? 'To pickup' : 'To dropoff',
+          label: pickupLeg
+              ? context.l10n.phaseToPickup
+              : context.l10n.phaseToDropoff,
         ),
       ),
     );
@@ -568,49 +572,52 @@ class _RiderRideNavigationPageState
     late final IconData ctaIcon;
     late final Future<void> Function() ctaAction;
     if (isStopWaiting) {
-      ctaLabel = 'Continue from stop ${_trip.currentStopIndex + 1}';
+      ctaLabel = context.l10n.continueFromStopN(
+        '${_trip.currentStopIndex + 1}',
+      );
       ctaColor = AppColors.brandPrimary;
       ctaIcon = Icons.play_arrow_rounded;
       ctaAction = _advanceStop;
     } else if (isWaiting) {
-      ctaLabel = 'Resume trip';
+      ctaLabel = context.l10n.resumeTrip;
       ctaColor = AppColors.brandPrimary;
       ctaIcon = Icons.play_arrow_rounded;
       ctaAction = () => _setWaiting(false);
     } else {
       switch (ctaPhase) {
         case RiderTripPhase.navigateToVendor:
-          ctaLabel = 'Arrived';
+          ctaLabel = context.l10n.arrivedButton;
           ctaColor = AppColors.pickupGreen;
           ctaIcon = Icons.place_rounded;
           ctaAction = () => _advance('arrived');
         case RiderTripPhase.atVendor:
-          ctaLabel = 'Start trip';
+          ctaLabel = context.l10n.startTripButton;
           ctaColor = AppColors.brandPrimary;
           ctaIcon = Icons.play_arrow_rounded;
           ctaAction = () => _startRide();
         case RiderTripPhase.navigateToStop1:
         case RiderTripPhase.atStop1:
-          ctaLabel = 'Arrived at stop 1';
+          ctaLabel = context.l10n.arrivedAtStop1;
           ctaColor = AppColors.pickupGreen;
           ctaIcon = Icons.flag_rounded;
           ctaAction = () => _setWaiting(true, reason: 'stop');
         case RiderTripPhase.navigateToStop2:
         case RiderTripPhase.atStop2:
-          ctaLabel = 'Arrived at stop 2';
+          ctaLabel = context.l10n.arrivedAtStop2;
           ctaColor = AppColors.pickupGreen;
           ctaIcon = Icons.flag_rounded;
           ctaAction = () => _setWaiting(true, reason: 'stop');
         case RiderTripPhase.navigateToCustomer:
         case RiderTripPhase.atCustomer:
-          ctaLabel = 'Complete';
+          ctaLabel = context.l10n.completeButton;
           ctaColor = AppColors.onlineGreen;
           ctaIcon = Icons.check_circle_rounded;
           ctaAction = () => _completeRide();
       }
     }
 
-    final bool showStartPin = !isStopWaiting &&
+    final bool showStartPin =
+        !isStopWaiting &&
         !isWaiting &&
         ctaPhase == RiderTripPhase.atVendor &&
         _trip.startPinRequired;
@@ -626,8 +633,8 @@ class _RiderRideNavigationPageState
             phase: phase,
             vendorPosition: _pickup,
             customerPosition: _dropoff,
-            vendorTitle: 'Pickup',
-            customerTitle: 'Dropoff',
+            vendorTitle: context.l10n.pickupTitle,
+            customerTitle: context.l10n.dropoffTitle,
             isRide: true,
             stopPositions: <LatLng>[
               for (int i = 0; i < _trip.stops.length; i++)
@@ -635,7 +642,7 @@ class _RiderRideNavigationPageState
             ],
             stopTitles: <String>[
               for (int i = 0; i < _trip.stops.length; i++)
-                if (_stopTarget(i) != null) 'Stop ${i + 1}',
+                if (_stopTarget(i) != null) context.l10n.stopNumber('${i + 1}'),
             ],
             topPadding: topChromePadding,
             bottomPadding: _sheetHeight + 16,
@@ -648,7 +655,7 @@ class _RiderRideNavigationPageState
                 children: <Widget>[
                   Semantics(
                     button: true,
-                    label: 'Back',
+                    label: context.l10n.backButton,
                     child: RiderMapChrome(
                       padding: EdgeInsets.zero,
                       borderRadius: 99,
@@ -674,7 +681,7 @@ class _RiderRideNavigationPageState
                   if (_trip.contactPhone.isNotEmpty)
                     Semantics(
                       button: true,
-                      label: 'Call passenger',
+                      label: context.l10n.callPassenger,
                       child: RiderMapChrome(
                         padding: EdgeInsets.zero,
                         borderRadius: 99,
@@ -752,13 +759,13 @@ class _RiderRideNavigationPageState
                             width: AppSpacing.touchMin,
                             height: AppSpacing.touchMin,
                             child: IconButton(
-                              tooltip: 'Open Maps',
+                              tooltip: context.l10n.openMapsTooltip,
                               onPressed: _busy
                                   ? null
                                   : () => _openMaps(
-                                        target: target,
-                                        address: mapsAddress,
-                                      ),
+                                      target: target,
+                                      address: mapsAddress,
+                                    ),
                               icon: Icon(
                                 Icons.navigation_rounded,
                                 color: cs.onPrimaryContainer,
@@ -793,11 +800,15 @@ class _RiderRideNavigationPageState
                     Text(
                       _trip.isOnlinePayment
                           ? (_trip.isPaid
-                                ? 'Paid online — no cash to collect'
-                                : 'Online payment — collected after the ride, no cash now')
+                                ? context.l10n.paidOnlineNoCash
+                                : context.l10n.onlinePaymentAfterRide)
                           : _trip.choseQr
-                          ? 'Passenger pays ${LkrFormat.money(_trip.estimatedFareLkr)} by QR at the end'
-                          : 'Collect ${LkrFormat.money(_trip.estimatedFareLkr)} cash from passenger',
+                          ? context.l10n.passengerPaysQrAtEnd(
+                              LkrFormat.money(_trip.estimatedFareLkr),
+                            )
+                          : context.l10n.collectCashFromPassenger(
+                              LkrFormat.money(_trip.estimatedFareLkr),
+                            ),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: _trip.isOnlinePayment
                             ? AppColors.onlineGreen
@@ -811,7 +822,8 @@ class _RiderRideNavigationPageState
                       locked: _trip.riderFee,
                       textAlign: TextAlign.start,
                     ),
-                    if (isInProgress && (isWaiting || _trip.midRideWaitingSec > 0)) ...<Widget>[
+                    if (isInProgress &&
+                        (isWaiting || _trip.midRideWaitingSec > 0)) ...<Widget>[
                       const SizedBox(height: 12),
                       _MidRideWaitingStrip(trip: _trip),
                     ],
@@ -838,7 +850,7 @@ class _RiderRideNavigationPageState
                             ? null
                             : () => _setWaiting(true, reason: 'mid_ride'),
                         icon: const Icon(Icons.pause_circle_outline_rounded),
-                        label: const Text('Wait / Pause trip'),
+                        label: Text(context.l10n.waitPauseTrip),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(44),
                           shape: RoundedRectangleBorder(
@@ -853,7 +865,7 @@ class _RiderRideNavigationPageState
                     TextButton(
                       onPressed: _busy ? null : _cancel,
                       child: Text(
-                        'Cancel ride',
+                        context.l10n.cancelRideButton,
                         style: TextStyle(color: cs.onSurfaceVariant),
                       ),
                     ),
@@ -927,9 +939,9 @@ class _MidRideWaitingStripState extends State<_MidRideWaitingStrip> {
     final int totalSec = widget.trip.liveMidRideWaitingSeconds(DateTime.now());
     final String title = active
         ? (widget.trip.waitingReason == 'stop'
-              ? 'Waiting at stop'
-              : 'Waiting timer active')
-        : 'Mid-ride waiting recorded';
+              ? context.l10n.waitingAtStop
+              : context.l10n.waitingTimerActive)
+        : context.l10n.midRideWaitingRecorded;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1071,7 +1083,7 @@ class _RidePinDialogState extends State<_RidePinDialog> {
                 Expanded(
                   child: TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel'),
+                    child: Text(context.l10n.cancelButton),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),

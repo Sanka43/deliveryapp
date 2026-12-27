@@ -829,5 +829,423 @@
   "deliveredButton": "Delivered",
   "@deliveredButton": {
     "description": "Slide action: delivered."
+  },
+  "stopGeneric": "Stop",
+  "@stopGeneric": {
+    "description": "Fallback stop label."
+  },
+  "phaseToPickup": "To pickup",
+  "@phaseToPickup": {
+    "description": "Ride phase."
+  },
+  "phaseAtPickup": "At pickup",
+  "@phaseAtPickup": {
+    "description": "Ride phase."
+  },
+  "phaseToStop1": "To stop 1",
+  "@phaseToStop1": {
+    "description": "Ride phase."
+  },
+  "phaseAtStop1": "At stop 1",
+  "@phaseAtStop1": {
+    "description": "Ride phase."
+  },
+  "phaseToStop2": "To stop 2",
+  "@phaseToStop2": {
+    "description": "Ride phase."
+  },
+  "phaseAtStop2": "At stop 2",
+  "@phaseAtStop2": {
+    "description": "Ride phase."
+  },
+  "phaseOnTrip": "On trip",
+  "@phaseOnTrip": {
+    "description": "Ride phase."
+  },
+  "phaseAtDropoff": "At dropoff",
+  "@phaseAtDropoff": {
+    "description": "Ride phase."
+  },
+  "enterStartPinTitle": "Enter Start PIN",
+  "@enterStartPinTitle": {
+    "description": "Dialog title."
+  },
+  "enterStartPinMessage": "Ask the customer for the 4-digit Start PIN shown in their BRUM app.",
+  "@enterStartPinMessage": {
+    "description": "Dialog message."
+  },
+  "startTripButton": "Start trip",
+  "@startTripButton": {
+    "description": "Button."
+  },
+  "locationUnavailableRetry": "Could not get your current location. Try again.",
+  "@locationUnavailableRetry": {
+    "description": "Error."
+  },
+  "couldNotCompleteTrip": "Could not complete trip.",
+  "@couldNotCompleteTrip": {
+    "description": "Error."
+  },
+  "enterDropoffPinTitle": "Enter drop-off PIN",
+  "@enterDropoffPinTitle": {
+    "description": "Dialog title."
+  },
+  "enterDropoffPinMessage": "You're away from the pinned drop-off. Ask the passenger for the PIN shown on their ride screen to complete this ride.",
+  "@enterDropoffPinMessage": {
+    "description": "Dialog message."
+  },
+  "completeRideButton": "Complete ride",
+  "@completeRideButton": {
+    "description": "Button."
+  },
+  "qrSentChecking": "Sent. BRUM is checking the payment.",
+  "@qrSentChecking": {
+    "description": "Snackbar."
+  },
+  "cancelRideTitle": "Cancel this ride?",
+  "@cancelRideTitle": {
+    "description": "Dialog title."
+  },
+  "cancelRideMessage": "The passenger will be notified and the trip will end.",
+  "@cancelRideMessage": {
+    "description": "Dialog message."
+  },
+  "cancelRideButton": "Cancel ride",
+  "@cancelRideButton": {
+    "description": "Button."
+  },
+  "keepButton": "Keep",
+  "@keepButton": {
+    "description": "Dialog keep button."
+  },
+  "rideWasCancelled": "This ride was cancelled",
+  "@rideWasCancelled": {
+    "description": "Title."
+  },
+  "passengerCancelledRide": "The passenger cancelled this ride. Nothing more to do here.",
+  "@passengerCancelledRide": {
+    "description": "Body."
+  },
+  "backToRides": "Back to rides",
+  "@backToRides": {
+    "description": "Button."
+  },
+  "rideDetailsTitle": "Ride details",
+  "@rideDetailsTitle": {
+    "description": "App bar."
+  },
+  "waitingAtStopN": "Waiting at stop {n}",
+  "@waitingAtStopN": {
+    "description": "Waiting status.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "midRideWait": "Mid-ride wait",
+  "@midRideWait": {
+    "description": "Waiting status."
+  },
+  "phaseToDropoff": "To dropoff",
+  "@phaseToDropoff": {
+    "description": "Ride phase."
+  },
+  "continueFromStopN": "Continue from stop {n}",
+  "@continueFromStopN": {
+    "description": "CTA.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeTrip": "Resume trip",
+  "@resumeTrip": {
+    "description": "CTA."
+  },
+  "arrivedButton": "Arrived",
+  "@arrivedButton": {
+    "description": "CTA."
+  },
+  "arrivedAtStop1": "Arrived at stop 1",
+  "@arrivedAtStop1": {
+    "description": "CTA."
+  },
+  "arrivedAtStop2": "Arrived at stop 2",
+  "@arrivedAtStop2": {
+    "description": "CTA."
+  },
+  "completeButton": "Complete",
+  "@completeButton": {
+    "description": "CTA."
+  },
+  "pickupTitle": "Pickup",
+  "@pickupTitle": {
+    "description": "Pickup title."
+  },
+  "dropoffTitle": "Dropoff",
+  "@dropoffTitle": {
+    "description": "Dropoff title."
+  },
+  "callPassenger": "Call passenger",
+  "@callPassenger": {
+    "description": "Button."
+  },
+  "onlinePaymentAfterRide": "Online payment — collected after the ride, no cash now",
+  "@onlinePaymentAfterRide": {
+    "description": "Payment note."
+  },
+  "passengerPaysQrAtEnd": "Passenger pays {amount} by QR at the end",
+  "@passengerPaysQrAtEnd": {
+    "description": "Payment note.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectCashFromPassenger": "Collect {amount} cash from passenger",
+  "@collectCashFromPassenger": {
+    "description": "Payment note.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "waitPauseTrip": "Wait / Pause trip",
+  "@waitPauseTrip": {
+    "description": "Button."
+  },
+  "waitingAtStop": "Waiting at stop",
+  "@waitingAtStop": {
+    "description": "Waiting card."
+  },
+  "waitingTimerActive": "Waiting timer active",
+  "@waitingTimerActive": {
+    "description": "Waiting card."
+  },
+  "midRideWaitingRecorded": "Mid-ride waiting recorded",
+  "@midRideWaitingRecorded": {
+    "description": "Waiting card."
+  },
+  "tooManyWrongPins": "Too many wrong PINs. Try again in 2 minutes.",
+  "@tooManyWrongPins": {
+    "description": "PIN lockout."
+  },
+  "wrongPin": "Wrong PIN. Ask the passenger to check their BRUM app.",
+  "@wrongPin": {
+    "description": "Wrong PIN."
+  },
+  "enterStartPinPrompt": "Enter the 4-digit Start PIN",
+  "@enterStartPinPrompt": {
+    "description": "PIN field title."
+  },
+  "startPinHelp": "Ask the passenger for the PIN in their BRUM app. The trip starts when it matches.",
+  "@startPinHelp": {
+    "description": "PIN help."
+  },
+  "rideStatusSearching": "Looking for rider",
+  "@rideStatusSearching": {
+    "description": "Ride status."
+  },
+  "rideStatusHeadToPickup": "Head to pickup",
+  "@rideStatusHeadToPickup": {
+    "description": "Ride status."
+  },
+  "rideStatusArrived": "Arrived at pickup",
+  "@rideStatusArrived": {
+    "description": "Ride status."
+  },
+  "rideStatusInProgress": "Trip in progress",
+  "@rideStatusInProgress": {
+    "description": "Ride status."
+  },
+  "passengerRidesTitle": "Passenger rides",
+  "@passengerRidesTitle": {
+    "description": "Section title."
+  },
+  "qrPaymentRejected": "QR payment rejected",
+  "@qrPaymentRejected": {
+    "description": "Status."
+  },
+  "confirmPaymentStatus": "Confirm payment",
+  "@confirmPaymentStatus": {
+    "description": "Status."
+  },
+  "qrPaymentBeingChecked": "QR payment being checked",
+  "@qrPaymentBeingChecked": {
+    "description": "Status."
+  },
+  "notPaidReported": "Not paid · reported",
+  "@notPaidReported": {
+    "description": "Status."
+  },
+  "noPassengerRides": "No passenger rides for your vehicle right now.",
+  "@noPassengerRides": {
+    "description": "Empty."
+  },
+  "busyOnAnotherJob": "Busy on another job",
+  "@busyOnAnotherJob": {
+    "description": "Disabled CTA."
+  },
+  "acceptRide": "Accept Ride",
+  "@acceptRide": {
+    "description": "CTA."
+  },
+  "rideAccepted": "Ride accepted.",
+  "@rideAccepted": {
+    "description": "Snackbar."
+  },
+  "vehicleDistanceChip": "{vehicle} · {km} km",
+  "@vehicleDistanceChip": {
+    "description": "Vehicle and distance chip.",
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "collectCash": "Collect cash",
+  "@collectCash": {
+    "description": "Payment chip."
+  },
+  "estFareCaps": "EST. FARE",
+  "@estFareCaps": {
+    "description": "Label."
+  },
+  "cashInHandTitle": "Did you get cash in hand?",
+  "@cashInHandTitle": {
+    "description": "Dialog title."
+  },
+  "cashInHandMessage": "If the customer paid by QR, do not press this. The QR payment will be cancelled and this money will count as cash you hold for BRUM.",
+  "@cashInHandMessage": {
+    "description": "Dialog message."
+  },
+  "yesIHaveCash": "Yes, I have the cash",
+  "@yesIHaveCash": {
+    "description": "Confirm."
+  },
+  "goBackButton": "Go back",
+  "@goBackButton": {
+    "description": "Dialog cancel."
+  },
+  "customerDidntPayTitle": "Customer didn't pay?",
+  "@customerDidntPayTitle": {
+    "description": "Dialog title."
+  },
+  "customerDidntPayMessage": "BRUM will be told and you can take new jobs. Nothing is added to your wallet unless the customer pays later.",
+  "@customerDidntPayMessage": {
+    "description": "Dialog message."
+  },
+  "reportButton": "Report",
+  "@reportButton": {
+    "description": "Confirm report unpaid."
+  },
+  "rideCompletedTitle": "Ride completed",
+  "@rideCompletedTitle": {
+    "description": "Sheet title."
+  },
+  "includesLongerDropoff": "Includes {amount} for the longer drop-off",
+  "@includesLongerDropoff": {
+    "description": "Fare note.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "includesWaiting": "Includes {amount} for {mins, plural, =1{1 min} other{{mins} mins}} waiting",
+  "@includesWaiting": {
+    "description": "Fare note.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "mins": {
+        "type": "int"
+      }
+    }
+  },
+  "kmValue": "{km} km",
+  "@kmValue": {
+    "description": "Distance.",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "doneButton": "Done",
+  "@doneButton": {
+    "description": "Button."
+  },
+  "amountQrConfirmed": "{amount} QR payment confirmed",
+  "@amountQrConfirmed": {
+    "description": "Paid banner.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountCashConfirmed": "{amount} cash payment confirmed",
+  "@amountCashConfirmed": {
+    "description": "Paid banner.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountPaidOnline": "{amount} paid online",
+  "@amountPaidOnline": {
+    "description": "Paid banner.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "qrCheckingWait": "BRUM is checking the QR payment. This screen changes by itself when it is confirmed, and then you can take new jobs.",
+  "@qrCheckingWait": {
+    "description": "QR wait."
+  },
+  "cashReceived": "Cash received",
+  "@cashReceived": {
+    "description": "Button."
+  },
+  "paymentRefunded": "This payment was refunded.",
+  "@paymentRefunded": {
+    "description": "Notice."
+  },
+  "reportedUnpaid": "You reported that the customer didn't pay. BRUM will follow up.",
+  "@reportedUnpaid": {
+    "description": "Notice."
+  },
+  "qrRejectedWithReason": "QR payment rejected: {reason}",
+  "@qrRejectedWithReason": {
+    "description": "Notice.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentNotConfirmedYet": "Payment not confirmed yet.",
+  "@paymentNotConfirmedYet": {
+    "description": "Notice."
+  },
+  "customerPaysOnlineNow": "Customer pays online now. No cash to collect.",
+  "@customerPaysOnlineNow": {
+    "description": "Notice."
+  },
+  "customerDidntPay": "Customer didn't pay",
+  "@customerDidntPay": {
+    "description": "Button."
   }
 }

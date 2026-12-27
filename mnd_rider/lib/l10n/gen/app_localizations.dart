@@ -1149,6 +1149,534 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delivered'**
   String get deliveredButton;
+
+  /// Fallback stop label.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopGeneric;
+
+  /// Ride phase.
+  ///
+  /// In en, this message translates to:
+  /// **'To pickup'**
+  String get phaseToPickup;
+
+  /// Ride phase.
+  ///
+  /// In en, this message translates to:
+  /// **'At pickup'**
+  String get phaseAtPickup;
+
+  /// Ride phase.
+  ///
+  /// In en, this message translates to:
+  /// **'To stop 1'**
+  String get phaseToStop1;
+
+  /// Ride phase.
+  ///
+  /// In en, this message translates to:
+  /// **'At stop 1'**
+  String get phaseAtStop1;
+
+  /// Ride phase.
+  ///
+  /// In en, this message translates to:
+  /// **'To stop 2'**
+  String get phaseToStop2;
+
+  /// Ride phase.
+  ///
+  /// In en, this message translates to:
+  /// **'At stop 2'**
+  String get phaseAtStop2;
+
+  /// Ride phase.
+  ///
+  /// In en, this message translates to:
+  /// **'On trip'**
+  String get phaseOnTrip;
+
+  /// Ride phase.
+  ///
+  /// In en, this message translates to:
+  /// **'At dropoff'**
+  String get phaseAtDropoff;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Start PIN'**
+  String get enterStartPinTitle;
+
+  /// Dialog message.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the customer for the 4-digit Start PIN shown in their BRUM app.'**
+  String get enterStartPinMessage;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Start trip'**
+  String get startTripButton;
+
+  /// Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get your current location. Try again.'**
+  String get locationUnavailableRetry;
+
+  /// Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete trip.'**
+  String get couldNotCompleteTrip;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter drop-off PIN'**
+  String get enterDropoffPinTitle;
+
+  /// Dialog message.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re away from the pinned drop-off. Ask the passenger for the PIN shown on their ride screen to complete this ride.'**
+  String get enterDropoffPinMessage;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete ride'**
+  String get completeRideButton;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. BRUM is checking the payment.'**
+  String get qrSentChecking;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this ride?'**
+  String get cancelRideTitle;
+
+  /// Dialog message.
+  ///
+  /// In en, this message translates to:
+  /// **'The passenger will be notified and the trip will end.'**
+  String get cancelRideMessage;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ride'**
+  String get cancelRideButton;
+
+  /// Dialog keep button.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get keepButton;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'This ride was cancelled'**
+  String get rideWasCancelled;
+
+  /// Body.
+  ///
+  /// In en, this message translates to:
+  /// **'The passenger cancelled this ride. Nothing more to do here.'**
+  String get passengerCancelledRide;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to rides'**
+  String get backToRides;
+
+  /// App bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride details'**
+  String get rideDetailsTitle;
+
+  /// Waiting status.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting at stop {n}'**
+  String waitingAtStopN(String n);
+
+  /// Waiting status.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid-ride wait'**
+  String get midRideWait;
+
+  /// Ride phase.
+  ///
+  /// In en, this message translates to:
+  /// **'To dropoff'**
+  String get phaseToDropoff;
+
+  /// CTA.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue from stop {n}'**
+  String continueFromStopN(String n);
+
+  /// CTA.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume trip'**
+  String get resumeTrip;
+
+  /// CTA.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get arrivedButton;
+
+  /// CTA.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived at stop 1'**
+  String get arrivedAtStop1;
+
+  /// CTA.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived at stop 2'**
+  String get arrivedAtStop2;
+
+  /// CTA.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get completeButton;
+
+  /// Pickup title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickupTitle;
+
+  /// Dropoff title.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropoff'**
+  String get dropoffTitle;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Call passenger'**
+  String get callPassenger;
+
+  /// Payment note.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment — collected after the ride, no cash now'**
+  String get onlinePaymentAfterRide;
+
+  /// Payment note.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger pays {amount} by QR at the end'**
+  String passengerPaysQrAtEnd(String amount);
+
+  /// Payment note.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {amount} cash from passenger'**
+  String collectCashFromPassenger(String amount);
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait / Pause trip'**
+  String get waitPauseTrip;
+
+  /// Waiting card.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting at stop'**
+  String get waitingAtStop;
+
+  /// Waiting card.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting timer active'**
+  String get waitingTimerActive;
+
+  /// Waiting card.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid-ride waiting recorded'**
+  String get midRideWaitingRecorded;
+
+  /// PIN lockout.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong PINs. Try again in 2 minutes.'**
+  String get tooManyWrongPins;
+
+  /// Wrong PIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN. Ask the passenger to check their BRUM app.'**
+  String get wrongPin;
+
+  /// PIN field title.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 4-digit Start PIN'**
+  String get enterStartPinPrompt;
+
+  /// PIN help.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the passenger for the PIN in their BRUM app. The trip starts when it matches.'**
+  String get startPinHelp;
+
+  /// Ride status.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for rider'**
+  String get rideStatusSearching;
+
+  /// Ride status.
+  ///
+  /// In en, this message translates to:
+  /// **'Head to pickup'**
+  String get rideStatusHeadToPickup;
+
+  /// Ride status.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived at pickup'**
+  String get rideStatusArrived;
+
+  /// Ride status.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip in progress'**
+  String get rideStatusInProgress;
+
+  /// Section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger rides'**
+  String get passengerRidesTitle;
+
+  /// Status.
+  ///
+  /// In en, this message translates to:
+  /// **'QR payment rejected'**
+  String get qrPaymentRejected;
+
+  /// Status.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm payment'**
+  String get confirmPaymentStatus;
+
+  /// Status.
+  ///
+  /// In en, this message translates to:
+  /// **'QR payment being checked'**
+  String get qrPaymentBeingChecked;
+
+  /// Status.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid · reported'**
+  String get notPaidReported;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No passenger rides for your vehicle right now.'**
+  String get noPassengerRides;
+
+  /// Disabled CTA.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy on another job'**
+  String get busyOnAnotherJob;
+
+  /// CTA.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Ride'**
+  String get acceptRide;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride accepted.'**
+  String get rideAccepted;
+
+  /// Vehicle and distance chip.
+  ///
+  /// In en, this message translates to:
+  /// **'{vehicle} · {km} km'**
+  String vehicleDistanceChip(String vehicle, String km);
+
+  /// Payment chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect cash'**
+  String get collectCash;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'EST. FARE'**
+  String get estFareCaps;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you get cash in hand?'**
+  String get cashInHandTitle;
+
+  /// Dialog message.
+  ///
+  /// In en, this message translates to:
+  /// **'If the customer paid by QR, do not press this. The QR payment will be cancelled and this money will count as cash you hold for BRUM.'**
+  String get cashInHandMessage;
+
+  /// Confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I have the cash'**
+  String get yesIHaveCash;
+
+  /// Dialog cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get goBackButton;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer didn\'t pay?'**
+  String get customerDidntPayTitle;
+
+  /// Dialog message.
+  ///
+  /// In en, this message translates to:
+  /// **'BRUM will be told and you can take new jobs. Nothing is added to your wallet unless the customer pays later.'**
+  String get customerDidntPayMessage;
+
+  /// Confirm report unpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportButton;
+
+  /// Sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride completed'**
+  String get rideCompletedTitle;
+
+  /// Fare note.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {amount} for the longer drop-off'**
+  String includesLongerDropoff(String amount);
+
+  /// Fare note.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {amount} for {mins, plural, =1{1 min} other{{mins} mins}} waiting'**
+  String includesWaiting(String amount, int mins);
+
+  /// Distance.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String kmValue(String km);
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneButton;
+
+  /// Paid banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} QR payment confirmed'**
+  String amountQrConfirmed(String amount);
+
+  /// Paid banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} cash payment confirmed'**
+  String amountCashConfirmed(String amount);
+
+  /// Paid banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} paid online'**
+  String amountPaidOnline(String amount);
+
+  /// QR wait.
+  ///
+  /// In en, this message translates to:
+  /// **'BRUM is checking the QR payment. This screen changes by itself when it is confirmed, and then you can take new jobs.'**
+  String get qrCheckingWait;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get cashReceived;
+
+  /// Notice.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment was refunded.'**
+  String get paymentRefunded;
+
+  /// Notice.
+  ///
+  /// In en, this message translates to:
+  /// **'You reported that the customer didn\'t pay. BRUM will follow up.'**
+  String get reportedUnpaid;
+
+  /// Notice.
+  ///
+  /// In en, this message translates to:
+  /// **'QR payment rejected: {reason}'**
+  String qrRejectedWithReason(String reason);
+
+  /// Notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment not confirmed yet.'**
+  String get paymentNotConfirmedYet;
+
+  /// Notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer pays online now. No cash to collect.'**
+  String get customerPaysOnlineNow;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer didn\'t pay'**
+  String get customerDidntPay;
 }
 
 class _AppLocalizationsDelegate

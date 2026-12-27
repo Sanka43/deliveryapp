@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -58,7 +59,7 @@ class _RideStartPinFieldState extends State<RideStartPinField> {
       }
       _controller.clear();
       if (outcome.isLocked) {
-        _error = 'Too many wrong PINs. Try again in 2 minutes.';
+        _error = context.l10n.tooManyWrongPins;
         _lockTimer?.cancel();
         _lockTimer = Timer(widget.lockDuration, () {
           if (mounted) {
@@ -66,7 +67,7 @@ class _RideStartPinFieldState extends State<RideStartPinField> {
           }
         });
       } else if (outcome.requiresPin) {
-        _error = 'Wrong PIN. Ask the passenger to check their BRUM app.';
+        _error = context.l10n.wrongPin;
       } else {
         _error = outcome.error;
       }
@@ -84,17 +85,15 @@ class _RideStartPinFieldState extends State<RideStartPinField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          'Enter the 4-digit Start PIN',
+          context.l10n.enterStartPinPrompt,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 4),
         Text(
-          'Ask the passenger for the PIN in their BRUM app. '
-          'The trip starts when it matches.',
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: cs.onSurfaceVariant),
+          context.l10n.startPinHelp,
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
         const SizedBox(height: 10),
         TextField(

@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/constants/app_spacing.dart';
@@ -47,12 +48,10 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
     if (widget.trip.isQrBeingChecked) {
       final bool ok = await showRiderConfirmDialog(
         context,
-        title: 'Did you get cash in hand?',
-        message: 'If the customer paid by QR, do not press this. The QR '
-            'payment will be cancelled and this money will count as cash '
-            'you hold for BRUM.',
-        confirmLabel: 'Yes, I have the cash',
-        cancelLabel: 'Go back',
+        title: context.l10n.cashInHandTitle,
+        message: context.l10n.cashInHandMessage,
+        confirmLabel: context.l10n.yesIHaveCash,
+        cancelLabel: context.l10n.goBackButton,
         isDestructive: true,
       );
       if (!ok || !mounted) {
@@ -65,11 +64,10 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
   Future<void> _reportUnpaid() async {
     final bool ok = await showRiderConfirmDialog(
       context,
-      title: "Customer didn't pay?",
-      message: 'BRUM will be told and you can take new jobs. Nothing is added '
-          'to your wallet unless the customer pays later.',
-      confirmLabel: 'Report',
-      cancelLabel: 'Go back',
+      title: context.l10n.customerDidntPayTitle,
+      message: context.l10n.customerDidntPayMessage,
+      confirmLabel: context.l10n.reportButton,
+      cancelLabel: context.l10n.goBackButton,
       isDestructive: true,
     );
     if (ok && mounted) {
@@ -108,10 +106,14 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Icon(Icons.check_circle_rounded, color: AppColors.onlineGreen, size: 26),
+            Icon(
+              Icons.check_circle_rounded,
+              color: AppColors.onlineGreen,
+              size: 26,
+            ),
             const SizedBox(width: 10),
             Text(
-              'Ride completed',
+              context.l10n.rideCompletedTitle,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: cs.onSurface,
@@ -136,16 +138,19 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
                   ),
                   if (trip.extraFareLkr > 0)
                     Text(
-                      'Includes ${LkrFormat.money(trip.extraFareLkr)} for the '
-                      'longer drop-off',
+                      context.l10n.includesLongerDropoff(
+                        LkrFormat.money(trip.extraFareLkr),
+                      ),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
                     ),
                   if (trip.waitingFareLkr > 0)
                     Text(
-                      'Includes ${LkrFormat.money(trip.waitingFareLkr)} for '
-                      '${trip.waitingMins} min${trip.waitingMins == 1 ? '' : 's'} waiting',
+                      context.l10n.includesWaiting(
+                        LkrFormat.money(trip.waitingFareLkr),
+                        trip.waitingMins,
+                      ),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
@@ -165,7 +170,7 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
                   Icon(Icons.route_rounded, size: 15, color: cs.onSurface),
                   const SizedBox(width: 5),
                   Text(
-                    '${trip.distanceKm.toStringAsFixed(1)} km',
+                    context.l10n.kmValue(trip.distanceKm.toStringAsFixed(1)),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: cs.onSurface,
                       fontWeight: FontWeight.w700,
@@ -185,13 +190,13 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
         const SizedBox(height: 16),
         _RouteRow(
           color: AppColors.pickupGreen,
-          label: 'Pickup',
+          label: context.l10n.pickupTitle,
           address: trip.pickupLabel,
         ),
         const SizedBox(height: 10),
         _RouteRow(
           color: AppColors.dropoffRed,
-          label: 'Dropoff',
+          label: context.l10n.dropoffTitle,
           address: trip.dropoffLabel,
         ),
         const SizedBox(height: 18),
@@ -202,7 +207,7 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
             height: AppSpacing.ctaHeight,
             child: OutlinedButton(
               onPressed: widget.onDone,
-              child: const Text('Done'),
+              child: Text(context.l10n.doneButton),
             ),
           ),
         ],
@@ -218,19 +223,22 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
         _PaymentConfirmedBanner(
           amountLkr: trip.estimatedFareLkr,
           how: trip.isBankQr
-              ? 'QR payment confirmed'
+              ? context.l10n.amountQrConfirmed(
+                  LkrFormat.money(trip.estimatedFareLkr),
+                )
               : cash
-                  ? 'cash payment confirmed'
-                  : 'paid online',
+              ? context.l10n.amountCashConfirmed(
+                  LkrFormat.money(trip.estimatedFareLkr),
+                )
+              : context.l10n.amountPaidOnline(
+                  LkrFormat.money(trip.estimatedFareLkr),
+                ),
         ),
       ];
     }
     if (trip.isQrBeingChecked) {
       return <Widget>[
-        const _Notice(
-          'BRUM is checking the QR payment. This screen changes by itself '
-          'when it is confirmed, and then you can take new jobs.',
-        ),
+        _Notice(context.l10n.qrCheckingWait),
         if (cash && widget.onConfirmCashPayment != null) ...<Widget>[
           const SizedBox(height: 10),
           SizedBox(
@@ -238,7 +246,7 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
             child: OutlinedButton.icon(
               onPressed: _confirming ? null : _confirmPayment,
               icon: const Icon(Icons.payments_rounded),
-              label: const Text('Cash received'),
+              label: Text(context.l10n.cashReceived),
             ),
           ),
         ],
@@ -246,29 +254,28 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
       ];
     }
     if (trip.isRefunded) {
-      return const <Widget>[_Notice('This payment was refunded.')];
+      return <Widget>[_Notice(context.l10n.paymentRefunded)];
     }
     final bool canConfirmCash = cash && widget.onConfirmCashPayment != null;
     // The customer chose QR at booking, so that is the main button.
     final bool qrFirst = trip.choseQr && widget.onQrPayment != null;
     return <Widget>[
       if (trip.unpaidReported) ...<Widget>[
-        const _Notice(
-          "You reported that the customer didn't pay. BRUM will follow up.",
-        ),
+        _Notice(context.l10n.reportedUnpaid),
         const SizedBox(height: 10),
       ],
       if (trip.isQrRejected) ...<Widget>[
         _Notice(
-          'QR payment rejected'
-          '${trip.qrRejectReason.isEmpty ? '.' : ': ${trip.qrRejectReason}'}',
+          trip.qrRejectReason.isEmpty
+              ? '${context.l10n.qrPaymentRejected}.'
+              : context.l10n.qrRejectedWithReason(trip.qrRejectReason),
           color: cs.error,
         ),
         const SizedBox(height: 10),
       ],
       if (qrFirst) ...<Widget>[
         RiderPrimaryCta(
-          label: 'QR payment',
+          label: context.l10n.qrPayment,
           icon: Icons.qr_code_2_rounded,
           height: AppSpacing.ctaHeightLg,
           onPressed: _confirming ? null : widget.onQrPayment,
@@ -280,14 +287,14 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
             child: FilledButton.tonalIcon(
               onPressed: _confirming ? null : _confirmPayment,
               icon: const Icon(Icons.payments_rounded),
-              label: const Text('Cash received'),
+              label: Text(context.l10n.cashReceived),
             ),
           ),
         ],
       ] else ...<Widget>[
         if (canConfirmCash)
           RiderPrimaryCta(
-            label: 'Cash received',
+            label: context.l10n.cashReceived,
             icon: Icons.payments_rounded,
             busy: _confirming,
             height: AppSpacing.ctaHeightLg,
@@ -296,8 +303,8 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
         else
           _Notice(
             cash
-                ? 'Payment not confirmed yet.'
-                : 'Customer pays online now. No cash to collect.',
+                ? context.l10n.paymentNotConfirmedYet
+                : context.l10n.customerPaysOnlineNow,
           ),
         if (widget.onQrPayment != null) ...<Widget>[
           const SizedBox(height: 10),
@@ -306,7 +313,7 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
             child: FilledButton.tonalIcon(
               onPressed: _confirming ? null : widget.onQrPayment,
               icon: const Icon(Icons.qr_code_2_rounded),
-              label: const Text('QR payment'),
+              label: Text(context.l10n.qrPayment),
             ),
           ),
         ],
@@ -317,7 +324,7 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
           child: TextButton(
             onPressed: _confirming ? null : _reportUnpaid,
             child: Text(
-              "Customer didn't pay",
+              context.l10n.customerDidntPay,
               style: TextStyle(color: cs.error),
             ),
           ),
@@ -327,15 +334,16 @@ class _RiderRideSummarySheetState extends State<RiderRideSummarySheet> {
   }
 
   List<Widget> _errorText(ThemeData theme) => <Widget>[
-        if (_error != null) ...<Widget>[
-          const SizedBox(height: 8),
-          Text(
-            _error!,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.error),
-          ),
-        ],
-      ];
+    if (_error != null) ...<Widget>[
+      const SizedBox(height: 8),
+      Text(
+        _error!,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.error,
+        ),
+      ),
+    ],
+  ];
 }
 
 class _Notice extends StatelessWidget {
@@ -385,11 +393,15 @@ class _PaymentConfirmedBanner extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          const Icon(Icons.check_circle_rounded, color: AppColors.onlineGreen, size: 20),
+          const Icon(
+            Icons.check_circle_rounded,
+            color: AppColors.onlineGreen,
+            size: 20,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '${LkrFormat.money(amountLkr)} $how',
+              how,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: AppColors.onlineGreen,
                 fontWeight: FontWeight.w700,

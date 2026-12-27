@@ -615,4 +615,310 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get deliveredButton => 'டெலிவரி செய்யப்பட்டது';
+
+  @override
+  String get stopGeneric => 'நிறுத்தம்';
+
+  @override
+  String get phaseToPickup => 'பிக்கப் இடத்துக்கு';
+
+  @override
+  String get phaseAtPickup => 'பிக்கப் இடத்தில்';
+
+  @override
+  String get phaseToStop1 => 'நிறுத்தம் 1 க்கு';
+
+  @override
+  String get phaseAtStop1 => 'நிறுத்தம் 1 இல்';
+
+  @override
+  String get phaseToStop2 => 'நிறுத்தம் 2 க்கு';
+
+  @override
+  String get phaseAtStop2 => 'நிறுத்தம் 2 இல்';
+
+  @override
+  String get phaseOnTrip => 'பயணத்தில்';
+
+  @override
+  String get phaseAtDropoff => 'ஒப்படைக்கும் இடத்தில்';
+
+  @override
+  String get enterStartPinTitle => 'தொடக்க PIN ஐ உள்ளிடவும்';
+
+  @override
+  String get enterStartPinMessage =>
+      'வாடிக்கையாளரின் BRUM app இல் காட்டப்படும் 4 இலக்கத் தொடக்க PIN ஐ அவர்களிடம் கேட்கவும்.';
+
+  @override
+  String get startTripButton => 'பயணத்தைத் தொடங்கு';
+
+  @override
+  String get locationUnavailableRetry =>
+      'உங்கள் தற்போதைய இருப்பிடத்தைப் பெற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get couldNotCompleteTrip => 'பயணத்தை முடிக்க முடியவில்லை.';
+
+  @override
+  String get enterDropoffPinTitle => 'ஒப்படைப்பு PIN ஐ உள்ளிடவும்';
+
+  @override
+  String get enterDropoffPinMessage =>
+      'நீங்கள் குறிக்கப்பட்ட ஒப்படைப்பு இடத்திலிருந்து தொலைவில் உள்ளீர்கள். இந்தச் சவாரியை முடிக்க பயணியின் சவாரித் திரையில் காட்டப்படும் PIN ஐக் கேட்கவும்.';
+
+  @override
+  String get completeRideButton => 'சவாரியை முடி';
+
+  @override
+  String get qrSentChecking =>
+      'அனுப்பப்பட்டது. BRUM கட்டணத்தைச் சரிபார்க்கிறது.';
+
+  @override
+  String get cancelRideTitle => 'இந்தச் சவாரியை ரத்து செய்யவா?';
+
+  @override
+  String get cancelRideMessage =>
+      'பயணிக்கு அறிவிக்கப்படும், பயணம் முடிவடையும்.';
+
+  @override
+  String get cancelRideButton => 'சவாரியை ரத்து செய்';
+
+  @override
+  String get keepButton => 'வைத்திரு';
+
+  @override
+  String get rideWasCancelled => 'இந்தச் சவாரி ரத்து செய்யப்பட்டது';
+
+  @override
+  String get passengerCancelledRide =>
+      'பயணி இந்தச் சவாரியை ரத்து செய்தார். இங்கே செய்ய வேறு எதுவும் இல்லை.';
+
+  @override
+  String get backToRides => 'சவாரிகளுக்குத் திரும்பு';
+
+  @override
+  String get rideDetailsTitle => 'சவாரி விவரங்கள்';
+
+  @override
+  String waitingAtStopN(String n) {
+    return 'நிறுத்தம் $n இல் காத்திருக்கிறது';
+  }
+
+  @override
+  String get midRideWait => 'சவாரி இடையே காத்திருப்பு';
+
+  @override
+  String get phaseToDropoff => 'ஒப்படைக்கும் இடத்துக்கு';
+
+  @override
+  String continueFromStopN(String n) {
+    return 'நிறுத்தம் $n இலிருந்து தொடரவும்';
+  }
+
+  @override
+  String get resumeTrip => 'பயணத்தைத் தொடரவும்';
+
+  @override
+  String get arrivedButton => 'வந்துவிட்டேன்';
+
+  @override
+  String get arrivedAtStop1 => 'நிறுத்தம் 1 ஐ அடைந்தேன்';
+
+  @override
+  String get arrivedAtStop2 => 'நிறுத்தம் 2 ஐ அடைந்தேன்';
+
+  @override
+  String get completeButton => 'முடி';
+
+  @override
+  String get pickupTitle => 'பிக்கப்';
+
+  @override
+  String get dropoffTitle => 'ஒப்படைப்பு';
+
+  @override
+  String get callPassenger => 'பயணியை அழைக்கவும்';
+
+  @override
+  String get onlinePaymentAfterRide =>
+      'ஆன்லைன் கட்டணம் — சவாரிக்குப் பின் வசூலிக்கப்படும், இப்போது பணம் இல்லை';
+
+  @override
+  String passengerPaysQrAtEnd(String amount) {
+    return 'பயணி இறுதியில் $amount ஐ QR மூலம் செலுத்துவார்';
+  }
+
+  @override
+  String collectCashFromPassenger(String amount) {
+    return 'பயணியிடம் $amount பணம் வசூலிக்கவும்';
+  }
+
+  @override
+  String get waitPauseTrip => 'காத்திரு / பயணத்தை இடைநிறுத்து';
+
+  @override
+  String get waitingAtStop => 'நிறுத்தத்தில் காத்திருக்கிறது';
+
+  @override
+  String get waitingTimerActive => 'காத்திருப்பு டைமர் இயங்குகிறது';
+
+  @override
+  String get midRideWaitingRecorded =>
+      'சவாரி இடையே காத்திருப்பு பதிவு செய்யப்பட்டது';
+
+  @override
+  String get tooManyWrongPins =>
+      'அதிகமான தவறான PIN கள். 2 நிமிடங்களில் மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get wrongPin =>
+      'தவறான PIN. தங்கள் BRUM app ஐச் சரிபார்க்க பயணியிடம் கேட்கவும்.';
+
+  @override
+  String get enterStartPinPrompt => '4 இலக்கத் தொடக்க PIN ஐ உள்ளிடவும்';
+
+  @override
+  String get startPinHelp =>
+      'பயணியின் BRUM app இல் உள்ள PIN ஐக் கேட்கவும். அது பொருந்தியதும் பயணம் தொடங்கும்.';
+
+  @override
+  String get rideStatusSearching => 'ரைடரைத் தேடுகிறது';
+
+  @override
+  String get rideStatusHeadToPickup => 'பிக்கப் இடத்துக்குச் செல்லவும்';
+
+  @override
+  String get rideStatusArrived => 'பிக்கப் இடத்தை அடைந்தது';
+
+  @override
+  String get rideStatusInProgress => 'பயணம் நடைபெறுகிறது';
+
+  @override
+  String get passengerRidesTitle => 'பயணிகள் சவாரிகள்';
+
+  @override
+  String get qrPaymentRejected => 'QR கட்டணம் நிராகரிக்கப்பட்டது';
+
+  @override
+  String get confirmPaymentStatus => 'கட்டணத்தை உறுதிப்படுத்தவும்';
+
+  @override
+  String get qrPaymentBeingChecked => 'QR கட்டணம் சரிபார்க்கப்படுகிறது';
+
+  @override
+  String get notPaidReported => 'செலுத்தப்படவில்லை · புகாரளிக்கப்பட்டது';
+
+  @override
+  String get noPassengerRides =>
+      'இப்போது உங்கள் வாகனத்துக்குப் பயணிகள் சவாரிகள் இல்லை.';
+
+  @override
+  String get busyOnAnotherJob => 'வேறு வேலையில் உள்ளீர்கள்';
+
+  @override
+  String get acceptRide => 'சவாரியை ஏற்கவும்';
+
+  @override
+  String get rideAccepted => 'சவாரி ஏற்கப்பட்டது.';
+
+  @override
+  String vehicleDistanceChip(String vehicle, String km) {
+    return '$vehicle · $km கி.மீ.';
+  }
+
+  @override
+  String get collectCash => 'பணம் வசூலிக்கவும்';
+
+  @override
+  String get estFareCaps => 'மதிப்பிடப்பட்ட கட்டணம்';
+
+  @override
+  String get cashInHandTitle => 'உங்கள் கையில் பணம் கிடைத்ததா?';
+
+  @override
+  String get cashInHandMessage =>
+      'வாடிக்கையாளர் QR மூலம் செலுத்தியிருந்தால், இதை அழுத்த வேண்டாம். QR கட்டணம் ரத்து செய்யப்பட்டு, இந்தப் பணம் நீங்கள் BRUM க்காக வைத்திருக்கும் பணமாகக் கணக்கிடப்படும்.';
+
+  @override
+  String get yesIHaveCash => 'ஆம், என்னிடம் பணம் உள்ளது';
+
+  @override
+  String get goBackButton => 'திரும்பிச் செல்';
+
+  @override
+  String get customerDidntPayTitle => 'வாடிக்கையாளர் செலுத்தவில்லையா?';
+
+  @override
+  String get customerDidntPayMessage =>
+      'BRUM க்குத் தெரிவிக்கப்படும், நீங்கள் புதிய வேலைகளை எடுக்கலாம். வாடிக்கையாளர் பின்னர் செலுத்தாவிட்டால் உங்கள் wallet இல் எதுவும் சேர்க்கப்படாது.';
+
+  @override
+  String get reportButton => 'புகாரளி';
+
+  @override
+  String get rideCompletedTitle => 'சவாரி முடிந்தது';
+
+  @override
+  String includesLongerDropoff(String amount) {
+    return 'நீண்ட ஒப்படைப்புக்கு $amount உட்பட';
+  }
+
+  @override
+  String includesWaiting(String amount, int mins) {
+    return '$mins நிமிடக் காத்திருப்புக்கு $amount உட்பட';
+  }
+
+  @override
+  String kmValue(String km) {
+    return '$km கி.மீ.';
+  }
+
+  @override
+  String get doneButton => 'முடிந்தது';
+
+  @override
+  String amountQrConfirmed(String amount) {
+    return '$amount QR கட்டணம் உறுதிப்படுத்தப்பட்டது';
+  }
+
+  @override
+  String amountCashConfirmed(String amount) {
+    return '$amount பணக் கட்டணம் உறுதிப்படுத்தப்பட்டது';
+  }
+
+  @override
+  String amountPaidOnline(String amount) {
+    return '$amount ஆன்லைனில் செலுத்தப்பட்டது';
+  }
+
+  @override
+  String get qrCheckingWait =>
+      'BRUM QR கட்டணத்தைச் சரிபார்க்கிறது. உறுதிப்படுத்தப்பட்டதும் இந்தத் திரை தானாக மாறும், பின்னர் நீங்கள் புதிய வேலைகளை எடுக்கலாம்.';
+
+  @override
+  String get cashReceived => 'பணம் பெறப்பட்டது';
+
+  @override
+  String get paymentRefunded => 'இந்தக் கட்டணம் திருப்பி அளிக்கப்பட்டது.';
+
+  @override
+  String get reportedUnpaid =>
+      'வாடிக்கையாளர் செலுத்தவில்லை என நீங்கள் புகாரளித்தீர்கள். BRUM பின்தொடரும்.';
+
+  @override
+  String qrRejectedWithReason(String reason) {
+    return 'QR கட்டணம் நிராகரிக்கப்பட்டது: $reason';
+  }
+
+  @override
+  String get paymentNotConfirmedYet =>
+      'கட்டணம் இன்னும் உறுதிப்படுத்தப்படவில்லை.';
+
+  @override
+  String get customerPaysOnlineNow =>
+      'வாடிக்கையாளர் இப்போது ஆன்லைனில் செலுத்துகிறார். வசூலிக்க பணம் இல்லை.';
+
+  @override
+  String get customerDidntPay => 'வாடிக்கையாளர் செலுத்தவில்லை';
 }

@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,20 +18,20 @@ import 'package:mnd_rider/features/trips/data/rider_trips_repository.dart';
 class RiderPassengerRidesSection extends ConsumerWidget {
   const RiderPassengerRidesSection({super.key});
 
-  static String _humanStatus(String raw) {
+  static String _humanStatus(BuildContext context, String raw) {
     switch (raw.trim().toLowerCase()) {
       case 'searching':
-        return 'Looking for rider';
+        return context.l10n.rideStatusSearching;
       case 'accepted':
-        return 'Head to pickup';
+        return context.l10n.rideStatusHeadToPickup;
       case 'arrived':
-        return 'Arrived at pickup';
+        return context.l10n.rideStatusArrived;
       case 'in_progress':
-        return 'Trip in progress';
+        return context.l10n.rideStatusInProgress;
       case 'completed':
-        return 'Completed';
+        return context.l10n.statusCompleted;
       case 'cancelled':
-        return 'Cancelled';
+        return context.l10n.statusCancelled;
       default:
         return raw.replaceAll('_', ' ');
     }
@@ -42,16 +43,18 @@ class RiderPassengerRidesSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<List<RiderPassengerTrip>> open =
-        ref.watch(matchedOpenPassengerTripsProvider);
-    final AsyncValue<List<RiderPassengerTrip>> active =
-        ref.watch(myActivePassengerTripsProvider);
-    final List<RiderPassengerTrip> recentlyCompleted = ref
-            .watch(myRecentlyCompletedPassengerTripsProvider)
-            .valueOrNull ??
+    final AsyncValue<List<RiderPassengerTrip>> open = ref.watch(
+      matchedOpenPassengerTripsProvider,
+    );
+    final AsyncValue<List<RiderPassengerTrip>> active = ref.watch(
+      myActivePassengerTripsProvider,
+    );
+    final List<RiderPassengerTrip> recentlyCompleted =
+        ref.watch(myRecentlyCompletedPassengerTripsProvider).valueOrNull ??
         const <RiderPassengerTrip>[];
-    final RiderProfile? profile =
-        ref.watch(riderProfileStreamProvider).valueOrNull;
+    final RiderProfile? profile = ref
+        .watch(riderProfileStreamProvider)
+        .valueOrNull;
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
 
@@ -75,7 +78,7 @@ class RiderPassengerRidesSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          'Passenger rides',
+          context.l10n.passengerRidesTitle,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
             letterSpacing: 0,
@@ -99,9 +102,9 @@ class RiderPassengerRidesSection extends ConsumerWidget {
             child: _RideTile(
               title: '${t.pickupLabel}  →  ${t.dropoffLabel}',
               vehicleType: t.vehicleType,
-              statusLabel: _humanStatus(t.status),
+              statusLabel: _humanStatus(context, t.status),
               fareLabel: LkrFormat.money(t.estimatedFareLkr),
-              actionLabel: 'Continue',
+              actionLabel: context.l10n.continueButton,
               onTap: () => _openRide(context, t),
             ),
           );
@@ -112,7 +115,8 @@ class RiderPassengerRidesSection extends ConsumerWidget {
         // for a completed order. Cash trips whose payment wasn't confirmed
         // yet still need a way back to that step, so this stays tappable.
         ...recentlyCompleted.map((RiderPassengerTrip t) {
-          final bool needsCashConfirm = !t.isOnlinePayment &&
+          final bool needsCashConfirm =
+              !t.isOnlinePayment &&
               t.isWaitingForPayment &&
               !t.isQrBeingChecked;
           return Padding(
@@ -121,12 +125,14 @@ class RiderPassengerRidesSection extends ConsumerWidget {
               title: '${t.pickupLabel}  →  ${t.dropoffLabel}',
               vehicleType: t.vehicleType,
               statusLabel: needsCashConfirm
-                  ? (t.isQrRejected ? 'QR payment rejected' : 'Confirm payment')
+                  ? (t.isQrRejected
+                        ? context.l10n.qrPaymentRejected
+                        : context.l10n.confirmPaymentStatus)
                   : t.isQrBeingChecked
-                      ? 'QR payment being checked'
-                      : t.unpaidReported && !t.isPaid
-                          ? 'Not paid · reported'
-                          : _humanStatus(t.status),
+                  ? context.l10n.qrPaymentBeingChecked
+                  : t.unpaidReported && !t.isPaid
+                  ? context.l10n.notPaidReported
+                  : _humanStatus(context, t.status),
               fareLabel: LkrFormat.money(t.estimatedFareLkr),
               accentColor: needsCashConfirm ? AppColors.warningAmber : null,
               onTap: () => _openRide(context, t),
@@ -149,7 +155,7 @@ class RiderPassengerRidesSection extends ConsumerWidget {
               border: Border.all(color: cs.outlineVariant),
             ),
             child: Text(
-              'No passenger rides for your vehicle right now.',
+              context.l10n.noPassengerRides,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: cs.onSurfaceVariant,
@@ -172,8 +178,8 @@ class RiderPassengerRidesSection extends ConsumerWidget {
                 driverNote: t.driverNote,
                 action: RiderPrimaryCta(
                   label: ref.watch(riderIsBusyProvider)
-                      ? 'Busy on another job'
-                      : 'Accept Ride',
+                      ? context.l10n.busyOnAnotherJob
+                      : context.l10n.acceptRide,
                   icon: ref.watch(riderIsBusyProvider)
                       ? null
                       : Icons.local_taxi_rounded,
@@ -193,11 +199,8 @@ class RiderPassengerRidesSection extends ConsumerWidget {
                             showRiderSnackBar(context, err);
                             return;
                           }
-                          showRiderSnackBar(context, 'Ride accepted.');
-                          context.push(
-                            '${RoutePaths.ride}/${t.id}',
-                            extra: t,
-                          );
+                          showRiderSnackBar(context, context.l10n.rideAccepted);
+                          context.push('${RoutePaths.ride}/${t.id}', extra: t);
                         },
                 ),
               ),
@@ -359,10 +362,7 @@ class _RideTile extends StatelessWidget {
                   ),
                 ),
               ] else
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: cs.onSurfaceVariant,
-                ),
+                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
             ],
           ),
         ),
@@ -423,8 +423,10 @@ class _RideCard extends StatelessWidget {
                     children: <Widget>[
                       _RideChip(
                         icon: _vehicleIconFor(vehicleType),
-                        label:
-                            '${vehicleType.toUpperCase()} · ${distanceKm.toStringAsFixed(1)} km',
+                        label: context.l10n.vehicleDistanceChip(
+                          vehicleType.toUpperCase(),
+                          distanceKm.toStringAsFixed(1),
+                        ),
                         bg: cs.surfaceContainerHighest,
                         fg: cs.onSurface,
                       ),
@@ -432,13 +434,13 @@ class _RideCard extends StatelessWidget {
                         icon: isOnlinePayment
                             ? Icons.credit_card_rounded
                             : isQr
-                                ? Icons.qr_code_2_rounded
-                                : Icons.payments_outlined,
+                            ? Icons.qr_code_2_rounded
+                            : Icons.payments_outlined,
                         label: isOnlinePayment
-                            ? 'Paid online'
+                            ? context.l10n.paidOnline
                             : isQr
-                                ? 'QR payment'
-                                : 'Collect cash',
+                            ? context.l10n.qrPayment
+                            : context.l10n.collectCash,
                         bg: isOnlinePayment
                             ? AppColors.onlineGreen.withValues(alpha: 0.12)
                             : AppColors.brandSecondary.withValues(alpha: 0.28),
@@ -467,7 +469,7 @@ class _RideCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Text(
-                        'EST. FARE',
+                        context.l10n.estFareCaps,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: cs.onPrimaryContainer.withValues(alpha: 0.75),
                           fontWeight: FontWeight.w800,
@@ -554,7 +556,7 @@ class _RideCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'PICKUP',
+                          context.l10n.pickupLabel,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: AppColors.pickupGreen,
                             fontWeight: FontWeight.w800,
@@ -573,7 +575,7 @@ class _RideCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'DROPOFF',
+                          context.l10n.dropoffLabel,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: AppColors.dropoffRed,
                             fontWeight: FontWeight.w800,

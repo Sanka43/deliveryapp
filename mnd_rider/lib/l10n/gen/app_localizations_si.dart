@@ -605,4 +605,305 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get deliveredButton => 'බාර දුන්නා';
+
+  @override
+  String get stopGeneric => 'නැවතුම';
+
+  @override
+  String get phaseToPickup => 'පිකප් ස්ථානයට';
+
+  @override
+  String get phaseAtPickup => 'පිකප් ස්ථානයේ';
+
+  @override
+  String get phaseToStop1 => 'නැවතුම 1 වෙත';
+
+  @override
+  String get phaseAtStop1 => 'නැවතුම 1 හි';
+
+  @override
+  String get phaseToStop2 => 'නැවතුම 2 වෙත';
+
+  @override
+  String get phaseAtStop2 => 'නැවතුම 2 හි';
+
+  @override
+  String get phaseOnTrip => 'ගමනේ';
+
+  @override
+  String get phaseAtDropoff => 'බාර දෙන ස්ථානයේ';
+
+  @override
+  String get enterStartPinTitle => 'ආරම්භක PIN එක ඇතුළත් කරන්න';
+
+  @override
+  String get enterStartPinMessage =>
+      'පාරිභෝගිකයාගේ BRUM app එකේ පෙන්වන ඉලක්කම් 4 ආරම්භක PIN එක ඔවුන්ගෙන් අසන්න.';
+
+  @override
+  String get startTripButton => 'ගමන අරඹන්න';
+
+  @override
+  String get locationUnavailableRetry =>
+      'ඔබේ වත්මන් ස්ථානය ලබා ගත නොහැකි විය. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get couldNotCompleteTrip => 'ගමන අවසන් කළ නොහැකි විය.';
+
+  @override
+  String get enterDropoffPinTitle => 'බාර දෙන ස්ථානයේ PIN එක ඇතුළත් කරන්න';
+
+  @override
+  String get enterDropoffPinMessage =>
+      'ඔබ සලකුණු කළ බාර දෙන ස්ථානයෙන් ඈතින් සිටී. මෙම ගමන අවසන් කිරීමට මගියාගේ ගමන් තිරයේ පෙන්වන PIN එක ඔවුන්ගෙන් අසන්න.';
+
+  @override
+  String get completeRideButton => 'ගමන අවසන් කරන්න';
+
+  @override
+  String get qrSentChecking => 'යැව්වා. BRUM ගෙවීම පරීක්ෂා කරමින් සිටී.';
+
+  @override
+  String get cancelRideTitle => 'මෙම ගමන අවලංගු කරනවාද?';
+
+  @override
+  String get cancelRideMessage => 'මගියාට දැනුම් දෙන අතර ගමන අවසන් වේ.';
+
+  @override
+  String get cancelRideButton => 'ගමන අවලංගු කරන්න';
+
+  @override
+  String get keepButton => 'තබා ගන්න';
+
+  @override
+  String get rideWasCancelled => 'මෙම ගමන අවලංගු කළා';
+
+  @override
+  String get passengerCancelledRide =>
+      'මගියා මෙම ගමන අවලංගු කළා. මෙහි තවත් කළ යුතු දෙයක් නැත.';
+
+  @override
+  String get backToRides => 'ගමන් වෙත ආපසු';
+
+  @override
+  String get rideDetailsTitle => 'ගමනේ විස්තර';
+
+  @override
+  String waitingAtStopN(String n) {
+    return 'නැවතුම $n හි රැඳී සිටී';
+  }
+
+  @override
+  String get midRideWait => 'ගමන අතරතුර රැඳීම';
+
+  @override
+  String get phaseToDropoff => 'බාර දෙන ස්ථානයට';
+
+  @override
+  String continueFromStopN(String n) {
+    return 'නැවතුම $n සිට ඉදිරියට';
+  }
+
+  @override
+  String get resumeTrip => 'ගමන නැවත අරඹන්න';
+
+  @override
+  String get arrivedButton => 'ළඟා වුණා';
+
+  @override
+  String get arrivedAtStop1 => 'නැවතුම 1 ට ළඟා වුණා';
+
+  @override
+  String get arrivedAtStop2 => 'නැවතුම 2 ට ළඟා වුණා';
+
+  @override
+  String get completeButton => 'අවසන් කරන්න';
+
+  @override
+  String get pickupTitle => 'පිකප්';
+
+  @override
+  String get dropoffTitle => 'බාර දීම';
+
+  @override
+  String get callPassenger => 'මගියාට අමතන්න';
+
+  @override
+  String get onlinePaymentAfterRide =>
+      'ඔන්ලයින් ගෙවීම — ගමනෙන් පසු අයකෙරේ, දැන් මුදල් නැත';
+
+  @override
+  String passengerPaysQrAtEnd(String amount) {
+    return 'මගියා අවසානයේ $amount QR මඟින් ගෙවයි';
+  }
+
+  @override
+  String collectCashFromPassenger(String amount) {
+    return 'මගියාගෙන් මුදල් $amount අයකර ගන්න';
+  }
+
+  @override
+  String get waitPauseTrip => 'රැඳී සිටින්න / ගමන නවත්වන්න';
+
+  @override
+  String get waitingAtStop => 'නැවතුමේ රැඳී සිටී';
+
+  @override
+  String get waitingTimerActive => 'රැඳීමේ කාල ගණකය ක්‍රියාත්මකයි';
+
+  @override
+  String get midRideWaitingRecorded => 'ගමන අතරතුර රැඳීම සටහන් කළා';
+
+  @override
+  String get tooManyWrongPins =>
+      'වැරදි PIN ඕනෑවට වඩා. මිනිත්තු 2 කින් නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get wrongPin =>
+      'වැරදි PIN. ඔවුන්ගේ BRUM app එක පරීක්ෂා කරන්නැයි මගියාගෙන් ඉල්ලන්න.';
+
+  @override
+  String get enterStartPinPrompt => 'ඉලක්කම් 4 ආරම්භක PIN එක ඇතුළත් කරන්න';
+
+  @override
+  String get startPinHelp =>
+      'මගියාගේ BRUM app එකේ ඇති PIN එක ඔවුන්ගෙන් අසන්න. එය ගැළපුණු විට ගමන ආරම්භ වේ.';
+
+  @override
+  String get rideStatusSearching => 'රයිඩර් කෙනෙක් සොයමින්';
+
+  @override
+  String get rideStatusHeadToPickup => 'පිකප් ස්ථානයට යන්න';
+
+  @override
+  String get rideStatusArrived => 'පිකප් ස්ථානයට ළඟා විය';
+
+  @override
+  String get rideStatusInProgress => 'ගමන සිදුවෙමින්';
+
+  @override
+  String get passengerRidesTitle => 'මගී ගමන්';
+
+  @override
+  String get qrPaymentRejected => 'QR ගෙවීම ප්‍රතික්ෂේප කළා';
+
+  @override
+  String get confirmPaymentStatus => 'ගෙවීම තහවුරු කරන්න';
+
+  @override
+  String get qrPaymentBeingChecked => 'QR ගෙවීම පරීක්ෂා කරමින්';
+
+  @override
+  String get notPaidReported => 'ගෙවා නැත · වාර්තා කළා';
+
+  @override
+  String get noPassengerRides => 'දැනට ඔබේ වාහනයට මගී ගමන් නැත.';
+
+  @override
+  String get busyOnAnotherJob => 'වෙනත් job එකක යෙදී සිටී';
+
+  @override
+  String get acceptRide => 'ගමන පිළිගන්න';
+
+  @override
+  String get rideAccepted => 'ගමන පිළිගත්තා.';
+
+  @override
+  String vehicleDistanceChip(String vehicle, String km) {
+    return '$vehicle · කි.මී. $km';
+  }
+
+  @override
+  String get collectCash => 'මුදල් අයකර ගන්න';
+
+  @override
+  String get estFareCaps => 'ඇස්තමේන්තු ගාස්තුව';
+
+  @override
+  String get cashInHandTitle => 'ඔබට අතට මුදල් ලැබුණාද?';
+
+  @override
+  String get cashInHandMessage =>
+      'පාරිභෝගිකයා QR මඟින් ගෙව්වා නම්, මෙය ඔබන්න එපා. QR ගෙවීම අවලංගු වන අතර මෙම මුදල ඔබ BRUM වෙනුවෙන් තබා ගන්නා මුදල් ලෙස ගණන් වේ.';
+
+  @override
+  String get yesIHaveCash => 'ඔව්, මා ළඟ මුදල් ඇත';
+
+  @override
+  String get goBackButton => 'ආපසු යන්න';
+
+  @override
+  String get customerDidntPayTitle => 'පාරිභෝගිකයා ගෙව්වේ නැද්ද?';
+
+  @override
+  String get customerDidntPayMessage =>
+      'BRUM වෙත දැනුම් දෙන අතර ඔබට නව jobs ගත හැක. පාරිභෝගිකයා පසුව ගෙව්වොත් මිස ඔබේ wallet එකට කිසිවක් එකතු නොවේ.';
+
+  @override
+  String get reportButton => 'වාර්තා කරන්න';
+
+  @override
+  String get rideCompletedTitle => 'ගමන අවසන්';
+
+  @override
+  String includesLongerDropoff(String amount) {
+    return 'දිගු බාර දීම සඳහා $amount ඇතුළත්';
+  }
+
+  @override
+  String includesWaiting(String amount, int mins) {
+    return 'මිනිත්තු $mins ක රැඳීම සඳහා $amount ඇතුළත්';
+  }
+
+  @override
+  String kmValue(String km) {
+    return 'කි.මී. $km';
+  }
+
+  @override
+  String get doneButton => 'හරි';
+
+  @override
+  String amountQrConfirmed(String amount) {
+    return '$amount QR ගෙවීම තහවුරුයි';
+  }
+
+  @override
+  String amountCashConfirmed(String amount) {
+    return '$amount මුදල් ගෙවීම තහවුරුයි';
+  }
+
+  @override
+  String amountPaidOnline(String amount) {
+    return '$amount ඔන්ලයින් ගෙවා ඇත';
+  }
+
+  @override
+  String get qrCheckingWait =>
+      'BRUM QR ගෙවීම පරීක්ෂා කරමින් සිටී. එය තහවුරු වූ විට මෙම තිරය ඉබේම වෙනස් වන අතර, පසුව ඔබට නව jobs ගත හැක.';
+
+  @override
+  String get cashReceived => 'මුදල් ලැබුණා';
+
+  @override
+  String get paymentRefunded => 'මෙම ගෙවීම ආපසු ගෙව්වා.';
+
+  @override
+  String get reportedUnpaid =>
+      'පාරිභෝගිකයා ගෙව්වේ නැති බව ඔබ වාර්තා කළා. BRUM පසු විපරම් කරයි.';
+
+  @override
+  String qrRejectedWithReason(String reason) {
+    return 'QR ගෙවීම ප්‍රතික්ෂේප කළා: $reason';
+  }
+
+  @override
+  String get paymentNotConfirmedYet => 'ගෙවීම තවම තහවුරු කර නැත.';
+
+  @override
+  String get customerPaysOnlineNow =>
+      'පාරිභෝගිකයා දැන් ඔන්ලයින් ගෙවයි. අයකර ගත යුතු මුදල් නැත.';
+
+  @override
+  String get customerDidntPay => 'පාරිභෝගිකයා ගෙව්වේ නැත';
 }
