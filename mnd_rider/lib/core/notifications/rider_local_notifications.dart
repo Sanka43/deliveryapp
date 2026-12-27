@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:mnd_rider/core/notifications/ride_alert_sound.dart';
 import 'package:mnd_rider/core/notifications/rider_push_channels.dart';
+import 'package:mnd_rider/core/notifications/rider_push_l10n.dart';
 import 'package:mnd_rider/core/notifications/rider_push_message.dart';
 
 /// Foreground / background display via [flutter_local_notifications].
@@ -84,10 +85,13 @@ class RiderLocalNotifications {
       RiderPushChannels.legacyOffersChannelId,
     );
     await androidPlugin?.requestNotificationsPermission();
+    // Display name follows the app language; the id stays fixed so existing
+    // installs keep their channel settings. Re-creating updates the name.
+    final String earningsName = (await riderPushL10n()).earningsTitle;
     await androidPlugin?.createNotificationChannel(
-      const AndroidNotificationChannel(
+      AndroidNotificationChannel(
         RiderPushChannels.earningsChannelId,
-        RiderPushChannels.earningsChannelName,
+        earningsName,
         description: RiderPushChannels.earningsChannelDescription,
         importance: Importance.defaultImportance,
       ),
@@ -119,7 +123,7 @@ class RiderLocalNotifications {
       sound != null
           ? sound.channelName
           : channelId == RiderPushChannels.earningsChannelId
-              ? RiderPushChannels.earningsChannelName
+              ? (await riderPushL10n()).earningsTitle
               : RiderPushChannels.defaultChannelName,
       importance: Importance.high,
       priority: Priority.high,

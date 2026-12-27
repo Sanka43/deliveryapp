@@ -11,6 +11,7 @@ abstract final class RiderPushChannels {
   static const String offersChannelDescription = 'New delivery job alerts';
 
   static const String earningsChannelId = 'mnd_rider_earnings';
+  /// English fallback; the shown name comes from `earningsTitle` l10n.
   static const String earningsChannelName = 'Earnings';
   static const String earningsChannelDescription = 'Payout and earnings updates';
 }

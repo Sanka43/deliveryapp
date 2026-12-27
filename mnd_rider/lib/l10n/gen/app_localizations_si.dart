@@ -1234,7 +1234,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get statusAssigned => 'පවරා ඇත';
 
   @override
-  String get jobsTitle => 'Jobs';
+  String get jobsTitle => 'රැකියා';
 
   @override
   String get tripHistoryTooltip => 'බෙදාහැරීම් ඉතිහාසය';
