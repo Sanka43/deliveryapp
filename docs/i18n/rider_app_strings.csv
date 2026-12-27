@@ -664,3 +664,124 @@ chooseFromGallery,Choose from gallery,ගැලරියෙන් තෝරන�
 pickExistingImage,Pick an existing image,පවතින රූපයක් තෝරන්න,ஏற்கனவே உள்ள படத்தைத் தேர்வுசெய்,LOW,draft
 photoSelected,Photo selected,ඡායාරූපය තෝරා ගත්තා,புகைப்படம் தேர்ந்தெடுக்கப்பட்டது,LOW,draft
 tapToTakeOrChoose,Tap to take photo or choose from gallery,ඡායාරූපයක් ගැනීමට හෝ ගැලරියෙන් තේරීමට තට්ටු කරන්න,புகைப்படம் எடுக்க அல்லது கேலரியிலிருந்து தேர்வுசெய்யத் தட்டவும்,LOW,draft
+excluded.legalDialog.L49,isPrivacy ? 'Privacy Policy' : 'Terms of Service';,,,LOW,excluded
+excluded.legalDialog.L79,"tooltip: 'Dismiss',",,,LOW,excluded
+excluded.legalDialog.L97,"'Last updated: July 16, 2026',",,,LOW,excluded
+excluded.legalDialog.L145,"'Got it',",,,LOW,excluded
+excluded.legalDialog.L164,"heading: '1. Introduction',",,,LOW,excluded
+excluded.legalDialog.L166,"'BRUM Delivery (""BRUM"", ""we"", ""us"") operates the Brum Driver app. '",,,LOW,excluded
+excluded.legalDialog.L167,"'This Privacy Policy explains how we collect, use, store, and protect '",,,LOW,excluded
+excluded.legalDialog.L168,"'information when you register and use the rider platform.',",,,LOW,excluded
+excluded.legalDialog.L171,"heading: '2. Information we collect',",,,LOW,excluded
+excluded.legalDialog.L173,"'We may collect personal and account details such as your full name, '",,,LOW,excluded
+excluded.legalDialog.L174,"'phone number, NIC, city, profile photo, driving license, vehicle '",,,LOW,excluded
+excluded.legalDialog.L175,"'photos, insurance and revenue license documents, vehicle type and '",,,LOW,excluded
+excluded.legalDialog.L176,"'number, location data while online, device identifiers, and app usage '",,,LOW,excluded
+excluded.legalDialog.L177,"'data needed to run delivery operations.',",,,LOW,excluded
+excluded.legalDialog.L180,"heading: '3. How we use your information',",,,LOW,excluded
+excluded.legalDialog.L182,"'We use your information to create and manage rider accounts, verify '",,,LOW,excluded
+excluded.legalDialog.L183,"'your identity and documents, assign and fulfil delivery jobs, process '",,,LOW,excluded
+excluded.legalDialog.L184,"'earnings and settlements, send job alerts and service notifications, '",,,LOW,excluded
+excluded.legalDialog.L185,"'improve app performance, prevent fraud, and comply with legal obligations.',",,,LOW,excluded
+excluded.legalDialog.L188,"heading: '4. Sharing of information',",,,LOW,excluded
+excluded.legalDialog.L190,'We may share limited information with customers and vendors (for order ',,,LOW,excluded
+excluded.legalDialog.L191,"'fulfilment), payment processors, cloud infrastructure providers, and '",,,LOW,excluded
+excluded.legalDialog.L192,'regulators when required by law. We do not sell your personal data ',,,LOW,excluded
+excluded.legalDialog.L193,"'to third parties for marketing.',",,,LOW,excluded
+excluded.legalDialog.L196,"heading: '5. Data security',",,,LOW,excluded
+excluded.legalDialog.L198,'We apply reasonable technical and organisational measures to protect ',,,LOW,excluded
+excluded.legalDialog.L199,"'your data, including authenticated access, encrypted transport, and '",,,LOW,excluded
+excluded.legalDialog.L200,"'restricted internal permissions. Please keep your login credentials private.',",,,LOW,excluded
+excluded.legalDialog.L203,"heading: '6. Your rights',",,,LOW,excluded
+excluded.legalDialog.L205,"'You may request access to, correction of, or deletion of your account '",,,LOW,excluded
+excluded.legalDialog.L206,"'information, subject to legal and operational retention needs. Contact '",,,LOW,excluded
+excluded.legalDialog.L207,"'Brum Driver support to submit a request.',",,,LOW,excluded
+excluded.legalDialog.L210,"heading: '7. Contact',",,,LOW,excluded
+excluded.legalDialog.L212,"'For privacy questions about the Brum Driver app, contact BRUM Delivery '",,,LOW,excluded
+excluded.legalDialog.L213,"'support through the in-app support option.',",,,LOW,excluded
+excluded.legalDialog.L219,"heading: '1. Acceptance',",,,LOW,excluded
+excluded.legalDialog.L221,"'By creating a rider account or signing in to Brum Driver, you agree to '",,,LOW,excluded
+excluded.legalDialog.L222,"'these Terms of Service and all related platform policies, including the '",,,LOW,excluded
+excluded.legalDialog.L223,"'Privacy Policy. If you do not agree, do not use the app.',",,,LOW,excluded
+excluded.legalDialog.L226,"heading: '2. Eligibility and account',",,,LOW,excluded
+excluded.legalDialog.L228,"'You must hold a valid driving license, meet vehicle and insurance '",,,LOW,excluded
+excluded.legalDialog.L229,"'requirements, and provide true, complete registration details. You are '",,,LOW,excluded
+excluded.legalDialog.L230,'responsible for all activity under your login. Notify BRUM immediately ',,,LOW,excluded
+excluded.legalDialog.L231,"'if you suspect unauthorised access.',",,,LOW,excluded
+excluded.legalDialog.L234,"heading: '3. Rider responsibilities',",,,LOW,excluded
+excluded.legalDialog.L236,"'You must keep your profile, documents, and vehicle details accurate; '",,,LOW,excluded
+excluded.legalDialog.L237,'accept and fulfil assigned jobs safely and on time; follow traffic and ',,,LOW,excluded
+excluded.legalDialog.L238,"'business laws; and treat customers, vendors, and other users respectfully.',",,,LOW,excluded
+excluded.legalDialog.L241,"heading: '4. Jobs and fulfilment',",,,LOW,excluded
+excluded.legalDialog.L243,"'Incoming job offers must be accepted or declined promptly. Once accepted, '",,,LOW,excluded
+excluded.legalDialog.L244,"'you must complete the delivery as described. Repeated cancellations, '",,,LOW,excluded
+excluded.legalDialog.L245,"'delays, or policy violations may lead to warnings or suspension.',",,,LOW,excluded
+excluded.legalDialog.L248,"heading: '5. Earnings and payouts',",,,LOW,excluded
+excluded.legalDialog.L250,"'Delivery fees, commissions, and settlement timelines are set by BRUM and '",,,LOW,excluded
+excluded.legalDialog.L251,'may be updated with notice. You remain responsible for any taxes or ',,,LOW,excluded
+excluded.legalDialog.L252,"'regulatory filings related to your earnings.',",,,LOW,excluded
+excluded.legalDialog.L255,"heading: '6. Prohibited use',",,,LOW,excluded
+excluded.legalDialog.L257,"'You may not misuse the app to commit fraud, manipulate ratings, harass '",,,LOW,excluded
+excluded.legalDialog.L258,"'users, scrape data, bypass security, or interfere with BRUM systems or '",,,LOW,excluded
+excluded.legalDialog.L259,"'other riders.',",,,LOW,excluded
+excluded.legalDialog.L262,"heading: '7. Account suspension',",,,LOW,excluded
+excluded.legalDialog.L264,"'BRUM may suspend or terminate access for policy violations, fraud, '",,,LOW,excluded
+excluded.legalDialog.L265,"'safety concerns, or expired documents. You may also request account '",,,LOW,excluded
+excluded.legalDialog.L266,"'closure through support, subject to outstanding jobs and settlements.',",,,LOW,excluded
+excluded.legalDialog.L269,"heading: '8. Changes',",,,LOW,excluded
+excluded.legalDialog.L271,'We may update these terms from time to time. Continued use of Brum Driver ',,,LOW,excluded
+excluded.legalDialog.L272,"'after changes means you accept the updated terms.',",,,LOW,excluded
+excluded.legalDialog.L275,"heading: '9. Contact',",,,LOW,excluded
+excluded.legalDialog.L277,"'For questions about these Terms of Service, contact BRUM Delivery support '",,,LOW,excluded
+excluded.legalDialog.L278,"'through the in-app support option.',",,,LOW,excluded
+excluded.reportPdf.L19,static final PdfColor _border = PdfColor.fromHex('#EDE4CE');,,,HIGH,excluded
+excluded.reportPdf.L20,static final PdfColor _headerFill = PdfColor.fromHex('#FFFBF0');,,,HIGH,excluded
+excluded.reportPdf.L21,static final PdfColor _zebraFill = PdfColor.fromHex('#FFFCF5');,,,HIGH,excluded
+excluded.reportPdf.L22,static final PdfColor _totalFill = PdfColor.fromHex('#FFF3C2');,,,HIGH,excluded
+excluded.reportPdf.L24,static final PdfColor _debitRed = PdfColor.fromHex('#DC2626');,,,HIGH,excluded
+excluded.reportPdf.L26,static String _lkr(num value) => 'Rs. ${_lkrFmt.format(value.round())}';,,,HIGH,excluded
+excluded.reportPdf.L55,"'Generated by the Brum Driver app — not a tax invoice.',",,,HIGH,excluded
+excluded.reportPdf.L59,"'Page ${context.pageNumber} of ${context.pagesCount}',",,,HIGH,excluded
+excluded.reportPdf.L96,"'Brum Driver — activity report',",,,HIGH,excluded
+excluded.reportPdf.L121,"'Brum Driver',",,,HIGH,excluded
+excluded.reportPdf.L129,"'Rider activity report',",,,HIGH,excluded
+excluded.reportPdf.L145,"'Generated ${_rowDateFmt.format(DateTime.now())}',",,,HIGH,excluded
+excluded.reportPdf.L163,"riderName.isEmpty ? 'Rider' : riderName,",,,HIGH,excluded
+excluded.reportPdf.L293,"_sectionTitle('Earnings & cash summary'),",,,HIGH,excluded
+excluded.reportPdf.L297,"'Total earnings',",,,HIGH,excluded
+excluded.reportPdf.L301,"stat('Total jobs', '${data.totalJobCount}'),",,,HIGH,excluded
+excluded.reportPdf.L302,"stat('Deliveries', '${data.deliveryCount}'),",,,HIGH,excluded
+excluded.reportPdf.L303,"stat('Rides', '${data.tripCount}'),",,,HIGH,excluded
+excluded.reportPdf.L309,"stat('Cash collected', _lkr(data.cashCollectedLkr)),",,,HIGH,excluded
+excluded.reportPdf.L310,"stat('Owed to admin', _lkr(data.cashOwedLkr), accent: _debitRed),",,,HIGH,excluded
+excluded.reportPdf.L312,"'Kept from cash',",,,HIGH,excluded
+excluded.reportPdf.L316,"stat('Withdrawn', _lkr(data.withdrawnLkr)),",,,HIGH,excluded
+excluded.reportPdf.L329,"e.isRide ? 'Ride' : 'Delivery',",,,HIGH,excluded
+excluded.reportPdf.L341,"'Total (${entries.length})',",,,HIGH,excluded
+excluded.reportPdf.L355,"'Trip & delivery history',",,,HIGH,excluded
+excluded.reportPdf.L356,"trailing: entries.isEmpty ? null : '${entries.length} jobs',",,,HIGH,excluded
+excluded.reportPdf.L359,_emptyNote('No completed trips or deliveries in this period.'),,,HIGH,excluded
+excluded.reportPdf.L363,"'Date',",,,HIGH,excluded
+excluded.reportPdf.L364,"'Type',",,,HIGH,excluded
+excluded.reportPdf.L365,"'Reference',",,,HIGH,excluded
+excluded.reportPdf.L366,"'Route / store',",,,HIGH,excluded
+excluded.reportPdf.L367,"'Amount',",,,HIGH,excluded
+excluded.reportPdf.L388,"_sectionTitle('Cash owed breakdown'),",,,HIGH,excluded
+excluded.reportPdf.L390,_emptyNote('No cash was collected in this period.'),,,HIGH,excluded
+excluded.reportPdf.L393,"headers: <String>['Component', 'Amount'],",,,HIGH,excluded
+excluded.reportPdf.L395,"<String>['Shop product cost', _lkr(data.productCashLkr)],",,,HIGH,excluded
+excluded.reportPdf.L396,"<String>['Service charge', _lkr(data.serviceChargeLkr)],",,,HIGH,excluded
+excluded.reportPdf.L397,"<String>['Ride commission', _lkr(data.rideCommissionLkr)],",,,HIGH,excluded
+excluded.reportPdf.L398,"<String>['Total owed to admin', _lkr(data.cashOwedLkr)],",,,HIGH,excluded
+excluded.reportPdf.L399,"<String>['Settled (confirmed)', _lkr(data.settledCashLkr)],",,,HIGH,excluded
+excluded.reportPdf.L429,"'${t.isCredit ? '+' : ''}${_lkr(t.amountLkr)}',",,,HIGH,excluded
+excluded.reportPdf.L437,"_sectionTitle('Withdrawals'),",,,HIGH,excluded
+excluded.reportPdf.L439,_emptyNote('No withdrawal requests in this period.'),,,HIGH,excluded
+excluded.reportPdf.L442,"headers: <String>['Date', 'Amount', 'Method', 'Status'],",,,HIGH,excluded
+excluded.reportPdf.L447,"_sectionTitle('Wallet transaction log'),",,,HIGH,excluded
+excluded.reportPdf.L449,_emptyNote('No wallet transactions in this period.'),,,HIGH,excluded
+excluded.reportPdf.L452,"headers: <String>['Date', 'Description', 'Amount'],",,,HIGH,excluded
+excluded.reportPdf.L474,return 'Pending';,,,HIGH,excluded
+excluded.reportPdf.L476,return 'Approved';,,,HIGH,excluded
+excluded.reportPdf.L478,return 'Rejected';,,,HIGH,excluded
+excluded.reportPdf.L480,return 'Paid';,,,HIGH,excluded

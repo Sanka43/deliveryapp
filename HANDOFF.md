@@ -164,6 +164,7 @@ Suggested: 3 commits (delivered path / rider hardening / jobs UI); run `flutter 
 6. Empty `PAYMENT_WEBHOOK_SECRET` ⇒ webhook rejects everything (intentional).
 7. Old rider accounts may still use a legacy shared temp password — run the rotation script (see §3).
 8. Windows dev box: vendored `tools/node` and `tools/firebase-cli` exist if global installs are missing.
+9. **mnd_rider l10n exclusions:** the legal policy dialog (`auth/presentation/widgets/rider_legal_policy_dialog.dart`) and the PDF earnings report (`reports/pdf/rider_report_pdf_builder.dart`) stay English this release; their strings are `status=excluded` in `docs/i18n/rider_app_strings.csv`. Translate only with a reviewed legal text and a PDF font that renders Sinhala/Tamil.
 
 ---
 
