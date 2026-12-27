@@ -43,6 +43,7 @@ Future<void> _loadFonts() async {
   await load(_latin, <String>[
     '../../../google_fonts/PlusJakartaSans-Regular.ttf',
     '../../../google_fonts/PlusJakartaSans-Bold.ttf',
+    '../../../google_fonts/PlusJakartaSans-ExtraBold.ttf',
   ]);
   // Icons render as boxes unless the SDK's MaterialIcons font is loaded.
   final FontLoader icons = FontLoader('MaterialIcons');
@@ -91,9 +92,41 @@ ThemeData _theme(Locale locale) {
       : const <String>[_sinhala, _tamil];
   TextTheme apply(TextTheme t) =>
       t.apply(fontFamily: _latin, fontFamilyFallback: fallback);
+  // AppBar and button themes hold their own GoogleFonts styles (family
+  // `PlusJakartaSans_700` etc.), which are not loaded here and render as
+  // Ahem boxes; point them at the bundled fonts too.
+  TextStyle? fix(TextStyle? t) =>
+      t?.copyWith(fontFamily: _latin, fontFamilyFallback: fallback);
+  ButtonStyle? button(ButtonStyle? b) => b?.copyWith(
+    textStyle: b.textStyle == null
+        ? null
+        : WidgetStateProperty.resolveWith(
+            (Set<WidgetState> s) => fix(b.textStyle!.resolve(s)),
+          ),
+  );
   return base.copyWith(
     textTheme: apply(base.textTheme),
     primaryTextTheme: apply(base.primaryTextTheme),
+    appBarTheme: base.appBarTheme.copyWith(
+      titleTextStyle: fix(base.appBarTheme.titleTextStyle),
+      toolbarTextStyle: fix(base.appBarTheme.toolbarTextStyle),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: button(base.filledButtonTheme.style),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: button(base.elevatedButtonTheme.style),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: button(base.outlinedButtonTheme.style),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: button(base.textButtonTheme.style),
+    ),
+    listTileTheme: base.listTileTheme.copyWith(
+      titleTextStyle: fix(base.listTileTheme.titleTextStyle),
+      subtitleTextStyle: fix(base.listTileTheme.subtitleTextStyle),
+    ),
   );
 }
 
@@ -188,12 +221,19 @@ void main() {
       ),
     ),
     'cash_settlement_banner': () => const Scaffold(
-      body: Padding(padding: EdgeInsets.all(16), child: RiderCashHoldBanner()),
+      // In the app it sits in a Column (unbounded height); a bounded body
+      // would stretch it to the full screen.
+      body: Padding(
+        padding: EdgeInsets.all(16),
+        child: Column(children: <Widget>[RiderCashHoldBanner()]),
+      ),
     ),
     'documents': () => const RiderRenewDocumentsPage(),
   };
 
   final List<Override> overrides = <Override>[
+    // The banner renders nothing unless the hold is on.
+    riderCashHoldActiveProvider.overrideWithValue(true),
     riderCashOwedProvider.overrideWithValue(7500),
     riderProfileStreamProvider.overrideWith(
       (Ref ref) => Stream<RiderProfile?>.value(_profile),
