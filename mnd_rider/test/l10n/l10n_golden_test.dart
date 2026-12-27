@@ -44,12 +44,46 @@ Future<void> _loadFonts() async {
     '../../../google_fonts/PlusJakartaSans-Regular.ttf',
     '../../../google_fonts/PlusJakartaSans-Bold.ttf',
   ]);
+  // Icons render as boxes unless the SDK's MaterialIcons font is loaded.
+  final FontLoader icons = FontLoader('MaterialIcons');
+  icons.addFont(
+    Future<ByteData>.value(
+      ByteData.sublistView(_materialIconsFile().readAsBytesSync()),
+    ),
+  );
+  await icons.load();
   await load(_sinhala, <String>['NotoSansSinhala-Regular.ttf']);
   await load(_tamil, <String>['NotoSansTamil-Regular.ttf']);
 }
 
 /// Mirrors the device: Plus Jakarta Sans first, Sinhala/Tamil glyphs from
 /// the script font as fallback (Android does the same with its Noto fonts).
+/// MaterialIcons from the Flutter SDK: FLUTTER_ROOT (set by `flutter test`),
+/// else walk up from flutter_tester (bin/cache/artifacts/engine/...).
+File _materialIconsFile() {
+  const String rel =
+      'bin/cache/artifacts/material_fonts/materialicons-regular.otf';
+  final String? root = Platform.environment['FLUTTER_ROOT'];
+  final List<Directory> candidates = <Directory>[
+    if (root != null) Directory(root),
+  ];
+  Directory d = File(Platform.resolvedExecutable).parent;
+  for (int i = 0; i < 8; i++) {
+    candidates.add(d);
+    d = d.parent;
+  }
+  for (final Directory c in candidates) {
+    for (final String name in <String>[
+      rel,
+      rel.replaceFirst('materialicons-regular', 'MaterialIcons-Regular'),
+    ]) {
+      final File f = File('${c.path}/$name');
+      if (f.existsSync()) return f;
+    }
+  }
+  throw StateError('MaterialIcons font not found; set FLUTTER_ROOT');
+}
+
 ThemeData _theme(Locale locale) {
   final ThemeData base = AppTheme.light;
   final List<String> fallback = locale.languageCode == 'ta'
@@ -63,7 +97,11 @@ ThemeData _theme(Locale locale) {
   );
 }
 
-Widget _host(Locale locale, Widget child, {List<Override> overrides = const <Override>[]}) {
+Widget _host(
+  Locale locale,
+  Widget child, {
+  List<Override> overrides = const <Override>[],
+}) {
   return ProviderScope(
     overrides: overrides,
     child: MaterialApp(
@@ -111,8 +149,7 @@ final bool _goldensEnabled =
 /// Until a golden is committed, the compare run skips it; the update run
 /// (`--update-goldens`) always renders and writes it.
 bool _goldenReady(String name) =>
-    autoUpdateGoldenFiles ||
-    File('test/l10n/goldens/$name.png').existsSync();
+    autoUpdateGoldenFiles || File('test/l10n/goldens/$name.png').existsSync();
 
 void main() {
   setUpAll(() async {
@@ -122,47 +159,45 @@ void main() {
 
   final Map<String, Widget Function()> screens = <String, Widget Function()>{
     'offer_card': () => Scaffold(
-          body: Align(
-            alignment: Alignment.bottomCenter,
-            child: RiderOrderRequestCard(
-              request: _offer,
-              secondsRemaining: 22,
-              totalSeconds: 30,
-              onAccept: () {},
-              onReject: () {},
-            ),
-          ),
+      body: Align(
+        alignment: Alignment.bottomCenter,
+        child: RiderOrderRequestCard(
+          request: _offer,
+          secondsRemaining: 22,
+          totalSeconds: 30,
+          onAccept: () {},
+          onReject: () {},
         ),
+      ),
+    ),
     'earnings_stats': () => const Scaffold(
-          body: SingleChildScrollView(
-            padding: EdgeInsets.all(16),
-            child: RiderEarningsStatsGrid(
-              stats: RiderDeliveryStats(
-                totalDeliveries: 128,
-                todayDeliveries: 6,
-                weekDeliveries: 31,
-                monthDeliveries: 104,
-                avgEarningPerTripLkr: 412.5,
-                bestDayEarningsLkr: 5200,
-                bestDayLabel: 'Sat',
-              ),
-              weekGrowthPercent: 12.4,
-            ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(16),
+        child: RiderEarningsStatsGrid(
+          stats: RiderDeliveryStats(
+            totalDeliveries: 128,
+            todayDeliveries: 6,
+            weekDeliveries: 31,
+            monthDeliveries: 104,
+            avgEarningPerTripLkr: 412.5,
+            bestDayEarningsLkr: 5200,
+            bestDayLabel: 'Sat',
           ),
+          weekGrowthPercent: 12.4,
         ),
+      ),
+    ),
     'cash_settlement_banner': () => const Scaffold(
-          body: Padding(
-            padding: EdgeInsets.all(16),
-            child: RiderCashHoldBanner(),
-          ),
-        ),
+      body: Padding(padding: EdgeInsets.all(16), child: RiderCashHoldBanner()),
+    ),
     'documents': () => const RiderRenewDocumentsPage(),
   };
 
   final List<Override> overrides = <Override>[
     riderCashOwedProvider.overrideWithValue(7500),
-    riderProfileStreamProvider
-        .overrideWith((Ref ref) => Stream<RiderProfile?>.value(_profile)),
+    riderProfileStreamProvider.overrideWith(
+      (Ref ref) => Stream<RiderProfile?>.value(_profile),
+    ),
   ];
 
   for (final String lang in <String>['si', 'ta']) {
