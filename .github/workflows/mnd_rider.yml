@@ -1,0 +1,89 @@
+name: mnd_rider
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mnd_rider/**"
+      - "mnd_customer/firestore.rules"
+      - "tools/firestore_rules_tests/**"
+      - ".github/workflows/mnd_rider.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "mnd_rider/**"
+      - "mnd_customer/firestore.rules"
+      - "tools/firestore_rules_tests/**"
+      - ".github/workflows/mnd_rider.yml"
+  workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: "Run flutter test --update-goldens and upload goldens as an artifact"
+        type: boolean
+        default: false
+
+concurrency:
+  group: mnd_rider-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rider:
+    name: mnd_rider (analyze + test + gen-l10n)
+    runs-on: ubuntu-latest
+    # Non-blocking while the job beds in; make required later.
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: mnd_rider
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.9"
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+        if: ${{ !inputs.update_goldens }}
+      - name: gen-l10n is up to date
+        run: |
+          flutter gen-l10n
+          git diff --exit-code -- lib/l10n/gen
+      - name: Update goldens
+        if: ${{ inputs.update_goldens }}
+        run: flutter test --update-goldens
+      - name: Upload goldens
+        if: ${{ inputs.update_goldens }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mnd_rider-goldens
+          path: mnd_rider/test/**/goldens/**
+          if-no-files-found: warn
+
+  rules:
+    name: firestore rules (emulator)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: tools/firestore_rules_tests/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: npm ci
+        working-directory: tools/firestore_rules_tests
+      - run: npm install -g firebase-tools
+      - name: Run rules tests
+        run: |
+          firebase emulators:exec --only firestore --project demo-mnd-rules '
+            set -e
+            node tools/firestore_rules_tests/run_tests.mjs
+            for f in tools/firestore_rules_tests/*.test.mjs; do
+              echo "== $f"; node "$f"
+            done'

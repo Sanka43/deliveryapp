@@ -1,0 +1,3 @@
+# Keep generated l10n and Dart sources LF so gen-l10n diffs are clean on Linux CI.
+*.dart text eol=lf
+*.arb text eol=lf
