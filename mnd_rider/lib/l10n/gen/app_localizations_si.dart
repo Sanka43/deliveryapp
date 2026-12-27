@@ -2610,4 +2610,33 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get vehicleSideRightHint => 'පැහැදිලි දකුණු පැති දර්ශනය';
+
+  @override
+  String get statCaptionDeliveries => 'බෙදාහැරීම්';
+
+  @override
+  String get statCaptionEarnings => 'ඉපැයීම්';
+
+  @override
+  String orderItemsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'අයිතම $count',
+      one: 'අයිතම 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderItemsFallback => 'ඇණවුම';
+
+  @override
+  String get docKindDrivingLicense => 'රියදුරු බලපත්‍රය';
+
+  @override
+  String get docKindInsurance => 'රක්ෂණය';
+
+  @override
+  String get docKindRevenueLicense => 'ආදායම් බලපත්‍රය';
 }

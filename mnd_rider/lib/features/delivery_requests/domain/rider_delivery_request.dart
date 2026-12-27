@@ -37,7 +37,7 @@ class RiderDeliveryRequest {
     required this.estimatedEarningsLkr,
     required this.distanceToPickupKm,
     required this.routeKm,
-    required this.itemsSummary,
+    this.itemCount = 0,
     this.feeAfterTrip = false,
     this.productsPaid = false,
     this.trackingNumber,
@@ -64,7 +64,10 @@ class RiderDeliveryRequest {
   final int estimatedEarningsLkr;
   final double distanceToPickupKm;
   final double routeKm;
-  final String itemsSummary;
+
+  /// Total item quantity; 0 when unknown (UI shows a generic label).
+  final int itemCount;
+
   /// Vendor-manual actual-trip fee; earnings unknown until deliver.
   final bool feeAfterTrip;
   final bool productsPaid;
@@ -151,7 +154,7 @@ class RiderDeliveryRequest {
       estimatedEarningsLkr: estimatedEarningsLkr,
       distanceToPickupKm: distanceToPickupKm,
       routeKm: routeKm,
-      itemsSummary: itemsSummary,
+      itemCount: itemCount,
       feeAfterTrip: feeAfterTrip,
       productsPaid: productsPaid,
       trackingNumber: trackingNumber,
@@ -193,7 +196,7 @@ class RiderDeliveryRequest {
       estimatedEarningsLkr: estimatedEarningsLkr,
       distanceToPickupKm: distance,
       routeKm: routeKm,
-      itemsSummary: itemsSummary,
+      itemCount: itemCount,
       feeAfterTrip: feeAfterTrip,
       productsPaid: productsPaid,
       trackingNumber: trackingNumber,
@@ -244,8 +247,8 @@ class RiderDeliveryRequest {
     final String pickup = (order.pickupAddress?.trim().isNotEmpty ?? false)
         ? order.pickupAddress!.trim()
         : (vendorPickupAddress?.trim().isNotEmpty ?? false)
-            ? vendorPickupAddress!.trim()
-            : order.storeName;
+        ? vendorPickupAddress!.trim()
+        : order.storeName;
 
     final bool feeAfterTrip = order.deliveryFeePending;
 
@@ -255,11 +258,12 @@ class RiderDeliveryRequest {
       deliveryType: RiderDeliveryType.standard,
       pickupAddress: pickup,
       customerAddress: order.dropoffAddressSingleLine,
-      estimatedEarningsLkr:
-          feeAfterTrip ? 0 : (order.deliveryFeeLkr > 0 ? order.deliveryFeeLkr : 0),
+      estimatedEarningsLkr: feeAfterTrip
+          ? 0
+          : (order.deliveryFeeLkr > 0 ? order.deliveryFeeLkr : 0),
       distanceToPickupKm: distanceToPickup,
       routeKm: route,
-      itemsSummary: order.itemsSummary,
+      itemCount: order.itemQuantity,
       feeAfterTrip: feeAfterTrip,
       productsPaid: order.productsPaid,
       trackingNumber: order.trackingNumber,

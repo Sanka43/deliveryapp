@@ -132,16 +132,9 @@ class RiderOrderDetail {
 
   String get dropoffAddressSingleLine => deliveryAddress.singleLine;
 
-  String get itemsSummary {
-    if (items.isEmpty) {
-      return 'Order';
-    }
-    final int qty = items.fold<int>(
-      0,
-      (int s, RiderOrderLineItem i) => s + i.quantity,
-    );
-    return '$qty item${qty == 1 ? '' : 's'}';
-  }
+  /// Total quantity across line items; 0 when the order has no items.
+  int get itemQuantity =>
+      items.fold<int>(0, (int s, RiderOrderLineItem i) => s + i.quantity);
 
   static double? readDouble(dynamic value) {
     if (value is num) {

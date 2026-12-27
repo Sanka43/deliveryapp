@@ -3526,5 +3526,38 @@
   "vehicleSideRightHint": "Clear right-side view",
   "@vehicleSideRightHint": {
     "description": "Auth/registration error (T5b)."
+  },
+  "statCaptionDeliveries": "deliveries",
+  "@statCaptionDeliveries": {
+    "description": "Caption under a delivery count stat tile. (T5b)."
+  },
+  "statCaptionEarnings": "earnings",
+  "@statCaptionEarnings": {
+    "description": "Caption under an earnings stat tile. (T5b)."
+  },
+  "orderItemsSummary": "{count, plural, =1{1 item} other{{count} items}}",
+  "@orderItemsSummary": {
+    "description": "Item count on an order card (count >= 1). (T5b).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderItemsFallback": "Order",
+  "@orderItemsFallback": {
+    "description": "Shown on an order card when the item list is empty (T5b)."
+  },
+  "docKindDrivingLicense": "Driving license",
+  "@docKindDrivingLicense": {
+    "description": "Compliance document name. (T5b)."
+  },
+  "docKindInsurance": "Insurance",
+  "@docKindInsurance": {
+    "description": "Compliance document name. (T5b)."
+  },
+  "docKindRevenueLicense": "Revenue license",
+  "@docKindRevenueLicense": {
+    "description": "Compliance document name (vehicle revenue licence). (T5b)."
   }
 }

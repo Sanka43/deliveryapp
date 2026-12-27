@@ -1,4 +1,5 @@
 import 'package:mnd_rider/l10n/l10n.dart';
+import 'package:mnd_rider/features/profile/presentation/l10n/rider_compliance_doc_l10n.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -125,7 +126,9 @@ class _RenewDocCardState extends ConsumerState<_RenewDocCard> {
     });
     showRiderSnackBar(
       context,
-      context.l10n.docRenewedAwaitingReview(widget.status.kind.label),
+      context.l10n.docRenewedAwaitingReview(
+        widget.status.kind.localizedLabel(context),
+      ),
     );
   }
 
@@ -152,7 +155,7 @@ class _RenewDocCardState extends ConsumerState<_RenewDocCard> {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    status.kind.label,
+                    status.kind.localizedLabel(context),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),

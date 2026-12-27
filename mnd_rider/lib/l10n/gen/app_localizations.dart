@@ -4677,6 +4677,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear right-side view'**
   String get vehicleSideRightHint;
+
+  /// Caption under a delivery count stat tile. (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'deliveries'**
+  String get statCaptionDeliveries;
+
+  /// Caption under an earnings stat tile. (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'earnings'**
+  String get statCaptionEarnings;
+
+  /// Item count on an order card (count >= 1). (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String orderItemsSummary(int count);
+
+  /// Shown on an order card when the item list is empty (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get orderItemsFallback;
+
+  /// Compliance document name. (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Driving license'**
+  String get docKindDrivingLicense;
+
+  /// Compliance document name. (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get docKindInsurance;
+
+  /// Compliance document name (vehicle revenue licence). (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue license'**
+  String get docKindRevenueLicense;
 }
 
 class _AppLocalizationsDelegate

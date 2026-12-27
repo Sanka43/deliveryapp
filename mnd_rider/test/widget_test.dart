@@ -23,6 +23,6 @@ void main() {
 
     expect(detail.deliveryFeeLkr, 250);
     expect(detail.dropoffAddressSingleLine, contains('Colombo'));
-    expect(detail.itemsSummary, '2 items');
+    expect(detail.itemQuantity, 2);
   });
 }

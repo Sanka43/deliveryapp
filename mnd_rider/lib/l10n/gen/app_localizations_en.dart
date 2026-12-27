@@ -2611,4 +2611,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vehicleSideRightHint => 'Clear right-side view';
+
+  @override
+  String get statCaptionDeliveries => 'deliveries';
+
+  @override
+  String get statCaptionEarnings => 'earnings';
+
+  @override
+  String orderItemsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderItemsFallback => 'Order';
+
+  @override
+  String get docKindDrivingLicense => 'Driving license';
+
+  @override
+  String get docKindInsurance => 'Insurance';
+
+  @override
+  String get docKindRevenueLicense => 'Revenue license';
 }

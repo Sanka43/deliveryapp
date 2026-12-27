@@ -762,5 +762,12 @@
   "vehicleSideFrontHint": "உங்கள் வாகனத்தின் தெளிவான முன்பக்கக் காட்சி",
   "vehicleSideBackHint": "உங்கள் வாகனத்தின் தெளிவான பின்பக்கக் காட்சி",
   "vehicleSideLeftHint": "தெளிவான இடது பக்கக் காட்சி",
-  "vehicleSideRightHint": "தெளிவான வலது பக்கக் காட்சி"
+  "vehicleSideRightHint": "தெளிவான வலது பக்கக் காட்சி",
+  "statCaptionDeliveries": "விநியோகங்கள்",
+  "statCaptionEarnings": "வருமானம்",
+  "orderItemsSummary": "{count, plural, =1{1 பொருள்} other{{count} பொருட்கள்}}",
+  "orderItemsFallback": "ஆர்டர்",
+  "docKindDrivingLicense": "ஓட்டுநர் உரிமம்",
+  "docKindInsurance": "காப்பீடு",
+  "docKindRevenueLicense": "வருவாய் உரிமம்"
 }

@@ -2657,4 +2657,33 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get vehicleSideRightHint => 'தெளிவான வலது பக்கக் காட்சி';
+
+  @override
+  String get statCaptionDeliveries => 'விநியோகங்கள்';
+
+  @override
+  String get statCaptionEarnings => 'வருமானம்';
+
+  @override
+  String orderItemsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பொருட்கள்',
+      one: '1 பொருள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderItemsFallback => 'ஆர்டர்';
+
+  @override
+  String get docKindDrivingLicense => 'ஓட்டுநர் உரிமம்';
+
+  @override
+  String get docKindInsurance => 'காப்பீடு';
+
+  @override
+  String get docKindRevenueLicense => 'வருவாய் உரிமம்';
 }

@@ -1,4 +1,5 @@
 import 'package:mnd_rider/l10n/l10n.dart';
+import 'package:mnd_rider/features/profile/presentation/l10n/rider_compliance_doc_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -438,7 +439,7 @@ String _documentsSubtitle(BuildContext context, RiderProfile profile) {
         ..sort((a, b) => a.daysUntilExpiry!.compareTo(b.daysUntilExpiry!));
   if (expiringSoon.isNotEmpty) {
     return context.l10n.docExpiresInDays(
-      expiringSoon.first.kind.label,
+      expiringSoon.first.kind.localizedLabel(context),
       '${expiringSoon.first.daysUntilExpiry}',
     );
   }

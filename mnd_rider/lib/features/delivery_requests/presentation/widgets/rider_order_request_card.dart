@@ -49,8 +49,10 @@ class RiderOrderRequestCard extends StatelessWidget {
           Row(
             children: <Widget>[
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: dark
                       ? cs.primary.withValues(alpha: 0.16)
@@ -79,14 +81,14 @@ class RiderOrderRequestCard extends StatelessWidget {
               ),
               const Spacer(),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: timerColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
-                  border: Border.all(
-                    color: timerColor.withValues(alpha: 0.35),
-                  ),
+                  border: Border.all(color: timerColor.withValues(alpha: 0.35)),
                 ),
                 child: Text(
                   '${secondsRemaining}s',
@@ -141,8 +143,8 @@ class RiderOrderRequestCard extends StatelessWidget {
                 Text(
                   request.feeAfterTrip
                       ? (request.productsPaid
-                          ? context.l10n.offerCollectDeliveryOnly
-                          : context.l10n.offerCollectProductsAndDelivery)
+                            ? context.l10n.offerCollectDeliveryOnly
+                            : context.l10n.offerCollectProductsAndDelivery)
                       : context.l10n.deliveryFee,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -151,8 +153,9 @@ class RiderOrderRequestCard extends StatelessWidget {
                   ),
                 ),
                 RiderFeeLine.delivery(
-                  feeLkr:
-                      request.feeAfterTrip ? 0 : request.estimatedEarningsLkr,
+                  feeLkr: request.feeAfterTrip
+                      ? 0
+                      : request.estimatedEarningsLkr,
                 ),
                 const SizedBox(height: 10),
                 Wrap(
@@ -189,7 +192,7 @@ class RiderOrderRequestCard extends StatelessWidget {
                 : request.pickupAddress,
             dropoff: request.customerAddress,
           ),
-          if (request.itemsSummary.isNotEmpty) ...<Widget>[
+          ...<Widget>[
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -198,7 +201,9 @@ class RiderOrderRequestCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                request.itemsSummary,
+                request.itemCount > 0
+                    ? context.l10n.orderItemsSummary(request.itemCount)
+                    : context.l10n.orderItemsFallback,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
@@ -276,10 +281,7 @@ class _InfoChip extends StatelessWidget {
 }
 
 class _DeliveryRouteTimeline extends StatelessWidget {
-  const _DeliveryRouteTimeline({
-    required this.pickup,
-    required this.dropoff,
-  });
+  const _DeliveryRouteTimeline({required this.pickup, required this.dropoff});
 
   final String pickup;
   final String dropoff;

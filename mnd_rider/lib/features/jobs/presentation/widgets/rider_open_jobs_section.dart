@@ -359,7 +359,7 @@ class _OpenJobCard extends StatelessWidget {
               dropoff: job.customerAddress,
               routeLabel: job.routeKmLabel,
             ),
-            if (job.itemsSummary.isNotEmpty) ...<Widget>[
+            ...<Widget>[
               const SizedBox(height: 10),
               Row(
                 children: <Widget>[
@@ -371,7 +371,9 @@ class _OpenJobCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      job.itemsSummary,
+                      job.itemCount > 0
+                          ? context.l10n.orderItemsSummary(job.itemCount)
+                          : context.l10n.orderItemsFallback,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(

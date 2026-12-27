@@ -762,5 +762,12 @@
   "vehicleSideFrontHint": "ඔබේ වාහනයේ පැහැදිලි ඉදිරිපස දර්ශනය",
   "vehicleSideBackHint": "ඔබේ වාහනයේ පැහැදිලි පසුපස දර්ශනය",
   "vehicleSideLeftHint": "පැහැදිලි වම් පැති දර්ශනය",
-  "vehicleSideRightHint": "පැහැදිලි දකුණු පැති දර්ශනය"
+  "vehicleSideRightHint": "පැහැදිලි දකුණු පැති දර්ශනය",
+  "statCaptionDeliveries": "බෙදාහැරීම්",
+  "statCaptionEarnings": "ඉපැයීම්",
+  "orderItemsSummary": "{count, plural, =1{අයිතම 1} other{අයිතම {count}}}",
+  "orderItemsFallback": "ඇණවුම",
+  "docKindDrivingLicense": "රියදුරු බලපත්‍රය",
+  "docKindInsurance": "රක්ෂණය",
+  "docKindRevenueLicense": "ආදායම් බලපත්‍රය"
 }

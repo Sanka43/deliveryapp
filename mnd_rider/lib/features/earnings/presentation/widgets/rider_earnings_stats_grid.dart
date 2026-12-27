@@ -26,19 +26,19 @@ class RiderEarningsStatsGrid extends StatelessWidget {
             icon: Icons.local_shipping_outlined,
             label: context.l10n.todayLabel,
             value: '${stats.todayDeliveries}',
-            caption: 'deliveries',
+            caption: context.l10n.statCaptionDeliveries,
           ),
           _StatTile(
             icon: Icons.calendar_view_week_outlined,
             label: context.l10n.thisWeekLabel,
             value: '${stats.weekDeliveries}',
-            caption: 'deliveries',
+            caption: context.l10n.statCaptionDeliveries,
           ),
           _StatTile(
             icon: Icons.payments_outlined,
             label: context.l10n.avgPerTripShort,
             value: LkrFormat.moneyDecimal(stats.avgEarningPerTripLkr),
-            caption: 'earnings',
+            caption: context.l10n.statCaptionEarnings,
           ),
           _StatTile(
             icon: Icons.trending_up_rounded,

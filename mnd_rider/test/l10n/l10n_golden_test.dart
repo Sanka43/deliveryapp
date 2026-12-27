@@ -162,7 +162,7 @@ final RiderDeliveryRequest _offer = RiderDeliveryRequest(
   estimatedEarningsLkr: 480,
   distanceToPickupKm: 1.2,
   routeKm: 6.4,
-  itemsSummary: '3 items',
+  itemCount: 3,
 );
 
 const RiderProfile _profile = RiderProfile(
