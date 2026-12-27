@@ -44,21 +44,30 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
-      - run: flutter test
-        if: ${{ !inputs.update_goldens }}
       - name: gen-l10n is up to date
         run: |
           flutter gen-l10n
           git diff --exit-code -- lib/l10n/gen
+      - name: No untranslated si/ta keys
+        run: |
+          f=build/l10n_untranslated.json
+          if [ -s "$f" ] && [ "$(jq '[.[] | length] | add // 0' "$f")" != "0" ]; then
+            echo "::error::Untranslated keys in $f"; cat "$f"; exit 1
+          fi
+      # Runs after gen-l10n so test/l10n/untranslated_check_test.dart sees the file.
+      - run: flutter test
+        if: ${{ !inputs.update_goldens }}
       - name: Update goldens
         if: ${{ inputs.update_goldens }}
-        run: flutter test --update-goldens
+        run: flutter test test/l10n/l10n_golden_test.dart --update-goldens
       - name: Upload goldens
-        if: ${{ inputs.update_goldens }}
+        # Upload even when a golden test fails (e.g. an overflow), so the
+        # rendered screens can be reviewed.
+        if: ${{ always() && inputs.update_goldens }}
         uses: actions/upload-artifact@v4
         with:
           name: mnd_rider-goldens
-          path: mnd_rider/test/**/goldens/**
+          path: mnd_rider/test/l10n/goldens/*.png
           if-no-files-found: warn
 
   rules:
