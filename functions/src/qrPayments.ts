@@ -11,6 +11,7 @@ import {
   tripFareLkr,
 } from "./qrPaymentLogic";
 import {notifyRider} from "./riderNotify";
+import {formatRs} from "./riderMessages";
 
 /**
  * BRUM's own bank accounts (`payment_accounts`) and the ride payments made to
@@ -289,10 +290,12 @@ async function reviewRideQrPayment(request: CallableRequest, approve: boolean) {
       riderId: String(pay.riderId ?? ""),
       notificationId: `qr_${tripId}_${pay.attempts}_${approve ? "ok" : "no"}`,
       type: approve ? "qr_payment_approved" : "qr_payment_rejected",
-      title: approve ? "QR payment confirmed" : "QR payment not confirmed",
-      body: approve ?
-        `Rs. ${amount} for ${label} reached BRUM. Your share is in your wallet.` :
-        `Rs. ${amount} for ${label}: ${reason}`,
+      msg: {
+        title: approve ? "qr_approved.title" : "qr_rejected.title",
+        body: approve ? "qr_approved.body" : "qr_rejected.body",
+        vars: {amount: formatRs(amount), reason, ...(pay.tripNumber ? {trip: label} : {})},
+        keyVars: pay.tripNumber ? {} : {trip: "qr.your_ride"},
+      },
       amountLkr: amount,
     });
     if (pay.customerId && !pay.alreadyPaid) {

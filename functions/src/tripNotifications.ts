@@ -4,7 +4,8 @@ import {onDocumentCreated, onDocumentUpdated} from "firebase-functions/v2/firest
 import * as logger from "firebase-functions/logger";
 import {runTieredDispatch} from "./dispatchTiers";
 import {arrivedStartPinBody, isWaitingForPayment} from "./rideStartPinLogic";
-import {buildRiderPush, RIDE_OFFER_TTL_MS} from "./riderPushLogic";
+import {notifyRider} from "./riderNotify";
+import {formatRs, RiderMsg} from "./riderMessages";
 
 const REGION = "asia-south1";
 
@@ -54,40 +55,6 @@ async function writeCustomerInbox(input: {
   });
 }
 
-async function writeRiderInbox(input: {
-  riderId: string;
-  notificationId: string;
-  type: string;
-  title: string;
-  body: string;
-  tripId?: string;
-  orderId?: string;
-  amountLkr?: number;
-}): Promise<void> {
-  const riderId = input.riderId.trim();
-  if (!riderId) {
-    return;
-  }
-  await getFirestore()
-    .collection("riders")
-    .doc(riderId)
-    .collection("notifications")
-    .doc(input.notificationId)
-    .set(
-      {
-        type: input.type,
-        title: input.title,
-        body: input.body,
-        tripId: input.tripId ?? null,
-        orderId: input.orderId ?? null,
-        amountLkr: input.amountLkr ?? null,
-        read: false,
-        createdAt: FieldValue.serverTimestamp(),
-      },
-      {merge: true},
-    );
-}
-
 async function sendPushToCustomer(input: {
   customerId: string;
   tripId: string;
@@ -124,34 +91,6 @@ async function sendPushToCustomer(input: {
     });
   } catch (err) {
     logger.warn("Customer trip FCM failed", {err, tripId: input.tripId});
-  }
-}
-
-async function sendPushToRider(input: {
-  riderId: string;
-  title: string;
-  body: string;
-  type: string;
-  tripId?: string;
-  orderId?: string;
-  pickupLabel?: string;
-  fareLkr?: number;
-}): Promise<void> {
-  const rider = (await getFirestore().collection("riders").doc(input.riderId).get()).data();
-  const token = String(rider?.fcmToken ?? "").trim();
-  if (!token) {
-    return;
-  }
-  try {
-    await getMessaging().send(buildRiderPush({
-      ...input,
-      token,
-      pushSchema: rider?.pushSchema,
-      expiresAtMs: input.type === "ride_request" ?
-        Date.now() + RIDE_OFFER_TTL_MS : undefined,
-    }));
-  } catch (err) {
-    logger.warn("Rider FCM failed", {err, riderId: input.riderId});
   }
 }
 
@@ -221,30 +160,20 @@ export const onTripStatusUpdatedNotify = onDocumentUpdated(
     }
 
     if (riderId && (nextStatus === "cancelled" || nextStatus === "completed")) {
-      const riderTitle =
-        nextStatus === "cancelled" ? "Ride cancelled" : "Ride completed";
-      const riderBody =
-        nextStatus === "cancelled"
-          ? "A passenger ride was cancelled."
-          : isWaitingForPayment(after)
-            ? "Confirm the payment to finish this ride and get new jobs."
-            : "Trip finished — earnings will appear in your wallet.";
+      const msg: RiderMsg = nextStatus === "cancelled" ?
+        {title: "ride_cancelled.title", body: "ride_cancelled.body"} :
+        {
+          title: "ride_completed.title",
+          body: isWaitingForPayment(after) ?
+            "ride_completed.body_confirm_payment" :
+            "ride_completed.body",
+        };
       tasks.push(
-        writeRiderInbox({
+        notifyRider({
           riderId,
           notificationId: `${tripId}_${nextStatus}`,
           type: "ride_update",
-          title: riderTitle,
-          body: riderBody,
-          tripId,
-        }),
-      );
-      tasks.push(
-        sendPushToRider({
-          riderId,
-          title: riderTitle,
-          body: riderBody,
-          type: "ride_update",
+          msg,
           tripId,
         }),
       );
@@ -279,13 +208,22 @@ export const onTripCreatedNotifyRiders = onDocumentCreated(
     const fareLkr = Number.isFinite(fare) && fare > 0 ? Math.round(fare) : undefined;
 
     const push = (riderId: string) =>
-      sendPushToRider({
+      notifyRider({
         riderId,
-        title: "New Ride Request",
-        body: pickupLabel && fareLkr !== undefined ?
-          `Pickup: ${pickupLabel} · Rs. ${fareLkr}` :
-          `New ${vehicleType ? vehicleType.toUpperCase() : "passenger"} ride nearby. Tap to view.`,
         type: "ride_request",
+        msg: pickupLabel && fareLkr !== undefined ?
+          {
+            title: "ride_request.title",
+            body: "ride_request.body_fare",
+            vars: {pickup: pickupLabel, fare: formatRs(fareLkr)},
+          } :
+          vehicleType ?
+            {
+              title: "ride_request.title",
+              body: "ride_request.body_generic",
+              vars: {vehicle: vehicleType.toUpperCase()},
+            } :
+            {title: "ride_request.title", body: "ride_request.body_passenger"},
         tripId,
         pickupLabel: pickupLabel || undefined,
         fareLkr,
@@ -348,13 +286,16 @@ export const onOrderReadyDispatchRiders = onDocumentUpdated(
       pickupLng,
       stillOpen: isOpen,
       push: (riderId) =>
-        sendPushToRider({
+        notifyRider({
           riderId,
-          title: "New Delivery Request",
-          body: store ?
-            `Pickup at ${store} nearby. Tap to view.` :
-            "New delivery nearby. Tap to view.",
           type: "delivery_request",
+          msg: store ?
+            {
+              title: "delivery_request.title",
+              body: "delivery_request.body_store",
+              vars: {store},
+            } :
+            {title: "delivery_request.title", body: "delivery_request.body_generic"},
           orderId,
         }),
     });

@@ -6,6 +6,8 @@ import {
 } from "firebase-functions/v2/firestore";
 import * as logger from "firebase-functions/logger";
 import {isPresenceFresh} from "./riderPresence";
+import {notifyRider} from "./riderNotify";
+import {formatRs} from "./riderMessages";
 
 // Must match ShopPushChannels.ordersChannelId in the shop app. Bumped to v2
 // when channel ids were versioned to escape silent-locked channels.
@@ -335,68 +337,6 @@ export async function notifyCustomerOrderEvent(input: {
   }
 }
 
-async function writeRiderInboxNotification(input: {
-  riderId: string;
-  notificationId: string;
-  type: string;
-  title: string;
-  body: string;
-  orderId?: string;
-  amountLkr?: number;
-}): Promise<void> {
-  const riderId = input.riderId.trim();
-  if (!riderId) {
-    return;
-  }
-  await getFirestore()
-    .collection("riders")
-    .doc(riderId)
-    .collection("notifications")
-    .doc(input.notificationId)
-    .set(
-      {
-        type: input.type,
-        title: input.title,
-        body: input.body,
-        orderId: input.orderId ?? null,
-        amountLkr: input.amountLkr ?? null,
-        read: false,
-        createdAt: FieldValue.serverTimestamp(),
-      },
-      {merge: true},
-    );
-}
-
-async function sendPushToRider(input: {
-  riderId: string;
-  title: string;
-  body: string;
-  type: string;
-  orderId?: string;
-}): Promise<void> {
-  const riderSnap = await getFirestore().collection("riders").doc(input.riderId).get();
-  const token = String(riderSnap.data()?.fcmToken ?? "").trim();
-  if (!token) {
-    return;
-  }
-  try {
-    await getMessaging().send({
-      token,
-      notification: {title: input.title, body: input.body},
-      data: {
-        type: input.type,
-        orderId: input.orderId ?? "",
-        title: input.title,
-        body: input.body,
-      },
-      android: {priority: "high" as const},
-      apns: {payload: {aps: {sound: "default"}}},
-    });
-  } catch (err) {
-    logger.warn("Rider FCM send failed", {err, riderId: input.riderId});
-  }
-}
-
 export const onOrderCreatedNotify = onDocumentCreated(
   {document: "orders/{orderId}", region: "asia-south1"},
   async (event) => {
@@ -525,23 +465,17 @@ export const onOrderStatusUpdatedNotify = onDocumentUpdated(
       if (assignedRider) {
         const tracking = orderReference(after) || event.params.orderId;
         writes.push(
-          (async () => {
-            await writeRiderInboxNotification({
-              riderId: assignedRider,
-              notificationId: `${event.params.orderId}_cancelled`,
-              type: "order_cancelled",
-              title: "Order cancelled",
-              body: `Delivery ${tracking} was cancelled.`,
-              orderId: event.params.orderId,
-            });
-            await sendPushToRider({
-              riderId: assignedRider,
-              title: "Order cancelled",
-              body: `Delivery ${tracking} was cancelled.`,
-              type: "order_cancelled",
-              orderId: event.params.orderId,
-            });
-          })(),
+          notifyRider({
+            riderId: assignedRider,
+            notificationId: `${event.params.orderId}_cancelled`,
+            type: "order_cancelled",
+            msg: {
+              title: "order_cancelled.title",
+              body: "order_cancelled.body",
+              vars: {ref: tracking},
+            },
+            orderId: event.params.orderId,
+          }),
         );
       }
     }
@@ -553,27 +487,22 @@ export const onOrderStatusUpdatedNotify = onDocumentUpdated(
       if (assignedRider) {
         const tracking = orderReference(after) || event.params.orderId;
         const fee = Number(after.deliveryFee ?? 0);
-        const feeLabel =
-          Number.isFinite(fee) && fee > 0 ? ` · Rs. ${fee.toFixed(0)}` : "";
+        const hasFee = Number.isFinite(fee) && fee > 0;
         writes.push(
-          (async () => {
-            await writeRiderInboxNotification({
-              riderId: assignedRider,
-              notificationId: `${event.params.orderId}_delivered`,
-              type: "delivery_completed",
-              title: "Delivery completed",
-              body: `Order ${tracking} delivered${feeLabel}.`,
-              orderId: event.params.orderId,
-              amountLkr: Number.isFinite(fee) ? Math.round(fee) : undefined,
-            });
-            await sendPushToRider({
-              riderId: assignedRider,
-              title: "Delivery completed",
-              body: `Order ${tracking} delivered${feeLabel}.`,
-              type: "delivery_completed",
-              orderId: event.params.orderId,
-            });
-          })(),
+          notifyRider({
+            riderId: assignedRider,
+            notificationId: `${event.params.orderId}_delivered`,
+            type: "delivery_completed",
+            msg: {
+              title: "delivery_completed.title",
+              body: hasFee ?
+                "delivery_completed.body_fee" :
+                "delivery_completed.body",
+              vars: {ref: tracking, fee: formatRs(fee)},
+            },
+            orderId: event.params.orderId,
+            amountLkr: Number.isFinite(fee) ? Math.round(fee) : undefined,
+          }),
         );
       }
     }

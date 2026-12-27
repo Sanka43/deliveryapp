@@ -4,6 +4,7 @@ import {onDocumentUpdated} from "firebase-functions/v2/firestore";
 import * as logger from "firebase-functions/logger";
 import {assertAdmin} from "./adminAuth";
 import {loadOfflineRiders, sendPeakPush} from "./peakAlerts";
+import {RiderLocale} from "./riderMessages";
 import {
   CONVERSION_WINDOW_MIN,
   RiderAlertCandidate,
@@ -106,14 +107,20 @@ export const sendManualPeakAlert = onCall(
     const nowMs = Date.now();
     const riders = await loadOfflineRiders();
     const plan = planManualBroadcast(riders, input, nowMs, cfg);
-    const byId = new Map(riders.map((r) => [r.riderId, r as RiderAlertCandidate & {_token: string}]));
-    const base = peakAlertText(input.label);
-    const text = {title: input.title ?? base.title, body: input.body ?? base.body};
+    const byId = new Map(riders.map((r) => [
+      r.riderId, r as RiderAlertCandidate & {_token: string; _locale?: RiderLocale},
+    ]));
+    // Admin-typed title/body go out as typed; the default text follows each rider's locale.
+    const textFor = (locale: RiderLocale | undefined) => {
+      const base = peakAlertText(input.label, locale ?? "en");
+      return {title: input.title ?? base.title, body: input.body ?? base.body};
+    };
     const zoneId = `manual_${nowMs}`;
     let sent = 0;
     let failed = 0;
     for (const p of plan) {
       const r = byId.get(p.riderId)!;
+      const text = textFor(r._locale);
       const ok = await sendPeakPush({
         rider: r, token: r._token, text, zoneId, lat: input.lat, lng: input.lng, nowMs,
         log: {

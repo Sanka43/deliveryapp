@@ -1,55 +1,53 @@
 import {FieldValue, getFirestore} from "firebase-admin/firestore";
 import {getMessaging} from "firebase-admin/messaging";
 import * as logger from "firebase-functions/logger";
-import {buildRiderPush} from "./riderPushLogic";
+import {buildRiderPush, RIDE_OFFER_TTL_MS} from "./riderPushLogic";
+import {pickLocale, renderRiderMsg, RiderMsg} from "./riderMessages";
 
 /**
- * Shared rider inbox + push helpers. Lives on its own so the earnings
- * triggers and the cash-settlement callables use one implementation instead
- * of each keeping a private copy.
+ * Shared rider inbox + push helpers. Every rider alert goes through here so
+ * the text comes from the riderMessages catalog in the rider's own locale.
+ * The rider doc is read once and gives both the token and the locale.
  */
 
-export async function writeRiderInboxNotification(input: {
+export interface NotifyRiderInput {
   riderId: string;
-  notificationId: string;
   type: string;
-  title: string;
-  body: string;
+  msg: RiderMsg;
+  /** Inbox doc id; leave out to send the push only (ride / delivery offers). */
+  notificationId?: string;
   amountLkr?: number;
-}): Promise<void> {
+  tripId?: string;
+  orderId?: string;
+  pickupLabel?: string;
+  fareLkr?: number;
+}
+
+export async function notifyRider(input: NotifyRiderInput): Promise<void> {
   const riderId = input.riderId.trim();
   if (!riderId) {
     return;
   }
-  await getFirestore()
-    .collection("riders")
-    .doc(riderId)
-    .collection("notifications")
-    .doc(input.notificationId)
-    .set(
-      {
-        type: input.type,
-        title: input.title,
-        body: input.body,
-        amountLkr: input.amountLkr ?? null,
-        read: false,
-        createdAt: FieldValue.serverTimestamp(),
-      },
-      {merge: true},
-    );
-}
+  const db = getFirestore();
+  const rider = (await db.collection("riders").doc(riderId).get()).data();
+  const {title, body} = renderRiderMsg(input.msg, pickLocale(rider));
 
-export async function sendPushToRider(input: {
-  riderId: string;
-  title: string;
-  body: string;
-  type: string;
-}): Promise<void> {
-  const riderSnap = await getFirestore()
-    .collection("riders")
-    .doc(input.riderId)
-    .get();
-  const rider = riderSnap.data();
+  if (input.notificationId) {
+    const inbox: Record<string, unknown> = {
+      type: input.type,
+      title,
+      body,
+      tripId: input.tripId ?? null,
+      orderId: input.orderId ?? null,
+      amountLkr: input.amountLkr ?? null,
+      read: false,
+      createdAt: FieldValue.serverTimestamp(),
+    };
+    await db.collection("riders").doc(riderId)
+      .collection("notifications").doc(input.notificationId)
+      .set(inbox, {merge: true});
+  }
+
   const token = String(rider?.fcmToken ?? "").trim();
   if (!token) {
     return;
@@ -59,28 +57,16 @@ export async function sendPushToRider(input: {
       token,
       pushSchema: rider?.pushSchema,
       type: input.type,
-      title: input.title,
-      body: input.body,
+      title,
+      body,
+      tripId: input.tripId,
+      orderId: input.orderId,
+      pickupLabel: input.pickupLabel,
+      fareLkr: input.fareLkr,
+      expiresAtMs: input.type === "ride_request" ?
+        Date.now() + RIDE_OFFER_TTL_MS : undefined,
     }));
   } catch (err) {
-    logger.warn("Rider FCM send failed", {err, riderId: input.riderId});
+    logger.warn("Rider FCM send failed", {err, riderId});
   }
-}
-
-/** Inbox + push in one call — the shape every rider alert here needs. */
-export async function notifyRider(input: {
-  riderId: string;
-  notificationId: string;
-  type: string;
-  title: string;
-  body: string;
-  amountLkr?: number;
-}): Promise<void> {
-  await writeRiderInboxNotification(input);
-  await sendPushToRider({
-    riderId: input.riderId,
-    title: input.title,
-    body: input.body,
-    type: input.type,
-  });
 }

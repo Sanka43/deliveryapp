@@ -13,9 +13,9 @@ import {cashEntryForOrder, cashEntryForTrip} from "./riderCashLogic";
 import {riderFeeForCompletedJob} from "./riderFee";
 import {computeRiderFeeLkr} from "./riderFeeLogic";
 import {
-  sendPushToRider,
-  writeRiderInboxNotification,
+  notifyRider,
 } from "./riderNotify";
+import {formatRs} from "./riderMessages";
 
 const REGION = "asia-south1";
 const MIN_WITHDRAWAL_LKR = 500;
@@ -29,26 +29,16 @@ async function notifyRiderWithdrawalSettled(input: {
   amountLkr: number;
 }): Promise<void> {
   const isPaid = input.action === "paid";
-  const title = isPaid ? "Withdrawal paid" : "Withdrawal rejected";
-  const amountLabel = `Rs. ${input.amountLkr.toFixed(0)}`;
-  const body = isPaid ?
-    `Your withdrawal of ${amountLabel} was paid.` :
-    `Your withdrawal of ${amountLabel} was rejected and returned to your balance.`;
-  const notificationId = `withdrawal_${input.withdrawalId}_${input.action}`;
-
-  await writeRiderInboxNotification({
+  await notifyRider({
     riderId: input.riderId,
-    notificationId,
+    notificationId: `withdrawal_${input.withdrawalId}_${input.action}`,
     type: "withdrawal_settled",
-    title,
-    body,
+    msg: {
+      title: isPaid ? "withdrawal_paid.title" : "withdrawal_rejected.title",
+      body: isPaid ? "withdrawal_paid.body" : "withdrawal_rejected.body",
+      vars: {amount: formatRs(input.amountLkr)},
+    },
     amountLkr: input.amountLkr,
-  });
-  await sendPushToRider({
-    riderId: input.riderId,
-    title,
-    body,
-    type: "withdrawal_settled",
   });
 }
 

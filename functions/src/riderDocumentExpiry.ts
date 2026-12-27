@@ -1,7 +1,7 @@
 import {FieldValue, Timestamp, getFirestore} from "firebase-admin/firestore";
-import {getMessaging} from "firebase-admin/messaging";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
+import {notifyRider} from "./riderNotify";
 
 /**
  * Daily sweep for rider compliance-document expiry (driving license,
@@ -77,82 +77,35 @@ export function reminderBucketFor(daysLeft: number): number | null {
   return null;
 }
 
-async function writeRiderInboxNotification(input: {
-  riderId: string;
-  notificationId: string;
-  type: string;
-  title: string;
-  body: string;
-}): Promise<void> {
-  await getFirestore()
-    .collection("riders")
-    .doc(input.riderId)
-    .collection("notifications")
-    .doc(input.notificationId)
-    .set(
-      {
-        type: input.type,
-        title: input.title,
-        body: input.body,
-        read: false,
-        createdAt: FieldValue.serverTimestamp(),
-      },
-      {merge: true},
-    );
-}
-
-async function sendPushToRider(input: {
-  riderId: string;
-  title: string;
-  body: string;
-  type: string;
-}): Promise<void> {
-  const riderSnap = await getFirestore().collection("riders").doc(input.riderId).get();
-  const token = String(riderSnap.data()?.fcmToken ?? "").trim();
-  if (!token) {
-    return;
-  }
-  try {
-    await getMessaging().send({
-      token,
-      notification: {title: input.title, body: input.body},
-      data: {type: input.type, title: input.title, body: input.body},
-      android: {priority: "high" as const},
-      apns: {payload: {aps: {sound: "default"}}},
-    });
-  } catch (err) {
-    logger.warn("Rider FCM send failed", {err, riderId: input.riderId});
-  }
-}
-
 async function notifyDocumentExpiring(
   riderId: string,
   kind: DocKindConfig,
   bucket: number,
 ): Promise<void> {
-  const title = "Document expiring soon";
-  const body = `Your ${kind.label.toLowerCase()} expires in ${bucket} day${bucket === 1 ? "" : "s"}. Renew it in the app to keep taking jobs.`;
-  await writeRiderInboxNotification({
+  await notifyRider({
     riderId,
     notificationId: `${riderId}_${kind.key}_reminder_${bucket}`,
     type: "documents_expiring",
-    title,
-    body,
+    msg: {
+      title: "doc_expiring.title",
+      body: bucket === 1 ? "doc_expiring.body_one" : "doc_expiring.body_other",
+      vars: {days: bucket},
+      keyVars: {doc: `doc.${kind.key}`},
+    },
   });
-  await sendPushToRider({riderId, title, body, type: "documents_expiring"});
 }
 
-async function notifyDocumentsExpired(riderId: string, expiredLabels: string[]): Promise<void> {
-  const title = "Document expired";
-  const body = `${expiredLabels.join(", ")} expired. Renew it now — you can't go online until it's updated.`;
-  await writeRiderInboxNotification({
+async function notifyDocumentsExpired(riderId: string, expired: DocKind[]): Promise<void> {
+  await notifyRider({
     riderId,
     notificationId: `${riderId}_documents_expired`,
     type: "documents_expired",
-    title,
-    body,
+    msg: {
+      title: "doc_expired.title",
+      body: "doc_expired.body",
+      keyVars: {docs: expired.map((k) => `doc.${k}` as const)},
+    },
   });
-  await sendPushToRider({riderId, title, body, type: "documents_expired"});
 }
 
 export const sweepRiderDocumentExpiry = onSchedule(
@@ -211,7 +164,7 @@ export const sweepRiderDocumentExpiry = onSchedule(
         patch.updatedAt = FieldValue.serverTimestamp();
         expiredRiderCount += 1;
         notifications.push(() =>
-          notifyDocumentsExpired(riderId, expiredKinds.map((k) => k.label)),
+          notifyDocumentsExpired(riderId, expiredKinds.map((k) => k.key)),
         );
       }
 

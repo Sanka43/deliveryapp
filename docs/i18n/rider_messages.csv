@@ -1,0 +1,59 @@
+﻿key,en,si,ta,status
+ride_request.title,New Ride Request,නව ගමන් ඉල්ලීමක්,புதிய சவாரி கோரிக்கை,draft
+ride_request.body_fare,Pickup: {pickup} · {fare},පිකප්: {pickup} · {fare},பிக்கப்: {pickup} · {fare},draft
+ride_request.body_generic,New {vehicle} ride nearby. Tap to view.,ළඟින් නව {vehicle} ගමනක්. බලන්න ඔබන්න.,அருகில் புதிய {vehicle} சவாரி. பார்க்க தட்டவும்.,draft
+ride_request.body_passenger,New passenger ride nearby. Tap to view.,ළඟින් නව මගී ගමනක්. බලන්න ඔබන්න.,அருகில் புதிய பயணிகள் சவாரி. பார்க்க தட்டவும்.,draft
+delivery_request.title,New Delivery Request,නව බෙදාහැරීමේ ඉල්ලීමක්,புதிய டெலிவரி கோரிக்கை,draft
+delivery_request.body_store,Pickup at {store} nearby. Tap to view.,ළඟ ඇති {store} වෙතින් පිකප්. බලන්න ඔබන්න.,அருகிலுள்ள {store} இல் பிக்கப். பார்க்க தட்டவும்.,draft
+delivery_request.body_generic,New delivery nearby. Tap to view.,ළඟින් නව බෙදාහැරීමක්. බලන්න ඔබන්න.,அருகில் புதிய டெலிவரி. பார்க்க தட்டவும்.,draft
+ride_cancelled.title,Ride cancelled,ගමන අවලංගු කළා,சவாரி ரத்து செய்யப்பட்டது,draft
+ride_cancelled.body,A passenger ride was cancelled.,මගී ගමනක් අවලංගු කළා.,ஒரு பயணிகள் சவாரி ரத்து செய்யப்பட்டது.,draft
+ride_completed.title,Ride completed,ගමන අවසන්,சவாரி முடிந்தது,draft
+ride_completed.body_confirm_payment,Confirm the payment to finish this ride and get new jobs.,මෙම ගමන අවසන් කර නව jobs ලබා ගැනීමට ගෙවීම තහවුරු කරන්න.,இந்த சவாரியை முடித்து புதிய வேலைகளைப் பெற கட்டணத்தை உறுதிப்படுத்தவும்.,draft
+ride_completed.body,Trip finished — earnings will appear in your wallet.,ගමන අවසන් — ඉපැයීම් ඔබේ wallet එකේ පෙන්වයි.,பயணம் முடிந்தது — வருமானம் உங்கள் wallet இல் தோன்றும்.,draft
+order_cancelled.title,Order cancelled,ඇණවුම අවලංගු කළා,ஆர்டர் ரத்து செய்யப்பட்டது,draft
+order_cancelled.body,Delivery {ref} was cancelled.,{ref} බෙදාහැරීම අවලංගු කළා.,டெலிவரி {ref} ரத்து செய்யப்பட்டது.,draft
+delivery_completed.title,Delivery completed,බෙදාහැරීම අවසන්,டெலிவரி முடிந்தது,draft
+delivery_completed.body,Order {ref} delivered.,{ref} ඇණවුම බෙදා හැරියා.,ஆர்டர் {ref} டெலிவரி செய்யப்பட்டது.,draft
+delivery_completed.body_fee,Order {ref} delivered · {fee}.,{ref} ඇණවුම බෙදා හැරියා · {fee}.,ஆர்டர் {ref} டெலிவரி செய்யப்பட்டது · {fee}.,draft
+withdrawal_paid.title,Withdrawal paid,මුදල් ආපසු ගැනීම ගෙව්වා,பணம் எடுப்பு செலுத்தப்பட்டது,draft
+withdrawal_paid.body,Your withdrawal of {amount} was paid.,ඔබේ {amount} මුදල් ආපසු ගැනීම ගෙව්වා.,உங்கள் {amount} பணம் எடுப்பு செலுத்தப்பட்டது.,draft
+withdrawal_rejected.title,Withdrawal rejected,මුදල් ආපසු ගැනීම ප්‍රතික්ෂේප කළා,பணம் எடுப்பு நிராகரிக்கப்பட்டது,draft
+withdrawal_rejected.body,Your withdrawal of {amount} was rejected and returned to your balance.,ඔබේ {amount} මුදල් ආපසු ගැනීම ප්‍රතික්ෂේප කර ශේෂයට නැවත එකතු කළා.,உங்கள் {amount} பணம் எடுப்பு நிராகரிக்கப்பட்டு உங்கள் இருப்புக்குத் திருப்பப்பட்டது.,draft
+cash_hold.title,Cash limit reached,මුදල් සීමාව ඉක්මවා ඇත,பண வரம்பை எட்டியது,draft
+cash_hold.body_shop,"You are holding {shop} of shop money, over the {shopLimit} limit. Hand it over to admin to start receiving jobs again.","ඔබ ළඟ කඩ මුදල් {shop} ක් ඇත, එය {shopLimit} සීමාවට වඩා වැඩිය. නැවත jobs ලැබීමට එය admin වෙත භාර දෙන්න.","உங்களிடம் கடை பணம் {shop} உள்ளது, இது {shopLimit} வரம்பை மீறுகிறது. மீண்டும் வேலைகளைப் பெற அதை admin இடம் ஒப்படைக்கவும்.",draft
+cash_hold.body_brum,"You owe {brum} in BRUM fees, over the {brumLimit} limit. Hand it over to admin to start receiving jobs again.","ඔබ BRUM ගාස්තු {brum} ක් ගෙවිය යුතුය, එය {brumLimit} සීමාවට වඩා වැඩිය. නැවත jobs ලැබීමට එය admin වෙත භාර දෙන්න.","நீங்கள் BRUM கட்டணமாக {brum} செலுத்த வேண்டும், இது {brumLimit} வரம்பை மீறுகிறது. மீண்டும் வேலைகளைப் பெற அதை admin இடம் ஒப்படைக்கவும்.",draft
+cash_hold.body_both,"You owe {brum} in BRUM fees and {shop} of shop money, over both limits. Hand it over to admin to start receiving jobs again.","ඔබ BRUM ගාස්තු {brum} ක් සහ කඩ මුදල් {shop} ක් ගෙවිය යුතුය, සීමා දෙකම ඉක්මවා ඇත. නැවත jobs ලැබීමට එය admin වෙත භාර දෙන්න.","நீங்கள் BRUM கட்டணமாக {brum} மற்றும் கடை பணம் {shop} செலுத்த வேண்டும், இரண்டு வரம்புகளையும் மீறுகிறது. மீண்டும் வேலைகளைப் பெற அதை admin இடம் ஒப்படைக்கவும்.",draft
+cash_settled.title,Cash settled,මුදල් පියවා ඇත,பணம் தீர்க்கப்பட்டது,draft
+cash_settled.body,Admin received {amount}. You can accept rides again.,Admin හට {amount} ලැබුණා. ඔබට නැවත ගමන් භාර ගත හැක.,Admin {amount} பெற்றார். நீங்கள் மீண்டும் சவாரிகளை ஏற்கலாம்.,draft
+cash_settled.body_still_held,Admin received {amount}. You are still over the cash limit — hand over the rest to start receiving jobs again.,Admin හට {amount} ලැබුණා. ඔබ තවමත් මුදල් සීමාව ඉක්මවා ඇත — නැවත jobs ලැබීමට ඉතිරිය භාර දෙන්න.,Admin {amount} பெற்றார். நீங்கள் இன்னும் பண வரம்பை மீறியுள்ளீர்கள் — மீண்டும் வேலைகளைப் பெற மீதியை ஒப்படைக்கவும்.,draft
+cash_settled.body_credit,Admin received {amount}. You can accept rides again. The extra {credit} is credited toward what you owe next time.,Admin හට {amount} ලැබුණා. ඔබට නැවත ගමන් භාර ගත හැක. අතිරේක {credit} ඊළඟ වර ගෙවිය යුතු මුදලට බැර කළා.,Admin {amount} பெற்றார். நீங்கள் மீண்டும் சவாரிகளை ஏற்கலாம். கூடுதல் {credit} அடுத்த முறை செலுத்த வேண்டியதில் வரவு வைக்கப்பட்டது.,draft
+cash_settled.body_still_held_credit,Admin received {amount}. You are still over the cash limit — hand over the rest to start receiving jobs again. The extra {credit} is credited toward what you owe next time.,Admin හට {amount} ලැබුණා. ඔබ තවමත් මුදල් සීමාව ඉක්මවා ඇත — නැවත jobs ලැබීමට ඉතිරිය භාර දෙන්න. අතිරේක {credit} ඊළඟ වර ගෙවිය යුතු මුදලට බැර කළා.,Admin {amount} பெற்றார். நீங்கள் இன்னும் பண வரம்பை மீறியுள்ளீர்கள் — மீண்டும் வேலைகளைப் பெற மீதியை ஒப்படைக்கவும். கூடுதல் {credit} அடுத்த முறை செலுத்த வேண்டியதில் வரவு வைக்கப்பட்டது.,draft
+cash_rejected.title,Handover not confirmed,භාරදීම තහවුරු කළේ නැත,ஒப்படைப்பு உறுதிப்படுத்தப்படவில்லை,draft
+cash_rejected.body,Admin did not confirm your {amount} handover.,ඔබේ {amount} භාරදීම Admin තහවුරු කළේ නැත.,உங்கள் {amount} ஒப்படைப்பை Admin உறுதிப்படுத்தவில்லை.,draft
+cash_rejected.body_reason,Admin did not confirm your {amount} handover: {reason},ඔබේ {amount} භාරදීම Admin තහවුරු කළේ නැත: {reason},உங்கள் {amount} ஒப்படைப்பை Admin உறுதிப்படுத்தவில்லை: {reason},draft
+qr_approved.title,QR payment confirmed,QR ගෙවීම තහවුරුයි,QR கட்டணம் உறுதிப்படுத்தப்பட்டது,draft
+qr_approved.body,{amount} for {trip} reached BRUM. Your share is in your wallet.,{trip} සඳහා {amount} BRUM වෙත ලැබුණා. ඔබේ කොටස wallet එකේ ඇත.,{trip} க்கான {amount} BRUM ஐ அடைந்தது. உங்கள் பங்கு உங்கள் wallet இல் உள்ளது.,draft
+qr_rejected.title,QR payment not confirmed,QR ගෙවීම තහවුරු කළේ නැත,QR கட்டணம் உறுதிப்படுத்தப்படவில்லை,draft
+qr_rejected.body,{amount} for {trip}: {reason},{trip} සඳහා {amount}: {reason},{trip} க்கான {amount}: {reason},draft
+qr.your_ride,your ride,ඔබේ ගමන,உங்கள் சவாரி,draft
+plan_active.title,Subscription Activated!,සැලැස්ම සක්‍රියයි!,சந்தா செயல்படுத்தப்பட்டது!,draft
+plan_active_wallet.body,Your {plan} is now active using your wallet balance. You can go online now!,ඔබේ wallet ශේෂයෙන් {plan} දැන් සක්‍රියයි. ඔබට දැන් online යා හැක!,உங்கள் wallet இருப்பைப் பயன்படுத்தி {plan} இப்போது செயலில் உள்ளது. நீங்கள் இப்போது online ஆகலாம்!,draft
+plan_slip.title,Bank Slip Received,බැංකු රිසිට්පත ලැබුණා,வங்கி சீட்டு பெறப்பட்டது,draft
+plan_slip.body,Your deposit slip for {plan} ({amount}) is under review by Admin.,{plan} ({amount}) සඳහා ඔබේ තැන්පතු රිසිට්පත Admin විසින් පරීක්ෂා කරමින් පවතී.,{plan} ({amount}) க்கான உங்கள் வைப்புச் சீட்டு Admin ஆல் பரிசீலிக்கப்படுகிறது.,draft
+plan_approved.title,Subscription Approved!,සැලැස්ම අනුමතයි!,சந்தா அங்கீகரிக்கப்பட்டது!,draft
+plan_approved.body,Your bank deposit for {plan} was verified and approved by Admin. Your plan is now active!,{plan} සඳහා ඔබේ බැංකු තැන්පතුව Admin විසින් තහවුරු කර අනුමත කළා. ඔබේ සැලැස්ම දැන් සක්‍රියයි!,{plan} க்கான உங்கள் வங்கி வைப்பு Admin ஆல் சரிபார்க்கப்பட்டு அங்கீகரிக்கப்பட்டது. உங்கள் திட்டம் இப்போது செயலில் உள்ளது!,draft
+plan_rejected.title,Subscription Rejected,සැලැස්ම ප්‍රතික්ෂේපයි,சந்தா நிராகரிக்கப்பட்டது,draft
+plan_rejected.body,Your bank transfer for {plan} could not be approved. Please check your slip and try again.,{plan} සඳහා ඔබේ බැංකු මාරුව අනුමත කළ නොහැකි විය. කරුණාකර රිසිට්පත පරීක්ෂා කර නැවත උත්සාහ කරන්න.,{plan} க்கான உங்கள் வங்கி பரிமாற்றத்தை அங்கீகரிக்க முடியவில்லை. உங்கள் சீட்டைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.,draft
+plan_rejected.body_reason,Your bank transfer for {plan} could not be approved. Reason: {reason},{plan} සඳහා ඔබේ බැංකු මාරුව අනුමත කළ නොහැකි විය. හේතුව: {reason},{plan} க்கான உங்கள் வங்கி பரிமாற்றத்தை அங்கீகரிக்க முடியவில்லை. காரணம்: {reason},draft
+doc_expiring.title,Document expiring soon,ලේඛනය ඉක්මනින් කල් ඉකුත් වේ,ஆவணம் விரைவில் காலாவதியாகிறது,draft
+doc_expiring.body_one,Your {doc} expires in 1 day. Renew it in the app to keep taking jobs.,ඔබේ {doc} දින 1 කින් කල් ඉකුත් වේ. දිගටම jobs ගැනීමට app එකෙන් අලුත් කරන්න.,உங்கள் {doc} 1 நாளில் காலாவதியாகிறது. தொடர்ந்து வேலைகளைப் பெற app இல் புதுப்பிக்கவும்.,draft
+doc_expiring.body_other,Your {doc} expires in {days} days. Renew it in the app to keep taking jobs.,ඔබේ {doc} දින {days} කින් කල් ඉකුත් වේ. දිගටම jobs ගැනීමට app එකෙන් අලුත් කරන්න.,உங்கள் {doc} {days} நாட்களில் காலாவதியாகிறது. தொடர்ந்து வேலைகளைப் பெற app இல் புதுப்பிக்கவும்.,draft
+doc_expired.title,Document expired,ලේඛනය කල් ඉකුත් වී ඇත,ஆவணம் காலாவதியானது,draft
+doc_expired.body,{docs} expired. Renew it now — you can't go online until it's updated.,{docs} කල් ඉකුත් වී ඇත. දැන්ම අලුත් කරන්න — යාවත්කාලීන කරන තුරු online යා නොහැක.,{docs} காலாவதியானது. இப்போதே புதுப்பிக்கவும் — புதுப்பிக்கும் வரை online ஆக முடியாது.,draft
+doc.license,Driving license,රියදුරු බලපත්‍රය,ஓட்டுநர் உரிமம்,draft
+doc.insurance,Insurance,රක්ෂණය,காப்பீடு,draft
+doc.revenueLicense,Revenue license,ආදායම් බලපත්‍රය,வருவாய் உரிமம்,draft
+peak.title,🔥 Lots of orders in {area} right now!,🔥 {area} එකේ දැන් orders ගොඩක්!,🔥 {area} இல் இப்போது நிறைய ஆர்டர்கள்!,draft
+peak.body,Go online — jobs are coming in nearby right now.,Online වෙන්න — දැන් ළඟින්ම jobs ලැබෙනවා.,Online ஆகுங்கள் — இப்போது அருகில் வேலைகள் வருகின்றன.,draft
+peak.area_default,your area,ඔයාට ළඟ area,உங்கள் பகுதி,draft

@@ -5,6 +5,7 @@
  * Cells: a fixed lat/lng grid of CELL_DEG degrees (~2.2 km in Sri Lanka).
  */
 import {haversineKm} from "./rideFare";
+import {RiderLocale, riderText} from "./riderMessages";
 
 export const CELL_DEG = 0.02;
 export const COLOMBO_OFFSET_MIN = 330; // UTC+05:30, no DST
@@ -265,11 +266,14 @@ export function nextRiderState(
   return {lastSentAtMs: nowMs, dayKey, dayCount};
 }
 
-export function peakAlertText(label: string | undefined): {title: string; body: string} {
-  const area = label?.trim() ? label.trim() : "ඔයාට ළඟ area";
+export function peakAlertText(
+  label: string | undefined,
+  locale: RiderLocale = "en",
+): {title: string; body: string} {
+  const area = label?.trim() ? label.trim() : riderText("peak.area_default", locale);
   return {
-    title: `🔥 ${area} එකේ දැන් orders ගොඩක්!`,
-    body: "Online වෙන්න — දැන් ළඟින්ම jobs ලැබෙනවා.",
+    title: riderText("peak.title", locale, {area}),
+    body: riderText("peak.body", locale),
   };
 }
 

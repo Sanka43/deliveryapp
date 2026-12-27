@@ -11,6 +11,7 @@ import * as logger from "firebase-functions/logger";
 import {assertAdmin} from "./adminAuth";
 import {loadPlatformFeeConfig} from "./platformConfig";
 import {notifyRider} from "./riderNotify";
+import {formatRs} from "./riderMessages";
 import {
   applyCashEntry,
   applyCashSettlement,
@@ -194,20 +195,21 @@ export async function notifyCashHoldStarted(input: {
   const reason = cashHoldReason(input.counters, input.limits);
   const {brumLkr, shopLkr} = splitCashOwed(input.counters);
   const owedLkr = input.counters.cashOwedToAdminLkr;
-  const what = reason === "shop" ?
-    `You are holding Rs. ${shopLkr} of shop money, over the ` +
-      `Rs. ${input.limits.shopLkr} limit.` :
-    reason === "brum" ?
-      `You owe Rs. ${brumLkr} in BRUM fees, over the ` +
-        `Rs. ${input.limits.brumLkr} limit.` :
-      `You owe Rs. ${brumLkr} in BRUM fees and Rs. ${shopLkr} of shop ` +
-        "money, over both limits.";
   await notifyRider({
     riderId: input.riderId,
     notificationId: `cash_hold_${input.entryId}`,
     type: "cash_hold_started",
-    title: "Cash limit reached",
-    body: `${what} Hand it over to admin to start receiving jobs again.`,
+    msg: {
+      title: "cash_hold.title",
+      body: reason === "shop" ? "cash_hold.body_shop" :
+        reason === "brum" ? "cash_hold.body_brum" : "cash_hold.body_both",
+      vars: {
+        shop: formatRs(shopLkr),
+        brum: formatRs(brumLkr),
+        shopLimit: formatRs(input.limits.shopLkr),
+        brumLimit: formatRs(input.limits.brumLkr),
+      },
+    },
     amountLkr: owedLkr,
   });
 }
@@ -617,20 +619,21 @@ export const adminConfirmCashSettlement = onCall(
     });
 
     if (!result.alreadyDone) {
-      const creditNote = result.creditAddedLkr > 0 ?
-        ` The extra Rs. ${result.creditAddedLkr} is credited toward what ` +
-          "you owe next time." :
-        "";
+      const credit = result.creditAddedLkr > 0;
       await notifyRider({
         riderId,
         notificationId: `cash_settlement_${settlementId}_confirmed`,
         type: "cash_settlement_confirmed",
-        title: "Cash settled",
-        body: (result.holdActive ?
-          `Admin received Rs. ${result.amountLkr}. You are still over the ` +
-            "cash limit — hand over the rest to start receiving jobs again." :
-          `Admin received Rs. ${result.amountLkr}. You can accept rides again.`
-        ) + creditNote,
+        msg: {
+          title: "cash_settled.title",
+          body: result.holdActive ?
+            (credit ? "cash_settled.body_still_held_credit" : "cash_settled.body_still_held") :
+            (credit ? "cash_settled.body_credit" : "cash_settled.body"),
+          vars: {
+            amount: formatRs(result.amountLkr),
+            credit: formatRs(result.creditAddedLkr),
+          },
+        },
         amountLkr: result.amountLkr,
       });
     }
@@ -674,10 +677,11 @@ export const adminRejectCashSettlement = onCall(
         riderId,
         notificationId: `cash_settlement_${settlementId}_rejected`,
         type: "cash_settlement_rejected",
-        title: "Handover not confirmed",
-        body: reason ?
-          `Admin did not confirm your Rs. ${result.amountLkr} handover: ${reason}` :
-          `Admin did not confirm your Rs. ${result.amountLkr} handover.`,
+        msg: {
+          title: "cash_rejected.title",
+          body: reason ? "cash_rejected.body_reason" : "cash_rejected.body",
+          vars: {amount: formatRs(result.amountLkr), reason},
+        },
         amountLkr: result.amountLkr,
       });
     }

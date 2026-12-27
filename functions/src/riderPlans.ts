@@ -5,6 +5,7 @@ import {onDocumentUpdated} from "firebase-functions/v2/firestore";
 import * as logger from "firebase-functions/logger";
 import {assertAdmin} from "./adminAuth";
 import {notifyRider} from "./riderNotify";
+import {formatRs} from "./riderMessages";
 import {payHereCheckoutHash, payHereConfig} from "./rideFare";
 
 export type RiderPlanKey = "plan_1day" | "plan_7day" | "plan_14day" | "plan_30day";
@@ -620,8 +621,11 @@ export const buyRiderPlanWithWallet = onCall(
       riderId: riderUid,
       notificationId: `plan_${purchaseId}`,
       type: "rider_plan",
-      title: "Subscription Activated!",
-      body: `Your ${selectedPlan.title} is now active using your wallet balance. You can go online now!`,
+      msg: {
+        title: "plan_active.title",
+        body: "plan_active_wallet.body",
+        vars: {plan: selectedPlan.title},
+      },
       amountLkr: priceLkr,
     });
 
@@ -711,8 +715,11 @@ export const submitRiderPlanBankTransfer = onCall(
       riderId: riderUid,
       notificationId: `plan_slip_${purchaseId}`,
       type: "rider_plan",
-      title: "Bank Slip Received",
-      body: `Your deposit slip for ${selectedPlan.title} (Rs. ${selectedPlan.priceLkr}) is under review by Admin.`,
+      msg: {
+        title: "plan_slip.title",
+        body: "plan_slip.body",
+        vars: {plan: selectedPlan.title, amount: formatRs(selectedPlan.priceLkr)},
+      },
       amountLkr: selectedPlan.priceLkr,
     });
 
@@ -775,8 +782,11 @@ export const adminApproveRiderPlanPurchase = onCall(
       riderId: data.riderId,
       notificationId: `plan_approved_${purchaseId}`,
       type: "rider_plan",
-      title: "Subscription Approved!",
-      body: `Your bank deposit for ${data.planTitle} was verified and approved by Admin. Your plan is now active!`,
+      msg: {
+        title: "plan_approved.title",
+        body: "plan_approved.body",
+        vars: {plan: String(data.planTitle ?? "")},
+      },
       amountLkr: Number(data.priceLkr) || 0,
     });
 
@@ -835,8 +845,11 @@ export const adminRejectRiderPlanPurchase = onCall(
       riderId: data.riderId,
       notificationId: `plan_rejected_${purchaseId}`,
       type: "rider_plan",
-      title: "Subscription Rejected",
-      body: `Your bank transfer for ${data.planTitle} could not be approved. ${reason ? `Reason: ${reason}` : "Please check your slip and try again."}`,
+      msg: {
+        title: "plan_rejected.title",
+        body: reason ? "plan_rejected.body_reason" : "plan_rejected.body",
+        vars: {plan: String(data.planTitle ?? ""), reason: String(reason ?? "")},
+      },
     });
 
     logger.info("Admin rejected rider plan bank transfer", {

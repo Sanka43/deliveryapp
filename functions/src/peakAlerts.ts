@@ -2,6 +2,7 @@ import {Timestamp, getFirestore} from "firebase-admin/firestore";
 import {getMessaging} from "firebase-admin/messaging";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
+import {pickLocale, RiderLocale} from "./riderMessages";
 import {
   CellStat,
   GeoItem,
@@ -112,7 +113,8 @@ export async function loadOfflineRiders(): Promise<RiderAlertCandidate[]> {
       dayKey: typeof s?.dayKey === "string" ? s.dayKey : undefined,
       dayCount: typeof s?.dayCount === "number" ? s.dayCount : undefined,
       _token: String(d.fcmToken ?? "").trim(),
-    } as RiderAlertCandidate & {_token: string};
+      _locale: pickLocale(d),
+    } as RiderAlertCandidate & {_token: string; _locale: RiderLocale};
   });
 }
 
@@ -216,6 +218,7 @@ export async function runPeakAlerts(nowMs: number = Date.now()): Promise<{
   const riders = await loadOfflineRiders();
   const plan = planAlerts(riders, peaks, nowMs, cfg);
   const tokenOf = new Map(riders.map((r) => [r.riderId, (r as RiderAlertCandidate & {_token: string})._token]));
+  const localeOf = new Map(riders.map((r) => [r.riderId, (r as RiderAlertCandidate & {_locale: RiderLocale})._locale]));
   const stateOf = new Map(riders.map((r) => [r.riderId, r]));
 
   let sent = 0;
@@ -224,7 +227,7 @@ export async function runPeakAlerts(nowMs: number = Date.now()): Promise<{
     const ok = await sendPeakPush({
       rider: stateOf.get(p.riderId) ?? {riderId: p.riderId},
       token: tokenOf.get(p.riderId) ?? "",
-      text: peakAlertText(p.cell.label),
+      text: peakAlertText(p.cell.label, localeOf.get(p.riderId) ?? "en"),
       zoneId: p.cell.cell.id,
       lat: p.cell.cell.centerLat,
       lng: p.cell.cell.centerLng,
