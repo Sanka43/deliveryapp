@@ -582,5 +582,252 @@
   "branchLabel": "Branch",
   "@branchLabel": {
     "description": "Bank branch label."
+  },
+  "phaseToStore": "To store",
+  "@phaseToStore": {
+    "description": "Trip phase pill."
+  },
+  "phaseAtStore": "At store",
+  "@phaseAtStore": {
+    "description": "Trip phase pill."
+  },
+  "phaseDelivering": "Delivering",
+  "@phaseDelivering": {
+    "description": "Trip phase pill."
+  },
+  "phaseAtCustomer": "At customer",
+  "@phaseAtCustomer": {
+    "description": "Trip phase pill."
+  },
+  "couldNotOpenMaps": "Could not open Google Maps",
+  "@couldNotOpenMaps": {
+    "description": "Snackbar."
+  },
+  "shopPhoneUnavailable": "Shop phone not available",
+  "@shopPhoneUnavailable": {
+    "description": "Snackbar."
+  },
+  "couldNotOpenDialer": "Could not open phone dialer",
+  "@couldNotOpenDialer": {
+    "description": "Snackbar."
+  },
+  "productsLabel": "Products",
+  "@productsLabel": {
+    "description": "Collect line: products amount."
+  },
+  "deliveryLabel": "Delivery",
+  "@deliveryLabel": {
+    "description": "Collect line: delivery fee."
+  },
+  "serviceChargeLabel": "Service charge",
+  "@serviceChargeLabel": {
+    "description": "Collect line: service charge."
+  },
+  "collectFromCustomer": "Collect from customer",
+  "@collectFromCustomer": {
+    "description": "Dialog title."
+  },
+  "tripKmDeliveryFee": "Trip {km} km · Delivery {fee}",
+  "@tripKmDeliveryFee": {
+    "description": "Trip distance and delivery fee.",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "collectProductsPlusDelivery": "Products {amount} + delivery",
+  "@collectProductsPlusDelivery": {
+    "description": "What to collect.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectProductsPlusDeliveryService": "Products {amount} + delivery + service charge",
+  "@collectProductsPlusDeliveryService": {
+    "description": "What to collect.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "productsPaidDeliveryOnly": "Products already paid — delivery only",
+  "@productsPaidDeliveryOnly": {
+    "description": "What to collect."
+  },
+  "productsPaidDeliveryService": "Products already paid — delivery + service charge",
+  "@productsPaidDeliveryService": {
+    "description": "What to collect."
+  },
+  "includesServiceCharge": "Includes service charge {amount}",
+  "@includesServiceCharge": {
+    "description": "Service charge note.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "askCustomerSmsCode": "Ask the customer for their 4-digit code from SMS",
+  "@askCustomerSmsCode": {
+    "description": "Guest delivery code prompt."
+  },
+  "confirmDelivered": "Confirm delivered",
+  "@confirmDelivered": {
+    "description": "Confirm delivery button."
+  },
+  "customerLabel": "Customer",
+  "@customerLabel": {
+    "description": "Customer label."
+  },
+  "backButton": "Back",
+  "@backButton": {
+    "description": "Back button."
+  },
+  "refreshOrderStatus": "Refresh order status",
+  "@refreshOrderStatus": {
+    "description": "Button."
+  },
+  "notAtDropoffYet": "You do not appear to be at the drop-off yet.",
+  "@notAtDropoffYet": {
+    "description": "Geofence warning."
+  },
+  "cashConfirmedHandOver": "Cash confirmed. Hand over the order to finish.",
+  "@cashConfirmedHandOver": {
+    "description": "Delivery dialog hint."
+  },
+  "confirmCashFirst": "Confirm the cash first, then mark the order delivered.",
+  "@confirmCashFirst": {
+    "description": "Delivery dialog hint."
+  },
+  "confirmHandedToCustomer": "Confirm you have handed the order to the customer.",
+  "@confirmHandedToCustomer": {
+    "description": "Delivery dialog hint."
+  },
+  "markDeliveredTitle": "Mark delivered?",
+  "@markDeliveredTitle": {
+    "description": "Dialog title."
+  },
+  "paidOnlineNoCash": "Paid online — no cash to collect",
+  "@paidOnlineNoCash": {
+    "description": "Dialog subtitle."
+  },
+  "collectCashThenHandOver": "Collect the cash, then hand over",
+  "@collectCashThenHandOver": {
+    "description": "Dialog subtitle."
+  },
+  "collectFromCustomerCaps": "COLLECT FROM CUSTOMER",
+  "@collectFromCustomerCaps": {
+    "description": "Section label."
+  },
+  "alreadyPaidDoNotCollect": "Already paid online. Do not collect any cash.",
+  "@alreadyPaidDoNotCollect": {
+    "description": "No cash note."
+  },
+  "nothingToCollect": "Nothing to collect for this order.",
+  "@nothingToCollect": {
+    "description": "No cash note."
+  },
+  "paymentReceived": "Payment received",
+  "@paymentReceived": {
+    "description": "Cash confirmed state."
+  },
+  "confirmAmountReceived": "Confirm {amount} received",
+  "@confirmAmountReceived": {
+    "description": "Confirm cash button.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "youMarker": "You",
+  "@youMarker": {
+    "description": "Map marker for rider."
+  },
+  "stopNumber": "Stop {n}",
+  "@stopNumber": {
+    "description": "Map stop marker.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "phaseToCustomer": "To customer",
+  "@phaseToCustomer": {
+    "description": "Trip phase."
+  },
+  "callShopTooltip": "Call shop",
+  "@callShopTooltip": {
+    "description": "Tooltip."
+  },
+  "navigateToStoreTooltip": "Navigate to store",
+  "@navigateToStoreTooltip": {
+    "description": "Tooltip."
+  },
+  "openMapsTooltip": "Open Maps",
+  "@openMapsTooltip": {
+    "description": "Tooltip."
+  },
+  "tripKmFee": "Trip {km} km · Fee {fee}",
+  "@tripKmFee": {
+    "description": "Live trip distance and fee.",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryFeeProductsPaid": "Delivery fee · products paid",
+  "@deliveryFeeProductsPaid": {
+    "description": "Fee line."
+  },
+  "deliveryAmount": "Delivery {amount}",
+  "@deliveryAmount": {
+    "description": "Delivery fee line.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectAmount": "Collect {amount}",
+  "@collectAmount": {
+    "description": "Cash to collect.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidOnlineNothingToCollect": "Paid online — nothing to collect",
+  "@paidOnlineNothingToCollect": {
+    "description": "No cash."
+  },
+  "stepStore": "1 · STORE",
+  "@stepStore": {
+    "description": "Step label."
+  },
+  "stepCustomer": "2 · CUSTOMER",
+  "@stepCustomer": {
+    "description": "Step label."
+  },
+  "pickedUpButton": "Picked up",
+  "@pickedUpButton": {
+    "description": "Slide action: order picked up."
+  },
+  "deliveredButton": "Delivered",
+  "@deliveredButton": {
+    "description": "Slide action: delivered."
   }
 }

@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -60,14 +61,18 @@ class RiderTripBottomPanel extends ConsumerWidget {
       riderTripEtaProvider(
         RiderTripEtaInput(
           target: target,
-          label: vendorLeg ? 'To store' : 'To customer',
+          label: vendorLeg
+              ? context.l10n.phaseToStore
+              : context.l10n.phaseToCustomer,
         ),
       ),
     );
     final Color legColor = vendorLeg
         ? AppColors.pickupGreen
         : AppColors.dropoffRed;
-    final String destinationTitle = vendorLeg ? order.storeName : 'Customer';
+    final String destinationTitle = vendorLeg
+        ? order.storeName
+        : context.l10n.customerLabel;
     final String destinationLine = vendorLeg
         ? pickupAddress
         : order.dropoffAddressSingleLine;
@@ -116,14 +121,16 @@ class RiderTripBottomPanel extends ConsumerWidget {
               if (onCallShop != null) ...<Widget>[
                 _OutlineIconButton(
                   icon: Icons.storefront_rounded,
-                  tooltip: 'Call shop',
+                  tooltip: context.l10n.callShopTooltip,
                   onPressed: busy ? null : onCallShop,
                 ),
                 const SizedBox(width: 10),
               ],
               _OutlineIconButton(
                 icon: Icons.navigation_rounded,
-                tooltip: vendorLeg ? 'Navigate to store' : 'Open Maps',
+                tooltip: vendorLeg
+                    ? context.l10n.navigateToStoreTooltip
+                    : context.l10n.openMapsTooltip,
                 highlight: true,
                 onPressed: busy ? null : onOpenMaps,
               ),
@@ -219,11 +226,15 @@ class RiderTripBottomPanel extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       liveTraveledKm != null
-                          ? 'Trip ${liveTraveledKm!.toStringAsFixed(1)} km · '
-                                'Fee ${LkrFormat.money(liveDeliveryFeeLkr!)}'
+                          ? context.l10n.tripKmFee(
+                              liveTraveledKm!.toStringAsFixed(1),
+                              LkrFormat.money(liveDeliveryFeeLkr!),
+                            )
                           : order.productsPaid
-                          ? 'Delivery fee · products paid'
-                          : 'Delivery ${LkrFormat.money(liveDeliveryFeeLkr!)}',
+                          ? context.l10n.deliveryFeeProductsPaid
+                          : context.l10n.deliveryAmount(
+                              LkrFormat.money(liveDeliveryFeeLkr!),
+                            ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppColors.onBrand.withValues(alpha: 0.78),
                         fontWeight: FontWeight.w600,
@@ -232,7 +243,9 @@ class RiderTripBottomPanel extends ConsumerWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Collect ${LkrFormat.money(liveCollectLkr!)}',
+                    context.l10n.collectAmount(
+                      LkrFormat.money(liveCollectLkr!),
+                    ),
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: AppColors.onBrand,
                       fontWeight: FontWeight.w800,
@@ -265,7 +278,7 @@ class RiderTripBottomPanel extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Paid online — nothing to collect',
+                      context.l10n.paidOnlineNothingToCollect,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -333,7 +346,7 @@ class _LegStepper extends StatelessWidget {
 
     return Row(
       children: <Widget>[
-        step('1 · STORE', vendorLeg, !vendorLeg),
+        step(context.l10n.stepStore, vendorLeg, !vendorLeg),
         Expanded(
           child: Container(
             height: 2,
@@ -344,7 +357,7 @@ class _LegStepper extends StatelessWidget {
             ),
           ),
         ),
-        step('2 · CUSTOMER', !vendorLeg, false),
+        step(context.l10n.stepCustomer, !vendorLeg, false),
       ],
     );
   }
@@ -370,7 +383,9 @@ class _OutlineIconButton extends StatelessWidget {
       color: highlight ? cs.primaryContainer : cs.surfaceContainerLow,
       shape: CircleBorder(
         side: BorderSide(
-          color: highlight ? cs.primary.withValues(alpha: 0.4) : cs.outlineVariant,
+          color: highlight
+              ? cs.primary.withValues(alpha: 0.4)
+              : cs.outlineVariant,
         ),
       ),
       child: SizedBox(
@@ -413,7 +428,7 @@ class _PrimaryAction extends StatelessWidget {
     switch (phase) {
       case RiderTripPhase.navigateToVendor:
       case RiderTripPhase.atVendor:
-        label = 'Picked up';
+        label = context.l10n.pickedUpButton;
         onPressed = busy ? null : onOrderPickedUp;
         bg = AppColors.onlineGreen;
         icon = Icons.shopping_bag_rounded;
@@ -422,12 +437,12 @@ class _PrimaryAction extends StatelessWidget {
       case RiderTripPhase.navigateToStop2:
       case RiderTripPhase.atStop2:
       case RiderTripPhase.navigateToCustomer:
-        label = 'Delivered';
+        label = context.l10n.deliveredButton;
         onPressed = busy ? null : onDelivered;
         bg = AppColors.dropoffRed;
         icon = Icons.check_circle_rounded;
       case RiderTripPhase.atCustomer:
-        label = 'Confirm delivered';
+        label = context.l10n.confirmDelivered;
         onPressed = busy ? null : onDelivered;
         bg = AppColors.dropoffRed;
         icon = Icons.check_circle_rounded;

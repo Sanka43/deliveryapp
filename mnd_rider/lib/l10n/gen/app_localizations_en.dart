@@ -430,4 +430,176 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get branchLabel => 'Branch';
+
+  @override
+  String get phaseToStore => 'To store';
+
+  @override
+  String get phaseAtStore => 'At store';
+
+  @override
+  String get phaseDelivering => 'Delivering';
+
+  @override
+  String get phaseAtCustomer => 'At customer';
+
+  @override
+  String get couldNotOpenMaps => 'Could not open Google Maps';
+
+  @override
+  String get shopPhoneUnavailable => 'Shop phone not available';
+
+  @override
+  String get couldNotOpenDialer => 'Could not open phone dialer';
+
+  @override
+  String get productsLabel => 'Products';
+
+  @override
+  String get deliveryLabel => 'Delivery';
+
+  @override
+  String get serviceChargeLabel => 'Service charge';
+
+  @override
+  String get collectFromCustomer => 'Collect from customer';
+
+  @override
+  String tripKmDeliveryFee(String km, String fee) {
+    return 'Trip $km km · Delivery $fee';
+  }
+
+  @override
+  String collectProductsPlusDelivery(String amount) {
+    return 'Products $amount + delivery';
+  }
+
+  @override
+  String collectProductsPlusDeliveryService(String amount) {
+    return 'Products $amount + delivery + service charge';
+  }
+
+  @override
+  String get productsPaidDeliveryOnly =>
+      'Products already paid — delivery only';
+
+  @override
+  String get productsPaidDeliveryService =>
+      'Products already paid — delivery + service charge';
+
+  @override
+  String includesServiceCharge(String amount) {
+    return 'Includes service charge $amount';
+  }
+
+  @override
+  String get askCustomerSmsCode =>
+      'Ask the customer for their 4-digit code from SMS';
+
+  @override
+  String get confirmDelivered => 'Confirm delivered';
+
+  @override
+  String get customerLabel => 'Customer';
+
+  @override
+  String get backButton => 'Back';
+
+  @override
+  String get refreshOrderStatus => 'Refresh order status';
+
+  @override
+  String get notAtDropoffYet => 'You do not appear to be at the drop-off yet.';
+
+  @override
+  String get cashConfirmedHandOver =>
+      'Cash confirmed. Hand over the order to finish.';
+
+  @override
+  String get confirmCashFirst =>
+      'Confirm the cash first, then mark the order delivered.';
+
+  @override
+  String get confirmHandedToCustomer =>
+      'Confirm you have handed the order to the customer.';
+
+  @override
+  String get markDeliveredTitle => 'Mark delivered?';
+
+  @override
+  String get paidOnlineNoCash => 'Paid online — no cash to collect';
+
+  @override
+  String get collectCashThenHandOver => 'Collect the cash, then hand over';
+
+  @override
+  String get collectFromCustomerCaps => 'COLLECT FROM CUSTOMER';
+
+  @override
+  String get alreadyPaidDoNotCollect =>
+      'Already paid online. Do not collect any cash.';
+
+  @override
+  String get nothingToCollect => 'Nothing to collect for this order.';
+
+  @override
+  String get paymentReceived => 'Payment received';
+
+  @override
+  String confirmAmountReceived(String amount) {
+    return 'Confirm $amount received';
+  }
+
+  @override
+  String get youMarker => 'You';
+
+  @override
+  String stopNumber(String n) {
+    return 'Stop $n';
+  }
+
+  @override
+  String get phaseToCustomer => 'To customer';
+
+  @override
+  String get callShopTooltip => 'Call shop';
+
+  @override
+  String get navigateToStoreTooltip => 'Navigate to store';
+
+  @override
+  String get openMapsTooltip => 'Open Maps';
+
+  @override
+  String tripKmFee(String km, String fee) {
+    return 'Trip $km km · Fee $fee';
+  }
+
+  @override
+  String get deliveryFeeProductsPaid => 'Delivery fee · products paid';
+
+  @override
+  String deliveryAmount(String amount) {
+    return 'Delivery $amount';
+  }
+
+  @override
+  String collectAmount(String amount) {
+    return 'Collect $amount';
+  }
+
+  @override
+  String get paidOnlineNothingToCollect => 'Paid online — nothing to collect';
+
+  @override
+  String get stepStore => '1 · STORE';
+
+  @override
+  String get stepCustomer => '2 · CUSTOMER';
+
+  @override
+  String get pickedUpButton => 'Picked up';
+
+  @override
+  String get deliveredButton => 'Delivered';
 }

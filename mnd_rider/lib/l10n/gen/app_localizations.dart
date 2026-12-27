@@ -855,6 +855,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Branch'**
   String get branchLabel;
+
+  /// Trip phase pill.
+  ///
+  /// In en, this message translates to:
+  /// **'To store'**
+  String get phaseToStore;
+
+  /// Trip phase pill.
+  ///
+  /// In en, this message translates to:
+  /// **'At store'**
+  String get phaseAtStore;
+
+  /// Trip phase pill.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivering'**
+  String get phaseDelivering;
+
+  /// Trip phase pill.
+  ///
+  /// In en, this message translates to:
+  /// **'At customer'**
+  String get phaseAtCustomer;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Google Maps'**
+  String get couldNotOpenMaps;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop phone not available'**
+  String get shopPhoneUnavailable;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open phone dialer'**
+  String get couldNotOpenDialer;
+
+  /// Collect line: products amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get productsLabel;
+
+  /// Collect line: delivery fee.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get deliveryLabel;
+
+  /// Collect line: service charge.
+  ///
+  /// In en, this message translates to:
+  /// **'Service charge'**
+  String get serviceChargeLabel;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect from customer'**
+  String get collectFromCustomer;
+
+  /// Trip distance and delivery fee.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip {km} km · Delivery {fee}'**
+  String tripKmDeliveryFee(String km, String fee);
+
+  /// What to collect.
+  ///
+  /// In en, this message translates to:
+  /// **'Products {amount} + delivery'**
+  String collectProductsPlusDelivery(String amount);
+
+  /// What to collect.
+  ///
+  /// In en, this message translates to:
+  /// **'Products {amount} + delivery + service charge'**
+  String collectProductsPlusDeliveryService(String amount);
+
+  /// What to collect.
+  ///
+  /// In en, this message translates to:
+  /// **'Products already paid — delivery only'**
+  String get productsPaidDeliveryOnly;
+
+  /// What to collect.
+  ///
+  /// In en, this message translates to:
+  /// **'Products already paid — delivery + service charge'**
+  String get productsPaidDeliveryService;
+
+  /// Service charge note.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes service charge {amount}'**
+  String includesServiceCharge(String amount);
+
+  /// Guest delivery code prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the customer for their 4-digit code from SMS'**
+  String get askCustomerSmsCode;
+
+  /// Confirm delivery button.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm delivered'**
+  String get confirmDelivered;
+
+  /// Customer label.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customerLabel;
+
+  /// Back button.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get backButton;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh order status'**
+  String get refreshOrderStatus;
+
+  /// Geofence warning.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not appear to be at the drop-off yet.'**
+  String get notAtDropoffYet;
+
+  /// Delivery dialog hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash confirmed. Hand over the order to finish.'**
+  String get cashConfirmedHandOver;
+
+  /// Delivery dialog hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the cash first, then mark the order delivered.'**
+  String get confirmCashFirst;
+
+  /// Delivery dialog hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm you have handed the order to the customer.'**
+  String get confirmHandedToCustomer;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark delivered?'**
+  String get markDeliveredTitle;
+
+  /// Dialog subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid online — no cash to collect'**
+  String get paidOnlineNoCash;
+
+  /// Dialog subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect the cash, then hand over'**
+  String get collectCashThenHandOver;
+
+  /// Section label.
+  ///
+  /// In en, this message translates to:
+  /// **'COLLECT FROM CUSTOMER'**
+  String get collectFromCustomerCaps;
+
+  /// No cash note.
+  ///
+  /// In en, this message translates to:
+  /// **'Already paid online. Do not collect any cash.'**
+  String get alreadyPaidDoNotCollect;
+
+  /// No cash note.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to collect for this order.'**
+  String get nothingToCollect;
+
+  /// Cash confirmed state.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received'**
+  String get paymentReceived;
+
+  /// Confirm cash button.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {amount} received'**
+  String confirmAmountReceived(String amount);
+
+  /// Map marker for rider.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get youMarker;
+
+  /// Map stop marker.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop {n}'**
+  String stopNumber(String n);
+
+  /// Trip phase.
+  ///
+  /// In en, this message translates to:
+  /// **'To customer'**
+  String get phaseToCustomer;
+
+  /// Tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Call shop'**
+  String get callShopTooltip;
+
+  /// Tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate to store'**
+  String get navigateToStoreTooltip;
+
+  /// Tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Maps'**
+  String get openMapsTooltip;
+
+  /// Live trip distance and fee.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip {km} km · Fee {fee}'**
+  String tripKmFee(String km, String fee);
+
+  /// Fee line.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery fee · products paid'**
+  String get deliveryFeeProductsPaid;
+
+  /// Delivery fee line.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery {amount}'**
+  String deliveryAmount(String amount);
+
+  /// Cash to collect.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {amount}'**
+  String collectAmount(String amount);
+
+  /// No cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid online — nothing to collect'**
+  String get paidOnlineNothingToCollect;
+
+  /// Step label.
+  ///
+  /// In en, this message translates to:
+  /// **'1 · STORE'**
+  String get stepStore;
+
+  /// Step label.
+  ///
+  /// In en, this message translates to:
+  /// **'2 · CUSTOMER'**
+  String get stepCustomer;
+
+  /// Slide action: order picked up.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get pickedUpButton;
+
+  /// Slide action: delivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get deliveredButton;
 }
 
 class _AppLocalizationsDelegate

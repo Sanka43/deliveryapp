@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
@@ -79,9 +80,7 @@ class _RiderDeliveryConfirmDialogState
               _Header(isPrepaidOnline: widget.isPrepaidOnline),
               if (widget.awayFromDropoff) ...<Widget>[
                 const SizedBox(height: AppSpacing.md),
-                const _WarningBand(
-                  text: 'You do not appear to be at the drop-off yet.',
-                ),
+                _WarningBand(text: context.l10n.notAtDropoffYet),
               ],
               const SizedBox(height: AppSpacing.md),
               if (_needsCash)
@@ -103,9 +102,9 @@ class _RiderDeliveryConfirmDialogState
               Text(
                 _needsCash
                     ? (_paymentConfirmed
-                          ? 'Cash confirmed. Hand over the order to finish.'
-                          : 'Confirm the cash first, then mark the order delivered.')
-                    : 'Confirm you have handed the order to the customer.',
+                          ? context.l10n.cashConfirmedHandOver
+                          : context.l10n.confirmCashFirst)
+                    : context.l10n.confirmHandedToCustomer,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: cs.onSurfaceVariant,
@@ -120,7 +119,7 @@ class _RiderDeliveryConfirmDialogState
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.cancelButton),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -140,8 +139,8 @@ class _RiderDeliveryConfirmDialogState
                           ),
                         ),
                       ),
-                      child: const Text(
-                        'Confirm delivered',
+                      child: Text(
+                        context.l10n.confirmDelivered,
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -188,7 +187,7 @@ class _Header extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(
-                'Mark delivered?',
+                context.l10n.markDeliveredTitle,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
@@ -196,8 +195,8 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 isPrepaidOnline
-                    ? 'Paid online — no cash to collect'
-                    : 'Collect the cash, then hand over',
+                    ? context.l10n.paidOnlineNoCash
+                    : context.l10n.collectCashThenHandOver,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: cs.onSurfaceVariant,
                 ),
@@ -276,7 +275,7 @@ class _CollectCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            'COLLECT FROM CUSTOMER',
+            context.l10n.collectFromCustomerCaps,
             style: theme.textTheme.labelSmall?.copyWith(
               color: cs.onSurfaceVariant,
               fontWeight: FontWeight.w800,
@@ -297,7 +296,10 @@ class _CollectCard extends StatelessWidget {
           ),
           if (breakdown.isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.sm),
-            Divider(height: 1, color: AppColors.onlineGreen.withValues(alpha: 0.3)),
+            Divider(
+              height: 1,
+              color: AppColors.onlineGreen.withValues(alpha: 0.3),
+            ),
             const SizedBox(height: AppSpacing.sm),
             for (final RiderCollectLine line in breakdown)
               Padding(
@@ -356,8 +358,8 @@ class _PrepaidCard extends StatelessWidget {
           Expanded(
             child: Text(
               isPrepaidOnline
-                  ? 'Already paid online. Do not collect any cash.'
-                  : 'Nothing to collect for this order.',
+                  ? context.l10n.alreadyPaidDoNotCollect
+                  : context.l10n.nothingToCollect,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: cs.onSurface,
                 fontWeight: FontWeight.w600,
@@ -387,8 +389,8 @@ class _PaymentConfirmButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final String label = confirmed
-        ? 'Payment received'
-        : 'Confirm ${LkrFormat.money(amountLkr)} received';
+        ? context.l10n.paymentReceived
+        : context.l10n.confirmAmountReceived(LkrFormat.money(amountLkr));
 
     if (confirmed) {
       return FilledButton.icon(

@@ -128,3 +128,52 @@ accountNumberCopied,Account number copied.,ගිණුම් අංකය ප�
 accountNameLabel,Account name,ගිණුමේ නම,கணக்குப் பெயர்,HIGH,draft
 copyButton,Copy,පිටපත් කරන්න,நகலெடு,LOW,draft
 branchLabel,Branch,ශාඛාව,கிளை,HIGH,draft
+phaseToStore,To store,කඩය වෙත,கடைக்கு,LOW,draft
+phaseAtStore,At store,කඩයේ,கடையில்,LOW,draft
+phaseDelivering,Delivering,බෙදා හරිමින්,டெலிவரி செய்கிறது,LOW,draft
+phaseAtCustomer,At customer,පාරිභෝගිකයා ළඟ,வாடிக்கையாளரிடம்,LOW,draft
+couldNotOpenMaps,Could not open Google Maps,Google Maps විවෘත කළ නොහැකි විය,Google Maps ஐத் திறக்க முடியவில்லை,LOW,draft
+shopPhoneUnavailable,Shop phone not available,කඩයේ දුරකථන අංකය නැත,கடையின் தொலைபேசி எண் இல்லை,LOW,draft
+couldNotOpenDialer,Could not open phone dialer,දුරකථන ඩයලරය විවෘත කළ නොහැකි විය,தொலைபேசி டயலரைத் திறக்க முடியவில்லை,LOW,draft
+productsLabel,Products,භාණ්ඩ,பொருட்கள்,HIGH,draft
+deliveryLabel,Delivery,බෙදාහැරීම,டெலிவரி,HIGH,draft
+serviceChargeLabel,Service charge,සේවා ගාස්තුව,சேவைக் கட்டணம்,HIGH,draft
+collectFromCustomer,Collect from customer,පාරිභෝගිකයාගෙන් අයකර ගන්න,வாடிக்கையாளரிடம் வசூலிக்கவும்,HIGH,draft
+tripKmDeliveryFee,Trip {km} km · Delivery {fee},ගමන කි.මී. {km} · බෙදාහැරීම {fee},பயணம் {km} கி.மீ. · டெலிவரி {fee},HIGH,draft
+collectProductsPlusDelivery,Products {amount} + delivery,භාණ්ඩ {amount} + බෙදාහැරීම,பொருட்கள் {amount} + டெலிவரி,HIGH,draft
+collectProductsPlusDeliveryService,Products {amount} + delivery + service charge,භාණ්ඩ {amount} + බෙදාහැරීම + සේවා ගාස්තුව,பொருட்கள் {amount} + டெலிவரி + சேவைக் கட்டணம்,HIGH,draft
+productsPaidDeliveryOnly,Products already paid — delivery only,භාණ්ඩ දැනටමත් ගෙවා ඇත — බෙදාහැරීම පමණි,பொருட்கள் ஏற்கனவே செலுத்தப்பட்டன — டெலிவரி மட்டும்,HIGH,draft
+productsPaidDeliveryService,Products already paid — delivery + service charge,භාණ්ඩ දැනටමත් ගෙවා ඇත — බෙදාහැරීම + සේවා ගාස්තුව,பொருட்கள் ஏற்கனவே செலுத்தப்பட்டன — டெலிவரி + சேவைக் கட்டணம்,HIGH,draft
+includesServiceCharge,Includes service charge {amount},සේවා ගාස්තුව {amount} ඇතුළත්,சேவைக் கட்டணம் {amount} உட்பட,HIGH,draft
+askCustomerSmsCode,Ask the customer for their 4-digit code from SMS,SMS එකෙන් ලැබුණු ඉලක්කම් 4 කේතය පාරිභෝගිකයාගෙන් අසන්න,SMS இல் வந்த 4 இலக்கக் குறியீட்டை வாடிக்கையாளரிடம் கேட்கவும்,HIGH,draft
+confirmDelivered,Confirm delivered,බාර දුන් බව තහවුරු කරන්න,டெலிவரியை உறுதிப்படுத்தவும்,HIGH,draft
+customerLabel,Customer,පාරිභෝගිකයා,வாடிக்கையாளர்,LOW,draft
+backButton,Back,ආපසු,பின்செல்,LOW,draft
+refreshOrderStatus,Refresh order status,ඇණවුමේ තත්ත්වය යාවත්කාලීන කරන්න,ஆர்டர் நிலையைப் புதுப்பிக்கவும்,LOW,draft
+notAtDropoffYet,You do not appear to be at the drop-off yet.,ඔබ තවම බාර දෙන ස්ථානයේ සිටින බවක් නොපෙනේ.,நீங்கள் இன்னும் ஒப்படைக்கும் இடத்தில் இருப்பதாகத் தெரியவில்லை.,HIGH,draft
+cashConfirmedHandOver,Cash confirmed. Hand over the order to finish.,මුදල් තහවුරුයි. අවසන් කිරීමට ඇණවුම භාර දෙන්න.,பணம் உறுதிப்படுத்தப்பட்டது. முடிக்க ஆர்டரை ஒப்படைக்கவும்.,HIGH,draft
+confirmCashFirst,"Confirm the cash first, then mark the order delivered.","පළමුව මුදල් තහවුරු කර, පසුව ඇණවුම බාර දුන් බව සලකුණු කරන්න.","முதலில் பணத்தை உறுதிப்படுத்தி, பின்னர் ஆர்டரை டெலிவரி செய்ததாகக் குறிக்கவும்.",HIGH,draft
+confirmHandedToCustomer,Confirm you have handed the order to the customer.,ඔබ ඇණවුම පාරිභෝගිකයාට භාර දුන් බව තහවුරු කරන්න.,ஆர்டரை வாடிக்கையாளரிடம் ஒப்படைத்ததை உறுதிப்படுத்தவும்.,HIGH,draft
+markDeliveredTitle,Mark delivered?,බාර දුන් බව සලකුණු කරනවාද?,டெலிவரி செய்ததாகக் குறிக்கவா?,HIGH,draft
+paidOnlineNoCash,Paid online — no cash to collect,ඔන්ලයින් ගෙවා ඇත — අයකර ගත යුතු මුදල් නැත,ஆன்லைனில் செலுத்தப்பட்டது — வசூலிக்க பணம் இல்லை,HIGH,draft
+collectCashThenHandOver,"Collect the cash, then hand over","මුදල් අයකර ගෙන, පසුව භාර දෙන්න","பணத்தை வசூலித்து, பின்னர் ஒப்படைக்கவும்",HIGH,draft
+collectFromCustomerCaps,COLLECT FROM CUSTOMER,පාරිභෝගිකයාගෙන් අයකර ගන්න,வாடிக்கையாளரிடம் வசூலிக்கவும்,HIGH,draft
+alreadyPaidDoNotCollect,Already paid online. Do not collect any cash.,දැනටමත් ඔන්ලයින් ගෙවා ඇත. කිසිදු මුදලක් අයකර නොගන්න.,ஏற்கனவே ஆன்லைனில் செலுத்தப்பட்டது. எந்தப் பணமும் வசூலிக்க வேண்டாம்.,HIGH,draft
+nothingToCollect,Nothing to collect for this order.,මෙම ඇණවුමට අයකර ගත යුතු කිසිවක් නැත.,இந்த ஆர்டருக்கு வசூலிக்க எதுவும் இல்லை.,HIGH,draft
+paymentReceived,Payment received,ගෙවීම ලැබුණා,கட்டணம் பெறப்பட்டது,HIGH,draft
+confirmAmountReceived,Confirm {amount} received,{amount} ලැබුණු බව තහවුරු කරන්න,{amount} பெற்றதை உறுதிப்படுத்தவும்,HIGH,draft
+youMarker,You,ඔබ,நீங்கள்,LOW,draft
+stopNumber,Stop {n},නැවතුම {n},நிறுத்தம் {n},LOW,draft
+phaseToCustomer,To customer,පාරිභෝගිකයා වෙත,வாடிக்கையாளரிடம்,LOW,draft
+callShopTooltip,Call shop,කඩයට අමතන්න,கடையை அழைக்கவும்,LOW,draft
+navigateToStoreTooltip,Navigate to store,කඩයට මඟ පෙන්වන්න,கடைக்கு வழிசெலுத்தவும்,LOW,draft
+openMapsTooltip,Open Maps,Maps විවෘත කරන්න,Maps ஐத் திறக்கவும்,LOW,draft
+tripKmFee,Trip {km} km · Fee {fee},ගමන කි.මී. {km} · ගාස්තුව {fee},பயணம் {km} கி.மீ. · கட்டணம் {fee},HIGH,draft
+deliveryFeeProductsPaid,Delivery fee · products paid,බෙදාහැරීමේ ගාස්තුව · භාණ්ඩ ගෙවා ඇත,டெலிவரி கட்டணம் · பொருட்கள் செலுத்தப்பட்டன,HIGH,draft
+deliveryAmount,Delivery {amount},බෙදාහැරීම {amount},டெலிவரி {amount},HIGH,draft
+collectAmount,Collect {amount},{amount} අයකර ගන්න,{amount} வசூலிக்கவும்,HIGH,draft
+paidOnlineNothingToCollect,Paid online — nothing to collect,ඔන්ලයින් ගෙවා ඇත — අයකර ගත යුතු කිසිවක් නැත,ஆன்லைனில் செலுத்தப்பட்டது — வசூலிக்க எதுவும் இல்லை,HIGH,draft
+stepStore,1 · STORE,1 · කඩය,1 · கடை,LOW,draft
+stepCustomer,2 · CUSTOMER,2 · පාරිභෝගිකයා,2 · வாடிக்கையாளர்,LOW,draft
+pickedUpButton,Picked up,රැගෙන ගියා,பெறப்பட்டது,HIGH,draft
+deliveredButton,Delivered,බාර දුන්නා,டெலிவரி செய்யப்பட்டது,HIGH,draft

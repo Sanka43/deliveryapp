@@ -438,4 +438,181 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get branchLabel => 'கிளை';
+
+  @override
+  String get phaseToStore => 'கடைக்கு';
+
+  @override
+  String get phaseAtStore => 'கடையில்';
+
+  @override
+  String get phaseDelivering => 'டெலிவரி செய்கிறது';
+
+  @override
+  String get phaseAtCustomer => 'வாடிக்கையாளரிடம்';
+
+  @override
+  String get couldNotOpenMaps => 'Google Maps ஐத் திறக்க முடியவில்லை';
+
+  @override
+  String get shopPhoneUnavailable => 'கடையின் தொலைபேசி எண் இல்லை';
+
+  @override
+  String get couldNotOpenDialer => 'தொலைபேசி டயலரைத் திறக்க முடியவில்லை';
+
+  @override
+  String get productsLabel => 'பொருட்கள்';
+
+  @override
+  String get deliveryLabel => 'டெலிவரி';
+
+  @override
+  String get serviceChargeLabel => 'சேவைக் கட்டணம்';
+
+  @override
+  String get collectFromCustomer => 'வாடிக்கையாளரிடம் வசூலிக்கவும்';
+
+  @override
+  String tripKmDeliveryFee(String km, String fee) {
+    return 'பயணம் $km கி.மீ. · டெலிவரி $fee';
+  }
+
+  @override
+  String collectProductsPlusDelivery(String amount) {
+    return 'பொருட்கள் $amount + டெலிவரி';
+  }
+
+  @override
+  String collectProductsPlusDeliveryService(String amount) {
+    return 'பொருட்கள் $amount + டெலிவரி + சேவைக் கட்டணம்';
+  }
+
+  @override
+  String get productsPaidDeliveryOnly =>
+      'பொருட்கள் ஏற்கனவே செலுத்தப்பட்டன — டெலிவரி மட்டும்';
+
+  @override
+  String get productsPaidDeliveryService =>
+      'பொருட்கள் ஏற்கனவே செலுத்தப்பட்டன — டெலிவரி + சேவைக் கட்டணம்';
+
+  @override
+  String includesServiceCharge(String amount) {
+    return 'சேவைக் கட்டணம் $amount உட்பட';
+  }
+
+  @override
+  String get askCustomerSmsCode =>
+      'SMS இல் வந்த 4 இலக்கக் குறியீட்டை வாடிக்கையாளரிடம் கேட்கவும்';
+
+  @override
+  String get confirmDelivered => 'டெலிவரியை உறுதிப்படுத்தவும்';
+
+  @override
+  String get customerLabel => 'வாடிக்கையாளர்';
+
+  @override
+  String get backButton => 'பின்செல்';
+
+  @override
+  String get refreshOrderStatus => 'ஆர்டர் நிலையைப் புதுப்பிக்கவும்';
+
+  @override
+  String get notAtDropoffYet =>
+      'நீங்கள் இன்னும் ஒப்படைக்கும் இடத்தில் இருப்பதாகத் தெரியவில்லை.';
+
+  @override
+  String get cashConfirmedHandOver =>
+      'பணம் உறுதிப்படுத்தப்பட்டது. முடிக்க ஆர்டரை ஒப்படைக்கவும்.';
+
+  @override
+  String get confirmCashFirst =>
+      'முதலில் பணத்தை உறுதிப்படுத்தி, பின்னர் ஆர்டரை டெலிவரி செய்ததாகக் குறிக்கவும்.';
+
+  @override
+  String get confirmHandedToCustomer =>
+      'ஆர்டரை வாடிக்கையாளரிடம் ஒப்படைத்ததை உறுதிப்படுத்தவும்.';
+
+  @override
+  String get markDeliveredTitle => 'டெலிவரி செய்ததாகக் குறிக்கவா?';
+
+  @override
+  String get paidOnlineNoCash =>
+      'ஆன்லைனில் செலுத்தப்பட்டது — வசூலிக்க பணம் இல்லை';
+
+  @override
+  String get collectCashThenHandOver =>
+      'பணத்தை வசூலித்து, பின்னர் ஒப்படைக்கவும்';
+
+  @override
+  String get collectFromCustomerCaps => 'வாடிக்கையாளரிடம் வசூலிக்கவும்';
+
+  @override
+  String get alreadyPaidDoNotCollect =>
+      'ஏற்கனவே ஆன்லைனில் செலுத்தப்பட்டது. எந்தப் பணமும் வசூலிக்க வேண்டாம்.';
+
+  @override
+  String get nothingToCollect => 'இந்த ஆர்டருக்கு வசூலிக்க எதுவும் இல்லை.';
+
+  @override
+  String get paymentReceived => 'கட்டணம் பெறப்பட்டது';
+
+  @override
+  String confirmAmountReceived(String amount) {
+    return '$amount பெற்றதை உறுதிப்படுத்தவும்';
+  }
+
+  @override
+  String get youMarker => 'நீங்கள்';
+
+  @override
+  String stopNumber(String n) {
+    return 'நிறுத்தம் $n';
+  }
+
+  @override
+  String get phaseToCustomer => 'வாடிக்கையாளரிடம்';
+
+  @override
+  String get callShopTooltip => 'கடையை அழைக்கவும்';
+
+  @override
+  String get navigateToStoreTooltip => 'கடைக்கு வழிசெலுத்தவும்';
+
+  @override
+  String get openMapsTooltip => 'Maps ஐத் திறக்கவும்';
+
+  @override
+  String tripKmFee(String km, String fee) {
+    return 'பயணம் $km கி.மீ. · கட்டணம் $fee';
+  }
+
+  @override
+  String get deliveryFeeProductsPaid =>
+      'டெலிவரி கட்டணம் · பொருட்கள் செலுத்தப்பட்டன';
+
+  @override
+  String deliveryAmount(String amount) {
+    return 'டெலிவரி $amount';
+  }
+
+  @override
+  String collectAmount(String amount) {
+    return '$amount வசூலிக்கவும்';
+  }
+
+  @override
+  String get paidOnlineNothingToCollect =>
+      'ஆன்லைனில் செலுத்தப்பட்டது — வசூலிக்க எதுவும் இல்லை';
+
+  @override
+  String get stepStore => '1 · கடை';
+
+  @override
+  String get stepCustomer => '2 · வாடிக்கையாளர்';
+
+  @override
+  String get pickedUpButton => 'பெறப்பட்டது';
+
+  @override
+  String get deliveredButton => 'டெலிவரி செய்யப்பட்டது';
 }

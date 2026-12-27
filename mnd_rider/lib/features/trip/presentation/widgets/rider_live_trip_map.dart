@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -237,7 +238,7 @@ class _RiderLiveTripMapState extends ConsumerState<RiderLiveTripMap> {
           markerId: const MarkerId('rider'),
           position: rider,
           anchor: const Offset(0.5, 0.5),
-          infoWindow: const InfoWindow(title: 'You'),
+          infoWindow: InfoWindow(title: context.l10n.youMarker),
           icon: RiderMapMarkers.iconFor(vehicleType),
         ),
       );
@@ -271,7 +272,7 @@ class _RiderLiveTripMapState extends ConsumerState<RiderLiveTripMap> {
     for (int i = 0; i < widget.stopPositions.length; i++) {
       final String title = i < widget.stopTitles.length
           ? widget.stopTitles[i]
-          : 'Stop ${i + 1}';
+          : context.l10n.stopNumber('${i + 1}');
       markers.add(
         Marker(
           markerId: MarkerId('stop_$i'),

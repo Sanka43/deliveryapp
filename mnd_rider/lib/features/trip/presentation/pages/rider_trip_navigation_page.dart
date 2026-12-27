@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -113,24 +114,26 @@ class _RiderTripNavigationPageState
   (String, RiderStatusPillTone) get _phaseChrome {
     switch (_phase) {
       case RiderTripPhase.navigateToVendor:
-        return ('To store', RiderStatusPillTone.arriving);
+        return (context.l10n.phaseToStore, RiderStatusPillTone.arriving);
       case RiderTripPhase.atVendor:
-        return ('At store', RiderStatusPillTone.warning);
+        return (context.l10n.phaseAtStore, RiderStatusPillTone.warning);
       // Stop legs only apply to passenger rides, never delivery orders.
       case RiderTripPhase.navigateToStop1:
       case RiderTripPhase.atStop1:
       case RiderTripPhase.navigateToStop2:
       case RiderTripPhase.atStop2:
       case RiderTripPhase.navigateToCustomer:
-        return ('Delivering', RiderStatusPillTone.delivering);
+        return (context.l10n.phaseDelivering, RiderStatusPillTone.delivering);
       case RiderTripPhase.atCustomer:
-        return ('At customer', RiderStatusPillTone.delivering);
+        return (context.l10n.phaseAtCustomer, RiderStatusPillTone.delivering);
     }
   }
 
   Future<void> _openMaps({LatLng? target, required String address}) async {
-    final RiderVehicleType? profileVehicle =
-        ref.read(riderProfileStreamProvider).valueOrNull?.vehicleType;
+    final RiderVehicleType? profileVehicle = ref
+        .read(riderProfileStreamProvider)
+        .valueOrNull
+        ?.vehicleType;
     final bool isBike = profileVehicle == RiderVehicleType.bike;
     final bool isWheel = profileVehicle == RiderVehicleType.threeWheeler;
     final bool avoidHighways = isBike || isWheel;
@@ -145,7 +148,7 @@ class _RiderTripNavigationPageState
     if (!mounted || ok) {
       return;
     }
-    showRiderSnackBar(context, 'Could not open Google Maps');
+    showRiderSnackBar(context, context.l10n.couldNotOpenMaps);
   }
 
   Future<void> _callShop() async {
@@ -155,13 +158,13 @@ class _RiderTripNavigationPageState
     final String digits = (phone ?? '').replaceAll(RegExp(r'[^\d+]'), '');
     if (digits.isEmpty) {
       if (mounted) {
-        showRiderSnackBar(context, 'Shop phone not available');
+        showRiderSnackBar(context, context.l10n.shopPhoneUnavailable);
       }
       return;
     }
     final Uri uri = Uri(scheme: 'tel', path: digits);
     if (!await launchUrl(uri) && mounted) {
-      showRiderSnackBar(context, 'Could not open phone dialer');
+      showRiderSnackBar(context, context.l10n.couldNotOpenDialer);
     }
   }
 
@@ -260,20 +263,23 @@ class _RiderTripNavigationPageState
     if (!_order.productsPaid) {
       lines.add(
         RiderCollectLine(
-          label: 'Products',
+          label: context.l10n.productsLabel,
           amountLkr: _order.subtotalLkr - _order.discountLkr,
         ),
       );
     }
     if (_order.deliveryFeeLkr > 0) {
       lines.add(
-        RiderCollectLine(label: 'Delivery', amountLkr: _order.deliveryFeeLkr),
+        RiderCollectLine(
+          label: context.l10n.deliveryLabel,
+          amountLkr: _order.deliveryFeeLkr,
+        ),
       );
     }
     if (_order.serviceChargeLkr > 0) {
       lines.add(
         RiderCollectLine(
-          label: 'Service charge',
+          label: context.l10n.serviceChargeLabel,
           amountLkr: _order.serviceChargeLkr,
         ),
       );
@@ -327,7 +333,7 @@ class _RiderTripNavigationPageState
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       Text(
-                        'Collect from customer',
+                        context.l10n.collectFromCustomer,
                         style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
                           color: cs.onSurface,
                           fontWeight: FontWeight.w700,
@@ -335,7 +341,10 @@ class _RiderTripNavigationPageState
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Trip ${km.toStringAsFixed(1)} km · Delivery ${LkrFormat.money(fee)}',
+                        context.l10n.tripKmDeliveryFee(
+                          km.toStringAsFixed(1),
+                          LkrFormat.money(fee),
+                        ),
                         style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
@@ -343,8 +352,17 @@ class _RiderTripNavigationPageState
                       if (!_order.productsPaid) ...<Widget>[
                         const SizedBox(height: 4),
                         Text(
-                          'Products ${LkrFormat.money(_order.subtotalLkr - _order.discountLkr)} + delivery'
-                          '${_order.serviceChargeLkr > 0 ? ' + service charge' : ''}',
+                          _order.serviceChargeLkr > 0
+                              ? context.l10n.collectProductsPlusDeliveryService(
+                                  LkrFormat.money(
+                                    _order.subtotalLkr - _order.discountLkr,
+                                  ),
+                                )
+                              : context.l10n.collectProductsPlusDelivery(
+                                  LkrFormat.money(
+                                    _order.subtotalLkr - _order.discountLkr,
+                                  ),
+                                ),
                           style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -352,8 +370,9 @@ class _RiderTripNavigationPageState
                       ] else ...<Widget>[
                         const SizedBox(height: 4),
                         Text(
-                          'Products already paid — delivery'
-                          '${_order.serviceChargeLkr > 0 ? ' + service charge' : ' only'}',
+                          _order.serviceChargeLkr > 0
+                              ? context.l10n.productsPaidDeliveryService
+                              : context.l10n.productsPaidDeliveryOnly,
                           style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -362,7 +381,9 @@ class _RiderTripNavigationPageState
                       if (_order.serviceChargeLkr > 0) ...<Widget>[
                         const SizedBox(height: 2),
                         Text(
-                          'Includes service charge ${LkrFormat.money(_order.serviceChargeLkr)}',
+                          context.l10n.includesServiceCharge(
+                            LkrFormat.money(_order.serviceChargeLkr),
+                          ),
                           style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -380,7 +401,7 @@ class _RiderTripNavigationPageState
                       if (isGuest) ...<Widget>[
                         const SizedBox(height: 20),
                         Text(
-                          'Ask the customer for their 4-digit code from SMS',
+                          context.l10n.askCustomerSmsCode,
                           style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
                             color: cs.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
@@ -414,11 +435,11 @@ class _RiderTripNavigationPageState
                         onPressed: canConfirm
                             ? () => Navigator.of(ctx).pop(true)
                             : null,
-                        child: const Text('Confirm delivered'),
+                        child: Text(context.l10n.confirmDelivered),
                       ),
                       TextButton(
                         onPressed: () => Navigator.of(ctx).pop(false),
-                        child: const Text('Cancel'),
+                        child: Text(context.l10n.cancelButton),
                       ),
                     ],
                   ),
@@ -487,8 +508,9 @@ class _RiderTripNavigationPageState
     final String mapsAddress = _phase.isVendorLeg
         ? _pickupAddress
         : _order.dropoffAddressSingleLine;
-    final LatLng? target =
-        _phase.isVendorLeg ? _vendorPosition : _customerPosition;
+    final LatLng? target = _phase.isVendorLeg
+        ? _vendorPosition
+        : _customerPosition;
     final (String phaseLabel, RiderStatusPillTone phaseTone) = _phaseChrome;
     final String? shopPhone = ref
         .watch(vendorPhoneProvider(_order.vendorId))
@@ -512,7 +534,7 @@ class _RiderTripNavigationPageState
             vendorPosition: _vendorPosition,
             customerPosition: _customerPosition,
             vendorTitle: _order.storeName,
-            customerTitle: 'Customer',
+            customerTitle: context.l10n.customerLabel,
             topPadding: topChromePadding,
             bottomPadding: _sheetHeight + 16,
           ),
@@ -524,7 +546,7 @@ class _RiderTripNavigationPageState
                 children: <Widget>[
                   Semantics(
                     button: true,
-                    label: 'Back',
+                    label: context.l10n.backButton,
                     child: RiderMapChrome(
                       padding: EdgeInsets.zero,
                       borderRadius: 99,
@@ -549,7 +571,7 @@ class _RiderTripNavigationPageState
                   const Spacer(),
                   Semantics(
                     button: true,
-                    label: 'Refresh order status',
+                    label: context.l10n.refreshOrderStatus,
                     child: RiderMapChrome(
                       padding: EdgeInsets.zero,
                       borderRadius: 99,
@@ -609,10 +631,8 @@ class _RiderTripNavigationPageState
                     showPrepaidNote: onCustomerLeg && _order.isPrepaidOnline,
                     onOrderPickedUp: _onOrderPickedUp,
                     onDelivered: _onDelivered,
-                    onOpenMaps: () => _openMaps(
-                      target: target,
-                      address: mapsAddress,
-                    ),
+                    onOpenMaps: () =>
+                        _openMaps(target: target, address: mapsAddress),
                     onCallShop: (shopPhone != null && shopPhone.isNotEmpty)
                         ? _callShop
                         : null,

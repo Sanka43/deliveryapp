@@ -432,4 +432,177 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get branchLabel => 'ශාඛාව';
+
+  @override
+  String get phaseToStore => 'කඩය වෙත';
+
+  @override
+  String get phaseAtStore => 'කඩයේ';
+
+  @override
+  String get phaseDelivering => 'බෙදා හරිමින්';
+
+  @override
+  String get phaseAtCustomer => 'පාරිභෝගිකයා ළඟ';
+
+  @override
+  String get couldNotOpenMaps => 'Google Maps විවෘත කළ නොහැකි විය';
+
+  @override
+  String get shopPhoneUnavailable => 'කඩයේ දුරකථන අංකය නැත';
+
+  @override
+  String get couldNotOpenDialer => 'දුරකථන ඩයලරය විවෘත කළ නොහැකි විය';
+
+  @override
+  String get productsLabel => 'භාණ්ඩ';
+
+  @override
+  String get deliveryLabel => 'බෙදාහැරීම';
+
+  @override
+  String get serviceChargeLabel => 'සේවා ගාස්තුව';
+
+  @override
+  String get collectFromCustomer => 'පාරිභෝගිකයාගෙන් අයකර ගන්න';
+
+  @override
+  String tripKmDeliveryFee(String km, String fee) {
+    return 'ගමන කි.මී. $km · බෙදාහැරීම $fee';
+  }
+
+  @override
+  String collectProductsPlusDelivery(String amount) {
+    return 'භාණ්ඩ $amount + බෙදාහැරීම';
+  }
+
+  @override
+  String collectProductsPlusDeliveryService(String amount) {
+    return 'භාණ්ඩ $amount + බෙදාහැරීම + සේවා ගාස්තුව';
+  }
+
+  @override
+  String get productsPaidDeliveryOnly =>
+      'භාණ්ඩ දැනටමත් ගෙවා ඇත — බෙදාහැරීම පමණි';
+
+  @override
+  String get productsPaidDeliveryService =>
+      'භාණ්ඩ දැනටමත් ගෙවා ඇත — බෙදාහැරීම + සේවා ගාස්තුව';
+
+  @override
+  String includesServiceCharge(String amount) {
+    return 'සේවා ගාස්තුව $amount ඇතුළත්';
+  }
+
+  @override
+  String get askCustomerSmsCode =>
+      'SMS එකෙන් ලැබුණු ඉලක්කම් 4 කේතය පාරිභෝගිකයාගෙන් අසන්න';
+
+  @override
+  String get confirmDelivered => 'බාර දුන් බව තහවුරු කරන්න';
+
+  @override
+  String get customerLabel => 'පාරිභෝගිකයා';
+
+  @override
+  String get backButton => 'ආපසු';
+
+  @override
+  String get refreshOrderStatus => 'ඇණවුමේ තත්ත්වය යාවත්කාලීන කරන්න';
+
+  @override
+  String get notAtDropoffYet => 'ඔබ තවම බාර දෙන ස්ථානයේ සිටින බවක් නොපෙනේ.';
+
+  @override
+  String get cashConfirmedHandOver =>
+      'මුදල් තහවුරුයි. අවසන් කිරීමට ඇණවුම භාර දෙන්න.';
+
+  @override
+  String get confirmCashFirst =>
+      'පළමුව මුදල් තහවුරු කර, පසුව ඇණවුම බාර දුන් බව සලකුණු කරන්න.';
+
+  @override
+  String get confirmHandedToCustomer =>
+      'ඔබ ඇණවුම පාරිභෝගිකයාට භාර දුන් බව තහවුරු කරන්න.';
+
+  @override
+  String get markDeliveredTitle => 'බාර දුන් බව සලකුණු කරනවාද?';
+
+  @override
+  String get paidOnlineNoCash => 'ඔන්ලයින් ගෙවා ඇත — අයකර ගත යුතු මුදල් නැත';
+
+  @override
+  String get collectCashThenHandOver => 'මුදල් අයකර ගෙන, පසුව භාර දෙන්න';
+
+  @override
+  String get collectFromCustomerCaps => 'පාරිභෝගිකයාගෙන් අයකර ගන්න';
+
+  @override
+  String get alreadyPaidDoNotCollect =>
+      'දැනටමත් ඔන්ලයින් ගෙවා ඇත. කිසිදු මුදලක් අයකර නොගන්න.';
+
+  @override
+  String get nothingToCollect => 'මෙම ඇණවුමට අයකර ගත යුතු කිසිවක් නැත.';
+
+  @override
+  String get paymentReceived => 'ගෙවීම ලැබුණා';
+
+  @override
+  String confirmAmountReceived(String amount) {
+    return '$amount ලැබුණු බව තහවුරු කරන්න';
+  }
+
+  @override
+  String get youMarker => 'ඔබ';
+
+  @override
+  String stopNumber(String n) {
+    return 'නැවතුම $n';
+  }
+
+  @override
+  String get phaseToCustomer => 'පාරිභෝගිකයා වෙත';
+
+  @override
+  String get callShopTooltip => 'කඩයට අමතන්න';
+
+  @override
+  String get navigateToStoreTooltip => 'කඩයට මඟ පෙන්වන්න';
+
+  @override
+  String get openMapsTooltip => 'Maps විවෘත කරන්න';
+
+  @override
+  String tripKmFee(String km, String fee) {
+    return 'ගමන කි.මී. $km · ගාස්තුව $fee';
+  }
+
+  @override
+  String get deliveryFeeProductsPaid => 'බෙදාහැරීමේ ගාස්තුව · භාණ්ඩ ගෙවා ඇත';
+
+  @override
+  String deliveryAmount(String amount) {
+    return 'බෙදාහැරීම $amount';
+  }
+
+  @override
+  String collectAmount(String amount) {
+    return '$amount අයකර ගන්න';
+  }
+
+  @override
+  String get paidOnlineNothingToCollect =>
+      'ඔන්ලයින් ගෙවා ඇත — අයකර ගත යුතු කිසිවක් නැත';
+
+  @override
+  String get stepStore => '1 · කඩය';
+
+  @override
+  String get stepCustomer => '2 · පාරිභෝගිකයා';
+
+  @override
+  String get pickedUpButton => 'රැගෙන ගියා';
+
+  @override
+  String get deliveredButton => 'බාර දුන්නා';
 }
