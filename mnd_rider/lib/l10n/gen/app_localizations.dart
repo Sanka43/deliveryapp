@@ -1677,6 +1677,540 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customer didn\'t pay'**
   String get customerDidntPay;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} activated with wallet balance!'**
+  String planActivatedWithWallet(String plan);
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank slip submitted! Admin will verify and activate your subscription.'**
+  String get bankSlipSubmitted;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment still pending in PayHere. Complete the payment in the browser.'**
+  String get payherePending;
+
+  /// Success title.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription Activated!'**
+  String get subscriptionActivated;
+
+  /// Success body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {plan} is now active ({remaining}). You can go online and accept unlimited rides and deliveries with 0% commission cuts!'**
+  String subscriptionActiveBody(String plan, String remaining);
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Online & Start Riding'**
+  String get goOnlineStartRiding;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to Dashboard'**
+  String get returnToDashboard;
+
+  /// Page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider Subscriptions'**
+  String get riderSubscriptionsTitle;
+
+  /// Retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryButton;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No plans available at the moment.'**
+  String get noPlansAvailable;
+
+  /// Tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Status'**
+  String get refreshStatusTooltip;
+
+  /// Buy button.
+  ///
+  /// In en, this message translates to:
+  /// **'Get {plan} — {price}'**
+  String getPlanForPrice(String plan, String price);
+
+  /// Note.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted PayHere Checkout · 0% Platform Commission'**
+  String get payhereCheckoutNote;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment in Progress'**
+  String get paymentInProgress;
+
+  /// Tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel wait'**
+  String get cancelWaitTooltip;
+
+  /// Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your payment in PayHere. Once finished, your subscription will activate automatically.'**
+  String get completePayherePayment;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Status'**
+  String get checkStatusButton;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Transfer Under Review'**
+  String get bankTransferUnderReview;
+
+  /// Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your deposit slip for {plan} ({amount}) is awaiting Admin approval.'**
+  String depositSlipAwaiting(String plan, String amount);
+
+  /// Fallback plan name.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get subscriptionWord;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'0% COMMISSION'**
+  String get zeroCommissionCaps;
+
+  /// Headline.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep 100% of every fare'**
+  String get keepEveryFare;
+
+  /// Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero platform cuts on rides and deliveries.'**
+  String get zeroPlatformCuts;
+
+  /// Perk.
+  ///
+  /// In en, this message translates to:
+  /// **'0% Cut'**
+  String get zeroCut;
+
+  /// Perk.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited Jobs'**
+  String get unlimitedJobs;
+
+  /// Perk.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant'**
+  String get instantPerk;
+
+  /// Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a Plan'**
+  String get selectAPlan;
+
+  /// Note.
+  ///
+  /// In en, this message translates to:
+  /// **'All plans include 0% cut'**
+  String get allPlansZeroCut;
+
+  /// Note.
+  ///
+  /// In en, this message translates to:
+  /// **'Your 3-Day Free Trial is currently active ({remaining}). You can choose a new plan once your trial ends.'**
+  String trialActiveNote(String remaining);
+
+  /// Note.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {plan} is currently active ({remaining}). You can choose a new plan once it expires.'**
+  String planActiveNote(String plan, String remaining);
+
+  /// Plan title.
+  ///
+  /// In en, this message translates to:
+  /// **'3-Day Free Trial'**
+  String get freeTrial3Day;
+
+  /// Plan subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited rides & 0% commission'**
+  String get unlimitedRidesZeroCommission;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring Soon'**
+  String get expiringSoon;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeBadge;
+
+  /// Countdown unit.
+  ///
+  /// In en, this message translates to:
+  /// **'DAYS'**
+  String get countdownDays;
+
+  /// Countdown unit.
+  ///
+  /// In en, this message translates to:
+  /// **'HOURS'**
+  String get countdownHours;
+
+  /// Countdown unit.
+  ///
+  /// In en, this message translates to:
+  /// **'MINS'**
+  String get countdownMins;
+
+  /// Countdown unit.
+  ///
+  /// In en, this message translates to:
+  /// **'SECS'**
+  String get countdownSecs;
+
+  /// Expiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String validUntil(String date);
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend'**
+  String get extendButton;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription Expired'**
+  String get subscriptionExpired;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'No Active Subscription'**
+  String get noActiveSubscription;
+
+  /// Note.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on pay per ride. A plan is optional.'**
+  String get payPerRideNote;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get expiredBadge;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get inactiveBadge;
+
+  /// Explainer.
+  ///
+  /// In en, this message translates to:
+  /// **'You can go online without a plan and pay BRUM a fee per job. With a 1, 7, 14 or 30-day plan you pay no fee per job.'**
+  String get planOptionalExplainer;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a Subscription Plan'**
+  String get chooseSubscriptionPlan;
+
+  /// Validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please attach your bank deposit slip photo.'**
+  String get attachDepositSlip;
+
+  /// Error.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be signed in.'**
+  String get mustBeSignedIn;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Transfer'**
+  String get bankTransferTitle;
+
+  /// Instructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit or transfer the exact amount to our bank account below, then upload the receipt slip.'**
+  String get bankTransferInstructions;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'BRUM Official Account'**
+  String get brumOfficialAccount;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Payable'**
+  String get totalPayable;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit Reference / Note (Optional)'**
+  String get depositReferenceLabel;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Your phone number or deposit ref'**
+  String get depositReferenceHint;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Deposit Slip / Receipt *'**
+  String get uploadDepositSlip;
+
+  /// Photo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit Receipt Slip'**
+  String get depositReceiptSlip;
+
+  /// Photo hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of bank slip or CDM transfer receipt'**
+  String get depositReceiptHint;
+
+  /// Note.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin will verify your slip and activate your subscription shortly.'**
+  String get adminWillVerifySlip;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Slip'**
+  String get submitSlip;
+
+  /// Fee line.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan active · no BRUM fee'**
+  String get feePlanActive;
+
+  /// Fee line.
+  ///
+  /// In en, this message translates to:
+  /// **'BRUM fee: {rate} of the delivery fee'**
+  String feeRateOfDelivery(String rate);
+
+  /// Fee line.
+  ///
+  /// In en, this message translates to:
+  /// **'BRUM fee: {rate} of the fare'**
+  String feeRateOfFare(String rate);
+
+  /// Fee line.
+  ///
+  /// In en, this message translates to:
+  /// **'BRUM fee: {rate}'**
+  String feeRate(String rate);
+
+  /// Fee line.
+  ///
+  /// In en, this message translates to:
+  /// **'you keep {amount}'**
+  String feeYouKeep(String amount);
+
+  /// Fee line, cash job.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand over {fee}{rate} to BRUM · {keep}'**
+  String feeHandOver(String fee, String rate, String keep);
+
+  /// Fee line.
+  ///
+  /// In en, this message translates to:
+  /// **'BRUM fee {fee}{rate} · {keep}'**
+  String feeCharged(String fee, String rate, String keep);
+
+  /// Plan duration.
+  ///
+  /// In en, this message translates to:
+  /// **'24 Hours • Unlimited jobs'**
+  String get duration24h;
+
+  /// Plan duration.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Week • Unlimited jobs'**
+  String get duration1w;
+
+  /// Plan duration.
+  ///
+  /// In en, this message translates to:
+  /// **'2 Weeks • Unlimited jobs'**
+  String get duration2w;
+
+  /// Plan duration.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Month • Unlimited jobs'**
+  String get duration1m;
+
+  /// Plan duration.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} Days • Unlimited jobs'**
+  String durationDays(String days);
+
+  /// Savings badge.
+  ///
+  /// In en, this message translates to:
+  /// **'SAVE {pct}%'**
+  String savePercent(String pct);
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'BEST VALUE'**
+  String get bestValueBadge;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'POPULAR'**
+  String get popularBadge;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE'**
+  String get activeCaps;
+
+  /// Per-day price.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}/day'**
+  String perDayPrice(String amount);
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'24h pass'**
+  String get pass24h;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Payment'**
+  String get choosePayment;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select how you would like to pay for your subscription.'**
+  String get selectHowToPay;
+
+  /// Option.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Balance'**
+  String get walletBalance;
+
+  /// Option subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Available: {amount} · Instant 1-tap'**
+  String walletAvailableInstant(String amount);
+
+  /// Option subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient balance ({amount})'**
+  String walletInsufficient(String amount);
+
+  /// Tag.
+  ///
+  /// In en, this message translates to:
+  /// **'INSTANT'**
+  String get instantTag;
+
+  /// Option.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Payment (Online)'**
+  String get cardPaymentOnline;
+
+  /// Option subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visa, Mastercard, Genie, eZ Cash · Instant'**
+  String get cardPaymentSubtitle;
+
+  /// Option.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Transfer / CDM'**
+  String get bankTransferCdm;
+
+  /// Option subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit to bank & upload slip · Admin verified'**
+  String get bankTransferSubtitle;
+
+  /// Tag.
+  ///
+  /// In en, this message translates to:
+  /// **'SLIP UPLOAD'**
+  String get slipUploadTag;
 }
 
 class _AppLocalizationsDelegate

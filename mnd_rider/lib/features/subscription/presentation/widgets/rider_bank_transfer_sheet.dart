@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,13 +48,13 @@ class _RiderBankTransferSheetState
 
   Future<void> _submit() async {
     if (_slipBytes == null) {
-      showRiderSnackBar(context, 'Please attach your bank deposit slip photo.');
+      showRiderSnackBar(context, context.l10n.attachDepositSlip);
       return;
     }
 
     final String? uid = ref.read(firebaseAuthProvider).currentUser?.uid;
     if (uid == null) {
-      showRiderSnackBar(context, 'You must be signed in.');
+      showRiderSnackBar(context, context.l10n.mustBeSignedIn);
       return;
     }
 
@@ -63,13 +64,12 @@ class _RiderBankTransferSheetState
       // 1. Upload deposit slip photo to storage
       final String downloadUrl = await ref
           .read(firebaseStorageServiceProvider)
-          .uploadRiderSubscriptionSlip(
-            riderId: uid,
-            bytes: _slipBytes!,
-          );
+          .uploadRiderSubscriptionSlip(riderId: uid, bytes: _slipBytes!);
 
       // 2. Submit record to backend
-      await ref.read(riderPlanRepositoryProvider).submitBankTransfer(
+      await ref
+          .read(riderPlanRepositoryProvider)
+          .submitBankTransfer(
             planKey: widget.plan.planKey,
             slipImageUrl: downloadUrl,
             reference: _refController.text.trim(),
@@ -127,7 +127,7 @@ class _RiderBankTransferSheetState
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    'Bank Transfer',
+                    context.l10n.bankTransferTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
@@ -163,7 +163,7 @@ class _RiderBankTransferSheetState
             ),
             const SizedBox(height: 4),
             Text(
-              'Deposit or transfer the exact amount to our bank account below, then upload the receipt slip.',
+              context.l10n.bankTransferInstructions,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: cs.onSurfaceVariant,
                 height: 1.35,
@@ -193,7 +193,7 @@ class _RiderBankTransferSheetState
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'BRUM Official Account',
+                        context.l10n.brumOfficialAccount,
                         style: theme.textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: const Color(0xFFD97706),
@@ -211,7 +211,7 @@ class _RiderBankTransferSheetState
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          'Total Payable',
+                          context.l10n.totalPayable,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -238,15 +238,20 @@ class _RiderBankTransferSheetState
             TextField(
               controller: _refController,
               decoration: InputDecoration(
-                labelText: 'Deposit Reference / Note (Optional)',
-                hintText: 'e.g. Your phone number or deposit ref',
+                labelText: context.l10n.depositReferenceLabel,
+                hintText: context.l10n.depositReferenceHint,
                 filled: true,
                 fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.25),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5)),
+                  borderSide: BorderSide(
+                    color: cs.outlineVariant.withValues(alpha: 0.5),
+                  ),
                 ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
               ),
             ),
 
@@ -254,15 +259,15 @@ class _RiderBankTransferSheetState
 
             // Photo picker for bank deposit slip
             Text(
-              'Upload Deposit Slip / Receipt *',
+              context.l10n.uploadDepositSlip,
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
             RiderPhotoPickerTile(
-              label: 'Deposit Receipt Slip',
-              hint: 'Photo of bank slip or CDM transfer receipt',
+              label: context.l10n.depositReceiptSlip,
+              hint: context.l10n.depositReceiptHint,
               icon: Icons.receipt_long_rounded,
               bytes: _slipBytes,
               onPicked: (Uint8List bytes) {
@@ -292,7 +297,7 @@ class _RiderBankTransferSheetState
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Admin will verify your slip and activate your subscription shortly.',
+                      context.l10n.adminWillVerifySlip,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: cs.onSurface,
                         fontSize: 11.5,
@@ -310,15 +315,17 @@ class _RiderBankTransferSheetState
               children: <Widget>[
                 Expanded(
                   child: TextButton(
-                    onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-                    child: const Text('Cancel'),
+                    onPressed: _busy
+                        ? null
+                        : () => Navigator.of(context).pop(false),
+                    child: Text(context.l10n.cancelButton),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   flex: 2,
                   child: RiderPrimaryCta(
-                    label: 'Submit Slip',
+                    label: context.l10n.submitSlip,
                     busy: _busy,
                     color: const Color(0xFFD97706),
                     onPressed: _busy ? null : _submit,

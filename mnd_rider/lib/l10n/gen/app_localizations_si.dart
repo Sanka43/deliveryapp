@@ -906,4 +906,318 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get customerDidntPay => 'පාරිභෝගිකයා ගෙව්වේ නැත';
+
+  @override
+  String planActivatedWithWallet(String plan) {
+    return '$plan wallet ශේෂයෙන් සක්‍රිය කළා!';
+  }
+
+  @override
+  String get bankSlipSubmitted =>
+      'බැංකු රිසිට්පත යැව්වා! Admin එය තහවුරු කර ඔබේ සැලැස්ම සක්‍රිය කරයි.';
+
+  @override
+  String get payherePending =>
+      'PayHere හි ගෙවීම තවම පොරොත්තුවෙන්. බ්‍රවුසරයේ ගෙවීම සම්පූර්ණ කරන්න.';
+
+  @override
+  String get subscriptionActivated => 'සැලැස්ම සක්‍රියයි!';
+
+  @override
+  String subscriptionActiveBody(String plan, String remaining) {
+    return 'ඔබේ $plan දැන් සක්‍රියයි ($remaining). ඔබට online ගොස් 0% කොමිස් අඩු කිරීම් සමඟ අසීමිත ගමන් සහ බෙදාහැරීම් භාර ගත හැක!';
+  }
+
+  @override
+  String get goOnlineStartRiding => 'Online ගොස් ගමන් අරඹන්න';
+
+  @override
+  String get returnToDashboard => 'Dashboard වෙත ආපසු';
+
+  @override
+  String get riderSubscriptionsTitle => 'රයිඩර් සැලසුම්';
+
+  @override
+  String get retryButton => 'නැවත උත්සාහ කරන්න';
+
+  @override
+  String get noPlansAvailable => 'දැනට සැලසුම් නැත.';
+
+  @override
+  String get refreshStatusTooltip => 'තත්ත්වය යාවත්කාලීන කරන්න';
+
+  @override
+  String getPlanForPrice(String plan, String price) {
+    return '$plan ලබා ගන්න — $price';
+  }
+
+  @override
+  String get payhereCheckoutNote => 'සංකේතිත PayHere ගෙවීම · 0% වේදිකා කොමිස්';
+
+  @override
+  String get paymentInProgress => 'ගෙවීම සිදුවෙමින්';
+
+  @override
+  String get cancelWaitTooltip => 'රැඳීම අවලංගු කරන්න';
+
+  @override
+  String get completePayherePayment =>
+      'PayHere හි ඔබේ ගෙවීම සම්පූර්ණ කරන්න. අවසන් වූ පසු, ඔබේ සැලැස්ම ස්වයංක්‍රීයව සක්‍රිය වේ.';
+
+  @override
+  String get checkStatusButton => 'තත්ත්වය පරීක්ෂා කරන්න';
+
+  @override
+  String get bankTransferUnderReview => 'බැංකු මාරුව පරීක්ෂාවේ';
+
+  @override
+  String depositSlipAwaiting(String plan, String amount) {
+    return '$plan ($amount) සඳහා ඔබේ තැන්පතු රිසිට්පත Admin අනුමැතිය බලාපොරොත්තුවෙන්.';
+  }
+
+  @override
+  String get subscriptionWord => 'සැලැස්ම';
+
+  @override
+  String get zeroCommissionCaps => '0% කොමිස්';
+
+  @override
+  String get keepEveryFare => 'සෑම ගාස්තුවකින්ම 100% ඔබට';
+
+  @override
+  String get zeroPlatformCuts =>
+      'ගමන් සහ බෙදාහැරීම් සඳහා වේදිකා අඩු කිරීම් නැත.';
+
+  @override
+  String get zeroCut => '0% අඩු කිරීම';
+
+  @override
+  String get unlimitedJobs => 'අසීමිත Jobs';
+
+  @override
+  String get instantPerk => 'ක්ෂණික';
+
+  @override
+  String get selectAPlan => 'සැලැස්මක් තෝරන්න';
+
+  @override
+  String get allPlansZeroCut => 'සියලු සැලසුම්වල 0% අඩු කිරීම ඇතුළත්';
+
+  @override
+  String trialActiveNote(String remaining) {
+    return 'ඔබේ දින 3 නොමිලේ අත්හදා බැලීම දැනට සක්‍රියයි ($remaining). එය අවසන් වූ පසු නව සැලැස්මක් තෝරා ගත හැක.';
+  }
+
+  @override
+  String planActiveNote(String plan, String remaining) {
+    return 'ඔබේ $plan දැනට සක්‍රියයි ($remaining). එය කල් ඉකුත් වූ පසු නව සැලැස්මක් තෝරා ගත හැක.';
+  }
+
+  @override
+  String get freeTrial3Day => 'දින 3 නොමිලේ අත්හදා බැලීම';
+
+  @override
+  String get unlimitedRidesZeroCommission => 'අසීමිත ගමන් සහ 0% කොමිස්';
+
+  @override
+  String get expiringSoon => 'ඉක්මනින් කල් ඉකුත් වේ';
+
+  @override
+  String get activeBadge => 'සක්‍රියයි';
+
+  @override
+  String get countdownDays => 'දින';
+
+  @override
+  String get countdownHours => 'පැය';
+
+  @override
+  String get countdownMins => 'මිනි.';
+
+  @override
+  String get countdownSecs => 'තත්.';
+
+  @override
+  String validUntil(String date) {
+    return '$date දක්වා වලංගුයි';
+  }
+
+  @override
+  String get extendButton => 'දිගු කරන්න';
+
+  @override
+  String get subscriptionExpired => 'සැලැස්ම කල් ඉකුත් විය';
+
+  @override
+  String get noActiveSubscription => 'සක්‍රිය සැලැස්මක් නැත';
+
+  @override
+  String get payPerRideNote =>
+      'ඔබ ගමනකට ගෙවීමේ ක්‍රමයේ සිටී. සැලැස්මක් අත්‍යවශ්‍ය නැත.';
+
+  @override
+  String get expiredBadge => 'කල් ඉකුත්';
+
+  @override
+  String get inactiveBadge => 'අක්‍රියයි';
+
+  @override
+  String get planOptionalExplainer =>
+      'ඔබට සැලැස්මක් නොමැතිව online ගොස් එක් job එකකට BRUM ගාස්තුවක් ගෙවිය හැක. දින 1, 7, 14 හෝ 30 සැලැස්මක් සමඟ job එකකට ගාස්තුවක් නැත.';
+
+  @override
+  String get chooseSubscriptionPlan => 'සැලැස්මක් තෝරන්න';
+
+  @override
+  String get attachDepositSlip =>
+      'කරුණාකර ඔබේ බැංකු තැන්පතු රිසිට්පතේ ඡායාරූපය අමුණන්න.';
+
+  @override
+  String get mustBeSignedIn => 'ඔබ පුරනය වී සිටිය යුතුය.';
+
+  @override
+  String get bankTransferTitle => 'බැංකු මාරුව';
+
+  @override
+  String get bankTransferInstructions =>
+      'නිවැරදි මුදල පහත අපගේ බැංකු ගිණුමට තැන්පත් කරන්න හෝ මාරු කරන්න, පසුව රිසිට්පත උඩුගත කරන්න.';
+
+  @override
+  String get brumOfficialAccount => 'BRUM නිල ගිණුම';
+
+  @override
+  String get totalPayable => 'ගෙවිය යුතු මුළු මුදල';
+
+  @override
+  String get depositReferenceLabel => 'තැන්පතු යොමුව / සටහන (අත්‍යවශ්‍ය නැත)';
+
+  @override
+  String get depositReferenceHint => 'උදා. ඔබේ දුරකථන අංකය හෝ තැන්පතු යොමුව';
+
+  @override
+  String get uploadDepositSlip => 'තැන්පතු රිසිට්පත උඩුගත කරන්න *';
+
+  @override
+  String get depositReceiptSlip => 'තැන්පතු රිසිට්පත';
+
+  @override
+  String get depositReceiptHint =>
+      'බැංකු රිසිට්පතේ හෝ CDM මාරු රිසිට්පතේ ඡායාරූපය';
+
+  @override
+  String get adminWillVerifySlip =>
+      'Admin ඔබේ රිසිට්පත තහවුරු කර ඉක්මනින් සැලැස්ම සක්‍රිය කරයි.';
+
+  @override
+  String get submitSlip => 'රිසිට්පත යවන්න';
+
+  @override
+  String get feePlanActive => 'සැලැස්ම සක්‍රියයි · BRUM ගාස්තුවක් නැත';
+
+  @override
+  String feeRateOfDelivery(String rate) {
+    return 'BRUM ගාස්තුව: බෙදාහැරීමේ ගාස්තුවෙන් $rate';
+  }
+
+  @override
+  String feeRateOfFare(String rate) {
+    return 'BRUM ගාස්තුව: ගමන් ගාස්තුවෙන් $rate';
+  }
+
+  @override
+  String feeRate(String rate) {
+    return 'BRUM ගාස්තුව: $rate';
+  }
+
+  @override
+  String feeYouKeep(String amount) {
+    return 'ඔබට ඉතිරි $amount';
+  }
+
+  @override
+  String feeHandOver(String fee, String rate, String keep) {
+    return '$fee$rate BRUM වෙත භාර දෙන්න · $keep';
+  }
+
+  @override
+  String feeCharged(String fee, String rate, String keep) {
+    return 'BRUM ගාස්තුව $fee$rate · $keep';
+  }
+
+  @override
+  String get duration24h => 'පැය 24 • අසීමිත jobs';
+
+  @override
+  String get duration1w => 'සති 1 • අසීමිත jobs';
+
+  @override
+  String get duration2w => 'සති 2 • අසීමිත jobs';
+
+  @override
+  String get duration1m => 'මාස 1 • අසීමිත jobs';
+
+  @override
+  String durationDays(String days) {
+    return 'දින $days • අසීමිත jobs';
+  }
+
+  @override
+  String savePercent(String pct) {
+    return '$pct% ඉතිරි';
+  }
+
+  @override
+  String get bestValueBadge => 'හොඳම වටිනාකම';
+
+  @override
+  String get popularBadge => 'ජනප්‍රිය';
+
+  @override
+  String get activeCaps => 'සක්‍රියයි';
+
+  @override
+  String perDayPrice(String amount) {
+    return '$amount/දිනකට';
+  }
+
+  @override
+  String get pass24h => 'පැය 24 පාස්';
+
+  @override
+  String get choosePayment => 'ගෙවීම තෝරන්න';
+
+  @override
+  String get selectHowToPay => 'ඔබේ සැලැස්ම සඳහා ගෙවීමට කැමති ක්‍රමය තෝරන්න.';
+
+  @override
+  String get walletBalance => 'Wallet ශේෂය';
+
+  @override
+  String walletAvailableInstant(String amount) {
+    return 'ලබා ගත හැකි: $amount · එක් ස්පර්ශයකින්';
+  }
+
+  @override
+  String walletInsufficient(String amount) {
+    return 'ශේෂය ප්‍රමාණවත් නැත ($amount)';
+  }
+
+  @override
+  String get instantTag => 'ක්ෂණික';
+
+  @override
+  String get cardPaymentOnline => 'කාඩ්පත් ගෙවීම (ඔන්ලයින්)';
+
+  @override
+  String get cardPaymentSubtitle => 'Visa, Mastercard, Genie, eZ Cash · ක්ෂණික';
+
+  @override
+  String get bankTransferCdm => 'බැංකු මාරුව / CDM';
+
+  @override
+  String get bankTransferSubtitle =>
+      'බැංකුවට තැන්පත් කර රිසිට්පත උඩුගත කරන්න · Admin තහවුරු කරයි';
+
+  @override
+  String get slipUploadTag => 'රිසිට්පත උඩුගත කිරීම';
 }

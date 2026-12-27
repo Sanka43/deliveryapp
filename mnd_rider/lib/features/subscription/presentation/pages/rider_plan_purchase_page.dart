@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -88,7 +89,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
         if (mounted) {
           showRiderSnackBar(
             context,
-            '${plan.displayName} activated with wallet balance!',
+            context.l10n.planActivatedWithWallet(plan.displayName),
           );
         }
       }
@@ -105,10 +106,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
 
   Future<void> _handleGetPlan(RiderPlan selectedPlan) async {
     final RiderPlanPaymentChoice? choice =
-        await showRiderPlanPaymentMethodSheet(
-      context,
-      plan: selectedPlan,
-    );
+        await showRiderPlanPaymentMethodSheet(context, plan: selectedPlan);
     if (!mounted || choice == null) return;
 
     switch (choice) {
@@ -123,10 +121,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
         );
         if (mounted && submitted == true) {
           ref.invalidate(riderPendingBankTransferProvider);
-          showRiderSnackBar(
-            context,
-            'Bank slip submitted! Admin will verify and activate your subscription.',
-          );
+          showRiderSnackBar(context, context.l10n.bankSlipSubmitted);
         }
     }
   }
@@ -141,10 +136,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
         ref.invalidate(riderActivePlanStreamProvider);
       } else {
         if (mounted) {
-          showRiderSnackBar(
-            context,
-            'Payment still pending in PayHere. Complete the payment in the browser.',
-          );
+          showRiderSnackBar(context, context.l10n.payherePending);
         }
       }
     } catch (e) {
@@ -154,7 +146,10 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
     }
   }
 
-  void _showActivationSuccessDialog(BuildContext context, RiderActivePlan plan) {
+  void _showActivationSuccessDialog(
+    BuildContext context,
+    RiderActivePlan plan,
+  ) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
 
@@ -202,7 +197,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
               ),
               const SizedBox(height: 18),
               Text(
-                'Subscription Activated!',
+                context.l10n.subscriptionActivated,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w800,
@@ -211,7 +206,10 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Your ${plan.planTitle} is now active (${plan.remainingLabel}). You can go online and accept unlimited rides and deliveries with 0% commission cuts!',
+                context.l10n.subscriptionActiveBody(
+                  plan.planTitle,
+                  plan.remainingLabel,
+                ),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: cs.onSurfaceVariant,
@@ -229,8 +227,8 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                     context.go(RoutePaths.shell);
                   },
                   icon: const Icon(Icons.bolt_rounded),
-                  label: const Text(
-                    'Go Online & Start Riding',
+                  label: Text(
+                    context.l10n.goOnlineStartRiding,
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   style: FilledButton.styleFrom(
@@ -252,7 +250,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                     context.go(RoutePaths.shell);
                   },
                   child: Text(
-                    'Return to Dashboard',
+                    context.l10n.returnToDashboard,
                     style: TextStyle(
                       color: cs.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -273,48 +271,51 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
     final ColorScheme cs = theme.colorScheme;
 
     // Listen for plan activation while user is on this page
-    ref.listen<AsyncValue<RiderActivePlan?>>(
-      riderActivePlanStreamProvider,
-      (AsyncValue<RiderActivePlan?>? prev, AsyncValue<RiderActivePlan?> next) {
-        if (prev == null || !prev.hasValue) return;
-        final RiderActivePlan? prevPlan = prev.valueOrNull;
-        final RiderActivePlan? nextPlan = next.valueOrNull;
+    ref.listen<AsyncValue<RiderActivePlan?>>(riderActivePlanStreamProvider, (
+      AsyncValue<RiderActivePlan?>? prev,
+      AsyncValue<RiderActivePlan?> next,
+    ) {
+      if (prev == null || !prev.hasValue) return;
+      final RiderActivePlan? prevPlan = prev.valueOrNull;
+      final RiderActivePlan? nextPlan = next.valueOrNull;
 
-        if (nextPlan != null && nextPlan.isActive) {
-          final bool wasActive = prevPlan?.isActive == true;
-          final bool isNewActivation = !wasActive || _inFlightPurchaseId != null;
+      if (nextPlan != null && nextPlan.isActive) {
+        final bool wasActive = prevPlan?.isActive == true;
+        final bool isNewActivation = !wasActive || _inFlightPurchaseId != null;
 
-          if (isNewActivation) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                setState(() {
-                  _inFlightPurchaseId = null;
-                });
-                _showActivationSuccessDialog(context, nextPlan);
-              }
-            });
-          }
+        if (isNewActivation) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              setState(() {
+                _inFlightPurchaseId = null;
+              });
+              _showActivationSuccessDialog(context, nextPlan);
+            }
+          });
         }
-      },
-    );
+      }
+    });
 
-    final AsyncValue<List<RiderPlan>> plansAsync =
-        ref.watch(riderPlanPricingProvider);
-    final AsyncValue<RiderActivePlan?> activePlanAsync =
-        ref.watch(riderActivePlanStreamProvider);
+    final AsyncValue<List<RiderPlan>> plansAsync = ref.watch(
+      riderPlanPricingProvider,
+    );
+    final AsyncValue<RiderActivePlan?> activePlanAsync = ref.watch(
+      riderActivePlanStreamProvider,
+    );
     final RiderActivePlan? activePlan = activePlanAsync.valueOrNull;
-    final Map<String, dynamic>? pendingBankTransfer =
-        ref.watch(riderPendingBankTransferProvider).valueOrNull;
+    final Map<String, dynamic>? pendingBankTransfer = ref
+        .watch(riderPendingBankTransferProvider)
+        .valueOrNull;
     final bool hasActivePlan = activePlan?.isActive ?? false;
     final bool isTrial = activePlan?.isFreeTrial ?? false;
 
     return plansAsync.when(
       loading: () => Scaffold(
-        appBar: AppBar(title: const Text('Rider Subscriptions')),
+        appBar: AppBar(title: Text(context.l10n.riderSubscriptionsTitle)),
         body: const Center(child: CircularProgressIndicator()),
       ),
       error: (Object err, _) => Scaffold(
-        appBar: AppBar(title: const Text('Rider Subscriptions')),
+        appBar: AppBar(title: Text(context.l10n.riderSubscriptionsTitle)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -325,7 +326,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () => ref.invalidate(riderPlanPricingProvider),
-                  child: const Text('Retry'),
+                  child: Text(context.l10n.retryButton),
                 ),
               ],
             ),
@@ -335,8 +336,8 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
       data: (List<RiderPlan> plans) {
         if (plans.isEmpty) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Rider Subscriptions')),
-            body: const Center(child: Text('No plans available at the moment.')),
+            appBar: AppBar(title: Text(context.l10n.riderSubscriptionsTitle)),
+            body: Center(child: Text(context.l10n.noPlansAvailable)),
           );
         }
 
@@ -346,7 +347,8 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
           orElse: () => plans.first,
         );
 
-        final String currentSelectedKey = _selectedPlanKey ?? defaultPlan.planKey;
+        final String currentSelectedKey =
+            _selectedPlanKey ?? defaultPlan.planKey;
         final RiderPlan selectedPlan = plans.firstWhere(
           (RiderPlan p) => p.planKey == currentSelectedKey,
           orElse: () => defaultPlan,
@@ -354,14 +356,14 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text(
-              'Rider Subscriptions',
+            title: Text(
+              context.l10n.riderSubscriptionsTitle,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             elevation: 0,
             actions: <Widget>[
               IconButton(
-                tooltip: 'Refresh Status',
+                tooltip: context.l10n.refreshStatusTooltip,
                 icon: const Icon(Icons.refresh_rounded),
                 onPressed: () {
                   ref.invalidate(riderActivePlanStreamProvider);
@@ -396,7 +398,10 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         RiderPrimaryCta(
-                          label: 'Get ${selectedPlan.displayName} — ${LkrFormat.money(selectedPlan.priceLkr)}',
+                          label: context.l10n.getPlanForPrice(
+                            selectedPlan.displayName,
+                            LkrFormat.money(selectedPlan.priceLkr),
+                          ),
                           icon: Icons.bolt_rounded,
                           busy: _loadingPlanKey != null,
                           height: AppSpacing.ctaHeight,
@@ -418,7 +423,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                             const SizedBox(width: 5),
                             Flexible(
                               child: Text(
-                                'Encrypted PayHere Checkout · 0% Platform Commission',
+                                context.l10n.payhereCheckoutNote,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
@@ -463,14 +468,14 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'Payment in Progress',
+                              context.l10n.paymentInProgress,
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Cancel wait',
+                            tooltip: context.l10n.cancelWaitTooltip,
                             icon: const Icon(Icons.close_rounded, size: 20),
                             onPressed: () {
                               setState(() {
@@ -482,7 +487,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Complete your payment in PayHere. Once finished, your subscription will activate automatically.',
+                        context.l10n.completePayherePayment,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
@@ -494,11 +499,13 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                           OutlinedButton.icon(
                             onPressed: _checkPaymentStatus,
                             icon: const Icon(Icons.refresh_rounded, size: 16),
-                            label: const Text('Check Status'),
+                            label: Text(context.l10n.checkStatusButton),
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(0, 36),
                               visualDensity: VisualDensity.compact,
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
                             ),
                           ),
                         ],
@@ -541,7 +548,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'Bank Transfer Under Review',
+                              context.l10n.bankTransferUnderReview,
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: const Color(0xFF92400E),
@@ -549,7 +556,14 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Your deposit slip for ${pendingBankTransfer['planTitle'] ?? 'Subscription'} (${LkrFormat.money((pendingBankTransfer['priceLkr'] as num?)?.round() ?? 0)}) is awaiting Admin approval.',
+                              context.l10n.depositSlipAwaiting(
+                                '${pendingBankTransfer['planTitle'] ?? context.l10n.subscriptionWord}',
+                                LkrFormat.money(
+                                  (pendingBankTransfer['priceLkr'] as num?)
+                                          ?.round() ??
+                                      0,
+                                ),
+                              ),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: cs.onSurfaceVariant,
                                 height: 1.35,
@@ -604,7 +618,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '0% COMMISSION',
+                            context.l10n.zeroCommissionCaps,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: AppColors.onBrand,
                               fontWeight: FontWeight.w900,
@@ -617,7 +631,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Keep 100% of every fare',
+                      context.l10n.keepEveryFare,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
@@ -627,28 +641,28 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Zero platform cuts on rides and deliveries.',
+                      context.l10n.zeroPlatformCuts,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppColors.mutedOnNavy,
                         fontSize: 12,
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Wrap(
+                    Wrap(
                       spacing: 6,
                       runSpacing: 6,
                       children: <Widget>[
                         _HeroPerkChip(
                           icon: Icons.percent_rounded,
-                          label: '0% Cut',
+                          label: context.l10n.zeroCut,
                         ),
                         _HeroPerkChip(
                           icon: Icons.all_inclusive_rounded,
-                          label: 'Unlimited Jobs',
+                          label: context.l10n.unlimitedJobs,
                         ),
                         _HeroPerkChip(
                           icon: Icons.flash_on_rounded,
-                          label: 'Instant',
+                          label: context.l10n.instantPerk,
                         ),
                       ],
                     ),
@@ -664,7 +678,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                   children: <Widget>[
                     Flexible(
                       child: Text(
-                        'Select a Plan',
+                        context.l10n.selectAPlan,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
@@ -677,7 +691,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'All plans include 0% cut',
+                        context.l10n.allPlansZeroCut,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.end,
@@ -695,7 +709,10 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
               if (hasActivePlan && activePlan != null) ...<Widget>[
                 Container(
                   margin: const EdgeInsets.only(bottom: 14),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(12),
@@ -714,8 +731,13 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                       Expanded(
                         child: Text(
                           isTrial
-                              ? 'Your 3-Day Free Trial is currently active (${activePlan.remainingLabel}). You can choose a new plan once your trial ends.'
-                              : 'Your ${activePlan.planTitle} is currently active (${activePlan.remainingLabel}). You can choose a new plan once it expires.',
+                              ? context.l10n.trialActiveNote(
+                                  activePlan.remainingLabel,
+                                )
+                              : context.l10n.planActiveNote(
+                                  activePlan.planTitle,
+                                  activePlan.remainingLabel,
+                                ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                             height: 1.35,
@@ -732,7 +754,8 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
                 RiderPlanCard(
                   plan: plan,
                   isSelected: currentSelectedKey == plan.planKey,
-                  isCurrentPlan: hasActivePlan &&
+                  isCurrentPlan:
+                      hasActivePlan &&
                       !isTrial &&
                       activePlan?.planKey == plan.planKey,
                   isEnabled: !hasActivePlan,
@@ -752,10 +775,7 @@ class _RiderPlanPurchasePageState extends ConsumerState<RiderPlanPurchasePage> {
 }
 
 class _HeroPerkChip extends StatelessWidget {
-  const _HeroPerkChip({
-    required this.icon,
-    required this.label,
-  });
+  const _HeroPerkChip({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -767,9 +787,7 @@ class _HeroPerkChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.14),
-        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

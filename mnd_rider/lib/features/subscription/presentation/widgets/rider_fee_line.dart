@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
@@ -18,18 +19,18 @@ class RiderFeeLine extends ConsumerWidget {
     required bool this.isCash,
     this.locked,
     this.textAlign = TextAlign.center,
-  })  : amountLkr = fareLkr,
-        isDelivery = false;
+  }) : amountLkr = fareLkr,
+       isDelivery = false;
 
   /// [feeLkr] is the delivery fee, or 0 while it is only known after the trip.
   const RiderFeeLine.delivery({
     super.key,
     required int feeLkr,
     this.textAlign = TextAlign.center,
-  })  : amountLkr = feeLkr,
-        isDelivery = true,
-        isCash = null,
-        locked = null;
+  }) : amountLkr = feeLkr,
+       isDelivery = true,
+       isCash = null,
+       locked = null;
 
   final int amountLkr;
   final bool isDelivery;
@@ -38,33 +39,37 @@ class RiderFeeLine extends ConsumerWidget {
   final TextAlign textAlign;
 
   static String labelFor({
+    required AppLocalizations l10n,
     required RiderFee fee,
     required int amountLkr,
     required bool isDelivery,
     bool? isCash,
   }) {
     if (fee.fromPlan) {
-      return 'Plan active · no BRUM fee';
+      return l10n.feePlanActive;
     }
     if (amountLkr <= 0) {
       return fee.isPercent
-          ? 'BRUM fee: ${fee.rateLabel} of the ${isDelivery ? 'delivery fee' : 'fare'}'
-          : 'BRUM fee: ${fee.rateLabel}';
+          ? (isDelivery
+                ? l10n.feeRateOfDelivery(fee.rateLabel)
+                : l10n.feeRateOfFare(fee.rateLabel))
+          : l10n.feeRate(fee.rateLabel);
     }
     final int charge = fee.feeOn(amountLkr);
     final String rate = fee.isPercent ? ' (${fee.rateLabel})' : '';
-    final String keep = 'you keep ${LkrFormat.money(amountLkr - charge)}';
+    final String keep = l10n.feeYouKeep(LkrFormat.money(amountLkr - charge));
     return (isCash ?? false)
-        ? 'Hand over ${LkrFormat.money(charge)}$rate to BRUM · $keep'
-        : 'BRUM fee ${LkrFormat.money(charge)}$rate · $keep';
+        ? l10n.feeHandOver(LkrFormat.money(charge), rate, keep)
+        : l10n.feeCharged(LkrFormat.money(charge), rate, keep);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     RiderFee? fee = locked;
     if (fee == null) {
-      final AsyncValue<RiderActivePlan?> plan =
-          ref.watch(riderActivePlanStreamProvider);
+      final AsyncValue<RiderActivePlan?> plan = ref.watch(
+        riderActivePlanStreamProvider,
+      );
       final RiderFeeRates? rates = ref.watch(riderFeeRatesProvider).valueOrNull;
       if (!plan.hasValue || rates == null) {
         return const SizedBox.shrink();
@@ -81,6 +86,7 @@ class RiderFeeLine extends ConsumerWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Text(
         labelFor(
+          l10n: context.l10n,
           fee: fee,
           amountLkr: amountLkr,
           isDelivery: isDelivery,

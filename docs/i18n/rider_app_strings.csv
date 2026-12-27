@@ -265,3 +265,92 @@ qrRejectedWithReason,QR payment rejected: {reason},QR ගෙවීම ප්‍�
 paymentNotConfirmedYet,Payment not confirmed yet.,ගෙවීම තවම තහවුරු කර නැත.,கட்டணம் இன்னும் உறுதிப்படுத்தப்படவில்லை.,HIGH,draft
 customerPaysOnlineNow,Customer pays online now. No cash to collect.,පාරිභෝගිකයා දැන් ඔන්ලයින් ගෙවයි. අයකර ගත යුතු මුදල් නැත.,வாடிக்கையாளர் இப்போது ஆன்லைனில் செலுத்துகிறார். வசூலிக்க பணம் இல்லை.,HIGH,draft
 customerDidntPay,Customer didn't pay,පාරිභෝගිකයා ගෙව්වේ නැත,வாடிக்கையாளர் செலுத்தவில்லை,HIGH,draft
+planActivatedWithWallet,{plan} activated with wallet balance!,{plan} wallet ශේෂයෙන් සක්‍රිය කළා!,{plan} wallet இருப்பு மூலம் செயல்படுத்தப்பட்டது!,HIGH,draft
+bankSlipSubmitted,Bank slip submitted! Admin will verify and activate your subscription.,බැංකු රිසිට්පත යැව්වා! Admin එය තහවුරු කර ඔබේ සැලැස්ම සක්‍රිය කරයි.,வங்கிச் சீட்டு சமர்ப்பிக்கப்பட்டது! Admin சரிபார்த்து உங்கள் சந்தாவைச் செயல்படுத்துவார்.,HIGH,draft
+payherePending,Payment still pending in PayHere. Complete the payment in the browser.,PayHere හි ගෙවීම තවම පොරොත්තුවෙන්. බ්‍රවුසරයේ ගෙවීම සම්පූර්ණ කරන්න.,PayHere இல் கட்டணம் இன்னும் நிலுவையில் உள்ளது. உலாவியில் கட்டணத்தை முடிக்கவும்.,HIGH,draft
+subscriptionActivated,Subscription Activated!,සැලැස්ම සක්‍රියයි!,சந்தா செயல்படுத்தப்பட்டது!,HIGH,draft
+subscriptionActiveBody,Your {plan} is now active ({remaining}). You can go online and accept unlimited rides and deliveries with 0% commission cuts!,ඔබේ {plan} දැන් සක්‍රියයි ({remaining}). ඔබට online ගොස් 0% කොමිස් අඩු කිරීම් සමඟ අසීමිත ගමන් සහ බෙදාහැරීම් භාර ගත හැක!,உங்கள் {plan} இப்போது செயலில் உள்ளது ({remaining}). நீங்கள் online ஆகி 0% கமிஷன் பிடித்தத்துடன் வரம்பற்ற சவாரிகளையும் டெலிவரிகளையும் ஏற்கலாம்!,HIGH,draft
+goOnlineStartRiding,Go Online & Start Riding,Online ගොස් ගමන් අරඹන්න,Online ஆகி சவாரி தொடங்கு,LOW,draft
+returnToDashboard,Return to Dashboard,Dashboard වෙත ආපසු,Dashboard க்குத் திரும்பு,LOW,draft
+riderSubscriptionsTitle,Rider Subscriptions,රයිඩර් සැලසුම්,ரைடர் சந்தாக்கள்,LOW,draft
+retryButton,Retry,නැවත උත්සාහ කරන්න,மீண்டும் முயற்சி,LOW,draft
+noPlansAvailable,No plans available at the moment.,දැනට සැලසුම් නැත.,தற்போது திட்டங்கள் இல்லை.,LOW,draft
+refreshStatusTooltip,Refresh Status,තත්ත්වය යාවත්කාලීන කරන්න,நிலையைப் புதுப்பிக்கவும்,LOW,draft
+getPlanForPrice,Get {plan} — {price},{plan} ලබා ගන්න — {price},{plan} பெறுக — {price},HIGH,draft
+payhereCheckoutNote,Encrypted PayHere Checkout · 0% Platform Commission,සංකේතිත PayHere ගෙවීම · 0% වේදිකා කොමිස්,மறைகுறியாக்கப்பட்ட PayHere கட்டணம் · 0% தளக் கமிஷன்,HIGH,draft
+paymentInProgress,Payment in Progress,ගෙවීම සිදුවෙමින්,கட்டணம் நடைபெறுகிறது,HIGH,draft
+cancelWaitTooltip,Cancel wait,රැඳීම අවලංගු කරන්න,காத்திருப்பை ரத்துசெய்,LOW,draft
+completePayherePayment,"Complete your payment in PayHere. Once finished, your subscription will activate automatically.","PayHere හි ඔබේ ගෙවීම සම්පූර්ණ කරන්න. අවසන් වූ පසු, ඔබේ සැලැස්ම ස්වයංක්‍රීයව සක්‍රිය වේ.","PayHere இல் உங்கள் கட்டணத்தை முடிக்கவும். முடிந்ததும், உங்கள் சந்தா தானாகச் செயல்படும்.",HIGH,draft
+checkStatusButton,Check Status,තත්ත්වය පරීක්ෂා කරන්න,நிலையைச் சரிபார்,LOW,draft
+bankTransferUnderReview,Bank Transfer Under Review,බැංකු මාරුව පරීක්ෂාවේ,வங்கிப் பரிமாற்றம் பரிசீலனையில்,HIGH,draft
+depositSlipAwaiting,Your deposit slip for {plan} ({amount}) is awaiting Admin approval.,{plan} ({amount}) සඳහා ඔබේ තැන්පතු රිසිට්පත Admin අනුමැතිය බලාපොරොත්තුවෙන්.,{plan} ({amount}) க்கான உங்கள் வைப்புச் சீட்டு Admin அனுமதிக்காகக் காத்திருக்கிறது.,HIGH,draft
+subscriptionWord,Subscription,සැලැස්ම,சந்தா,LOW,draft
+zeroCommissionCaps,0% COMMISSION,0% කොමිස්,0% கமிஷன்,HIGH,draft
+keepEveryFare,Keep 100% of every fare,සෑම ගාස්තුවකින්ම 100% ඔබට,ஒவ்வொரு கட்டணத்திலும் 100% உங்களுக்கே,HIGH,draft
+zeroPlatformCuts,Zero platform cuts on rides and deliveries.,ගමන් සහ බෙදාහැරීම් සඳහා වේදිකා අඩු කිරීම් නැත.,சவாரிகள் மற்றும் டெலிவரிகளில் தளப் பிடித்தம் இல்லை.,HIGH,draft
+zeroCut,0% Cut,0% අඩු කිරීම,0% பிடித்தம்,HIGH,draft
+unlimitedJobs,Unlimited Jobs,අසීමිත Jobs,வரம்பற்ற வேலைகள்,LOW,draft
+instantPerk,Instant,ක්ෂණික,உடனடி,LOW,draft
+selectAPlan,Select a Plan,සැලැස්මක් තෝරන්න,ஒரு திட்டத்தைத் தேர்ந்தெடுக்கவும்,LOW,draft
+allPlansZeroCut,All plans include 0% cut,සියලු සැලසුම්වල 0% අඩු කිරීම ඇතුළත්,எல்லாத் திட்டங்களிலும் 0% பிடித்தம்,HIGH,draft
+trialActiveNote,Your 3-Day Free Trial is currently active ({remaining}). You can choose a new plan once your trial ends.,ඔබේ දින 3 නොමිලේ අත්හදා බැලීම දැනට සක්‍රියයි ({remaining}). එය අවසන් වූ පසු නව සැලැස්මක් තෝරා ගත හැක.,உங்கள் 3 நாள் இலவச சோதனை தற்போது செயலில் உள்ளது ({remaining}). சோதனை முடிந்ததும் புதிய திட்டத்தைத் தேர்வுசெய்யலாம்.,HIGH,draft
+planActiveNote,Your {plan} is currently active ({remaining}). You can choose a new plan once it expires.,ඔබේ {plan} දැනට සක්‍රියයි ({remaining}). එය කල් ඉකුත් වූ පසු නව සැලැස්මක් තෝරා ගත හැක.,உங்கள் {plan} தற்போது செயலில் உள்ளது ({remaining}). அது காலாவதியானதும் புதிய திட்டத்தைத் தேர்வுசெய்யலாம்.,HIGH,draft
+freeTrial3Day,3-Day Free Trial,දින 3 නොමිලේ අත්හදා බැලීම,3 நாள் இலவச சோதனை,HIGH,draft
+unlimitedRidesZeroCommission,Unlimited rides & 0% commission,අසීමිත ගමන් සහ 0% කොමිස්,வரம்பற்ற சவாரிகள் & 0% கமிஷன்,HIGH,draft
+expiringSoon,Expiring Soon,ඉක්මනින් කල් ඉකුත් වේ,விரைவில் காலாவதியாகும்,HIGH,draft
+activeBadge,Active,සක්‍රියයි,செயலில்,HIGH,draft
+countdownDays,DAYS,දින,நாட்கள்,LOW,draft
+countdownHours,HOURS,පැය,மணி,LOW,draft
+countdownMins,MINS,මිනි.,நிமி.,LOW,draft
+countdownSecs,SECS,තත්.,வினா.,LOW,draft
+validUntil,Valid until {date},{date} දක්වා වලංගුයි,{date} வரை செல்லுபடியாகும்,HIGH,draft
+extendButton,Extend,දිගු කරන්න,நீட்டிக்கவும்,HIGH,draft
+subscriptionExpired,Subscription Expired,සැලැස්ම කල් ඉකුත් විය,சந்தா காலாவதியானது,HIGH,draft
+noActiveSubscription,No Active Subscription,සක්‍රිය සැලැස්මක් නැත,செயலில் சந்தா இல்லை,HIGH,draft
+payPerRideNote,You are on pay per ride. A plan is optional.,ඔබ ගමනකට ගෙවීමේ ක්‍රමයේ සිටී. සැලැස්මක් අත්‍යවශ්‍ය නැත.,நீங்கள் சவாரிக்கு ஏற்ப கட்டணம் செலுத்தும் முறையில் உள்ளீர்கள். திட்டம் விருப்பத்தேர்வு.,HIGH,draft
+expiredBadge,Expired,කල් ඉකුත්,காலாவதி,HIGH,draft
+inactiveBadge,Inactive,අක්‍රියයි,செயலற்றது,HIGH,draft
+planOptionalExplainer,"You can go online without a plan and pay BRUM a fee per job. With a 1, 7, 14 or 30-day plan you pay no fee per job.","ඔබට සැලැස්මක් නොමැතිව online ගොස් එක් job එකකට BRUM ගාස්තුවක් ගෙවිය හැක. දින 1, 7, 14 හෝ 30 සැලැස්මක් සමඟ job එකකට ගාස්තුවක් නැත.","திட்டம் இல்லாமல் online ஆகி ஒவ்வொரு வேலைக்கும் BRUM க்குக் கட்டணம் செலுத்தலாம். 1, 7, 14 அல்லது 30 நாள் திட்டத்துடன் வேலைக்குக் கட்டணம் இல்லை.",HIGH,draft
+chooseSubscriptionPlan,Choose a Subscription Plan,සැලැස්මක් තෝරන්න,சந்தாத் திட்டத்தைத் தேர்ந்தெடுக்கவும்,LOW,draft
+attachDepositSlip,Please attach your bank deposit slip photo.,කරුණාකර ඔබේ බැංකු තැන්පතු රිසිට්පතේ ඡායාරූපය අමුණන්න.,உங்கள் வங்கி வைப்புச் சீட்டின் புகைப்படத்தை இணைக்கவும்.,HIGH,draft
+mustBeSignedIn,You must be signed in.,ඔබ පුරනය වී සිටිය යුතුය.,நீங்கள் உள்நுழைந்திருக்க வேண்டும்.,LOW,draft
+bankTransferTitle,Bank Transfer,බැංකු මාරුව,வங்கிப் பரிமாற்றம்,HIGH,draft
+bankTransferInstructions,"Deposit or transfer the exact amount to our bank account below, then upload the receipt slip.","නිවැරදි මුදල පහත අපගේ බැංකු ගිණුමට තැන්පත් කරන්න හෝ මාරු කරන්න, පසුව රිසිට්පත උඩුගත කරන්න.","சரியான தொகையைக் கீழே உள்ள எங்கள் வங்கிக் கணக்கில் வைப்பு அல்லது பரிமாற்றம் செய்து, பின்னர் ரசீதுச் சீட்டைப் பதிவேற்றவும்.",HIGH,draft
+brumOfficialAccount,BRUM Official Account,BRUM නිල ගිණුම,BRUM அதிகாரப்பூர்வக் கணக்கு,HIGH,draft
+totalPayable,Total Payable,ගෙවිය යුතු මුළු මුදල,செலுத்த வேண்டிய மொத்தம்,HIGH,draft
+depositReferenceLabel,Deposit Reference / Note (Optional),තැන්පතු යොමුව / සටහන (අත්‍යවශ්‍ය නැත),வைப்புக் குறிப்பு / குறிப்பு (விருப்பத்தேர்வு),LOW,draft
+depositReferenceHint,e.g. Your phone number or deposit ref,උදා. ඔබේ දුරකථන අංකය හෝ තැන්පතු යොමුව,எ.கா. உங்கள் தொலைபேசி எண் அல்லது வைப்புக் குறிப்பு,LOW,draft
+uploadDepositSlip,Upload Deposit Slip / Receipt *,තැන්පතු රිසිට්පත උඩුගත කරන්න *,வைப்புச் சீட்டு / ரசீதைப் பதிவேற்றவும் *,HIGH,draft
+depositReceiptSlip,Deposit Receipt Slip,තැන්පතු රිසිට්පත,வைப்பு ரசீதுச் சீட்டு,HIGH,draft
+depositReceiptHint,Photo of bank slip or CDM transfer receipt,බැංකු රිසිට්පතේ හෝ CDM මාරු රිසිට්පතේ ඡායාරූපය,வங்கிச் சீட்டு அல்லது CDM பரிமாற்ற ரசீதின் புகைப்படம்,LOW,draft
+adminWillVerifySlip,Admin will verify your slip and activate your subscription shortly.,Admin ඔබේ රිසිට්පත තහවුරු කර ඉක්මනින් සැලැස්ම සක්‍රිය කරයි.,Admin உங்கள் சீட்டைச் சரிபார்த்து விரைவில் சந்தாவைச் செயல்படுத்துவார்.,HIGH,draft
+submitSlip,Submit Slip,රිසිට්පත යවන්න,சீட்டைச் சமர்ப்பி,HIGH,draft
+feePlanActive,Plan active · no BRUM fee,සැලැස්ම සක්‍රියයි · BRUM ගාස්තුවක් නැත,திட்டம் செயலில் · BRUM கட்டணம் இல்லை,HIGH,draft
+feeRateOfDelivery,BRUM fee: {rate} of the delivery fee,BRUM ගාස්තුව: බෙදාහැරීමේ ගාස්තුවෙන් {rate},BRUM கட்டணம்: டெலிவரி கட்டணத்தில் {rate},HIGH,draft
+feeRateOfFare,BRUM fee: {rate} of the fare,BRUM ගාස්තුව: ගමන් ගාස්තුවෙන් {rate},BRUM கட்டணம்: கட்டணத்தில் {rate},HIGH,draft
+feeRate,BRUM fee: {rate},BRUM ගාස්තුව: {rate},BRUM கட்டணம்: {rate},HIGH,draft
+feeYouKeep,you keep {amount},ඔබට ඉතිරි {amount},நீங்கள் வைத்துக்கொள்வது {amount},HIGH,draft
+feeHandOver,Hand over {fee}{rate} to BRUM · {keep},{fee}{rate} BRUM වෙත භාර දෙන්න · {keep},{fee}{rate} ஐ BRUM இடம் ஒப்படைக்கவும் · {keep},HIGH,draft
+feeCharged,BRUM fee {fee}{rate} · {keep},BRUM ගාස්තුව {fee}{rate} · {keep},BRUM கட்டணம் {fee}{rate} · {keep},HIGH,draft
+duration24h,24 Hours • Unlimited jobs,පැය 24 • අසීමිත jobs,24 மணி • வரம்பற்ற வேலைகள்,LOW,draft
+duration1w,1 Week • Unlimited jobs,සති 1 • අසීමිත jobs,1 வாரம் • வரம்பற்ற வேலைகள்,LOW,draft
+duration2w,2 Weeks • Unlimited jobs,සති 2 • අසීමිත jobs,2 வாரங்கள் • வரம்பற்ற வேலைகள்,LOW,draft
+duration1m,1 Month • Unlimited jobs,මාස 1 • අසීමිත jobs,1 மாதம் • வரம்பற்ற வேலைகள்,LOW,draft
+durationDays,{days} Days • Unlimited jobs,දින {days} • අසීමිත jobs,{days} நாட்கள் • வரம்பற்ற வேலைகள்,LOW,draft
+savePercent,SAVE {pct}%,{pct}% ඉතිරි,{pct}% சேமிப்பு,HIGH,draft
+bestValueBadge,BEST VALUE,හොඳම වටිනාකම,சிறந்த மதிப்பு,LOW,draft
+popularBadge,POPULAR,ජනප්‍රිය,பிரபலம்,LOW,draft
+activeCaps,ACTIVE,සක්‍රියයි,செயலில்,LOW,draft
+perDayPrice,{amount}/day,{amount}/දිනකට,{amount}/நாள்,HIGH,draft
+pass24h,24h pass,පැය 24 පාස්,24 மணி பாஸ்,LOW,draft
+choosePayment,Choose Payment,ගෙවීම තෝරන්න,கட்டண முறையைத் தேர்ந்தெடுக்கவும்,HIGH,draft
+selectHowToPay,Select how you would like to pay for your subscription.,ඔබේ සැලැස්ම සඳහා ගෙවීමට කැමති ක්‍රමය තෝරන්න.,உங்கள் சந்தாவுக்கு எப்படிச் செலுத்த விரும்புகிறீர்கள் என்பதைத் தேர்ந்தெடுக்கவும்.,HIGH,draft
+walletBalance,Wallet Balance,Wallet ශේෂය,Wallet இருப்பு,HIGH,draft
+walletAvailableInstant,Available: {amount} · Instant 1-tap,ලබා ගත හැකි: {amount} · එක් ස්පර්ශයකින්,கிடைப்பது: {amount} · ஒரே தட்டலில்,HIGH,draft
+walletInsufficient,Insufficient balance ({amount}),ශේෂය ප්‍රමාණවත් නැත ({amount}),போதிய இருப்பு இல்லை ({amount}),HIGH,draft
+instantTag,INSTANT,ක්ෂණික,உடனடி,LOW,draft
+cardPaymentOnline,Card Payment (Online),කාඩ්පත් ගෙවීම (ඔන්ලයින්),அட்டைக் கட்டணம் (ஆன்லைன்),HIGH,draft
+cardPaymentSubtitle,"Visa, Mastercard, Genie, eZ Cash · Instant","Visa, Mastercard, Genie, eZ Cash · ක්ෂණික","Visa, Mastercard, Genie, eZ Cash · உடனடி",LOW,draft
+bankTransferCdm,Bank Transfer / CDM,බැංකු මාරුව / CDM,வங்கிப் பரிமாற்றம் / CDM,HIGH,draft
+bankTransferSubtitle,Deposit to bank & upload slip · Admin verified,බැංකුවට තැන්පත් කර රිසිට්පත උඩුගත කරන්න · Admin තහවුරු කරයි,வங்கியில் வைப்பு செய்து சீட்டைப் பதிவேற்றவும் · Admin சரிபார்ப்பு,HIGH,draft
+slipUploadTag,SLIP UPLOAD,රිසිට්පත උඩුගත කිරීම,சீட்டுப் பதிவேற்றம்,LOW,draft

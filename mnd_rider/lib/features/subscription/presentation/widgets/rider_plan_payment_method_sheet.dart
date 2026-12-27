@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
@@ -7,11 +8,7 @@ import 'package:mnd_rider/features/earnings/domain/rider_wallet.dart';
 import 'package:mnd_rider/features/earnings/presentation/providers/rider_earnings_from_orders_provider.dart';
 import 'package:mnd_rider/features/subscription/domain/rider_plan.dart';
 
-enum RiderPlanPaymentChoice {
-  wallet,
-  card,
-  bankTransfer,
-}
+enum RiderPlanPaymentChoice { wallet, card, bankTransfer }
 
 Future<RiderPlanPaymentChoice?> showRiderPlanPaymentMethodSheet(
   BuildContext context, {
@@ -71,7 +68,7 @@ class _RiderPlanPaymentMethodSheet extends ConsumerWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  'Choose Payment',
+                  context.l10n.choosePayment,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium?.copyWith(
@@ -110,7 +107,7 @@ class _RiderPlanPaymentMethodSheet extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Select how you would like to pay for your subscription.',
+            context.l10n.selectHowToPay,
             style: theme.textTheme.bodySmall?.copyWith(
               color: cs.onSurfaceVariant,
               fontSize: 12,
@@ -118,10 +115,14 @@ class _RiderPlanPaymentMethodSheet extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           _PaymentOptionCard(
-            title: 'Wallet Balance',
+            title: context.l10n.walletBalance,
             subtitle: hasSufficientWalletBalance
-                ? 'Available: ${LkrFormat.money(wallet.balanceLkr.round())} · Instant 1-tap'
-                : 'Insufficient balance (${LkrFormat.money(wallet.balanceLkr.round())})',
+                ? context.l10n.walletAvailableInstant(
+                    LkrFormat.money(wallet.balanceLkr.round()),
+                  )
+                : context.l10n.walletInsufficient(
+                    LkrFormat.money(wallet.balanceLkr.round()),
+                  ),
             icon: Icons.account_balance_wallet_rounded,
             iconBg: hasSufficientWalletBalance
                 ? AppColors.successGreen.withValues(alpha: 0.12)
@@ -129,15 +130,16 @@ class _RiderPlanPaymentMethodSheet extends ConsumerWidget {
             iconColor: hasSufficientWalletBalance
                 ? AppColors.successGreen
                 : cs.onSurfaceVariant,
-            tag: hasSufficientWalletBalance ? 'INSTANT' : null,
+            tag: hasSufficientWalletBalance ? context.l10n.instantTag : null,
             tagColor: AppColors.successGreen,
             isEnabled: hasSufficientWalletBalance,
-            onTap: () => Navigator.of(context).pop(RiderPlanPaymentChoice.wallet),
+            onTap: () =>
+                Navigator.of(context).pop(RiderPlanPaymentChoice.wallet),
           ),
           const SizedBox(height: 8),
           _PaymentOptionCard(
-            title: 'Card Payment (Online)',
-            subtitle: 'Visa, Mastercard, Genie, eZ Cash · Instant',
+            title: context.l10n.cardPaymentOnline,
+            subtitle: context.l10n.cardPaymentSubtitle,
             icon: Icons.credit_card_rounded,
             iconBg: cs.primaryContainer,
             iconColor: cs.onPrimaryContainer,
@@ -148,23 +150,22 @@ class _RiderPlanPaymentMethodSheet extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           _PaymentOptionCard(
-            title: 'Bank Transfer / CDM',
-            subtitle: 'Deposit to bank & upload slip · Admin verified',
+            title: context.l10n.bankTransferCdm,
+            subtitle: context.l10n.bankTransferSubtitle,
             icon: Icons.account_balance_rounded,
             iconBg: AppColors.warningAmber.withValues(alpha: 0.12),
             iconColor: AppColors.brandPrimaryDark,
-            tag: 'SLIP UPLOAD',
+            tag: context.l10n.slipUploadTag,
             tagColor: AppColors.brandPrimaryDark,
             isEnabled: true,
-            onTap: () => Navigator.of(context).pop(
-              RiderPlanPaymentChoice.bankTransfer,
-            ),
+            onTap: () =>
+                Navigator.of(context).pop(RiderPlanPaymentChoice.bankTransfer),
           ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.of(context).pop(null),
             child: Text(
-              'Cancel',
+              context.l10n.cancelButton,
               style: TextStyle(
                 color: cs.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
@@ -266,8 +267,9 @@ class _PaymentOptionCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: (tagColor ?? cs.primary)
-                                    .withValues(alpha: 0.12),
+                                color: (tagColor ?? cs.primary).withValues(
+                                  alpha: 0.12,
+                                ),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(

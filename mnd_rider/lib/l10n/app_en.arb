@@ -1247,5 +1247,475 @@
   "customerDidntPay": "Customer didn't pay",
   "@customerDidntPay": {
     "description": "Button."
+  },
+  "planActivatedWithWallet": "{plan} activated with wallet balance!",
+  "@planActivatedWithWallet": {
+    "description": "Snackbar.",
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "bankSlipSubmitted": "Bank slip submitted! Admin will verify and activate your subscription.",
+  "@bankSlipSubmitted": {
+    "description": "Snackbar."
+  },
+  "payherePending": "Payment still pending in PayHere. Complete the payment in the browser.",
+  "@payherePending": {
+    "description": "Snackbar."
+  },
+  "subscriptionActivated": "Subscription Activated!",
+  "@subscriptionActivated": {
+    "description": "Success title."
+  },
+  "subscriptionActiveBody": "Your {plan} is now active ({remaining}). You can go online and accept unlimited rides and deliveries with 0% commission cuts!",
+  "@subscriptionActiveBody": {
+    "description": "Success body.",
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "goOnlineStartRiding": "Go Online & Start Riding",
+  "@goOnlineStartRiding": {
+    "description": "Button."
+  },
+  "returnToDashboard": "Return to Dashboard",
+  "@returnToDashboard": {
+    "description": "Button."
+  },
+  "riderSubscriptionsTitle": "Rider Subscriptions",
+  "@riderSubscriptionsTitle": {
+    "description": "Page title."
+  },
+  "retryButton": "Retry",
+  "@retryButton": {
+    "description": "Retry."
+  },
+  "noPlansAvailable": "No plans available at the moment.",
+  "@noPlansAvailable": {
+    "description": "Empty."
+  },
+  "refreshStatusTooltip": "Refresh Status",
+  "@refreshStatusTooltip": {
+    "description": "Tooltip."
+  },
+  "getPlanForPrice": "Get {plan} — {price}",
+  "@getPlanForPrice": {
+    "description": "Buy button.",
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "payhereCheckoutNote": "Encrypted PayHere Checkout · 0% Platform Commission",
+  "@payhereCheckoutNote": {
+    "description": "Note."
+  },
+  "paymentInProgress": "Payment in Progress",
+  "@paymentInProgress": {
+    "description": "Title."
+  },
+  "cancelWaitTooltip": "Cancel wait",
+  "@cancelWaitTooltip": {
+    "description": "Tooltip."
+  },
+  "completePayherePayment": "Complete your payment in PayHere. Once finished, your subscription will activate automatically.",
+  "@completePayherePayment": {
+    "description": "Body."
+  },
+  "checkStatusButton": "Check Status",
+  "@checkStatusButton": {
+    "description": "Button."
+  },
+  "bankTransferUnderReview": "Bank Transfer Under Review",
+  "@bankTransferUnderReview": {
+    "description": "Title."
+  },
+  "depositSlipAwaiting": "Your deposit slip for {plan} ({amount}) is awaiting Admin approval.",
+  "@depositSlipAwaiting": {
+    "description": "Body.",
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionWord": "Subscription",
+  "@subscriptionWord": {
+    "description": "Fallback plan name."
+  },
+  "zeroCommissionCaps": "0% COMMISSION",
+  "@zeroCommissionCaps": {
+    "description": "Badge."
+  },
+  "keepEveryFare": "Keep 100% of every fare",
+  "@keepEveryFare": {
+    "description": "Headline."
+  },
+  "zeroPlatformCuts": "Zero platform cuts on rides and deliveries.",
+  "@zeroPlatformCuts": {
+    "description": "Body."
+  },
+  "zeroCut": "0% Cut",
+  "@zeroCut": {
+    "description": "Perk."
+  },
+  "unlimitedJobs": "Unlimited Jobs",
+  "@unlimitedJobs": {
+    "description": "Perk."
+  },
+  "instantPerk": "Instant",
+  "@instantPerk": {
+    "description": "Perk."
+  },
+  "selectAPlan": "Select a Plan",
+  "@selectAPlan": {
+    "description": "Heading."
+  },
+  "allPlansZeroCut": "All plans include 0% cut",
+  "@allPlansZeroCut": {
+    "description": "Note."
+  },
+  "trialActiveNote": "Your 3-Day Free Trial is currently active ({remaining}). You can choose a new plan once your trial ends.",
+  "@trialActiveNote": {
+    "description": "Note.",
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "planActiveNote": "Your {plan} is currently active ({remaining}). You can choose a new plan once it expires.",
+  "@planActiveNote": {
+    "description": "Note.",
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "freeTrial3Day": "3-Day Free Trial",
+  "@freeTrial3Day": {
+    "description": "Plan title."
+  },
+  "unlimitedRidesZeroCommission": "Unlimited rides & 0% commission",
+  "@unlimitedRidesZeroCommission": {
+    "description": "Plan subtitle."
+  },
+  "expiringSoon": "Expiring Soon",
+  "@expiringSoon": {
+    "description": "Badge."
+  },
+  "activeBadge": "Active",
+  "@activeBadge": {
+    "description": "Badge."
+  },
+  "countdownDays": "DAYS",
+  "@countdownDays": {
+    "description": "Countdown unit."
+  },
+  "countdownHours": "HOURS",
+  "@countdownHours": {
+    "description": "Countdown unit."
+  },
+  "countdownMins": "MINS",
+  "@countdownMins": {
+    "description": "Countdown unit."
+  },
+  "countdownSecs": "SECS",
+  "@countdownSecs": {
+    "description": "Countdown unit."
+  },
+  "validUntil": "Valid until {date}",
+  "@validUntil": {
+    "description": "Expiry.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "extendButton": "Extend",
+  "@extendButton": {
+    "description": "Button."
+  },
+  "subscriptionExpired": "Subscription Expired",
+  "@subscriptionExpired": {
+    "description": "Title."
+  },
+  "noActiveSubscription": "No Active Subscription",
+  "@noActiveSubscription": {
+    "description": "Title."
+  },
+  "payPerRideNote": "You are on pay per ride. A plan is optional.",
+  "@payPerRideNote": {
+    "description": "Note."
+  },
+  "expiredBadge": "Expired",
+  "@expiredBadge": {
+    "description": "Badge."
+  },
+  "inactiveBadge": "Inactive",
+  "@inactiveBadge": {
+    "description": "Badge."
+  },
+  "planOptionalExplainer": "You can go online without a plan and pay BRUM a fee per job. With a 1, 7, 14 or 30-day plan you pay no fee per job.",
+  "@planOptionalExplainer": {
+    "description": "Explainer."
+  },
+  "chooseSubscriptionPlan": "Choose a Subscription Plan",
+  "@chooseSubscriptionPlan": {
+    "description": "Button."
+  },
+  "attachDepositSlip": "Please attach your bank deposit slip photo.",
+  "@attachDepositSlip": {
+    "description": "Validation."
+  },
+  "mustBeSignedIn": "You must be signed in.",
+  "@mustBeSignedIn": {
+    "description": "Error."
+  },
+  "bankTransferTitle": "Bank Transfer",
+  "@bankTransferTitle": {
+    "description": "Title."
+  },
+  "bankTransferInstructions": "Deposit or transfer the exact amount to our bank account below, then upload the receipt slip.",
+  "@bankTransferInstructions": {
+    "description": "Instructions."
+  },
+  "brumOfficialAccount": "BRUM Official Account",
+  "@brumOfficialAccount": {
+    "description": "Label."
+  },
+  "totalPayable": "Total Payable",
+  "@totalPayable": {
+    "description": "Label."
+  },
+  "depositReferenceLabel": "Deposit Reference / Note (Optional)",
+  "@depositReferenceLabel": {
+    "description": "Field."
+  },
+  "depositReferenceHint": "e.g. Your phone number or deposit ref",
+  "@depositReferenceHint": {
+    "description": "Hint."
+  },
+  "uploadDepositSlip": "Upload Deposit Slip / Receipt *",
+  "@uploadDepositSlip": {
+    "description": "Label."
+  },
+  "depositReceiptSlip": "Deposit Receipt Slip",
+  "@depositReceiptSlip": {
+    "description": "Photo label."
+  },
+  "depositReceiptHint": "Photo of bank slip or CDM transfer receipt",
+  "@depositReceiptHint": {
+    "description": "Photo hint."
+  },
+  "adminWillVerifySlip": "Admin will verify your slip and activate your subscription shortly.",
+  "@adminWillVerifySlip": {
+    "description": "Note."
+  },
+  "submitSlip": "Submit Slip",
+  "@submitSlip": {
+    "description": "Button."
+  },
+  "feePlanActive": "Plan active · no BRUM fee",
+  "@feePlanActive": {
+    "description": "Fee line."
+  },
+  "feeRateOfDelivery": "BRUM fee: {rate} of the delivery fee",
+  "@feeRateOfDelivery": {
+    "description": "Fee line.",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "feeRateOfFare": "BRUM fee: {rate} of the fare",
+  "@feeRateOfFare": {
+    "description": "Fee line.",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "feeRate": "BRUM fee: {rate}",
+  "@feeRate": {
+    "description": "Fee line.",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "feeYouKeep": "you keep {amount}",
+  "@feeYouKeep": {
+    "description": "Fee line.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "feeHandOver": "Hand over {fee}{rate} to BRUM · {keep}",
+  "@feeHandOver": {
+    "description": "Fee line, cash job.",
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "keep": {
+        "type": "String"
+      }
+    }
+  },
+  "feeCharged": "BRUM fee {fee}{rate} · {keep}",
+  "@feeCharged": {
+    "description": "Fee line.",
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "keep": {
+        "type": "String"
+      }
+    }
+  },
+  "duration24h": "24 Hours • Unlimited jobs",
+  "@duration24h": {
+    "description": "Plan duration."
+  },
+  "duration1w": "1 Week • Unlimited jobs",
+  "@duration1w": {
+    "description": "Plan duration."
+  },
+  "duration2w": "2 Weeks • Unlimited jobs",
+  "@duration2w": {
+    "description": "Plan duration."
+  },
+  "duration1m": "1 Month • Unlimited jobs",
+  "@duration1m": {
+    "description": "Plan duration."
+  },
+  "durationDays": "{days} Days • Unlimited jobs",
+  "@durationDays": {
+    "description": "Plan duration.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "savePercent": "SAVE {pct}%",
+  "@savePercent": {
+    "description": "Savings badge.",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "bestValueBadge": "BEST VALUE",
+  "@bestValueBadge": {
+    "description": "Badge."
+  },
+  "popularBadge": "POPULAR",
+  "@popularBadge": {
+    "description": "Badge."
+  },
+  "activeCaps": "ACTIVE",
+  "@activeCaps": {
+    "description": "Badge."
+  },
+  "perDayPrice": "{amount}/day",
+  "@perDayPrice": {
+    "description": "Per-day price.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pass24h": "24h pass",
+  "@pass24h": {
+    "description": "Label."
+  },
+  "choosePayment": "Choose Payment",
+  "@choosePayment": {
+    "description": "Title."
+  },
+  "selectHowToPay": "Select how you would like to pay for your subscription.",
+  "@selectHowToPay": {
+    "description": "Subtitle."
+  },
+  "walletBalance": "Wallet Balance",
+  "@walletBalance": {
+    "description": "Option."
+  },
+  "walletAvailableInstant": "Available: {amount} · Instant 1-tap",
+  "@walletAvailableInstant": {
+    "description": "Option subtitle.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletInsufficient": "Insufficient balance ({amount})",
+  "@walletInsufficient": {
+    "description": "Option subtitle.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "instantTag": "INSTANT",
+  "@instantTag": {
+    "description": "Tag."
+  },
+  "cardPaymentOnline": "Card Payment (Online)",
+  "@cardPaymentOnline": {
+    "description": "Option."
+  },
+  "cardPaymentSubtitle": "Visa, Mastercard, Genie, eZ Cash · Instant",
+  "@cardPaymentSubtitle": {
+    "description": "Option subtitle."
+  },
+  "bankTransferCdm": "Bank Transfer / CDM",
+  "@bankTransferCdm": {
+    "description": "Option."
+  },
+  "bankTransferSubtitle": "Deposit to bank & upload slip · Admin verified",
+  "@bankTransferSubtitle": {
+    "description": "Option subtitle."
+  },
+  "slipUploadTag": "SLIP UPLOAD",
+  "@slipUploadTag": {
+    "description": "Tag."
   }
 }

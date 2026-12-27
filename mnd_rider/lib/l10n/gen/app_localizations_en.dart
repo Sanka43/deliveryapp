@@ -910,4 +910,317 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customerDidntPay => 'Customer didn\'t pay';
+
+  @override
+  String planActivatedWithWallet(String plan) {
+    return '$plan activated with wallet balance!';
+  }
+
+  @override
+  String get bankSlipSubmitted =>
+      'Bank slip submitted! Admin will verify and activate your subscription.';
+
+  @override
+  String get payherePending =>
+      'Payment still pending in PayHere. Complete the payment in the browser.';
+
+  @override
+  String get subscriptionActivated => 'Subscription Activated!';
+
+  @override
+  String subscriptionActiveBody(String plan, String remaining) {
+    return 'Your $plan is now active ($remaining). You can go online and accept unlimited rides and deliveries with 0% commission cuts!';
+  }
+
+  @override
+  String get goOnlineStartRiding => 'Go Online & Start Riding';
+
+  @override
+  String get returnToDashboard => 'Return to Dashboard';
+
+  @override
+  String get riderSubscriptionsTitle => 'Rider Subscriptions';
+
+  @override
+  String get retryButton => 'Retry';
+
+  @override
+  String get noPlansAvailable => 'No plans available at the moment.';
+
+  @override
+  String get refreshStatusTooltip => 'Refresh Status';
+
+  @override
+  String getPlanForPrice(String plan, String price) {
+    return 'Get $plan — $price';
+  }
+
+  @override
+  String get payhereCheckoutNote =>
+      'Encrypted PayHere Checkout · 0% Platform Commission';
+
+  @override
+  String get paymentInProgress => 'Payment in Progress';
+
+  @override
+  String get cancelWaitTooltip => 'Cancel wait';
+
+  @override
+  String get completePayherePayment =>
+      'Complete your payment in PayHere. Once finished, your subscription will activate automatically.';
+
+  @override
+  String get checkStatusButton => 'Check Status';
+
+  @override
+  String get bankTransferUnderReview => 'Bank Transfer Under Review';
+
+  @override
+  String depositSlipAwaiting(String plan, String amount) {
+    return 'Your deposit slip for $plan ($amount) is awaiting Admin approval.';
+  }
+
+  @override
+  String get subscriptionWord => 'Subscription';
+
+  @override
+  String get zeroCommissionCaps => '0% COMMISSION';
+
+  @override
+  String get keepEveryFare => 'Keep 100% of every fare';
+
+  @override
+  String get zeroPlatformCuts => 'Zero platform cuts on rides and deliveries.';
+
+  @override
+  String get zeroCut => '0% Cut';
+
+  @override
+  String get unlimitedJobs => 'Unlimited Jobs';
+
+  @override
+  String get instantPerk => 'Instant';
+
+  @override
+  String get selectAPlan => 'Select a Plan';
+
+  @override
+  String get allPlansZeroCut => 'All plans include 0% cut';
+
+  @override
+  String trialActiveNote(String remaining) {
+    return 'Your 3-Day Free Trial is currently active ($remaining). You can choose a new plan once your trial ends.';
+  }
+
+  @override
+  String planActiveNote(String plan, String remaining) {
+    return 'Your $plan is currently active ($remaining). You can choose a new plan once it expires.';
+  }
+
+  @override
+  String get freeTrial3Day => '3-Day Free Trial';
+
+  @override
+  String get unlimitedRidesZeroCommission => 'Unlimited rides & 0% commission';
+
+  @override
+  String get expiringSoon => 'Expiring Soon';
+
+  @override
+  String get activeBadge => 'Active';
+
+  @override
+  String get countdownDays => 'DAYS';
+
+  @override
+  String get countdownHours => 'HOURS';
+
+  @override
+  String get countdownMins => 'MINS';
+
+  @override
+  String get countdownSecs => 'SECS';
+
+  @override
+  String validUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get extendButton => 'Extend';
+
+  @override
+  String get subscriptionExpired => 'Subscription Expired';
+
+  @override
+  String get noActiveSubscription => 'No Active Subscription';
+
+  @override
+  String get payPerRideNote => 'You are on pay per ride. A plan is optional.';
+
+  @override
+  String get expiredBadge => 'Expired';
+
+  @override
+  String get inactiveBadge => 'Inactive';
+
+  @override
+  String get planOptionalExplainer =>
+      'You can go online without a plan and pay BRUM a fee per job. With a 1, 7, 14 or 30-day plan you pay no fee per job.';
+
+  @override
+  String get chooseSubscriptionPlan => 'Choose a Subscription Plan';
+
+  @override
+  String get attachDepositSlip => 'Please attach your bank deposit slip photo.';
+
+  @override
+  String get mustBeSignedIn => 'You must be signed in.';
+
+  @override
+  String get bankTransferTitle => 'Bank Transfer';
+
+  @override
+  String get bankTransferInstructions =>
+      'Deposit or transfer the exact amount to our bank account below, then upload the receipt slip.';
+
+  @override
+  String get brumOfficialAccount => 'BRUM Official Account';
+
+  @override
+  String get totalPayable => 'Total Payable';
+
+  @override
+  String get depositReferenceLabel => 'Deposit Reference / Note (Optional)';
+
+  @override
+  String get depositReferenceHint => 'e.g. Your phone number or deposit ref';
+
+  @override
+  String get uploadDepositSlip => 'Upload Deposit Slip / Receipt *';
+
+  @override
+  String get depositReceiptSlip => 'Deposit Receipt Slip';
+
+  @override
+  String get depositReceiptHint => 'Photo of bank slip or CDM transfer receipt';
+
+  @override
+  String get adminWillVerifySlip =>
+      'Admin will verify your slip and activate your subscription shortly.';
+
+  @override
+  String get submitSlip => 'Submit Slip';
+
+  @override
+  String get feePlanActive => 'Plan active · no BRUM fee';
+
+  @override
+  String feeRateOfDelivery(String rate) {
+    return 'BRUM fee: $rate of the delivery fee';
+  }
+
+  @override
+  String feeRateOfFare(String rate) {
+    return 'BRUM fee: $rate of the fare';
+  }
+
+  @override
+  String feeRate(String rate) {
+    return 'BRUM fee: $rate';
+  }
+
+  @override
+  String feeYouKeep(String amount) {
+    return 'you keep $amount';
+  }
+
+  @override
+  String feeHandOver(String fee, String rate, String keep) {
+    return 'Hand over $fee$rate to BRUM · $keep';
+  }
+
+  @override
+  String feeCharged(String fee, String rate, String keep) {
+    return 'BRUM fee $fee$rate · $keep';
+  }
+
+  @override
+  String get duration24h => '24 Hours • Unlimited jobs';
+
+  @override
+  String get duration1w => '1 Week • Unlimited jobs';
+
+  @override
+  String get duration2w => '2 Weeks • Unlimited jobs';
+
+  @override
+  String get duration1m => '1 Month • Unlimited jobs';
+
+  @override
+  String durationDays(String days) {
+    return '$days Days • Unlimited jobs';
+  }
+
+  @override
+  String savePercent(String pct) {
+    return 'SAVE $pct%';
+  }
+
+  @override
+  String get bestValueBadge => 'BEST VALUE';
+
+  @override
+  String get popularBadge => 'POPULAR';
+
+  @override
+  String get activeCaps => 'ACTIVE';
+
+  @override
+  String perDayPrice(String amount) {
+    return '$amount/day';
+  }
+
+  @override
+  String get pass24h => '24h pass';
+
+  @override
+  String get choosePayment => 'Choose Payment';
+
+  @override
+  String get selectHowToPay =>
+      'Select how you would like to pay for your subscription.';
+
+  @override
+  String get walletBalance => 'Wallet Balance';
+
+  @override
+  String walletAvailableInstant(String amount) {
+    return 'Available: $amount · Instant 1-tap';
+  }
+
+  @override
+  String walletInsufficient(String amount) {
+    return 'Insufficient balance ($amount)';
+  }
+
+  @override
+  String get instantTag => 'INSTANT';
+
+  @override
+  String get cardPaymentOnline => 'Card Payment (Online)';
+
+  @override
+  String get cardPaymentSubtitle =>
+      'Visa, Mastercard, Genie, eZ Cash · Instant';
+
+  @override
+  String get bankTransferCdm => 'Bank Transfer / CDM';
+
+  @override
+  String get bankTransferSubtitle =>
+      'Deposit to bank & upload slip · Admin verified';
+
+  @override
+  String get slipUploadTag => 'SLIP UPLOAD';
 }

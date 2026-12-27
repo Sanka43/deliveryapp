@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -48,8 +49,9 @@ class _RiderActivePlanCountdownCardState
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<RiderActivePlan?> activePlanAsync =
-        ref.watch(riderActivePlanStreamProvider);
+    final AsyncValue<RiderActivePlan?> activePlanAsync = ref.watch(
+      riderActivePlanStreamProvider,
+    );
     final RiderActivePlan? plan = activePlanAsync.valueOrNull;
 
     final ThemeData theme = Theme.of(context);
@@ -72,7 +74,9 @@ class _RiderActivePlanCountdownCardState
 
     final Color accentColor = isExpiringSoon
         ? AppColors.warningAmber
-        : (plan.isFreeTrial ? AppColors.brandPrimaryDark : AppColors.successGreen);
+        : (plan.isFreeTrial
+              ? AppColors.brandPrimaryDark
+              : AppColors.successGreen);
 
     // Compute progress ratio (remaining / total) safely
     double progress = 1.0;
@@ -81,22 +85,30 @@ class _RiderActivePlanCountdownCardState
       if (purchased != null) {
         final int totalMs = plan.expiresAt.difference(purchased).inMilliseconds;
         if (totalMs > 0) {
-          final int elapsedMs = DateTime.now().difference(purchased).inMilliseconds;
+          final int elapsedMs = DateTime.now()
+              .difference(purchased)
+              .inMilliseconds;
           final double ratio = 1.0 - (elapsedMs / totalMs);
-          progress = ratio.isNaN || ratio.isInfinite ? 1.0 : ratio.clamp(0.0, 1.0);
+          progress = ratio.isNaN || ratio.isInfinite
+              ? 1.0
+              : ratio.clamp(0.0, 1.0);
         }
       } else {
         final int totalMs = plan.durationDays * 24 * 3600 * 1000;
         if (totalMs > 0) {
           final double ratio = (totalSeconds * 1000) / totalMs;
-          progress = ratio.isNaN || ratio.isInfinite ? 1.0 : ratio.clamp(0.0, 1.0);
+          progress = ratio.isNaN || ratio.isInfinite
+              ? 1.0
+              : ratio.clamp(0.0, 1.0);
         }
       }
     } catch (_) {
       progress = 1.0;
     }
 
-    final String expiryText = DateFormat('d MMM yyyy, hh:mm a').format(plan.expiresAt);
+    final String expiryText = DateFormat(
+      'd MMM yyyy, hh:mm a',
+    ).format(plan.expiresAt);
 
     return Container(
       margin: widget.margin,
@@ -127,8 +139,8 @@ class _RiderActivePlanCountdownCardState
                     plan.isFreeTrial
                         ? Icons.card_giftcard_rounded
                         : (isExpiringSoon
-                            ? Icons.hourglass_top_rounded
-                            : Icons.verified_rounded),
+                              ? Icons.hourglass_top_rounded
+                              : Icons.verified_rounded),
                     color: accentColor,
                     size: 22,
                   ),
@@ -140,7 +152,7 @@ class _RiderActivePlanCountdownCardState
                     children: <Widget>[
                       Text(
                         plan.isFreeTrial
-                            ? '3-Day Free Trial'
+                            ? context.l10n.freeTrial3Day
                             : plan.planTitle,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
@@ -149,7 +161,7 @@ class _RiderActivePlanCountdownCardState
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        'Unlimited rides & 0% commission',
+                        context.l10n.unlimitedRidesZeroCommission,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                           fontSize: 11,
@@ -159,7 +171,10 @@ class _RiderActivePlanCountdownCardState
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: accentColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
@@ -181,7 +196,9 @@ class _RiderActivePlanCountdownCardState
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        isExpiringSoon ? 'Expiring Soon' : 'Active',
+                        isExpiringSoon
+                            ? context.l10n.expiringSoon
+                            : context.l10n.activeBadge,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: accentColor,
                           fontWeight: FontWeight.w800,
@@ -199,13 +216,33 @@ class _RiderActivePlanCountdownCardState
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                _buildCountdownBox(context, days, 'DAYS', accentColor),
+                _buildCountdownBox(
+                  context,
+                  days,
+                  context.l10n.countdownDays,
+                  accentColor,
+                ),
                 _buildSeparator(context),
-                _buildCountdownBox(context, hours, 'HOURS', accentColor),
+                _buildCountdownBox(
+                  context,
+                  hours,
+                  context.l10n.countdownHours,
+                  accentColor,
+                ),
                 _buildSeparator(context),
-                _buildCountdownBox(context, minutes, 'MINS', accentColor),
+                _buildCountdownBox(
+                  context,
+                  minutes,
+                  context.l10n.countdownMins,
+                  accentColor,
+                ),
                 _buildSeparator(context),
-                _buildCountdownBox(context, seconds, 'SECS', accentColor),
+                _buildCountdownBox(
+                  context,
+                  seconds,
+                  context.l10n.countdownSecs,
+                  accentColor,
+                ),
               ],
             ),
 
@@ -217,7 +254,9 @@ class _RiderActivePlanCountdownCardState
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 6,
-                backgroundColor: cs.surfaceContainerHighest.withValues(alpha: 0.5),
+                backgroundColor: cs.surfaceContainerHighest.withValues(
+                  alpha: 0.5,
+                ),
                 valueColor: AlwaysStoppedAnimation<Color>(accentColor),
               ),
             ),
@@ -239,7 +278,7 @@ class _RiderActivePlanCountdownCardState
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(
-                          'Valid until $expiryText',
+                          context.l10n.validUntil(expiryText),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                             fontSize: 11,
@@ -254,8 +293,8 @@ class _RiderActivePlanCountdownCardState
                   TextButton.icon(
                     onPressed: () => context.push(RoutePaths.riderPlans),
                     icon: const Icon(Icons.add_rounded, size: 16),
-                    label: const Text(
-                      'Extend',
+                    label: Text(
+                      context.l10n.extendButton,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: TextButton.styleFrom(
@@ -328,7 +367,9 @@ class _RiderActivePlanCountdownCardState
         style: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w900,
-          color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+          color: Theme.of(
+            context,
+          ).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
         ),
       ),
     );
@@ -377,8 +418,8 @@ class _RiderActivePlanCountdownCardState
                     children: <Widget>[
                       Text(
                         wasExpired
-                            ? 'Subscription Expired'
-                            : 'No Active Subscription',
+                            ? context.l10n.subscriptionExpired
+                            : context.l10n.noActiveSubscription,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.2,
@@ -386,7 +427,7 @@ class _RiderActivePlanCountdownCardState
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        'You are on pay per ride. A plan is optional.',
+                        context.l10n.payPerRideNote,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                           fontSize: 11,
@@ -396,13 +437,18 @@ class _RiderActivePlanCountdownCardState
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.errorRed.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    wasExpired ? 'Expired' : 'Inactive',
+                    wasExpired
+                        ? context.l10n.expiredBadge
+                        : context.l10n.inactiveBadge,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: AppColors.errorRed,
                       fontWeight: FontWeight.w800,
@@ -413,7 +459,7 @@ class _RiderActivePlanCountdownCardState
             ),
             const SizedBox(height: 14),
             Text(
-              'You can go online without a plan and pay BRUM a fee per job. With a 1, 7, 14 or 30-day plan you pay no fee per job.',
+              context.l10n.planOptionalExplainer,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: cs.onSurfaceVariant,
                 height: 1.4,
@@ -426,8 +472,8 @@ class _RiderActivePlanCountdownCardState
               child: FilledButton.icon(
                 onPressed: () => context.push(RoutePaths.riderPlans),
                 icon: const Icon(Icons.flash_on_rounded, size: 18),
-                label: const Text(
-                  'Choose a Subscription Plan',
+                label: Text(
+                  context.l10n.chooseSubscriptionPlan,
                   style: TextStyle(fontWeight: FontWeight.w800),
                 ),
                 style: FilledButton.styleFrom(

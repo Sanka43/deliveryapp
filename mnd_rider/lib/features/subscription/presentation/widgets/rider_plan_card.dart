@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/constants/app_colors.dart';
 import 'package:mnd_rider/core/utils/lkr_format.dart';
@@ -35,33 +36,33 @@ class RiderPlanCard extends StatelessWidget {
 
     // Friendly duration label
     final String durationSub = switch (plan.durationDays) {
-      1 => '24 Hours • Unlimited jobs',
-      7 => '1 Week • Unlimited jobs',
-      14 => '2 Weeks • Unlimited jobs',
-      30 => '1 Month • Unlimited jobs',
-      _ => '${plan.durationDays} Days • Unlimited jobs',
+      1 => context.l10n.duration24h,
+      7 => context.l10n.duration1w,
+      14 => context.l10n.duration2w,
+      30 => context.l10n.duration1m,
+      _ => context.l10n.durationDays('${plan.durationDays}'),
     };
 
     // Calculate savings percentage relative to the 1-day rate if not already provided
     final String? savingsBadge = isBestValue
-        ? 'SAVE 58%'
+        ? context.l10n.savePercent('58')
         : plan.durationDays == 14
-            ? 'SAVE 50%'
-            : isPopular
-                ? 'SAVE 43%'
-                : null;
+        ? context.l10n.savePercent('50')
+        : isPopular
+        ? context.l10n.savePercent('43')
+        : null;
 
     final Color borderColor = isCurrentPlan
         ? AppColors.successGreen
         : isSelected
-            ? cs.primary
-            : cs.outlineVariant.withValues(alpha: 0.7);
+        ? cs.primary
+        : cs.outlineVariant.withValues(alpha: 0.7);
 
     final Color cardBg = isCurrentPlan
         ? AppColors.successGreen.withValues(alpha: 0.06)
         : isSelected
-            ? cs.primary.withValues(alpha: 0.06)
-            : cs.surface;
+        ? cs.primary.withValues(alpha: 0.06)
+        : cs.surface;
 
     final String durationTag = '${plan.durationDays}D';
 
@@ -125,29 +126,33 @@ class RiderPlanCard extends StatelessWidget {
                           ),
                           if (isBestValue)
                             _buildPill(
-                              label: 'BEST VALUE',
+                              label: context.l10n.bestValueBadge,
                               bg: AppColors.onBrand,
                               fg: AppColors.brandSecondary,
                               icon: Icons.star_rounded,
                             )
                           else if (isPopular)
                             _buildPill(
-                              label: 'POPULAR',
+                              label: context.l10n.popularBadge,
                               bg: cs.primaryContainer,
                               fg: cs.onPrimaryContainer,
                               icon: Icons.local_fire_department_rounded,
                             )
                           else if (isCurrentPlan)
                             _buildPill(
-                              label: 'ACTIVE',
-                              bg: AppColors.successGreen.withValues(alpha: 0.14),
+                              label: context.l10n.activeCaps,
+                              bg: AppColors.successGreen.withValues(
+                                alpha: 0.14,
+                              ),
                               fg: AppColors.successGreen,
                               icon: Icons.check_circle_rounded,
                             ),
                           if (savingsBadge != null && !isCurrentPlan)
                             _buildPill(
                               label: savingsBadge,
-                              bg: AppColors.successGreen.withValues(alpha: 0.12),
+                              bg: AppColors.successGreen.withValues(
+                                alpha: 0.12,
+                              ),
                               fg: AppColors.successGreen,
                             ),
                         ],
@@ -181,8 +186,8 @@ class RiderPlanCard extends StatelessWidget {
                         fontSize: 15.5,
                         color: isSelected
                             ? (theme.brightness == Brightness.dark
-                                ? cs.primary
-                                : AppColors.brandPrimaryDark)
+                                  ? cs.primary
+                                  : AppColors.brandPrimaryDark)
                             : cs.onSurface,
                         letterSpacing: -0.3,
                         fontFeatures: const <FontFeature>[
@@ -193,8 +198,8 @@ class RiderPlanCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       perDayLkr != null
-                          ? 'LKR $perDayLkr/day'
-                          : '24h pass',
+                          ? context.l10n.perDayPrice(LkrFormat.money(perDayLkr))
+                          : context.l10n.pass24h,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: cs.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -265,13 +270,13 @@ class _DurationBadge extends StatelessWidget {
     final Color bg = isCurrentPlan
         ? AppColors.successGreen
         : isSelected
-            ? cs.primary
-            : cs.surfaceContainerHighest;
+        ? cs.primary
+        : cs.surfaceContainerHighest;
     final Color fg = isCurrentPlan
         ? Colors.white
         : isSelected
-            ? cs.onPrimary
-            : cs.onSurface;
+        ? cs.onPrimary
+        : cs.onSurface;
 
     return Container(
       width: 42,

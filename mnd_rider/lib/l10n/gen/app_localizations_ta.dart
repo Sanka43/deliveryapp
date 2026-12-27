@@ -921,4 +921,322 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get customerDidntPay => 'வாடிக்கையாளர் செலுத்தவில்லை';
+
+  @override
+  String planActivatedWithWallet(String plan) {
+    return '$plan wallet இருப்பு மூலம் செயல்படுத்தப்பட்டது!';
+  }
+
+  @override
+  String get bankSlipSubmitted =>
+      'வங்கிச் சீட்டு சமர்ப்பிக்கப்பட்டது! Admin சரிபார்த்து உங்கள் சந்தாவைச் செயல்படுத்துவார்.';
+
+  @override
+  String get payherePending =>
+      'PayHere இல் கட்டணம் இன்னும் நிலுவையில் உள்ளது. உலாவியில் கட்டணத்தை முடிக்கவும்.';
+
+  @override
+  String get subscriptionActivated => 'சந்தா செயல்படுத்தப்பட்டது!';
+
+  @override
+  String subscriptionActiveBody(String plan, String remaining) {
+    return 'உங்கள் $plan இப்போது செயலில் உள்ளது ($remaining). நீங்கள் online ஆகி 0% கமிஷன் பிடித்தத்துடன் வரம்பற்ற சவாரிகளையும் டெலிவரிகளையும் ஏற்கலாம்!';
+  }
+
+  @override
+  String get goOnlineStartRiding => 'Online ஆகி சவாரி தொடங்கு';
+
+  @override
+  String get returnToDashboard => 'Dashboard க்குத் திரும்பு';
+
+  @override
+  String get riderSubscriptionsTitle => 'ரைடர் சந்தாக்கள்';
+
+  @override
+  String get retryButton => 'மீண்டும் முயற்சி';
+
+  @override
+  String get noPlansAvailable => 'தற்போது திட்டங்கள் இல்லை.';
+
+  @override
+  String get refreshStatusTooltip => 'நிலையைப் புதுப்பிக்கவும்';
+
+  @override
+  String getPlanForPrice(String plan, String price) {
+    return '$plan பெறுக — $price';
+  }
+
+  @override
+  String get payhereCheckoutNote =>
+      'மறைகுறியாக்கப்பட்ட PayHere கட்டணம் · 0% தளக் கமிஷன்';
+
+  @override
+  String get paymentInProgress => 'கட்டணம் நடைபெறுகிறது';
+
+  @override
+  String get cancelWaitTooltip => 'காத்திருப்பை ரத்துசெய்';
+
+  @override
+  String get completePayherePayment =>
+      'PayHere இல் உங்கள் கட்டணத்தை முடிக்கவும். முடிந்ததும், உங்கள் சந்தா தானாகச் செயல்படும்.';
+
+  @override
+  String get checkStatusButton => 'நிலையைச் சரிபார்';
+
+  @override
+  String get bankTransferUnderReview => 'வங்கிப் பரிமாற்றம் பரிசீலனையில்';
+
+  @override
+  String depositSlipAwaiting(String plan, String amount) {
+    return '$plan ($amount) க்கான உங்கள் வைப்புச் சீட்டு Admin அனுமதிக்காகக் காத்திருக்கிறது.';
+  }
+
+  @override
+  String get subscriptionWord => 'சந்தா';
+
+  @override
+  String get zeroCommissionCaps => '0% கமிஷன்';
+
+  @override
+  String get keepEveryFare => 'ஒவ்வொரு கட்டணத்திலும் 100% உங்களுக்கே';
+
+  @override
+  String get zeroPlatformCuts =>
+      'சவாரிகள் மற்றும் டெலிவரிகளில் தளப் பிடித்தம் இல்லை.';
+
+  @override
+  String get zeroCut => '0% பிடித்தம்';
+
+  @override
+  String get unlimitedJobs => 'வரம்பற்ற வேலைகள்';
+
+  @override
+  String get instantPerk => 'உடனடி';
+
+  @override
+  String get selectAPlan => 'ஒரு திட்டத்தைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get allPlansZeroCut => 'எல்லாத் திட்டங்களிலும் 0% பிடித்தம்';
+
+  @override
+  String trialActiveNote(String remaining) {
+    return 'உங்கள் 3 நாள் இலவச சோதனை தற்போது செயலில் உள்ளது ($remaining). சோதனை முடிந்ததும் புதிய திட்டத்தைத் தேர்வுசெய்யலாம்.';
+  }
+
+  @override
+  String planActiveNote(String plan, String remaining) {
+    return 'உங்கள் $plan தற்போது செயலில் உள்ளது ($remaining). அது காலாவதியானதும் புதிய திட்டத்தைத் தேர்வுசெய்யலாம்.';
+  }
+
+  @override
+  String get freeTrial3Day => '3 நாள் இலவச சோதனை';
+
+  @override
+  String get unlimitedRidesZeroCommission => 'வரம்பற்ற சவாரிகள் & 0% கமிஷன்';
+
+  @override
+  String get expiringSoon => 'விரைவில் காலாவதியாகும்';
+
+  @override
+  String get activeBadge => 'செயலில்';
+
+  @override
+  String get countdownDays => 'நாட்கள்';
+
+  @override
+  String get countdownHours => 'மணி';
+
+  @override
+  String get countdownMins => 'நிமி.';
+
+  @override
+  String get countdownSecs => 'வினா.';
+
+  @override
+  String validUntil(String date) {
+    return '$date வரை செல்லுபடியாகும்';
+  }
+
+  @override
+  String get extendButton => 'நீட்டிக்கவும்';
+
+  @override
+  String get subscriptionExpired => 'சந்தா காலாவதியானது';
+
+  @override
+  String get noActiveSubscription => 'செயலில் சந்தா இல்லை';
+
+  @override
+  String get payPerRideNote =>
+      'நீங்கள் சவாரிக்கு ஏற்ப கட்டணம் செலுத்தும் முறையில் உள்ளீர்கள். திட்டம் விருப்பத்தேர்வு.';
+
+  @override
+  String get expiredBadge => 'காலாவதி';
+
+  @override
+  String get inactiveBadge => 'செயலற்றது';
+
+  @override
+  String get planOptionalExplainer =>
+      'திட்டம் இல்லாமல் online ஆகி ஒவ்வொரு வேலைக்கும் BRUM க்குக் கட்டணம் செலுத்தலாம். 1, 7, 14 அல்லது 30 நாள் திட்டத்துடன் வேலைக்குக் கட்டணம் இல்லை.';
+
+  @override
+  String get chooseSubscriptionPlan => 'சந்தாத் திட்டத்தைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get attachDepositSlip =>
+      'உங்கள் வங்கி வைப்புச் சீட்டின் புகைப்படத்தை இணைக்கவும்.';
+
+  @override
+  String get mustBeSignedIn => 'நீங்கள் உள்நுழைந்திருக்க வேண்டும்.';
+
+  @override
+  String get bankTransferTitle => 'வங்கிப் பரிமாற்றம்';
+
+  @override
+  String get bankTransferInstructions =>
+      'சரியான தொகையைக் கீழே உள்ள எங்கள் வங்கிக் கணக்கில் வைப்பு அல்லது பரிமாற்றம் செய்து, பின்னர் ரசீதுச் சீட்டைப் பதிவேற்றவும்.';
+
+  @override
+  String get brumOfficialAccount => 'BRUM அதிகாரப்பூர்வக் கணக்கு';
+
+  @override
+  String get totalPayable => 'செலுத்த வேண்டிய மொத்தம்';
+
+  @override
+  String get depositReferenceLabel =>
+      'வைப்புக் குறிப்பு / குறிப்பு (விருப்பத்தேர்வு)';
+
+  @override
+  String get depositReferenceHint =>
+      'எ.கா. உங்கள் தொலைபேசி எண் அல்லது வைப்புக் குறிப்பு';
+
+  @override
+  String get uploadDepositSlip => 'வைப்புச் சீட்டு / ரசீதைப் பதிவேற்றவும் *';
+
+  @override
+  String get depositReceiptSlip => 'வைப்பு ரசீதுச் சீட்டு';
+
+  @override
+  String get depositReceiptHint =>
+      'வங்கிச் சீட்டு அல்லது CDM பரிமாற்ற ரசீதின் புகைப்படம்';
+
+  @override
+  String get adminWillVerifySlip =>
+      'Admin உங்கள் சீட்டைச் சரிபார்த்து விரைவில் சந்தாவைச் செயல்படுத்துவார்.';
+
+  @override
+  String get submitSlip => 'சீட்டைச் சமர்ப்பி';
+
+  @override
+  String get feePlanActive => 'திட்டம் செயலில் · BRUM கட்டணம் இல்லை';
+
+  @override
+  String feeRateOfDelivery(String rate) {
+    return 'BRUM கட்டணம்: டெலிவரி கட்டணத்தில் $rate';
+  }
+
+  @override
+  String feeRateOfFare(String rate) {
+    return 'BRUM கட்டணம்: கட்டணத்தில் $rate';
+  }
+
+  @override
+  String feeRate(String rate) {
+    return 'BRUM கட்டணம்: $rate';
+  }
+
+  @override
+  String feeYouKeep(String amount) {
+    return 'நீங்கள் வைத்துக்கொள்வது $amount';
+  }
+
+  @override
+  String feeHandOver(String fee, String rate, String keep) {
+    return '$fee$rate ஐ BRUM இடம் ஒப்படைக்கவும் · $keep';
+  }
+
+  @override
+  String feeCharged(String fee, String rate, String keep) {
+    return 'BRUM கட்டணம் $fee$rate · $keep';
+  }
+
+  @override
+  String get duration24h => '24 மணி • வரம்பற்ற வேலைகள்';
+
+  @override
+  String get duration1w => '1 வாரம் • வரம்பற்ற வேலைகள்';
+
+  @override
+  String get duration2w => '2 வாரங்கள் • வரம்பற்ற வேலைகள்';
+
+  @override
+  String get duration1m => '1 மாதம் • வரம்பற்ற வேலைகள்';
+
+  @override
+  String durationDays(String days) {
+    return '$days நாட்கள் • வரம்பற்ற வேலைகள்';
+  }
+
+  @override
+  String savePercent(String pct) {
+    return '$pct% சேமிப்பு';
+  }
+
+  @override
+  String get bestValueBadge => 'சிறந்த மதிப்பு';
+
+  @override
+  String get popularBadge => 'பிரபலம்';
+
+  @override
+  String get activeCaps => 'செயலில்';
+
+  @override
+  String perDayPrice(String amount) {
+    return '$amount/நாள்';
+  }
+
+  @override
+  String get pass24h => '24 மணி பாஸ்';
+
+  @override
+  String get choosePayment => 'கட்டண முறையைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get selectHowToPay =>
+      'உங்கள் சந்தாவுக்கு எப்படிச் செலுத்த விரும்புகிறீர்கள் என்பதைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get walletBalance => 'Wallet இருப்பு';
+
+  @override
+  String walletAvailableInstant(String amount) {
+    return 'கிடைப்பது: $amount · ஒரே தட்டலில்';
+  }
+
+  @override
+  String walletInsufficient(String amount) {
+    return 'போதிய இருப்பு இல்லை ($amount)';
+  }
+
+  @override
+  String get instantTag => 'உடனடி';
+
+  @override
+  String get cardPaymentOnline => 'அட்டைக் கட்டணம் (ஆன்லைன்)';
+
+  @override
+  String get cardPaymentSubtitle => 'Visa, Mastercard, Genie, eZ Cash · உடனடி';
+
+  @override
+  String get bankTransferCdm => 'வங்கிப் பரிமாற்றம் / CDM';
+
+  @override
+  String get bankTransferSubtitle =>
+      'வங்கியில் வைப்பு செய்து சீட்டைப் பதிவேற்றவும் · Admin சரிபார்ப்பு';
+
+  @override
+  String get slipUploadTag => 'சீட்டுப் பதிவேற்றம்';
 }

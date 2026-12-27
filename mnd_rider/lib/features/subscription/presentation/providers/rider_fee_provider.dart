@@ -7,13 +7,13 @@ import 'package:mnd_rider/features/subscription/domain/rider_fee.dart';
 /// Live pay-per-ride rates from `platform_config/fees`, admin-editable.
 final StreamProvider<RiderFeeRates> riderFeeRatesProvider =
     StreamProvider<RiderFeeRates>((Ref ref) {
-  return ref
-      .watch(firestoreProvider)
-      .collection(FirebaseCollections.platformConfig)
-      .doc(FirebaseCollections.platformFeesDocId)
-      .snapshots()
-      .map(
-        (DocumentSnapshot<Map<String, dynamic>> snap) =>
-            RiderFeeRates.fromConfig(snap.data()),
-      );
-});
+      return ref
+          .watch(firestoreProvider)
+          .collection(FirebaseCollections.platformConfig)
+          .doc(FirebaseCollections.platformFeesDocId)
+          .snapshots()
+          .map(
+            (DocumentSnapshot<Map<String, dynamic>> snap) =>
+                RiderFeeRates.fromConfig(snap.data()),
+          );
+    });

@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:mnd_rider/features/subscription/domain/rider_fee.dart';
 import 'package:mnd_rider/features/subscription/presentation/widgets/rider_fee_line.dart';
 
@@ -47,6 +49,7 @@ void main() {
 
   test('labels say what to hand over and what is kept', () {
     final String cash = RiderFeeLine.labelFor(
+      l10n: lookupAppLocalizations(const Locale('en')),
       fee: const RiderFee.percent(10),
       amountLkr: 1000,
       isDelivery: false,
@@ -55,6 +58,7 @@ void main() {
     expect(cash, allOf(contains('Hand over'), contains('(10%)'), contains('900')));
     expect(
       RiderFeeLine.labelFor(
+      l10n: lookupAppLocalizations(const Locale('en')),
         fee: const RiderFee.percent(10),
         amountLkr: 0,
         isDelivery: true,
