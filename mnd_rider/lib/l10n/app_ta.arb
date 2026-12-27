@@ -1,0 +1,9 @@
+{
+  "@@locale": "ta",
+  "languageSettingTitle": "மொழி",
+  "languageFollowPhone": "தொலைபேசி மொழி",
+  "languagePickerTitle": "உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",
+  "languagePickerSubtitle": "இதை பின்னர் Settings இல் மாற்றலாம்.",
+  "continueButton": "தொடரவும்",
+  "skipButton": "தவிர்"
+}

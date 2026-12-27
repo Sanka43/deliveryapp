@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mnd_rider/app/providers/theme_mode_provider.dart';
 import 'package:mnd_rider/app/widgets/app_update_gate.dart';
 import 'package:mnd_rider/core/router/app_router.dart';
 import 'package:mnd_rider/core/theme/app_theme.dart';
+import 'package:mnd_rider/features/language/presentation/providers/rider_locale_provider.dart';
+import 'package:mnd_rider/features/language/presentation/widgets/first_run_language_gate.dart';
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:mnd_rider/features/orders/presentation/providers/rider_active_order_provider.dart';
 import 'package:mnd_rider/features/shell/presentation/widgets/rider_location_tracking_lifecycle.dart';
 
@@ -16,6 +20,7 @@ class MndRiderApp extends ConsumerWidget {
     final GoRouter router = ref.watch(appRouterProvider);
     final AsyncValue<ThemeMode> themeAsync = ref.watch(themeModeProvider);
     final ThemeMode themeMode = themeAsync.valueOrNull ?? ThemeMode.light;
+    final Locale? locale = ref.watch(localeProvider).valueOrNull?.language.locale;
 
     return MaterialApp.router(
       title: 'Brum Driver',
@@ -24,11 +29,21 @@ class MndRiderApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
       routerConfig: router,
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       builder: (BuildContext context, Widget? child) {
         return AppUpdateGate(
           isBusy: () => ref.read(riderIsBusyProvider),
           child: RiderLocationTrackingLifecycle(
-            child: child ?? const SizedBox.shrink(),
+            child: FirstRunLanguageGate(
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         );
       },

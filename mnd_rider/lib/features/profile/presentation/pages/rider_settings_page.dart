@@ -7,6 +7,7 @@ import 'package:mnd_rider/core/constants/route_paths.dart';
 import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/core/widgets/rider_error_state.dart';
 import 'package:mnd_rider/core/widgets/rider_snackbar.dart';
+import 'package:mnd_rider/features/language/presentation/widgets/language_setting_tile.dart';
 import 'package:mnd_rider/features/profile/data/rider_profile_repository.dart';
 import 'package:mnd_rider/features/profile/domain/rider_notification_settings.dart';
 import 'package:mnd_rider/features/profile/domain/rider_profile.dart';
@@ -143,6 +144,7 @@ class RiderSettingsPage extends ConsumerWidget {
             ),
           ),
           const RiderSettingsSectionHeader(title: 'Appearance'),
+          const LanguageSettingTile(),
           RiderSettingsTile(
             icon: themeMode == ThemeMode.dark
                 ? Icons.light_mode_outlined

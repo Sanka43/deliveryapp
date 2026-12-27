@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "languageSettingTitle": "Language",
+  "@languageSettingTitle": { "description": "Settings tile and picker title for the app language." },
+  "languageFollowPhone": "Phone language",
+  "@languageFollowPhone": { "description": "Option that follows the phone's language setting." },
+  "languagePickerTitle": "Choose your language",
+  "@languagePickerTitle": { "description": "Heading on the first-run language screen." },
+  "languagePickerSubtitle": "You can change this later in Settings.",
+  "@languagePickerSubtitle": { "description": "Helper text under the first-run language heading." },
+  "continueButton": "Continue",
+  "@continueButton": { "description": "Primary button that confirms a choice." },
+  "skipButton": "Skip",
+  "@skipButton": { "description": "Button that skips an optional step." }
+}
