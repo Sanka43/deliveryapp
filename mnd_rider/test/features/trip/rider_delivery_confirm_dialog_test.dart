@@ -37,11 +37,11 @@ void main() {
   ) async {
     await _pumpDialog(tester, collectAmountLkr: 1737);
 
-    expect(find.text('Rs. 1737'), findsOneWidget);
-    expect(find.text('Confirm Rs. 1737 received'), findsOneWidget);
+    expect(find.text('Rs. 1,737'), findsOneWidget);
+    expect(find.text('Confirm Rs. 1,737 received'), findsOneWidget);
     expect(_confirmEnabled(tester), isFalse);
 
-    await tester.tap(find.text('Confirm Rs. 1737 received'));
+    await tester.tap(find.text('Confirm Rs. 1,737 received'));
     await tester.pumpAndSettle();
 
     expect(find.text('Payment received'), findsOneWidget);
@@ -85,7 +85,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Products'), findsOneWidget);
-    expect(find.text('Rs. 1300'), findsOneWidget);
+    expect(find.text('Rs. 1,300'), findsOneWidget);
     expect(find.text('Rs. 437'), findsOneWidget);
   });
 }
