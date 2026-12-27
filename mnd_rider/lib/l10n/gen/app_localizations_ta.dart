@@ -1584,4 +1584,75 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get updateFallbackTitle => 'புதுப்பிப்பு';
+
+  @override
+  String get reportTitle => 'அறிக்கை';
+
+  @override
+  String get couldNotLoadReport => 'இந்த அறிக்கையை ஏற்ற முடியவில்லை.';
+
+  @override
+  String get nothingToExport => 'ஏற்றுமதி செய்ய எதுவும் இல்லை';
+
+  @override
+  String get previewExportPdf => 'PDF முன்னோட்டம் & ஏற்றுமதி';
+
+  @override
+  String get presetWeek => 'வாரம்';
+
+  @override
+  String get presetMonth => 'மாதம்';
+
+  @override
+  String get presetCustom => 'தனிப்பயன்';
+
+  @override
+  String get changeButton => 'மாற்று';
+
+  @override
+  String get noActivityInPeriod => 'இந்தக் காலத்தில் செயல்பாடு இல்லை.';
+
+  @override
+  String get totalEarnings => 'மொத்த வருமானம்';
+
+  @override
+  String get totalJobs => 'மொத்த வேலைகள்';
+
+  @override
+  String get cashCollected => 'வசூலித்த பணம்';
+
+  @override
+  String get owedToAdmin => 'Admin க்குச் செலுத்த வேண்டியது';
+
+  @override
+  String get inThisReport => 'இந்த அறிக்கையில்';
+
+  @override
+  String get deliveriesCompleted => 'முடிந்த டெலிவரிகள்';
+
+  @override
+  String get ridesCompleted => 'முடிந்த சவாரிகள்';
+
+  @override
+  String get keptFromCash => 'பணத்திலிருந்து வைத்தது';
+
+  @override
+  String get withdrawnLabel => 'திரும்பப் பெற்றது';
+
+  @override
+  String get pendingWithdrawal => 'நிலுவையிலுள்ள திரும்பப் பெறுதல்';
+
+  @override
+  String get walletTransactions => 'Wallet பரிவர்த்தனைகள்';
+
+  @override
+  String get recentActivity => 'சமீபத்திய செயல்பாடு';
+
+  @override
+  String moreInFullPdf(String count) {
+    return 'முழு PDF இல் மேலும் $count';
+  }
+
+  @override
+  String get reportPreviewTitle => 'அறிக்கை முன்னோட்டம்';
 }

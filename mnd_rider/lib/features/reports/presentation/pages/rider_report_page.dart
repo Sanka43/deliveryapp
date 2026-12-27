@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -61,8 +62,9 @@ class _RiderReportPageState extends ConsumerState<RiderReportPage> {
   }
 
   void _openPreview(RiderReportData data) {
-    final RiderProfile? profile =
-        ref.read(riderProfileStreamProvider).valueOrNull;
+    final RiderProfile? profile = ref
+        .read(riderProfileStreamProvider)
+        .valueOrNull;
     context.push(
       RoutePaths.reportPreview,
       extra: RiderReportPreviewArgs(
@@ -78,12 +80,13 @@ class _RiderReportPageState extends ConsumerState<RiderReportPage> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final RiderReportRange range = ref.watch(riderReportRangeProvider);
-    final AsyncValue<RiderReportData> reportAsync =
-        ref.watch(riderReportDataProvider(range));
+    final AsyncValue<RiderReportData> reportAsync = ref.watch(
+      riderReportDataProvider(range),
+    );
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(title: const Text('Report')),
+      appBar: AppBar(title: Text(context.l10n.reportTitle)),
       body: RefreshIndicator(
         color: theme.colorScheme.primary,
         onRefresh: () async {
@@ -113,14 +116,12 @@ class _RiderReportPageState extends ConsumerState<RiderReportPage> {
             _RangeLabel(range: range, onTapCustom: _pickCustomRange),
             const SizedBox(height: AppSpacing.md),
             reportAsync.when(
-              loading: () => const RiderSkeletonList(
-                count: 4,
-                padding: EdgeInsets.zero,
-              ),
+              loading: () =>
+                  const RiderSkeletonList(count: 4, padding: EdgeInsets.zero),
               error: (Object e, _) => RiderErrorState(
                 message: userFacingError(
                   e,
-                  fallback: 'Could not load this report.',
+                  fallback: context.l10n.couldNotLoadReport,
                 ),
                 onRetry: () => ref.invalidate(riderReportDataProvider(range)),
               ),
@@ -134,7 +135,9 @@ class _RiderReportPageState extends ConsumerState<RiderReportPage> {
                   onPressed: data.isEmpty ? null : () => _openPreview(data),
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
                   label: Text(
-                    data.isEmpty ? 'Nothing to export' : 'Preview & export PDF',
+                    data.isEmpty
+                        ? context.l10n.nothingToExport
+                        : context.l10n.previewExportPdf,
                   ),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
@@ -161,16 +164,16 @@ class _PresetSwitcher extends StatelessWidget {
   final RiderReportPreset value;
   final ValueChanged<RiderReportPreset> onChanged;
 
-  String _label(RiderReportPreset p) {
+  String _label(BuildContext context, RiderReportPreset p) {
     switch (p) {
       case RiderReportPreset.today:
-        return 'Today';
+        return context.l10n.todayLabel;
       case RiderReportPreset.thisWeek:
-        return 'Week';
+        return context.l10n.presetWeek;
       case RiderReportPreset.thisMonth:
-        return 'Month';
+        return context.l10n.presetMonth;
       case RiderReportPreset.custom:
-        return 'Custom';
+        return context.l10n.presetCustom;
     }
   }
 
@@ -190,7 +193,7 @@ class _PresetSwitcher extends StatelessWidget {
             for (final RiderReportPreset p in RiderReportPreset.values)
               Expanded(
                 child: _PresetChip(
-                  label: _label(p),
+                  label: _label(context, p),
                   selected: value == p,
                   onTap: () => onChanged(p),
                 ),
@@ -270,7 +273,7 @@ class _RangeLabel extends StatelessWidget {
         ),
         TextButton(
           onPressed: onTapCustom,
-          child: const Text('Change'),
+          child: Text(context.l10n.changeButton),
         ),
       ],
     );
@@ -300,7 +303,7 @@ class _ReportPreview extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'No activity in this period.',
+              context.l10n.noActivityInPeriod,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: cs.onSurfaceVariant,
               ),
@@ -320,7 +323,7 @@ class _ReportPreview extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: RiderStatTile(
-                label: 'Total earnings',
+                label: context.l10n.totalEarnings,
                 value: LkrFormat.moneyDecimal(data.totalEarningsLkr),
                 icon: Icons.payments_outlined,
               ),
@@ -328,7 +331,7 @@ class _ReportPreview extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: RiderStatTile(
-                label: 'Total jobs',
+                label: context.l10n.totalJobs,
                 value: '${data.totalJobCount}',
                 icon: Icons.local_shipping_outlined,
                 accent: AppColors.onlineGreen,
@@ -341,7 +344,7 @@ class _ReportPreview extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: RiderStatTile(
-                label: 'Cash collected',
+                label: context.l10n.cashCollected,
                 value: LkrFormat.money(data.cashCollectedLkr),
                 icon: Icons.payments_rounded,
                 accent: AppColors.warningAmber,
@@ -350,7 +353,7 @@ class _ReportPreview extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: RiderStatTile(
-                label: 'Owed to admin',
+                label: context.l10n.owedToAdmin,
                 value: LkrFormat.money(data.cashOwedLkr),
                 icon: Icons.account_balance_wallet_outlined,
                 accent: AppColors.errorRed,
@@ -364,35 +367,35 @@ class _ReportPreview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'In this report',
+                context.l10n.inThisReport,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 10),
               _ReportRow(
-                label: 'Deliveries completed',
+                label: context.l10n.deliveriesCompleted,
                 value: '${data.deliveryCount}',
               ),
               _ReportRow(
-                label: 'Rides completed',
+                label: context.l10n.ridesCompleted,
                 value: '${data.tripCount}',
               ),
               _ReportRow(
-                label: 'Kept from cash',
+                label: context.l10n.keptFromCash,
                 value: LkrFormat.money(data.keptCashEarningLkr),
               ),
               _ReportRow(
-                label: 'Withdrawn',
+                label: context.l10n.withdrawnLabel,
                 value: LkrFormat.moneyDecimal(data.withdrawnLkr),
               ),
               if (data.pendingWithdrawalLkr > 0)
                 _ReportRow(
-                  label: 'Pending withdrawal',
+                  label: context.l10n.pendingWithdrawal,
                   value: LkrFormat.moneyDecimal(data.pendingWithdrawalLkr),
                 ),
               _ReportRow(
-                label: 'Wallet transactions',
+                label: context.l10n.walletTransactions,
                 value: '${data.transactions.length}',
               ),
             ],
@@ -401,7 +404,7 @@ class _ReportPreview extends StatelessWidget {
         if (recent.isNotEmpty) ...<Widget>[
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Recent activity',
+            context.l10n.recentActivity,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -419,7 +422,7 @@ class _ReportPreview extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                '+ $extraCount more in the full PDF',
+                context.l10n.moreInFullPdf('$extraCount'),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: cs.onSurfaceVariant,
                 ),
@@ -440,12 +443,24 @@ class _HistoryTile extends StatelessWidget {
     if (at == null) {
       return '—';
     }
-    final int hour12 = at.hour > 12 ? at.hour - 12 : (at.hour == 0 ? 12 : at.hour);
+    final int hour12 = at.hour > 12
+        ? at.hour - 12
+        : (at.hour == 0 ? 12 : at.hour);
     final String ampm = at.hour >= 12 ? 'pm' : 'am';
     final String m = at.minute.toString().padLeft(2, '0');
     const List<String> months = <String>[
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${at.day} ${months[at.month - 1]} · $hour12:$m $ampm';
   }
@@ -454,9 +469,7 @@ class _HistoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
-    final Color accent = entry.isRide
-        ? AppColors.brandSecondary
-        : cs.primary;
+    final Color accent = entry.isRide ? AppColors.brandSecondary : cs.primary;
 
     return RiderLargeCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

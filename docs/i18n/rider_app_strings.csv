@@ -458,3 +458,26 @@ notificationsTitle,Notifications,දැනුම්දීම්,அறிவி�
 markAllRead,Mark all read,සියල්ල කියවූ ලෙස සලකුණු කරන්න,அனைத்தையும் படித்ததாகக் குறி,LOW,draft
 noNotificationsYet,No notifications yet,තවම දැනුම්දීම් නැත,இன்னும் அறிவிப்புகள் இல்லை,LOW,draft
 updateFallbackTitle,Update,යාවත්කාලීනය,புதுப்பிப்பு,LOW,draft
+reportTitle,Report,වාර්තාව,அறிக்கை,LOW,draft
+couldNotLoadReport,Could not load this report.,මෙම වාර්තාව පූරණය කළ නොහැක.,இந்த அறிக்கையை ஏற்ற முடியவில்லை.,LOW,draft
+nothingToExport,Nothing to export,අපනයනය කිරීමට කිසිවක් නැත,ஏற்றுமதி செய்ய எதுவும் இல்லை,LOW,draft
+previewExportPdf,Preview & export PDF,PDF පෙරදසුන සහ අපනයනය,PDF முன்னோட்டம் & ஏற்றுமதி,LOW,draft
+presetWeek,Week,සතිය,வாரம்,LOW,draft
+presetMonth,Month,මාසය,மாதம்,LOW,draft
+presetCustom,Custom,අභිරුචි,தனிப்பயன்,LOW,draft
+changeButton,Change,වෙනස් කරන්න,மாற்று,LOW,draft
+noActivityInPeriod,No activity in this period.,මෙම කාලයේ ක්‍රියාකාරකම් නැත.,இந்தக் காலத்தில் செயல்பாடு இல்லை.,LOW,draft
+totalEarnings,Total earnings,මුළු ඉපැයීම්,மொத்த வருமானம்,HIGH,draft
+totalJobs,Total jobs,මුළු jobs,மொத்த வேலைகள்,LOW,draft
+cashCollected,Cash collected,එකතු කළ මුදල්,வசூலித்த பணம்,HIGH,draft
+owedToAdmin,Owed to admin,Admin හට ගෙවිය යුතු,Admin க்குச் செலுத்த வேண்டியது,HIGH,draft
+inThisReport,In this report,මෙම වාර්තාවේ,இந்த அறிக்கையில்,LOW,draft
+deliveriesCompleted,Deliveries completed,සම්පූර්ණ කළ බෙදාහැරීම්,முடிந்த டெலிவரிகள்,LOW,draft
+ridesCompleted,Rides completed,සම්පූර්ණ කළ ගමන්,முடிந்த சவாரிகள்,LOW,draft
+keptFromCash,Kept from cash,මුදලින් තබා ගත්,பணத்திலிருந்து வைத்தது,HIGH,draft
+withdrawnLabel,Withdrawn,ආපසු ගත්,திரும்பப் பெற்றது,HIGH,draft
+pendingWithdrawal,Pending withdrawal,පොරොත්තු ආපසු ගැනීම,நிலுவையிலுள்ள திரும்பப் பெறுதல்,HIGH,draft
+walletTransactions,Wallet transactions,Wallet ගනුදෙනු,Wallet பரிவர்த்தனைகள்,HIGH,draft
+recentActivity,Recent activity,මෑත ක්‍රියාකාරකම්,சமீபத்திய செயல்பாடு,LOW,draft
+moreInFullPdf,+ {count} more in the full PDF,සම්පූර්ණ PDF හි තවත් {count}ක්,முழு PDF இல் மேலும் {count},LOW,draft
+reportPreviewTitle,Report preview,වාර්තා පෙරදසුන,அறிக்கை முன்னோட்டம்,LOW,draft

@@ -1560,4 +1560,75 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get updateFallbackTitle => 'යාවත්කාලීනය';
+
+  @override
+  String get reportTitle => 'වාර්තාව';
+
+  @override
+  String get couldNotLoadReport => 'මෙම වාර්තාව පූරණය කළ නොහැක.';
+
+  @override
+  String get nothingToExport => 'අපනයනය කිරීමට කිසිවක් නැත';
+
+  @override
+  String get previewExportPdf => 'PDF පෙරදසුන සහ අපනයනය';
+
+  @override
+  String get presetWeek => 'සතිය';
+
+  @override
+  String get presetMonth => 'මාසය';
+
+  @override
+  String get presetCustom => 'අභිරුචි';
+
+  @override
+  String get changeButton => 'වෙනස් කරන්න';
+
+  @override
+  String get noActivityInPeriod => 'මෙම කාලයේ ක්‍රියාකාරකම් නැත.';
+
+  @override
+  String get totalEarnings => 'මුළු ඉපැයීම්';
+
+  @override
+  String get totalJobs => 'මුළු jobs';
+
+  @override
+  String get cashCollected => 'එකතු කළ මුදල්';
+
+  @override
+  String get owedToAdmin => 'Admin හට ගෙවිය යුතු';
+
+  @override
+  String get inThisReport => 'මෙම වාර්තාවේ';
+
+  @override
+  String get deliveriesCompleted => 'සම්පූර්ණ කළ බෙදාහැරීම්';
+
+  @override
+  String get ridesCompleted => 'සම්පූර්ණ කළ ගමන්';
+
+  @override
+  String get keptFromCash => 'මුදලින් තබා ගත්';
+
+  @override
+  String get withdrawnLabel => 'ආපසු ගත්';
+
+  @override
+  String get pendingWithdrawal => 'පොරොත්තු ආපසු ගැනීම';
+
+  @override
+  String get walletTransactions => 'Wallet ගනුදෙනු';
+
+  @override
+  String get recentActivity => 'මෑත ක්‍රියාකාරකම්';
+
+  @override
+  String moreInFullPdf(String count) {
+    return 'සම්පූර්ණ PDF හි තවත් $countක්';
+  }
+
+  @override
+  String get reportPreviewTitle => 'වාර්තා පෙරදසුන';
 }

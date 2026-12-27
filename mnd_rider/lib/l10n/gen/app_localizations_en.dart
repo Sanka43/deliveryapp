@@ -1565,4 +1565,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateFallbackTitle => 'Update';
+
+  @override
+  String get reportTitle => 'Report';
+
+  @override
+  String get couldNotLoadReport => 'Could not load this report.';
+
+  @override
+  String get nothingToExport => 'Nothing to export';
+
+  @override
+  String get previewExportPdf => 'Preview & export PDF';
+
+  @override
+  String get presetWeek => 'Week';
+
+  @override
+  String get presetMonth => 'Month';
+
+  @override
+  String get presetCustom => 'Custom';
+
+  @override
+  String get changeButton => 'Change';
+
+  @override
+  String get noActivityInPeriod => 'No activity in this period.';
+
+  @override
+  String get totalEarnings => 'Total earnings';
+
+  @override
+  String get totalJobs => 'Total jobs';
+
+  @override
+  String get cashCollected => 'Cash collected';
+
+  @override
+  String get owedToAdmin => 'Owed to admin';
+
+  @override
+  String get inThisReport => 'In this report';
+
+  @override
+  String get deliveriesCompleted => 'Deliveries completed';
+
+  @override
+  String get ridesCompleted => 'Rides completed';
+
+  @override
+  String get keptFromCash => 'Kept from cash';
+
+  @override
+  String get withdrawnLabel => 'Withdrawn';
+
+  @override
+  String get pendingWithdrawal => 'Pending withdrawal';
+
+  @override
+  String get walletTransactions => 'Wallet transactions';
+
+  @override
+  String get recentActivity => 'Recent activity';
+
+  @override
+  String moreInFullPdf(String count) {
+    return '+ $count more in the full PDF';
+  }
+
+  @override
+  String get reportPreviewTitle => 'Report preview';
 }

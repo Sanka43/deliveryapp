@@ -2158,5 +2158,102 @@
   "updateFallbackTitle": "Update",
   "@updateFallbackTitle": {
     "description": "Untitled notification."
+  },
+  "reportTitle": "Report",
+  "@reportTitle": {
+    "description": "Title."
+  },
+  "couldNotLoadReport": "Could not load this report.",
+  "@couldNotLoadReport": {
+    "description": "Error."
+  },
+  "nothingToExport": "Nothing to export",
+  "@nothingToExport": {
+    "description": "Button."
+  },
+  "previewExportPdf": "Preview & export PDF",
+  "@previewExportPdf": {
+    "description": "Button."
+  },
+  "presetWeek": "Week",
+  "@presetWeek": {
+    "description": "Preset."
+  },
+  "presetMonth": "Month",
+  "@presetMonth": {
+    "description": "Preset."
+  },
+  "presetCustom": "Custom",
+  "@presetCustom": {
+    "description": "Preset."
+  },
+  "changeButton": "Change",
+  "@changeButton": {
+    "description": "Button."
+  },
+  "noActivityInPeriod": "No activity in this period.",
+  "@noActivityInPeriod": {
+    "description": "Empty."
+  },
+  "totalEarnings": "Total earnings",
+  "@totalEarnings": {
+    "description": "Stat."
+  },
+  "totalJobs": "Total jobs",
+  "@totalJobs": {
+    "description": "Stat."
+  },
+  "cashCollected": "Cash collected",
+  "@cashCollected": {
+    "description": "Stat."
+  },
+  "owedToAdmin": "Owed to admin",
+  "@owedToAdmin": {
+    "description": "Stat."
+  },
+  "inThisReport": "In this report",
+  "@inThisReport": {
+    "description": "Heading."
+  },
+  "deliveriesCompleted": "Deliveries completed",
+  "@deliveriesCompleted": {
+    "description": "Row."
+  },
+  "ridesCompleted": "Rides completed",
+  "@ridesCompleted": {
+    "description": "Row."
+  },
+  "keptFromCash": "Kept from cash",
+  "@keptFromCash": {
+    "description": "Row."
+  },
+  "withdrawnLabel": "Withdrawn",
+  "@withdrawnLabel": {
+    "description": "Row."
+  },
+  "pendingWithdrawal": "Pending withdrawal",
+  "@pendingWithdrawal": {
+    "description": "Row."
+  },
+  "walletTransactions": "Wallet transactions",
+  "@walletTransactions": {
+    "description": "Row."
+  },
+  "recentActivity": "Recent activity",
+  "@recentActivity": {
+    "description": "Heading."
+  },
+  "moreInFullPdf": "+ {count} more in the full PDF",
+  "@moreInFullPdf": {
+    "description": "Note.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPreviewTitle": "Report preview",
+  "@reportPreviewTitle": {
+    "description": "Title."
   }
 }

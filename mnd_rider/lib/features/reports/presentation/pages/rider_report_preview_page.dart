@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:mnd_rider/features/reports/domain/rider_report_data.dart';
@@ -20,7 +21,7 @@ class RiderReportPreviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Report preview')),
+      appBar: AppBar(title: Text(context.l10n.reportPreviewTitle)),
       body: PdfPreview(
         build: (PdfPageFormat format) => RiderReportPdfBuilder.build(
           data: args.data,

@@ -2835,6 +2835,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update'**
   String get updateFallbackTitle;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportTitle;
+
+  /// Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this report.'**
+  String get couldNotLoadReport;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to export'**
+  String get nothingToExport;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview & export PDF'**
+  String get previewExportPdf;
+
+  /// Preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get presetWeek;
+
+  /// Preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get presetMonth;
+
+  /// Preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get presetCustom;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeButton;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity in this period.'**
+  String get noActivityInPeriod;
+
+  /// Stat.
+  ///
+  /// In en, this message translates to:
+  /// **'Total earnings'**
+  String get totalEarnings;
+
+  /// Stat.
+  ///
+  /// In en, this message translates to:
+  /// **'Total jobs'**
+  String get totalJobs;
+
+  /// Stat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash collected'**
+  String get cashCollected;
+
+  /// Stat.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to admin'**
+  String get owedToAdmin;
+
+  /// Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'In this report'**
+  String get inThisReport;
+
+  /// Row.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries completed'**
+  String get deliveriesCompleted;
+
+  /// Row.
+  ///
+  /// In en, this message translates to:
+  /// **'Rides completed'**
+  String get ridesCompleted;
+
+  /// Row.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept from cash'**
+  String get keptFromCash;
+
+  /// Row.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get withdrawnLabel;
+
+  /// Row.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending withdrawal'**
+  String get pendingWithdrawal;
+
+  /// Row.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet transactions'**
+  String get walletTransactions;
+
+  /// Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent activity'**
+  String get recentActivity;
+
+  /// Note.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {count} more in the full PDF'**
+  String moreInFullPdf(String count);
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Report preview'**
+  String get reportPreviewTitle;
 }
 
 class _AppLocalizationsDelegate
