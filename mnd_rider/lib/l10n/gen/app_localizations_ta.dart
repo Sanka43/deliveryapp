@@ -2359,4 +2359,89 @@ class AppLocalizationsTa extends AppLocalizations {
   String kmAwayMoreGoOnline(String km, String more) {
     return '$km கி.மீ. தொலைவில்$more · Online ஆகுங்கள்';
   }
+
+  @override
+  String get pushTitleNewDelivery => 'புதிய டெலிவரி கோரிக்கை';
+
+  @override
+  String get pushTitleOrderCancelled => 'ஆர்டர் ரத்துசெய்யப்பட்டது';
+
+  @override
+  String get pushTitleDeliveryCompleted => 'டெலிவரி முடிந்தது';
+
+  @override
+  String get pushTitleEarnings => 'வருமானப் புதுப்பிப்பு';
+
+  @override
+  String get pushTitleRideUpdate => 'சவாரி புதுப்பிப்பு';
+
+  @override
+  String get pushTitleDocExpiring => 'ஆவணம் விரைவில் காலாவதியாகும்';
+
+  @override
+  String get pushTitleDocExpired => 'ஆவணம் காலாவதியானது';
+
+  @override
+  String get pushTitleWallet => 'Wallet புதுப்பிப்பு';
+
+  @override
+  String get pushTitlePeak => 'அருகில் பரபரப்பான பகுதி';
+
+  @override
+  String get pushTitleNewRide => 'புதிய சவாரி கோரிக்கை';
+
+  @override
+  String get pushBodyNewDelivery =>
+      'புதிய வேலை உள்ளது. ஏற்க செயலியைத் திறக்கவும்.';
+
+  @override
+  String pushBodyOrderCancelledId(String orderId) {
+    return 'ஆர்டர் $orderId ரத்துசெய்யப்பட்டது.';
+  }
+
+  @override
+  String get pushBodyOrderCancelled => 'ஒரு ஆர்டர் ரத்துசெய்யப்பட்டது.';
+
+  @override
+  String get pushBodyDeliveryCompleted =>
+      'அருமை! டெலிவரி முடிந்ததாகக் குறிக்கப்பட்டது.';
+
+  @override
+  String pushBodyEarned(String amount) {
+    return 'நீங்கள் $amount சம்பாதித்தீர்கள்.';
+  }
+
+  @override
+  String get pushBodyEarningsCheck =>
+      'செயலியில் உங்கள் வருமானத்தைப் பாருங்கள்.';
+
+  @override
+  String get pushBodyRideUpdate => 'சவாரி விவரங்களுக்கு செயலியைத் திறக்கவும்.';
+
+  @override
+  String get pushBodyDocExpiring =>
+      'உங்கள் ஆவணம் ஒன்று விரைவில் காலாவதியாகும். வேலைகளைத் தொடர அதைப் புதுப்பிக்கவும்.';
+
+  @override
+  String get pushBodyDocExpired =>
+      'ஒரு ஆவணம் காலாவதியானது. இப்போதே புதுப்பிக்கவும் — புதுப்பிக்கும் வரை online ஆக முடியாது.';
+
+  @override
+  String get pushBodyWallet =>
+      'உங்கள் wallet ஐப் பார்க்க செயலியைத் திறக்கவும்.';
+
+  @override
+  String get pushBodyPeak => 'உங்கள் அருகில் நிறைய ஆர்டர்கள். Online ஆகுங்கள்!';
+
+  @override
+  String pushPickupLine(String place) {
+    return 'எடுப்பு: $place';
+  }
+
+  @override
+  String get pushBodyNewRide =>
+      'ஒரு பயணி காத்திருக்கிறார். ஏற்க செயலியைத் திறக்கவும்.';
+
+  @override
+  String get pushBodyUnknown => 'உங்களுக்குப் புதிய அறிவிப்பு உள்ளது.';
 }

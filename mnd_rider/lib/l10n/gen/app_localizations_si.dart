@@ -2321,4 +2321,87 @@ class AppLocalizationsSi extends AppLocalizations {
   String kmAwayMoreGoOnline(String km, String more) {
     return 'km $kmක් දුරින්$more · Online වෙන්න';
   }
+
+  @override
+  String get pushTitleNewDelivery => 'නව බෙදාහැරීම් ඉල්ලීමක්';
+
+  @override
+  String get pushTitleOrderCancelled => 'ඇණවුම අවලංගු කළා';
+
+  @override
+  String get pushTitleDeliveryCompleted => 'බෙදාහැරීම සම්පූර්ණයි';
+
+  @override
+  String get pushTitleEarnings => 'ඉපැයීම් යාවත්කාලීනය';
+
+  @override
+  String get pushTitleRideUpdate => 'ගමන් යාවත්කාලීනය';
+
+  @override
+  String get pushTitleDocExpiring => 'ලේඛනය ඉක්මනින් කල් ඉකුත් වේ';
+
+  @override
+  String get pushTitleDocExpired => 'ලේඛනය කල් ඉකුත් විය';
+
+  @override
+  String get pushTitleWallet => 'Wallet යාවත්කාලීනය';
+
+  @override
+  String get pushTitlePeak => 'ළඟපාත කාර්යබහුල ප්‍රදේශයක්';
+
+  @override
+  String get pushTitleNewRide => 'නව ගමන් ඉල්ලීමක්';
+
+  @override
+  String get pushBodyNewDelivery =>
+      'නව job එකක් තිබේ. භාර ගැනීමට යෙදුම විවෘත කරන්න.';
+
+  @override
+  String pushBodyOrderCancelledId(String orderId) {
+    return 'ඇණවුම $orderId අවලංගු කළා.';
+  }
+
+  @override
+  String get pushBodyOrderCancelled => 'ඇණවුමක් අවලංගු කළා.';
+
+  @override
+  String get pushBodyDeliveryCompleted =>
+      'නියමයි! බෙදාහැරීම සම්පූර්ණ ලෙස සලකුණු කළා.';
+
+  @override
+  String pushBodyEarned(String amount) {
+    return 'ඔබ $amountක් උපයා ඇත.';
+  }
+
+  @override
+  String get pushBodyEarningsCheck => 'යෙදුමේ ඔබේ ඉපැයීම් බලන්න.';
+
+  @override
+  String get pushBodyRideUpdate => 'ගමන් විස්තර සඳහා යෙදුම විවෘත කරන්න.';
+
+  @override
+  String get pushBodyDocExpiring =>
+      'ඔබේ ලේඛනයක් ඉක්මනින් කල් ඉකුත් වේ. jobs දිගටම ගැනීමට එය අලුත් කරන්න.';
+
+  @override
+  String get pushBodyDocExpired =>
+      'ලේඛනයක් කල් ඉකුත් වී ඇත. දැන් අලුත් කරන්න — එය යාවත්කාලීන වන තුරු online විය නොහැක.';
+
+  @override
+  String get pushBodyWallet => 'ඔබේ wallet බැලීමට යෙදුම විවෘත කරන්න.';
+
+  @override
+  String get pushBodyPeak => 'ඔබ අසල orders ගොඩක්. Online වන්න!';
+
+  @override
+  String pushPickupLine(String place) {
+    return 'ලබා ගැනීම: $place';
+  }
+
+  @override
+  String get pushBodyNewRide =>
+      'මගියෙක් රැඳී සිටී. භාර ගැනීමට යෙදුම විවෘත කරන්න.';
+
+  @override
+  String get pushBodyUnknown => 'ඔබට නව දැනුම්දීමක් ඇත.';
 }

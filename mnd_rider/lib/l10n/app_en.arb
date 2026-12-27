@@ -3179,5 +3179,116 @@
         "type": "String"
       }
     }
+  },
+  "pushTitleNewDelivery": "New delivery request",
+  "@pushTitleNewDelivery": {
+    "description": "Push title."
+  },
+  "pushTitleOrderCancelled": "Order cancelled",
+  "@pushTitleOrderCancelled": {
+    "description": "Push title."
+  },
+  "pushTitleDeliveryCompleted": "Delivery completed",
+  "@pushTitleDeliveryCompleted": {
+    "description": "Push title."
+  },
+  "pushTitleEarnings": "Earnings update",
+  "@pushTitleEarnings": {
+    "description": "Push title."
+  },
+  "pushTitleRideUpdate": "Ride update",
+  "@pushTitleRideUpdate": {
+    "description": "Push title."
+  },
+  "pushTitleDocExpiring": "Document expiring soon",
+  "@pushTitleDocExpiring": {
+    "description": "Push title."
+  },
+  "pushTitleDocExpired": "Document expired",
+  "@pushTitleDocExpired": {
+    "description": "Push title."
+  },
+  "pushTitleWallet": "Wallet update",
+  "@pushTitleWallet": {
+    "description": "Push title."
+  },
+  "pushTitlePeak": "Busy area nearby",
+  "@pushTitlePeak": {
+    "description": "Push title."
+  },
+  "pushTitleNewRide": "New ride request",
+  "@pushTitleNewRide": {
+    "description": "Push title."
+  },
+  "pushBodyNewDelivery": "A new job is available. Open the app to accept.",
+  "@pushBodyNewDelivery": {
+    "description": "Push body."
+  },
+  "pushBodyOrderCancelledId": "Order {orderId} was cancelled.",
+  "@pushBodyOrderCancelledId": {
+    "description": "Push body.",
+    "placeholders": {
+      "orderId": {
+        "type": "String"
+      }
+    }
+  },
+  "pushBodyOrderCancelled": "An order was cancelled.",
+  "@pushBodyOrderCancelled": {
+    "description": "Push body."
+  },
+  "pushBodyDeliveryCompleted": "Great job! Delivery marked complete.",
+  "@pushBodyDeliveryCompleted": {
+    "description": "Push body."
+  },
+  "pushBodyEarned": "You earned {amount}.",
+  "@pushBodyEarned": {
+    "description": "Push body.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pushBodyEarningsCheck": "Check your earnings in the app.",
+  "@pushBodyEarningsCheck": {
+    "description": "Push body."
+  },
+  "pushBodyRideUpdate": "Open the app for ride details.",
+  "@pushBodyRideUpdate": {
+    "description": "Push body."
+  },
+  "pushBodyDocExpiring": "One of your documents is expiring soon. Renew it to keep taking jobs.",
+  "@pushBodyDocExpiring": {
+    "description": "Push body."
+  },
+  "pushBodyDocExpired": "A document has expired. Renew it now — you can't go online until it's updated.",
+  "@pushBodyDocExpired": {
+    "description": "Push body."
+  },
+  "pushBodyWallet": "Open the app to see your wallet.",
+  "@pushBodyWallet": {
+    "description": "Push body."
+  },
+  "pushBodyPeak": "Lots of orders near you. Go online!",
+  "@pushBodyPeak": {
+    "description": "Push body."
+  },
+  "pushPickupLine": "Pickup: {place}",
+  "@pushPickupLine": {
+    "description": "Push body part.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "pushBodyNewRide": "A passenger is waiting. Open the app to accept.",
+  "@pushBodyNewRide": {
+    "description": "Push body."
+  },
+  "pushBodyUnknown": "You have a new notification.",
+  "@pushBodyUnknown": {
+    "description": "Push body."
   }
 }

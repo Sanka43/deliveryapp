@@ -2326,4 +2326,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String kmAwayMoreGoOnline(String km, String more) {
     return '$km km away$more · Go online';
   }
+
+  @override
+  String get pushTitleNewDelivery => 'New delivery request';
+
+  @override
+  String get pushTitleOrderCancelled => 'Order cancelled';
+
+  @override
+  String get pushTitleDeliveryCompleted => 'Delivery completed';
+
+  @override
+  String get pushTitleEarnings => 'Earnings update';
+
+  @override
+  String get pushTitleRideUpdate => 'Ride update';
+
+  @override
+  String get pushTitleDocExpiring => 'Document expiring soon';
+
+  @override
+  String get pushTitleDocExpired => 'Document expired';
+
+  @override
+  String get pushTitleWallet => 'Wallet update';
+
+  @override
+  String get pushTitlePeak => 'Busy area nearby';
+
+  @override
+  String get pushTitleNewRide => 'New ride request';
+
+  @override
+  String get pushBodyNewDelivery =>
+      'A new job is available. Open the app to accept.';
+
+  @override
+  String pushBodyOrderCancelledId(String orderId) {
+    return 'Order $orderId was cancelled.';
+  }
+
+  @override
+  String get pushBodyOrderCancelled => 'An order was cancelled.';
+
+  @override
+  String get pushBodyDeliveryCompleted =>
+      'Great job! Delivery marked complete.';
+
+  @override
+  String pushBodyEarned(String amount) {
+    return 'You earned $amount.';
+  }
+
+  @override
+  String get pushBodyEarningsCheck => 'Check your earnings in the app.';
+
+  @override
+  String get pushBodyRideUpdate => 'Open the app for ride details.';
+
+  @override
+  String get pushBodyDocExpiring =>
+      'One of your documents is expiring soon. Renew it to keep taking jobs.';
+
+  @override
+  String get pushBodyDocExpired =>
+      'A document has expired. Renew it now — you can\'t go online until it\'s updated.';
+
+  @override
+  String get pushBodyWallet => 'Open the app to see your wallet.';
+
+  @override
+  String get pushBodyPeak => 'Lots of orders near you. Go online!';
+
+  @override
+  String pushPickupLine(String place) {
+    return 'Pickup: $place';
+  }
+
+  @override
+  String get pushBodyNewRide =>
+      'A passenger is waiting. Open the app to accept.';
+
+  @override
+  String get pushBodyUnknown => 'You have a new notification.';
 }

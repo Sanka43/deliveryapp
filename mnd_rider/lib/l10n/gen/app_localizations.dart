@@ -4179,6 +4179,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{km} km away{more} · Go online'**
   String kmAwayMoreGoOnline(String km, String more);
+
+  /// Push title.
+  ///
+  /// In en, this message translates to:
+  /// **'New delivery request'**
+  String get pushTitleNewDelivery;
+
+  /// Push title.
+  ///
+  /// In en, this message translates to:
+  /// **'Order cancelled'**
+  String get pushTitleOrderCancelled;
+
+  /// Push title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery completed'**
+  String get pushTitleDeliveryCompleted;
+
+  /// Push title.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings update'**
+  String get pushTitleEarnings;
+
+  /// Push title.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride update'**
+  String get pushTitleRideUpdate;
+
+  /// Push title.
+  ///
+  /// In en, this message translates to:
+  /// **'Document expiring soon'**
+  String get pushTitleDocExpiring;
+
+  /// Push title.
+  ///
+  /// In en, this message translates to:
+  /// **'Document expired'**
+  String get pushTitleDocExpired;
+
+  /// Push title.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet update'**
+  String get pushTitleWallet;
+
+  /// Push title.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy area nearby'**
+  String get pushTitlePeak;
+
+  /// Push title.
+  ///
+  /// In en, this message translates to:
+  /// **'New ride request'**
+  String get pushTitleNewRide;
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'A new job is available. Open the app to accept.'**
+  String get pushBodyNewDelivery;
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {orderId} was cancelled.'**
+  String pushBodyOrderCancelledId(String orderId);
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'An order was cancelled.'**
+  String get pushBodyOrderCancelled;
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'Great job! Delivery marked complete.'**
+  String get pushBodyDeliveryCompleted;
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'You earned {amount}.'**
+  String pushBodyEarned(String amount);
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your earnings in the app.'**
+  String get pushBodyEarningsCheck;
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app for ride details.'**
+  String get pushBodyRideUpdate;
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'One of your documents is expiring soon. Renew it to keep taking jobs.'**
+  String get pushBodyDocExpiring;
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'A document has expired. Renew it now — you can\'t go online until it\'s updated.'**
+  String get pushBodyDocExpired;
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app to see your wallet.'**
+  String get pushBodyWallet;
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'Lots of orders near you. Go online!'**
+  String get pushBodyPeak;
+
+  /// Push body part.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup: {place}'**
+  String pushPickupLine(String place);
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'A passenger is waiting. Open the app to accept.'**
+  String get pushBodyNewRide;
+
+  /// Push body.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a new notification.'**
+  String get pushBodyUnknown;
 }
 
 class _AppLocalizationsDelegate

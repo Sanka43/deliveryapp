@@ -1,3 +1,4 @@
+import 'package:mnd_rider/core/notifications/rider_push_l10n.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -25,9 +26,9 @@ class FirebaseMessagingService {
     required FirebaseMessaging messaging,
     required FirebaseFirestore firestore,
     required FirebaseAuth auth,
-  })  : _messaging = messaging,
-        _firestore = firestore,
-        _auth = auth;
+  }) : _messaging = messaging,
+       _firestore = firestore,
+       _auth = auth;
 
   final FirebaseMessaging _messaging;
   final FirebaseFirestore _firestore;
@@ -97,7 +98,10 @@ class FirebaseMessagingService {
   }
 
   Future<void> _onForegroundMessage(RemoteMessage message) async {
-    final RiderPushMessage parsed = RiderPushMessage.fromRemoteMessage(message);
+    final RiderPushMessage parsed = RiderPushMessage.fromRemoteMessage(
+      message,
+      l10n: await riderPushL10n(),
+    );
     // With the app open, the offer overlay already shows the job and loops
     // the alert sound; a system notification on top would ring twice.
     if (parsed.type == RiderPushType.newDeliveryRequest ||
@@ -111,12 +115,15 @@ class FirebaseMessagingService {
   }
 
   void _onOpenedApp(RemoteMessage message) {
+    // Tap only routes by type and ids; the text is not shown.
     final RiderPushMessage parsed = RiderPushMessage.fromRemoteMessage(message);
     _onNotificationTap?.call(parsed);
   }
 
   void _handleLocalNotificationTap(String? payload) {
-    final RiderPushMessage? parsed = RiderLocalNotifications.parsePayload(payload);
+    final RiderPushMessage? parsed = RiderLocalNotifications.parsePayload(
+      payload,
+    );
     if (parsed != null) {
       _onNotificationTap?.call(parsed);
     }
@@ -145,26 +152,26 @@ class FirebaseMessagingService {
       final String docId = token.replaceAll('/', '_');
       final Timestamp now = Timestamp.now();
 
-      await _firestore.collection(FirebaseCollections.deviceTokens).doc(docId).set(
-        <String, dynamic>{
-          'userId': user.uid,
-          'token': token,
-          'platform': defaultTargetPlatform.name,
-          'app': 'mnd_rider',
-          'role': 'rider',
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
+      await _firestore
+          .collection(FirebaseCollections.deviceTokens)
+          .doc(docId)
+          .set(<String, dynamic>{
+            'userId': user.uid,
+            'token': token,
+            'platform': defaultTargetPlatform.name,
+            'app': 'mnd_rider',
+            'role': 'rider',
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
 
-      await _firestore.collection(FirebaseCollections.riders).doc(user.uid).set(
-        <String, dynamic>{
-          'fcmToken': token,
-          'fcmTokenUpdatedAt': now,
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
+      await _firestore
+          .collection(FirebaseCollections.riders)
+          .doc(user.uid)
+          .set(<String, dynamic>{
+            'fcmToken': token,
+            'fcmTokenUpdatedAt': now,
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
     } catch (e, st) {
       debugPrint('FCM token sync failed: $e\n$st');
       if (!isRetry) {
@@ -189,9 +196,10 @@ class FirebaseMessagingService {
     }
     try {
       final PackageInfo info = await PackageInfo.fromPlatform();
-      await _firestore.collection(FirebaseCollections.riders).doc(user.uid).update(
-            riderAppInfoFields(info.version),
-          );
+      await _firestore
+          .collection(FirebaseCollections.riders)
+          .doc(user.uid)
+          .update(riderAppInfoFields(info.version));
     } catch (e) {
       if (kDebugMode) {
         debugPrint('BrumRider: app info write failed: $e');
@@ -213,14 +221,14 @@ class FirebaseMessagingService {
       }
 
       if (user != null) {
-        await _firestore.collection(FirebaseCollections.riders).doc(user.uid).set(
-          <String, dynamic>{
-            'fcmToken': FieldValue.delete(),
-            'fcmTokenUpdatedAt': FieldValue.delete(),
-            'updatedAt': FieldValue.serverTimestamp(),
-          },
-          SetOptions(merge: true),
-        );
+        await _firestore
+            .collection(FirebaseCollections.riders)
+            .doc(user.uid)
+            .set(<String, dynamic>{
+              'fcmToken': FieldValue.delete(),
+              'fcmTokenUpdatedAt': FieldValue.delete(),
+              'updatedAt': FieldValue.serverTimestamp(),
+            }, SetOptions(merge: true));
       }
 
       await _messaging.deleteToken();

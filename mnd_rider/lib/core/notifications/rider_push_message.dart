@@ -1,3 +1,7 @@
+import 'dart:ui';
+
+import 'package:mnd_rider/core/utils/lkr_format.dart';
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 /// FCM data payload `type` values for the rider app.
@@ -73,19 +77,24 @@ class RiderPushMessage {
     return null;
   }
 
-  static RiderPushMessage fromRemoteMessage(RemoteMessage message) {
+  static RiderPushMessage fromRemoteMessage(
+    RemoteMessage message, {
+    AppLocalizations? l10n,
+  }) {
+    final AppLocalizations t = l10n ?? _en;
     final Map<String, dynamic> data = message.data;
-    final String rawType = (data['type'] as String?)?.trim().toLowerCase() ?? '';
+    final String rawType =
+        (data['type'] as String?)?.trim().toLowerCase() ?? '';
     final RiderPushType type = _parseType(rawType);
 
     final String? orderId = _readString(data['orderId'] ?? data['order_id']);
-    final String? tripId =
-        _readString(data['tripId'] ?? data['trip_id'] ?? data['rideId']);
+    final String? tripId = _readString(
+      data['tripId'] ?? data['trip_id'] ?? data['rideId'],
+    );
     final int? amount = _readInt(
       data['amountLkr'] ?? data['amount_lkr'] ?? data['fareLkr'],
     );
-    final int? expiresAt =
-        int.tryParse(_readString(data['expiresAt']) ?? '');
+    final int? expiresAt = int.tryParse(_readString(data['expiresAt']) ?? '');
     final String? pickupLabel = _readString(data['pickupLabel']);
 
     final RemoteNotification? notification = message.notification;
@@ -96,9 +105,11 @@ class RiderPushMessage {
       type: type,
       orderId: orderId,
       tripId: tripId,
-      title: title ?? _defaultTitle(type),
-      body: body ??
+      title: title ?? _defaultTitle(t, type),
+      body:
+          body ??
           _defaultBody(
+            t,
             type,
             orderId: orderId,
             amountLkr: amount,
@@ -163,61 +174,72 @@ class RiderPushMessage {
     return int.tryParse(value?.toString() ?? '');
   }
 
-  static String _defaultTitle(RiderPushType type) {
+  static final AppLocalizations _en = lookupAppLocalizations(
+    const Locale('en'),
+  );
+
+  static String _defaultTitle(AppLocalizations t, RiderPushType type) {
     return switch (type) {
-      RiderPushType.newDeliveryRequest => 'New delivery request',
-      RiderPushType.orderCancelled => 'Order cancelled',
-      RiderPushType.deliveryCompleted => 'Delivery completed',
-      RiderPushType.earnings => 'Earnings update',
-      RiderPushType.rideUpdate => 'Ride update',
-      RiderPushType.documentsExpiring => 'Document expiring soon',
-      RiderPushType.documentsExpired => 'Document expired',
-      RiderPushType.walletUpdate => 'Wallet update',
-      RiderPushType.peakAlert => 'Busy area nearby',
-      RiderPushType.newRideRequest => 'New ride request',
+      RiderPushType.newDeliveryRequest => t.pushTitleNewDelivery,
+      RiderPushType.orderCancelled => t.pushTitleOrderCancelled,
+      RiderPushType.deliveryCompleted => t.pushTitleDeliveryCompleted,
+      RiderPushType.earnings => t.pushTitleEarnings,
+      RiderPushType.rideUpdate => t.pushTitleRideUpdate,
+      RiderPushType.documentsExpiring => t.pushTitleDocExpiring,
+      RiderPushType.documentsExpired => t.pushTitleDocExpired,
+      RiderPushType.walletUpdate => t.pushTitleWallet,
+      RiderPushType.peakAlert => t.pushTitlePeak,
+      RiderPushType.newRideRequest => t.pushTitleNewRide,
       RiderPushType.unknown => 'Brum Driver',
     };
   }
 
   static String _defaultBody(
+    AppLocalizations t,
     RiderPushType type, {
     String? orderId,
     int? amountLkr,
     String? pickupLabel,
   }) {
     return switch (type) {
-      RiderPushType.newDeliveryRequest =>
-        'A new job is available. Open the app to accept.',
+      RiderPushType.newDeliveryRequest => t.pushBodyNewDelivery,
       RiderPushType.orderCancelled =>
-        orderId != null ? 'Order $orderId was cancelled.' : 'An order was cancelled.',
-      RiderPushType.deliveryCompleted =>
-        'Great job! Delivery marked complete.',
-      RiderPushType.earnings => amountLkr != null && amountLkr > 0
-          ? 'You earned Rs. $amountLkr.'
-          : 'Check your earnings in the app.',
-      RiderPushType.rideUpdate => 'Open the app for ride details.',
-      RiderPushType.documentsExpiring =>
-        'One of your documents is expiring soon. Renew it to keep taking jobs.',
-      RiderPushType.documentsExpired =>
-        'A document has expired. Renew it now — you can\'t go online until it\'s updated.',
-      RiderPushType.walletUpdate => 'Open the app to see your wallet.',
-      RiderPushType.peakAlert => 'Lots of orders near you. Go online!',
+        orderId != null
+            ? t.pushBodyOrderCancelledId(orderId)
+            : t.pushBodyOrderCancelled,
+      RiderPushType.deliveryCompleted => t.pushBodyDeliveryCompleted,
+      RiderPushType.earnings =>
+        amountLkr != null && amountLkr > 0
+            ? t.pushBodyEarned(LkrFormat.money(amountLkr))
+            : t.pushBodyEarningsCheck,
+      RiderPushType.rideUpdate => t.pushBodyRideUpdate,
+      RiderPushType.documentsExpiring => t.pushBodyDocExpiring,
+      RiderPushType.documentsExpired => t.pushBodyDocExpired,
+      RiderPushType.walletUpdate => t.pushBodyWallet,
+      RiderPushType.peakAlert => t.pushBodyPeak,
       RiderPushType.newRideRequest => <String>[
-          if (pickupLabel != null) 'Pickup: $pickupLabel',
-          if (amountLkr != null && amountLkr > 0) 'Rs. $amountLkr',
-        ].join(' · ').ifEmpty('A passenger is waiting. Open the app to accept.'),
-      RiderPushType.unknown => 'You have a new notification.',
+        if (pickupLabel != null) t.pushPickupLine(pickupLabel),
+        if (amountLkr != null && amountLkr > 0) LkrFormat.money(amountLkr),
+      ].join(' · ').ifEmpty(t.pushBodyNewRide),
+      RiderPushType.unknown => t.pushBodyUnknown,
     };
   }
 
-  String get payloadForTap => <String, String>{
-        'type': type.name,
-        if (orderId case final String id) 'orderId': id,
-        if (tripId case final String id) 'tripId': id,
-      }.entries.map((MapEntry<String, String> e) => '${e.key}=${e.value}').join('&');
+  String get payloadForTap =>
+      <String, String>{
+            'type': type.name,
+            if (orderId case final String id) 'orderId': id,
+            if (tripId case final String id) 'tripId': id,
+          }.entries
+          .map((MapEntry<String, String> e) => '${e.key}=${e.value}')
+          .join('&');
 
   /// Parses tap payload from local notifications.
-  factory RiderPushMessage.fromTapPayload(String? payload) {
+  factory RiderPushMessage.fromTapPayload(
+    String? payload, {
+    AppLocalizations? l10n,
+  }) {
+    final AppLocalizations t = l10n ?? _en;
     if (payload == null || payload.trim().isEmpty) {
       return const RiderPushMessage(type: RiderPushType.unknown);
     }
@@ -225,7 +247,9 @@ class RiderPushMessage {
     for (final String part in payload.split('&')) {
       final int eq = part.indexOf('=');
       if (eq > 0) {
-        map[part.substring(0, eq)] = Uri.decodeComponent(part.substring(eq + 1));
+        map[part.substring(0, eq)] = Uri.decodeComponent(
+          part.substring(eq + 1),
+        );
       }
     }
     final RiderPushType type = switch (map['type']) {
@@ -245,8 +269,8 @@ class RiderPushMessage {
       type: type,
       orderId: map['orderId'],
       tripId: map['tripId'],
-      title: _defaultTitle(type),
-      body: _defaultBody(type, orderId: map['orderId']),
+      title: _defaultTitle(t, type),
+      body: _defaultBody(t, type, orderId: map['orderId']),
     );
   }
 }

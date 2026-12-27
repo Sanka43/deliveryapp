@@ -803,3 +803,27 @@ peakZoneBusy,Lots of orders in {area} right now,{area} එකේ දැන් or
 moreZones, · +{count} more, · තවත් {count}ක්, · மேலும் {count},LOW,draft
 kmAwayMore,{km} km away{more},km {km}ක් දුරින්{more},{km} கி.மீ. தொலைவில்{more},LOW,draft
 kmAwayMoreGoOnline,{km} km away{more} · Go online,km {km}ක් දුරින්{more} · Online වෙන්න,{km} கி.மீ. தொலைவில்{more} · Online ஆகுங்கள்,LOW,draft
+pushTitleNewDelivery,New delivery request,නව බෙදාහැරීම් ඉල්ලීමක්,புதிய டெலிவரி கோரிக்கை,LOW,draft
+pushTitleOrderCancelled,Order cancelled,ඇණවුම අවලංගු කළා,ஆர்டர் ரத்துசெய்யப்பட்டது,LOW,draft
+pushTitleDeliveryCompleted,Delivery completed,බෙදාහැරීම සම්පූර්ණයි,டெலிவரி முடிந்தது,LOW,draft
+pushTitleEarnings,Earnings update,ඉපැයීම් යාවත්කාලීනය,வருமானப் புதுப்பிப்பு,HIGH,draft
+pushTitleRideUpdate,Ride update,ගමන් යාවත්කාලීනය,சவாரி புதுப்பிப்பு,LOW,draft
+pushTitleDocExpiring,Document expiring soon,ලේඛනය ඉක්මනින් කල් ඉකුත් වේ,ஆவணம் விரைவில் காலாவதியாகும்,LOW,draft
+pushTitleDocExpired,Document expired,ලේඛනය කල් ඉකුත් විය,ஆவணம் காலாவதியானது,LOW,draft
+pushTitleWallet,Wallet update,Wallet යාවත්කාලීනය,Wallet புதுப்பிப்பு,HIGH,draft
+pushTitlePeak,Busy area nearby,ළඟපාත කාර්යබහුල ප්‍රදේශයක්,அருகில் பரபரப்பான பகுதி,LOW,draft
+pushTitleNewRide,New ride request,නව ගමන් ඉල්ලීමක්,புதிய சவாரி கோரிக்கை,LOW,draft
+pushBodyNewDelivery,A new job is available. Open the app to accept.,නව job එකක් තිබේ. භාර ගැනීමට යෙදුම විවෘත කරන්න.,புதிய வேலை உள்ளது. ஏற்க செயலியைத் திறக்கவும்.,LOW,draft
+pushBodyOrderCancelledId,Order {orderId} was cancelled.,ඇණවුම {orderId} අවලංගු කළා.,ஆர்டர் {orderId} ரத்துசெய்யப்பட்டது.,LOW,draft
+pushBodyOrderCancelled,An order was cancelled.,ඇණවුමක් අවලංගු කළා.,ஒரு ஆர்டர் ரத்துசெய்யப்பட்டது.,LOW,draft
+pushBodyDeliveryCompleted,Great job! Delivery marked complete.,නියමයි! බෙදාහැරීම සම්පූර්ණ ලෙස සලකුණු කළා.,அருமை! டெலிவரி முடிந்ததாகக் குறிக்கப்பட்டது.,LOW,draft
+pushBodyEarned,You earned {amount}.,ඔබ {amount}ක් උපයා ඇත.,நீங்கள் {amount} சம்பாதித்தீர்கள்.,HIGH,draft
+pushBodyEarningsCheck,Check your earnings in the app.,යෙදුමේ ඔබේ ඉපැයීම් බලන්න.,செயலியில் உங்கள் வருமானத்தைப் பாருங்கள்.,HIGH,draft
+pushBodyRideUpdate,Open the app for ride details.,ගමන් විස්තර සඳහා යෙදුම විවෘත කරන්න.,சவாரி விவரங்களுக்கு செயலியைத் திறக்கவும்.,LOW,draft
+pushBodyDocExpiring,One of your documents is expiring soon. Renew it to keep taking jobs.,ඔබේ ලේඛනයක් ඉක්මනින් කල් ඉකුත් වේ. jobs දිගටම ගැනීමට එය අලුත් කරන්න.,உங்கள் ஆவணம் ஒன்று விரைவில் காலாவதியாகும். வேலைகளைத் தொடர அதைப் புதுப்பிக்கவும்.,LOW,draft
+pushBodyDocExpired,A document has expired. Renew it now — you can't go online until it's updated.,ලේඛනයක් කල් ඉකුත් වී ඇත. දැන් අලුත් කරන්න — එය යාවත්කාලීන වන තුරු online විය නොහැක.,ஒரு ஆவணம் காலாவதியானது. இப்போதே புதுப்பிக்கவும் — புதுப்பிக்கும் வரை online ஆக முடியாது.,LOW,draft
+pushBodyWallet,Open the app to see your wallet.,ඔබේ wallet බැලීමට යෙදුම විවෘත කරන්න.,உங்கள் wallet ஐப் பார்க்க செயலியைத் திறக்கவும்.,HIGH,draft
+pushBodyPeak,Lots of orders near you. Go online!,ඔබ අසල orders ගොඩක්. Online වන්න!,உங்கள் அருகில் நிறைய ஆர்டர்கள். Online ஆகுங்கள்!,LOW,draft
+pushPickupLine,Pickup: {place},ලබා ගැනීම: {place},எடுப்பு: {place},LOW,draft
+pushBodyNewRide,A passenger is waiting. Open the app to accept.,මගියෙක් රැඳී සිටී. භාර ගැනීමට යෙදුම විවෘත කරන්න.,ஒரு பயணி காத்திருக்கிறார். ஏற்க செயலியைத் திறக்கவும்.,LOW,draft
+pushBodyUnknown,You have a new notification.,ඔබට නව දැනුම්දීමක් ඇත.,உங்களுக்குப் புதிய அறிவிப்பு உள்ளது.,LOW,draft
