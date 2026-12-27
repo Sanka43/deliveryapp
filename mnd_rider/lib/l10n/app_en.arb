@@ -2255,5 +2255,428 @@
   "reportPreviewTitle": "Report preview",
   "@reportPreviewTitle": {
     "description": "Title."
+  },
+  "deleteAccountQuestion": "Delete account?",
+  "@deleteAccountQuestion": {
+    "description": "Dialog title."
+  },
+  "deleteAccountConfirmBody": "This permanently removes your Brum Driver sign-in and compliance photos. Earnings, cash-ledger, and payout records are kept for audit purposes. This cannot be undone.",
+  "@deleteAccountConfirmBody": {
+    "description": "Dialog body."
+  },
+  "deleteButton": "Delete",
+  "@deleteButton": {
+    "description": "Button."
+  },
+  "deleteAccountTitle": "Delete account",
+  "@deleteAccountTitle": {
+    "description": "Title/button."
+  },
+  "whatHappensOnDelete": "What happens when you delete your account",
+  "@whatHappensOnDelete": {
+    "description": "Heading."
+  },
+  "deleteBulletPhotos": "Your sign-in and profile/compliance photos (license, insurance, vehicle, revenue license) are removed.",
+  "@deleteBulletPhotos": {
+    "description": "Bullet."
+  },
+  "deleteBulletOffline": "You immediately go offline and stop receiving jobs.",
+  "@deleteBulletOffline": {
+    "description": "Bullet."
+  },
+  "deleteBulletRecordsKept": "Earnings, cash-ledger, and payout records are kept for audit and tax purposes, as required by law.",
+  "@deleteBulletRecordsKept": {
+    "description": "Bullet."
+  },
+  "deleteBulletCannotUndo": "This action cannot be undone from the app.",
+  "@deleteBulletCannotUndo": {
+    "description": "Bullet."
+  },
+  "cashHandoverAwaitingBeforeDelete": "A cash handover is awaiting admin confirmation. Wait for it to be confirmed before deleting your account.",
+  "@cashHandoverAwaitingBeforeDelete": {
+    "description": "Warning."
+  },
+  "holdingCashBeforeDelete": "You are holding {amount} owed to admin. Hand it over before deleting your account.",
+  "@holdingCashBeforeDelete": {
+    "description": "Warning.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goToTransactions": "Go to transactions",
+  "@goToTransactions": {
+    "description": "Button."
+  },
+  "reasonOptional": "Reason (optional)",
+  "@reasonOptional": {
+    "description": "Label."
+  },
+  "tellUsWhyLeaving": "Tell us why you're leaving…",
+  "@tellUsWhyLeaving": {
+    "description": "Hint."
+  },
+  "profileUpdated": "Profile updated",
+  "@profileUpdated": {
+    "description": "Snackbar."
+  },
+  "editProfileTitle": "Edit profile",
+  "@editProfileTitle": {
+    "description": "Title."
+  },
+  "saveButton": "Save",
+  "@saveButton": {
+    "description": "Button."
+  },
+  "profilePhotoLabel": "Profile photo",
+  "@profilePhotoLabel": {
+    "description": "Label."
+  },
+  "tapToChangePhoto": "Tap to change from gallery or camera",
+  "@tapToChangePhoto": {
+    "description": "Hint."
+  },
+  "personalDetails": "Personal details",
+  "@personalDetails": {
+    "description": "Heading."
+  },
+  "fullNameLabel": "Full name",
+  "@fullNameLabel": {
+    "description": "Field."
+  },
+  "mobileVerifiedLabel": "Mobile (verified)",
+  "@mobileVerifiedLabel": {
+    "description": "Field."
+  },
+  "phoneChangeNeedsOtp": "Phone can only change with a new OTP sign-in.",
+  "@phoneChangeNeedsOtp": {
+    "description": "Helper."
+  },
+  "nicNumberLabel": "NIC number",
+  "@nicNumberLabel": {
+    "description": "Field."
+  },
+  "cityLabel": "City",
+  "@cityLabel": {
+    "description": "Field."
+  },
+  "vehicleDetails": "Vehicle details",
+  "@vehicleDetails": {
+    "description": "Heading."
+  },
+  "vehicleNumberLabel": "Vehicle number",
+  "@vehicleNumberLabel": {
+    "description": "Field."
+  },
+  "savingEllipsis": "Saving…",
+  "@savingEllipsis": {
+    "description": "Button busy."
+  },
+  "saveChanges": "Save changes",
+  "@saveChanges": {
+    "description": "Button."
+  },
+  "loadingProfile": "Loading profile…",
+  "@loadingProfile": {
+    "description": "Loading."
+  },
+  "couldNotLoadProfile": "Could not load profile. Please try again.",
+  "@couldNotLoadProfile": {
+    "description": "Error."
+  },
+  "docsAllValid": "All valid",
+  "@docsAllValid": {
+    "description": "Docs status."
+  },
+  "docsExpiredCount": "{count, plural, =1{1 document expired} other{{count} documents expired}}",
+  "@docsExpiredCount": {
+    "description": "Docs status.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docExpiresInDays": "{doc} expires in {days}d",
+  "@docExpiresInDays": {
+    "description": "Docs status.",
+    "placeholders": {
+      "doc": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "driverHubTitle": "Driver Hub",
+  "@driverHubTitle": {
+    "description": "Title."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title."
+  },
+  "zeroCommission": "0% commission",
+  "@zeroCommission": {
+    "description": "Subtitle."
+  },
+  "getBadge": "Get",
+  "@getBadge": {
+    "description": "Badge."
+  },
+  "documentsTitle": "Documents",
+  "@documentsTitle": {
+    "description": "Title."
+  },
+  "actionBadge": "Action",
+  "@actionBadge": {
+    "description": "Badge."
+  },
+  "validBadge": "Valid",
+  "@validBadge": {
+    "description": "Badge."
+  },
+  "reportsTitle": "Reports",
+  "@reportsTitle": {
+    "description": "Tile."
+  },
+  "pdfEarningsExport": "PDF earnings export",
+  "@pdfEarningsExport": {
+    "description": "Subtitle."
+  },
+  "historyTitle": "History",
+  "@historyTitle": {
+    "description": "Tile."
+  },
+  "pastTripsOrders": "Past trips & orders",
+  "@pastTripsOrders": {
+    "description": "Subtitle."
+  },
+  "logBadge": "Log",
+  "@logBadge": {
+    "description": "Badge."
+  },
+  "accountSection": "Account",
+  "@accountSection": {
+    "description": "Section."
+  },
+  "unreadAlerts": "{count, plural, =1{1 unread alert} other{{count} unread alerts}}",
+  "@unreadAlerts": {
+    "description": "Subtitle.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxAndAlerts": "Inbox and alerts",
+  "@inboxAndAlerts": {
+    "description": "Subtitle."
+  },
+  "profileAndVehicle": "Profile & vehicle",
+  "@profileAndVehicle": {
+    "description": "Tile."
+  },
+  "transactionsTitle": "Transactions",
+  "@transactionsTitle": {
+    "description": "Tile."
+  },
+  "payoutsAndLedger": "Payouts and wallet ledger",
+  "@payoutsAndLedger": {
+    "description": "Subtitle."
+  },
+  "helpSection": "Help",
+  "@helpSection": {
+    "description": "Section."
+  },
+  "sendFeedback": "Send feedback",
+  "@sendFeedback": {
+    "description": "Tile."
+  },
+  "reportProblemOrIdea": "Report a problem or suggest an idea",
+  "@reportProblemOrIdea": {
+    "description": "Subtitle."
+  },
+  "couldNotOpenFeedback": "Could not open WhatsApp or email. Message {contact}.",
+  "@couldNotOpenFeedback": {
+    "description": "Snackbar.",
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "preferencesSection": "Preferences",
+  "@preferencesSection": {
+    "description": "Section."
+  },
+  "ridePrefsAndAlerts": "Ride preferences and alerts",
+  "@ridePrefsAndAlerts": {
+    "description": "Subtitle."
+  },
+  "darkMode": "Dark mode",
+  "@darkMode": {
+    "description": "Tile."
+  },
+  "onLabel": "On",
+  "@onLabel": {
+    "description": "Switch state."
+  },
+  "offLabel": "Off",
+  "@offLabel": {
+    "description": "Switch state."
+  },
+  "signOutQuestion": "Sign out?",
+  "@signOutQuestion": {
+    "description": "Dialog title."
+  },
+  "signOutBody": "You will go offline and need to sign in again.",
+  "@signOutBody": {
+    "description": "Dialog body."
+  },
+  "signOutButton": "Sign out",
+  "@signOutButton": {
+    "description": "Button."
+  },
+  "signInRequired": "Sign in required.",
+  "@signInRequired": {
+    "description": "Empty."
+  },
+  "couldNotLoadDocuments": "Could not load your documents.",
+  "@couldNotLoadDocuments": {
+    "description": "Error."
+  },
+  "docRenewedAwaitingReview": "{doc} renewed — awaiting admin review.",
+  "@docRenewedAwaitingReview": {
+    "description": "Snackbar.",
+    "placeholders": {
+      "doc": {
+        "type": "String"
+      }
+    }
+  },
+  "noExpiryOnFile": "No expiry date on file",
+  "@noExpiryOnFile": {
+    "description": "Row."
+  },
+  "expiresOn": "Expires {date}",
+  "@expiresOn": {
+    "description": "Row.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "newPhotoLabel": "New photo",
+  "@newPhotoLabel": {
+    "description": "Label."
+  },
+  "uploadRenewedDocHint": "Upload a clear photo of the renewed document",
+  "@uploadRenewedDocHint": {
+    "description": "Hint."
+  },
+  "saveRenewal": "Save renewal",
+  "@saveRenewal": {
+    "description": "Button."
+  },
+  "expiresInDays": "Expires in {days}d",
+  "@expiresInDays": {
+    "description": "Badge.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "newExpiryDate": "New expiry date",
+  "@newExpiryDate": {
+    "description": "Field."
+  },
+  "drivingAndPass": "Driving & Pass",
+  "@drivingAndPass": {
+    "description": "Section."
+  },
+  "acceptPassengerRides": "Accept passenger rides",
+  "@acceptPassengerRides": {
+    "description": "Tile."
+  },
+  "youWillSeeRideOffers": "You'll see passenger ride offers",
+  "@youWillSeeRideOffers": {
+    "description": "Subtitle."
+  },
+  "deliveryJobsOnly": "Delivery jobs only",
+  "@deliveryJobsOnly": {
+    "description": "Subtitle."
+  },
+  "subscriptionPlans": "Subscription plans",
+  "@subscriptionPlans": {
+    "description": "Tile."
+  },
+  "managePlanSubtitle": "Manage your active plan or buy a new plan",
+  "@managePlanSubtitle": {
+    "description": "Subtitle."
+  },
+  "peakAlerts": "Peak alerts",
+  "@peakAlerts": {
+    "description": "Tile."
+  },
+  "peakAlertsOn": "Busy-area nudges while you are offline",
+  "@peakAlertsOn": {
+    "description": "Subtitle."
+  },
+  "peakAlertsOff": "No busy-area alerts",
+  "@peakAlertsOff": {
+    "description": "Subtitle."
+  },
+  "newDeliveryOffers": "New delivery offers",
+  "@newDeliveryOffers": {
+    "description": "Tile."
+  },
+  "deliveryUpdates": "Delivery updates",
+  "@deliveryUpdates": {
+    "description": "Tile."
+  },
+  "earningsAlerts": "Earnings alerts",
+  "@earningsAlerts": {
+    "description": "Tile."
+  },
+  "promotionsAndTips": "Promotions & tips",
+  "@promotionsAndTips": {
+    "description": "Tile."
+  },
+  "appearanceSection": "Appearance",
+  "@appearanceSection": {
+    "description": "Section."
+  },
+  "newRatingBadge": "New",
+  "@newRatingBadge": {
+    "description": "Rating fallback."
+  },
+  "verifiedBadge": "Verified",
+  "@verifiedBadge": {
+    "description": "Badge."
+  },
+  "editButton": "Edit",
+  "@editButton": {
+    "description": "Button."
+  },
+  "ratingCaps": "RATING",
+  "@ratingCaps": {
+    "description": "Label."
+  },
+  "accountCaps": "ACCOUNT",
+  "@accountCaps": {
+    "description": "Label."
+  },
+  "rideAlertSound": "Ride alert sound",
+  "@rideAlertSound": {
+    "description": "Tile."
+  },
+  "previewButton": "Preview",
+  "@previewButton": {
+    "description": "Button."
   }
 }

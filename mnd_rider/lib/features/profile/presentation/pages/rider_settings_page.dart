@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,7 +31,7 @@ class RiderSettingsPage extends ConsumerWidget {
         ref.watch(themeModeProvider).valueOrNull ?? ThemeMode.light;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(context.l10n.settingsTitle)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           AppSpacing.screenPadding,
@@ -39,14 +40,14 @@ class RiderSettingsPage extends ConsumerWidget {
           32 + MediaQuery.paddingOf(context).bottom,
         ),
         children: <Widget>[
-          const RiderSettingsSectionHeader(title: 'Driving & Pass'),
+          RiderSettingsSectionHeader(title: context.l10n.drivingAndPass),
           if (profile != null)
             RiderSettingsTile(
               icon: Icons.directions_car_outlined,
-              title: 'Accept passenger rides',
+              title: context.l10n.acceptPassengerRides,
               subtitle: profile.acceptsPassengerRides
-                  ? 'You\'ll see passenger ride offers'
-                  : 'Delivery jobs only',
+                  ? context.l10n.youWillSeeRideOffers
+                  : context.l10n.deliveryJobsOnly,
               trailing: Switch.adaptive(
                 value: profile.acceptsPassengerRides,
                 onChanged: (bool v) async {
@@ -61,20 +62,20 @@ class RiderSettingsPage extends ConsumerWidget {
             ),
           RiderSettingsTile(
             icon: Icons.card_membership_rounded,
-            title: 'Subscription plans',
-            subtitle: 'Manage your active plan or buy a new plan',
+            title: context.l10n.subscriptionPlans,
+            subtitle: context.l10n.managePlanSubtitle,
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(RoutePaths.riderPlans),
           ),
-          const RiderSettingsSectionHeader(title: 'Notifications'),
+          RiderSettingsSectionHeader(title: context.l10n.notificationsTitle),
           const RideAlertSoundTile(),
           if (profile != null)
             RiderSettingsTile(
               icon: Icons.local_fire_department_outlined,
-              title: 'Peak alerts',
+              title: context.l10n.peakAlerts,
               subtitle: profile.peakAlertsEnabled
-                  ? 'Busy-area nudges while you are offline'
-                  : 'No busy-area alerts',
+                  ? context.l10n.peakAlertsOn
+                  : context.l10n.peakAlertsOff,
               trailing: Switch.adaptive(
                 value: profile.peakAlertsEnabled,
                 onChanged: (bool v) async {
@@ -102,7 +103,7 @@ class RiderSettingsPage extends ConsumerWidget {
               children: <Widget>[
                 RiderSettingsTile(
                   icon: Icons.delivery_dining_outlined,
-                  title: 'New delivery offers',
+                  title: context.l10n.newDeliveryOffers,
                   trailing: Switch.adaptive(
                     value: n.orderOffersEnabled,
                     onChanged: (bool v) => ref
@@ -112,7 +113,7 @@ class RiderSettingsPage extends ConsumerWidget {
                 ),
                 RiderSettingsTile(
                   icon: Icons.route_outlined,
-                  title: 'Delivery updates',
+                  title: context.l10n.deliveryUpdates,
                   trailing: Switch.adaptive(
                     value: n.deliveryUpdatesEnabled,
                     onChanged: (bool v) => ref
@@ -122,7 +123,7 @@ class RiderSettingsPage extends ConsumerWidget {
                 ),
                 RiderSettingsTile(
                   icon: Icons.payments_outlined,
-                  title: 'Earnings alerts',
+                  title: context.l10n.earningsAlerts,
                   trailing: Switch.adaptive(
                     value: n.earningsAlertsEnabled,
                     onChanged: (bool v) => ref
@@ -132,7 +133,7 @@ class RiderSettingsPage extends ConsumerWidget {
                 ),
                 RiderSettingsTile(
                   icon: Icons.campaign_outlined,
-                  title: 'Promotions & tips',
+                  title: context.l10n.promotionsAndTips,
                   trailing: Switch.adaptive(
                     value: n.promotionsEnabled,
                     onChanged: (bool v) => ref
@@ -143,14 +144,16 @@ class RiderSettingsPage extends ConsumerWidget {
               ],
             ),
           ),
-          const RiderSettingsSectionHeader(title: 'Appearance'),
+          RiderSettingsSectionHeader(title: context.l10n.appearanceSection),
           const LanguageSettingTile(),
           RiderSettingsTile(
             icon: themeMode == ThemeMode.dark
                 ? Icons.light_mode_outlined
                 : Icons.dark_mode_outlined,
-            title: 'Dark mode',
-            subtitle: themeMode == ThemeMode.dark ? 'On' : 'Off',
+            title: context.l10n.darkMode,
+            subtitle: themeMode == ThemeMode.dark
+                ? context.l10n.onLabel
+                : context.l10n.offLabel,
             trailing: Switch.adaptive(
               value: themeMode == ThemeMode.dark,
               onChanged: (_) => ref.read(themeModeProvider.notifier).toggle(),

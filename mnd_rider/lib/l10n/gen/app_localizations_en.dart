@@ -1636,4 +1636,325 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportPreviewTitle => 'Report preview';
+
+  @override
+  String get deleteAccountQuestion => 'Delete account?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'This permanently removes your Brum Driver sign-in and compliance photos. Earnings, cash-ledger, and payout records are kept for audit purposes. This cannot be undone.';
+
+  @override
+  String get deleteButton => 'Delete';
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get whatHappensOnDelete => 'What happens when you delete your account';
+
+  @override
+  String get deleteBulletPhotos =>
+      'Your sign-in and profile/compliance photos (license, insurance, vehicle, revenue license) are removed.';
+
+  @override
+  String get deleteBulletOffline =>
+      'You immediately go offline and stop receiving jobs.';
+
+  @override
+  String get deleteBulletRecordsKept =>
+      'Earnings, cash-ledger, and payout records are kept for audit and tax purposes, as required by law.';
+
+  @override
+  String get deleteBulletCannotUndo =>
+      'This action cannot be undone from the app.';
+
+  @override
+  String get cashHandoverAwaitingBeforeDelete =>
+      'A cash handover is awaiting admin confirmation. Wait for it to be confirmed before deleting your account.';
+
+  @override
+  String holdingCashBeforeDelete(String amount) {
+    return 'You are holding $amount owed to admin. Hand it over before deleting your account.';
+  }
+
+  @override
+  String get goToTransactions => 'Go to transactions';
+
+  @override
+  String get reasonOptional => 'Reason (optional)';
+
+  @override
+  String get tellUsWhyLeaving => 'Tell us why you\'re leaving…';
+
+  @override
+  String get profileUpdated => 'Profile updated';
+
+  @override
+  String get editProfileTitle => 'Edit profile';
+
+  @override
+  String get saveButton => 'Save';
+
+  @override
+  String get profilePhotoLabel => 'Profile photo';
+
+  @override
+  String get tapToChangePhoto => 'Tap to change from gallery or camera';
+
+  @override
+  String get personalDetails => 'Personal details';
+
+  @override
+  String get fullNameLabel => 'Full name';
+
+  @override
+  String get mobileVerifiedLabel => 'Mobile (verified)';
+
+  @override
+  String get phoneChangeNeedsOtp =>
+      'Phone can only change with a new OTP sign-in.';
+
+  @override
+  String get nicNumberLabel => 'NIC number';
+
+  @override
+  String get cityLabel => 'City';
+
+  @override
+  String get vehicleDetails => 'Vehicle details';
+
+  @override
+  String get vehicleNumberLabel => 'Vehicle number';
+
+  @override
+  String get savingEllipsis => 'Saving…';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get loadingProfile => 'Loading profile…';
+
+  @override
+  String get couldNotLoadProfile => 'Could not load profile. Please try again.';
+
+  @override
+  String get docsAllValid => 'All valid';
+
+  @override
+  String docsExpiredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents expired',
+      one: '1 document expired',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docExpiresInDays(String doc, String days) {
+    return '$doc expires in ${days}d';
+  }
+
+  @override
+  String get driverHubTitle => 'Driver Hub';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get zeroCommission => '0% commission';
+
+  @override
+  String get getBadge => 'Get';
+
+  @override
+  String get documentsTitle => 'Documents';
+
+  @override
+  String get actionBadge => 'Action';
+
+  @override
+  String get validBadge => 'Valid';
+
+  @override
+  String get reportsTitle => 'Reports';
+
+  @override
+  String get pdfEarningsExport => 'PDF earnings export';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get pastTripsOrders => 'Past trips & orders';
+
+  @override
+  String get logBadge => 'Log';
+
+  @override
+  String get accountSection => 'Account';
+
+  @override
+  String unreadAlerts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread alerts',
+      one: '1 unread alert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inboxAndAlerts => 'Inbox and alerts';
+
+  @override
+  String get profileAndVehicle => 'Profile & vehicle';
+
+  @override
+  String get transactionsTitle => 'Transactions';
+
+  @override
+  String get payoutsAndLedger => 'Payouts and wallet ledger';
+
+  @override
+  String get helpSection => 'Help';
+
+  @override
+  String get sendFeedback => 'Send feedback';
+
+  @override
+  String get reportProblemOrIdea => 'Report a problem or suggest an idea';
+
+  @override
+  String couldNotOpenFeedback(String contact) {
+    return 'Could not open WhatsApp or email. Message $contact.';
+  }
+
+  @override
+  String get preferencesSection => 'Preferences';
+
+  @override
+  String get ridePrefsAndAlerts => 'Ride preferences and alerts';
+
+  @override
+  String get darkMode => 'Dark mode';
+
+  @override
+  String get onLabel => 'On';
+
+  @override
+  String get offLabel => 'Off';
+
+  @override
+  String get signOutQuestion => 'Sign out?';
+
+  @override
+  String get signOutBody => 'You will go offline and need to sign in again.';
+
+  @override
+  String get signOutButton => 'Sign out';
+
+  @override
+  String get signInRequired => 'Sign in required.';
+
+  @override
+  String get couldNotLoadDocuments => 'Could not load your documents.';
+
+  @override
+  String docRenewedAwaitingReview(String doc) {
+    return '$doc renewed — awaiting admin review.';
+  }
+
+  @override
+  String get noExpiryOnFile => 'No expiry date on file';
+
+  @override
+  String expiresOn(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String get newPhotoLabel => 'New photo';
+
+  @override
+  String get uploadRenewedDocHint =>
+      'Upload a clear photo of the renewed document';
+
+  @override
+  String get saveRenewal => 'Save renewal';
+
+  @override
+  String expiresInDays(String days) {
+    return 'Expires in ${days}d';
+  }
+
+  @override
+  String get newExpiryDate => 'New expiry date';
+
+  @override
+  String get drivingAndPass => 'Driving & Pass';
+
+  @override
+  String get acceptPassengerRides => 'Accept passenger rides';
+
+  @override
+  String get youWillSeeRideOffers => 'You\'ll see passenger ride offers';
+
+  @override
+  String get deliveryJobsOnly => 'Delivery jobs only';
+
+  @override
+  String get subscriptionPlans => 'Subscription plans';
+
+  @override
+  String get managePlanSubtitle => 'Manage your active plan or buy a new plan';
+
+  @override
+  String get peakAlerts => 'Peak alerts';
+
+  @override
+  String get peakAlertsOn => 'Busy-area nudges while you are offline';
+
+  @override
+  String get peakAlertsOff => 'No busy-area alerts';
+
+  @override
+  String get newDeliveryOffers => 'New delivery offers';
+
+  @override
+  String get deliveryUpdates => 'Delivery updates';
+
+  @override
+  String get earningsAlerts => 'Earnings alerts';
+
+  @override
+  String get promotionsAndTips => 'Promotions & tips';
+
+  @override
+  String get appearanceSection => 'Appearance';
+
+  @override
+  String get newRatingBadge => 'New';
+
+  @override
+  String get verifiedBadge => 'Verified';
+
+  @override
+  String get editButton => 'Edit';
+
+  @override
+  String get ratingCaps => 'RATING';
+
+  @override
+  String get accountCaps => 'ACCOUNT';
+
+  @override
+  String get rideAlertSound => 'Ride alert sound';
+
+  @override
+  String get previewButton => 'Preview';
 }

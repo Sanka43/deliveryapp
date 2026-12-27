@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:mnd_rider/core/notifications/ride_alert_player.dart';
 import 'package:mnd_rider/core/notifications/ride_alert_sound.dart';
@@ -28,9 +29,8 @@ class _RideAlertSoundTileState extends State<RideAlertSoundTile> {
     final RideAlertSound? picked = await showModalBottomSheet<RideAlertSound>(
       context: context,
       showDragHandle: true,
-      builder: (_) => _RideAlertSoundSheet(
-        initial: _current ?? RideAlertSound.fallback,
-      ),
+      builder: (_) =>
+          _RideAlertSoundSheet(initial: _current ?? RideAlertSound.fallback),
     );
     if (picked == null) {
       return;
@@ -45,7 +45,7 @@ class _RideAlertSoundTileState extends State<RideAlertSoundTile> {
   Widget build(BuildContext context) {
     return RiderSettingsTile(
       icon: Icons.music_note_outlined,
-      title: 'Ride alert sound',
+      title: context.l10n.rideAlertSound,
       subtitle: _current?.label ?? '…',
       trailing: const Icon(Icons.chevron_right),
       onTap: _openPicker,
@@ -83,7 +83,7 @@ class _RideAlertSoundSheetState extends State<_RideAlertSoundSheet> {
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
             child: Text(
-              'Ride alert sound',
+              context.l10n.rideAlertSound,
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
@@ -103,7 +103,7 @@ class _RideAlertSoundSheetState extends State<_RideAlertSoundSheet> {
                     secondary: TextButton.icon(
                       onPressed: () => _player.preview(s),
                       icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('Preview'),
+                      label: Text(context.l10n.previewButton),
                     ),
                   ),
               ],
@@ -113,7 +113,7 @@ class _RideAlertSoundSheetState extends State<_RideAlertSoundSheet> {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
             child: FilledButton(
               onPressed: () => Navigator.of(context).pop(_selected),
-              child: const Text('Save'),
+              child: Text(context.l10n.saveButton),
             ),
           ),
         ],

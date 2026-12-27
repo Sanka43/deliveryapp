@@ -1631,4 +1631,325 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get reportPreviewTitle => 'වාර්තා පෙරදසුන';
+
+  @override
+  String get deleteAccountQuestion => 'ගිණුම මකන්නද?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'මෙය ඔබේ Brum Driver පිවිසුම සහ අනුකූලතා ඡායාරූප ස්ථිරවම ඉවත් කරයි. ඉපැයීම්, මුදල් ලෙජරය සහ ගෙවීම් වාර්තා විගණනය සඳහා තබා ගනී. මෙය අහෝසි කළ නොහැක.';
+
+  @override
+  String get deleteButton => 'මකන්න';
+
+  @override
+  String get deleteAccountTitle => 'ගිණුම මකන්න';
+
+  @override
+  String get whatHappensOnDelete => 'ඔබ ගිණුම මකන විට සිදුවන්නේ කුමක්ද';
+
+  @override
+  String get deleteBulletPhotos =>
+      'ඔබේ පිවිසුම සහ පැතිකඩ/අනුකූලතා ඡායාරූප (බලපත්‍රය, රක්ෂණය, වාහනය, ආදායම් බලපත්‍රය) ඉවත් කෙරේ.';
+
+  @override
+  String get deleteBulletOffline => 'ඔබ වහාම offline වී jobs ලැබීම නවතී.';
+
+  @override
+  String get deleteBulletRecordsKept =>
+      'නීතියෙන් අවශ්‍ය පරිදි ඉපැයීම්, මුදල් ලෙජරය සහ ගෙවීම් වාර්තා විගණන සහ බදු කටයුතු සඳහා තබා ගනී.';
+
+  @override
+  String get deleteBulletCannotUndo => 'මෙම ක්‍රියාව යෙදුමෙන් අහෝසි කළ නොහැක.';
+
+  @override
+  String get cashHandoverAwaitingBeforeDelete =>
+      'මුදල් භාර දීමක් Admin තහවුරුව බලාපොරොත්තුවෙන්. ගිණුම මැකීමට පෙර එය තහවුරු වන තුරු රැඳී සිටින්න.';
+
+  @override
+  String holdingCashBeforeDelete(String amount) {
+    return 'ඔබ Admin හට ගෙවිය යුතු $amountක් තබාගෙන සිටී. ගිණුම මැකීමට පෙර එය භාර දෙන්න.';
+  }
+
+  @override
+  String get goToTransactions => 'ගනුදෙනු වෙත යන්න';
+
+  @override
+  String get reasonOptional => 'හේතුව (විකල්ප)';
+
+  @override
+  String get tellUsWhyLeaving => 'ඔබ ඉවත් වන්නේ ඇයිදැයි අපට කියන්න…';
+
+  @override
+  String get profileUpdated => 'පැතිකඩ යාවත්කාලීන කළා';
+
+  @override
+  String get editProfileTitle => 'පැතිකඩ සංස්කරණය';
+
+  @override
+  String get saveButton => 'සුරකින්න';
+
+  @override
+  String get profilePhotoLabel => 'පැතිකඩ ඡායාරූපය';
+
+  @override
+  String get tapToChangePhoto => 'ගැලරිය හෝ කැමරාවෙන් වෙනස් කිරීමට තට්ටු කරන්න';
+
+  @override
+  String get personalDetails => 'පුද්ගලික විස්තර';
+
+  @override
+  String get fullNameLabel => 'සම්පූර්ණ නම';
+
+  @override
+  String get mobileVerifiedLabel => 'ජංගම (තහවුරු කළ)';
+
+  @override
+  String get phoneChangeNeedsOtp =>
+      'දුරකථනය වෙනස් කළ හැක්කේ නව OTP පිවිසුමකින් පමණි.';
+
+  @override
+  String get nicNumberLabel => 'NIC අංකය';
+
+  @override
+  String get cityLabel => 'නගරය';
+
+  @override
+  String get vehicleDetails => 'වාහන විස්තර';
+
+  @override
+  String get vehicleNumberLabel => 'වාහන අංකය';
+
+  @override
+  String get savingEllipsis => 'සුරකිමින්…';
+
+  @override
+  String get saveChanges => 'වෙනස්කම් සුරකින්න';
+
+  @override
+  String get loadingProfile => 'පැතිකඩ පූරණය වෙමින්…';
+
+  @override
+  String get couldNotLoadProfile => 'පැතිකඩ පූරණය කළ නොහැක. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get docsAllValid => 'සියල්ල වලංගුයි';
+
+  @override
+  String docsExpiredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ලේඛන $countක් කල් ඉකුත් වී ඇත',
+      one: 'ලේඛන 1ක් කල් ඉකුත් වී ඇත',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docExpiresInDays(String doc, String days) {
+    return '$doc දින $daysකින් කල් ඉකුත් වේ';
+  }
+
+  @override
+  String get driverHubTitle => 'රියදුරු මධ්‍යස්ථානය';
+
+  @override
+  String get settingsTitle => 'සැකසුම්';
+
+  @override
+  String get zeroCommission => '0% කොමිස්';
+
+  @override
+  String get getBadge => 'ලබා ගන්න';
+
+  @override
+  String get documentsTitle => 'ලේඛන';
+
+  @override
+  String get actionBadge => 'ක්‍රියාව';
+
+  @override
+  String get validBadge => 'වලංගුයි';
+
+  @override
+  String get reportsTitle => 'වාර්තා';
+
+  @override
+  String get pdfEarningsExport => 'PDF ඉපැයීම් අපනයනය';
+
+  @override
+  String get historyTitle => 'ඉතිහාසය';
+
+  @override
+  String get pastTripsOrders => 'පසුගිය ගමන් සහ ඇණවුම්';
+
+  @override
+  String get logBadge => 'ලොග්';
+
+  @override
+  String get accountSection => 'ගිණුම';
+
+  @override
+  String unreadAlerts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'නොකියවූ දැනුම්දීම් $countක්',
+      one: 'නොකියවූ දැනුම්දීම් 1ක්',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inboxAndAlerts => 'එන ලිපි සහ දැනුම්දීම්';
+
+  @override
+  String get profileAndVehicle => 'පැතිකඩ සහ වාහනය';
+
+  @override
+  String get transactionsTitle => 'ගනුදෙනු';
+
+  @override
+  String get payoutsAndLedger => 'ගෙවීම් සහ wallet ලෙජරය';
+
+  @override
+  String get helpSection => 'උදව්';
+
+  @override
+  String get sendFeedback => 'ප්‍රතිචාර යවන්න';
+
+  @override
+  String get reportProblemOrIdea =>
+      'ගැටලුවක් වාර්තා කරන්න හෝ අදහසක් යෝජනා කරන්න';
+
+  @override
+  String couldNotOpenFeedback(String contact) {
+    return 'WhatsApp හෝ email විවෘත කළ නොහැක. $contact වෙත පණිවිඩයක් යවන්න.';
+  }
+
+  @override
+  String get preferencesSection => 'මනාප';
+
+  @override
+  String get ridePrefsAndAlerts => 'ගමන් මනාප සහ දැනුම්දීම්';
+
+  @override
+  String get darkMode => 'අඳුරු ප්‍රකාරය';
+
+  @override
+  String get onLabel => 'සක්‍රියයි';
+
+  @override
+  String get offLabel => 'අක්‍රියයි';
+
+  @override
+  String get signOutQuestion => 'ඉවත් වන්නද?';
+
+  @override
+  String get signOutBody => 'ඔබ offline වන අතර නැවත පිවිසිය යුතුය.';
+
+  @override
+  String get signOutButton => 'ඉවත් වන්න';
+
+  @override
+  String get signInRequired => 'පිවිසීම අවශ්‍යයි.';
+
+  @override
+  String get couldNotLoadDocuments => 'ඔබේ ලේඛන පූරණය කළ නොහැක.';
+
+  @override
+  String docRenewedAwaitingReview(String doc) {
+    return '$doc අලුත් කළා — Admin සමාලෝචනය බලාපොරොත්තුවෙන්.';
+  }
+
+  @override
+  String get noExpiryOnFile => 'කල් ඉකුත් වන දිනයක් නැත';
+
+  @override
+  String expiresOn(String date) {
+    return '$date කල් ඉකුත් වේ';
+  }
+
+  @override
+  String get newPhotoLabel => 'නව ඡායාරූපය';
+
+  @override
+  String get uploadRenewedDocHint =>
+      'අලුත් කළ ලේඛනයේ පැහැදිලි ඡායාරූපයක් උඩුගත කරන්න';
+
+  @override
+  String get saveRenewal => 'අලුත් කිරීම සුරකින්න';
+
+  @override
+  String expiresInDays(String days) {
+    return 'දින $daysකින් කල් ඉකුත් වේ';
+  }
+
+  @override
+  String get newExpiryDate => 'නව කල් ඉකුත් දිනය';
+
+  @override
+  String get drivingAndPass => 'රිය පැදවීම සහ Pass';
+
+  @override
+  String get acceptPassengerRides => 'මගී ගමන් භාර ගන්න';
+
+  @override
+  String get youWillSeeRideOffers => 'ඔබට මගී ගමන් ඇණවුම් පෙනේ';
+
+  @override
+  String get deliveryJobsOnly => 'බෙදාහැරීම් jobs පමණි';
+
+  @override
+  String get subscriptionPlans => 'සැලසුම්';
+
+  @override
+  String get managePlanSubtitle =>
+      'ඔබේ සක්‍රිය සැලැස්ම කළමනාකරණය කරන්න හෝ නව එකක් මිලදී ගන්න';
+
+  @override
+  String get peakAlerts => 'කාර්යබහුල කාල දැනුම්දීම්';
+
+  @override
+  String get peakAlertsOn => 'ඔබ offline විට කාර්යබහුල ප්‍රදේශ දැනුම්දීම්';
+
+  @override
+  String get peakAlertsOff => 'කාර්යබහුල ප්‍රදේශ දැනුම්දීම් නැත';
+
+  @override
+  String get newDeliveryOffers => 'නව බෙදාහැරීම් ඇණවුම්';
+
+  @override
+  String get deliveryUpdates => 'බෙදාහැරීම් යාවත්කාලීන';
+
+  @override
+  String get earningsAlerts => 'ඉපැයීම් දැනුම්දීම්';
+
+  @override
+  String get promotionsAndTips => 'ප්‍රවර්ධන සහ ඉඟි';
+
+  @override
+  String get appearanceSection => 'පෙනුම';
+
+  @override
+  String get newRatingBadge => 'නව';
+
+  @override
+  String get verifiedBadge => 'තහවුරු කළ';
+
+  @override
+  String get editButton => 'සංස්කරණය';
+
+  @override
+  String get ratingCaps => 'ශ්‍රේණිගත කිරීම';
+
+  @override
+  String get accountCaps => 'ගිණුම';
+
+  @override
+  String get rideAlertSound => 'ගමන් දැනුම්දීම් හඬ';
+
+  @override
+  String get previewButton => 'පෙරදසුන';
 }

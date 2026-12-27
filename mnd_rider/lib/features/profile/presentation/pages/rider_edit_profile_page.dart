@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -79,7 +80,7 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
       return;
     }
     if (ok) {
-      showRiderSnackBar(context, 'Profile updated');
+      showRiderSnackBar(context, context.l10n.profileUpdated);
       context.pop();
       return;
     }
@@ -100,7 +101,7 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Edit profile'),
+        title: Text(context.l10n.editProfileTitle),
         actions: <Widget>[
           TextButton(
             onPressed: editState.isLoading ? null : _save,
@@ -110,8 +111,8 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text(
-                    'Save',
+                : Text(
+                    context.l10n.saveButton,
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
           ),
@@ -150,28 +151,34 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
                         child: CircleAvatar(
                           backgroundColor: cs.primaryContainer,
                           backgroundImage:
-                              (widget.initialProfile.profilePhotoUrl?.isNotEmpty ??
-                                      false)
-                                  ? NetworkImage(
-                                      widget.initialProfile.profilePhotoUrl!,
-                                    )
-                                  : null,
+                              (widget
+                                      .initialProfile
+                                      .profilePhotoUrl
+                                      ?.isNotEmpty ??
+                                  false)
+                              ? NetworkImage(
+                                  widget.initialProfile.profilePhotoUrl!,
+                                )
+                              : null,
                           child:
-                              (widget.initialProfile.profilePhotoUrl?.isNotEmpty ??
-                                      false)
-                                  ? null
-                                  : Icon(
-                                      Icons.person_rounded,
-                                      size: 40,
-                                      color: cs.primary,
-                                    ),
+                              (widget
+                                      .initialProfile
+                                      .profilePhotoUrl
+                                      ?.isNotEmpty ??
+                                  false)
+                              ? null
+                              : Icon(
+                                  Icons.person_rounded,
+                                  size: 40,
+                                  color: cs.primary,
+                                ),
                         ),
                       ),
                     ),
                   ),
                 RiderPhotoPickerTile(
-                  label: 'Profile photo',
-                  hint: 'Tap to change from gallery or camera',
+                  label: context.l10n.profilePhotoLabel,
+                  hint: context.l10n.tapToChangePhoto,
                   bytes: _profileBytes,
                   icon: Icons.person_outline,
                   onPicked: (Uint8List data) =>
@@ -192,7 +199,7 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text(
-                  'Personal details',
+                  context.l10n.personalDetails,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -202,7 +209,7 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
                   controller: _name,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
-                    labelText: 'Full name',
+                    labelText: context.l10n.fullNameLabel,
                     errorText: _fieldError('fullName'),
                   ),
                 ),
@@ -231,15 +238,14 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
                         enableInteractiveSelection: false,
                         keyboardType: TextInputType.phone,
                         decoration: InputDecoration(
-                          labelText: 'Mobile (verified)',
+                          labelText: context.l10n.mobileVerifiedLabel,
                           hintText: '771234567',
                           suffixIcon: Icon(
                             Icons.lock_outline_rounded,
                             size: 18,
                             color: cs.onSurfaceVariant,
                           ),
-                          helperText:
-                              'Phone can only change with a new OTP sign-in.',
+                          helperText: context.l10n.phoneChangeNeedsOtp,
                           helperMaxLines: 2,
                           errorText: _fieldError('phone'),
                         ),
@@ -252,7 +258,7 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
                   controller: _nic,
                   textCapitalization: TextCapitalization.characters,
                   decoration: InputDecoration(
-                    labelText: 'NIC number',
+                    labelText: context.l10n.nicNumberLabel,
                     errorText: _fieldError('nicNumber'),
                   ),
                 ),
@@ -260,7 +266,7 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
                 TextFormField(
                   controller: _city,
                   decoration: InputDecoration(
-                    labelText: 'City',
+                    labelText: context.l10n.cityLabel,
                     errorText: _fieldError('city'),
                   ),
                 ),
@@ -279,7 +285,7 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text(
-                  'Vehicle details',
+                  context.l10n.vehicleDetails,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -288,7 +294,9 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: RiderVehicleType.values.map((RiderVehicleType type) {
+                  children: RiderVehicleType.values.map((
+                    RiderVehicleType type,
+                  ) {
                     final bool selected = _vehicleType == type;
                     return ChoiceChip(
                       label: Text(
@@ -313,7 +321,7 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
                   controller: _vehicleNumber,
                   textCapitalization: TextCapitalization.characters,
                   decoration: InputDecoration(
-                    labelText: 'Vehicle number',
+                    labelText: context.l10n.vehicleNumberLabel,
                     errorText: _fieldError('vehicleNumber'),
                   ),
                 ),
@@ -322,7 +330,9 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
           ),
           const SizedBox(height: 24),
           RiderPrimaryCta(
-            label: editState.isLoading ? 'Saving…' : 'Save changes',
+            label: editState.isLoading
+                ? context.l10n.savingEllipsis
+                : context.l10n.saveChanges,
             icon: Icons.check_rounded,
             busy: editState.isLoading,
             color: cs.primary,

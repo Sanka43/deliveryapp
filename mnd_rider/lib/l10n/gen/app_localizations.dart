@@ -2973,6 +2973,576 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Report preview'**
   String get reportPreviewTitle;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account?'**
+  String get deleteAccountQuestion;
+
+  /// Dialog body.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently removes your Brum Driver sign-in and compliance photos. Earnings, cash-ledger, and payout records are kept for audit purposes. This cannot be undone.'**
+  String get deleteAccountConfirmBody;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteButton;
+
+  /// Title/button.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountTitle;
+
+  /// Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens when you delete your account'**
+  String get whatHappensOnDelete;
+
+  /// Bullet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in and profile/compliance photos (license, insurance, vehicle, revenue license) are removed.'**
+  String get deleteBulletPhotos;
+
+  /// Bullet.
+  ///
+  /// In en, this message translates to:
+  /// **'You immediately go offline and stop receiving jobs.'**
+  String get deleteBulletOffline;
+
+  /// Bullet.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings, cash-ledger, and payout records are kept for audit and tax purposes, as required by law.'**
+  String get deleteBulletRecordsKept;
+
+  /// Bullet.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone from the app.'**
+  String get deleteBulletCannotUndo;
+
+  /// Warning.
+  ///
+  /// In en, this message translates to:
+  /// **'A cash handover is awaiting admin confirmation. Wait for it to be confirmed before deleting your account.'**
+  String get cashHandoverAwaitingBeforeDelete;
+
+  /// Warning.
+  ///
+  /// In en, this message translates to:
+  /// **'You are holding {amount} owed to admin. Hand it over before deleting your account.'**
+  String holdingCashBeforeDelete(String amount);
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to transactions'**
+  String get goToTransactions;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get reasonOptional;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us why you\'re leaving…'**
+  String get tellUsWhyLeaving;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get profileUpdated;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfileTitle;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveButton;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get profilePhotoLabel;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to change from gallery or camera'**
+  String get tapToChangePhoto;
+
+  /// Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal details'**
+  String get personalDetails;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullNameLabel;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile (verified)'**
+  String get mobileVerifiedLabel;
+
+  /// Helper.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone can only change with a new OTP sign-in.'**
+  String get phoneChangeNeedsOtp;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'NIC number'**
+  String get nicNumberLabel;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get cityLabel;
+
+  /// Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle details'**
+  String get vehicleDetails;
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle number'**
+  String get vehicleNumberLabel;
+
+  /// Button busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get savingEllipsis;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// Loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading profile…'**
+  String get loadingProfile;
+
+  /// Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load profile. Please try again.'**
+  String get couldNotLoadProfile;
+
+  /// Docs status.
+  ///
+  /// In en, this message translates to:
+  /// **'All valid'**
+  String get docsAllValid;
+
+  /// Docs status.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document expired} other{{count} documents expired}}'**
+  String docsExpiredCount(int count);
+
+  /// Docs status.
+  ///
+  /// In en, this message translates to:
+  /// **'{doc} expires in {days}d'**
+  String docExpiresInDays(String doc, String days);
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver Hub'**
+  String get driverHubTitle;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'0% commission'**
+  String get zeroCommission;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Get'**
+  String get getBadge;
+
+  /// Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get documentsTitle;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get actionBadge;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid'**
+  String get validBadge;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get reportsTitle;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF earnings export'**
+  String get pdfEarningsExport;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Past trips & orders'**
+  String get pastTripsOrders;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get logBadge;
+
+  /// Section.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountSection;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread alert} other{{count} unread alerts}}'**
+  String unreadAlerts(int count);
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox and alerts'**
+  String get inboxAndAlerts;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & vehicle'**
+  String get profileAndVehicle;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get transactionsTitle;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts and wallet ledger'**
+  String get payoutsAndLedger;
+
+  /// Section.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get helpSection;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get sendFeedback;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem or suggest an idea'**
+  String get reportProblemOrIdea;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open WhatsApp or email. Message {contact}.'**
+  String couldNotOpenFeedback(String contact);
+
+  /// Section.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get preferencesSection;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride preferences and alerts'**
+  String get ridePrefsAndAlerts;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get darkMode;
+
+  /// Switch state.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get onLabel;
+
+  /// Switch state.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get offLabel;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutQuestion;
+
+  /// Dialog body.
+  ///
+  /// In en, this message translates to:
+  /// **'You will go offline and need to sign in again.'**
+  String get signOutBody;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOutButton;
+
+  /// Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in required.'**
+  String get signInRequired;
+
+  /// Error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your documents.'**
+  String get couldNotLoadDocuments;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'{doc} renewed — awaiting admin review.'**
+  String docRenewedAwaitingReview(String doc);
+
+  /// Row.
+  ///
+  /// In en, this message translates to:
+  /// **'No expiry date on file'**
+  String get noExpiryOnFile;
+
+  /// Row.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String expiresOn(String date);
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'New photo'**
+  String get newPhotoLabel;
+
+  /// Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a clear photo of the renewed document'**
+  String get uploadRenewedDocHint;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save renewal'**
+  String get saveRenewal;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires in {days}d'**
+  String expiresInDays(String days);
+
+  /// Field.
+  ///
+  /// In en, this message translates to:
+  /// **'New expiry date'**
+  String get newExpiryDate;
+
+  /// Section.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving & Pass'**
+  String get drivingAndPass;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept passenger rides'**
+  String get acceptPassengerRides;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll see passenger ride offers'**
+  String get youWillSeeRideOffers;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery jobs only'**
+  String get deliveryJobsOnly;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription plans'**
+  String get subscriptionPlans;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your active plan or buy a new plan'**
+  String get managePlanSubtitle;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak alerts'**
+  String get peakAlerts;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy-area nudges while you are offline'**
+  String get peakAlertsOn;
+
+  /// Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No busy-area alerts'**
+  String get peakAlertsOff;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'New delivery offers'**
+  String get newDeliveryOffers;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery updates'**
+  String get deliveryUpdates;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings alerts'**
+  String get earningsAlerts;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotions & tips'**
+  String get promotionsAndTips;
+
+  /// Section.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceSection;
+
+  /// Rating fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newRatingBadge;
+
+  /// Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get verifiedBadge;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editButton;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'RATING'**
+  String get ratingCaps;
+
+  /// Label.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCOUNT'**
+  String get accountCaps;
+
+  /// Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride alert sound'**
+  String get rideAlertSound;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get previewButton;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -8,11 +9,7 @@ import 'package:mnd_rider/features/profile/domain/rider_profile.dart';
 
 /// Dark espresso Driver ID Hero Card — matches Wallet & Brum Pass hero cards.
 class RiderProfileHeaderCard extends StatelessWidget {
-  const RiderProfileHeaderCard({
-    super.key,
-    required this.profile,
-    this.onEdit,
-  });
+  const RiderProfileHeaderCard({super.key, required this.profile, this.onEdit});
 
   final RiderProfile profile;
   final VoidCallback? onEdit;
@@ -23,8 +20,7 @@ class RiderProfileHeaderCard extends StatelessWidget {
     final ColorScheme cs = theme.colorScheme;
     final bool dark = theme.brightness == Brightness.dark;
     final Color cardBg = dark ? cs.surfaceContainerHigh : AppColors.onBrand;
-    final Color mutedText =
-        dark ? cs.onSurfaceVariant : AppColors.mutedOnNavy;
+    final Color mutedText = dark ? cs.onSurfaceVariant : AppColors.mutedOnNavy;
 
     final bool verified = profile.isApprovedToDrive;
     final String meta = _metaLine(profile);
@@ -33,9 +29,9 @@ class RiderProfileHeaderCard extends StatelessWidget {
         : profile.vehicleNumber;
     final String ratingValue = profile.ratingCount > 0
         ? '${profile.rating.toStringAsFixed(1)} (${profile.ratingCount})'
-        : 'New';
+        : context.l10n.newRatingBadge;
     final (String statusLabel, Color statusColor) = verified
-        ? ('Verified', AppColors.onlineGreen)
+        ? (context.l10n.verifiedBadge, AppColors.onlineGreen)
         : (
             profile.approvalStatusLabel,
             _approvalColor(profile.approvalStatusLabel),
@@ -122,7 +118,7 @@ class RiderProfileHeaderCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(
                         AppSpacing.pillRadius,
                       ),
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: 11,
                           vertical: 8,
@@ -137,7 +133,7 @@ class RiderProfileHeaderCard extends StatelessWidget {
                             ),
                             SizedBox(width: 4),
                             Text(
-                              'Edit',
+                              context.l10n.editButton,
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
@@ -158,9 +154,7 @@ class RiderProfileHeaderCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
-                ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
               ),
               child: Row(
                 children: <Widget>[
@@ -182,7 +176,7 @@ class RiderProfileHeaderCard extends StatelessWidget {
                     child: _HeroSpec(
                       icon: Icons.star_rounded,
                       iconColor: AppColors.brandSecondary,
-                      label: 'RATING',
+                      label: context.l10n.ratingCaps,
                       value: ratingValue,
                       mutedColor: mutedText,
                       tabular: true,
@@ -199,7 +193,7 @@ class RiderProfileHeaderCard extends StatelessWidget {
                           ? Icons.verified_user_rounded
                           : Icons.hourglass_top_rounded,
                       iconColor: statusColor,
-                      label: 'ACCOUNT',
+                      label: context.l10n.accountCaps,
                       value: statusLabel,
                       valueColor: verified ? Colors.white : statusColor,
                       mutedColor: mutedText,
@@ -330,11 +324,7 @@ class _HeroSpec extends StatelessWidget {
 
 /// Drawn verify seal — scalloped brand badge + check (no image asset).
 class RiderVerifiedBadge extends StatelessWidget {
-  const RiderVerifiedBadge({
-    super.key,
-    this.size = 20,
-    this.color,
-  });
+  const RiderVerifiedBadge({super.key, this.size = 20, this.color});
 
   final double size;
   final Color? color;
@@ -346,7 +336,7 @@ class RiderVerifiedBadge extends StatelessWidget {
         ? AppColors.onBrand
         : Colors.white;
     return Semantics(
-      label: 'Verified',
+      label: context.l10n.verifiedBadge,
       child: SizedBox(
         width: size,
         height: size,
@@ -362,10 +352,7 @@ class RiderVerifiedBadge extends StatelessWidget {
 }
 
 class _VerifiedBadgePainter extends CustomPainter {
-  const _VerifiedBadgePainter({
-    required this.color,
-    required this.checkColor,
-  });
+  const _VerifiedBadgePainter({required this.color, required this.checkColor});
 
   final Color color;
   final Color checkColor;
@@ -470,18 +457,19 @@ class _Avatar extends StatelessWidget {
             ? Image.network(
                 profile.profilePhotoUrl!,
                 fit: BoxFit.cover,
-                semanticLabel: 'Profile photo',
-                errorBuilder: (
-                  BuildContext context,
-                  Object error,
-                  StackTrace? stackTrace,
-                ) {
-                  return const Icon(
-                    Icons.person_rounded,
-                    size: 32,
-                    color: AppColors.brandSecondary,
-                  );
-                },
+                semanticLabel: context.l10n.profilePhotoLabel,
+                errorBuilder:
+                    (
+                      BuildContext context,
+                      Object error,
+                      StackTrace? stackTrace,
+                    ) {
+                      return const Icon(
+                        Icons.person_rounded,
+                        size: 32,
+                        color: AppColors.brandSecondary,
+                      );
+                    },
               )
             : const Icon(
                 Icons.person_rounded,

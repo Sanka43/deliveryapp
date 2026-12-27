@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -19,29 +20,30 @@ class RiderRenewDocumentsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<RiderProfile?> profileAsync =
-        ref.watch(riderProfileStreamProvider);
+    final AsyncValue<RiderProfile?> profileAsync = ref.watch(
+      riderProfileStreamProvider,
+    );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Documents')),
+      appBar: AppBar(title: Text(context.l10n.documentsTitle)),
       body: profileAsync.when(
         data: (RiderProfile? profile) {
           if (profile == null) {
-            return const Center(child: Text('Sign in required.'));
+            return Center(child: Text(context.l10n.signInRequired));
           }
           final List<RiderComplianceDocStatus> statuses =
               riderComplianceDocStatuses(
-            licenseExpiresAt: profile.licenseExpiresAt,
-            insuranceExpiresAt: profile.insuranceExpiresAt,
-            revenueLicenseExpiresAt: profile.revenueLicenseExpiresAt,
-          );
+                licenseExpiresAt: profile.licenseExpiresAt,
+                insuranceExpiresAt: profile.insuranceExpiresAt,
+                revenueLicenseExpiresAt: profile.revenueLicenseExpiresAt,
+              );
           final Map<RiderComplianceDocKind, String?> photoUrls =
               <RiderComplianceDocKind, String?>{
-            RiderComplianceDocKind.license: profile.licensePhotoUrl,
-            RiderComplianceDocKind.insurance: profile.insurancePhotoUrl,
-            RiderComplianceDocKind.revenueLicense:
-                profile.revenueLicensePhotoUrl,
-          };
+                RiderComplianceDocKind.license: profile.licensePhotoUrl,
+                RiderComplianceDocKind.insurance: profile.insurancePhotoUrl,
+                RiderComplianceDocKind.revenueLicense:
+                    profile.revenueLicensePhotoUrl,
+              };
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenPadding,
@@ -62,7 +64,7 @@ class RiderRenewDocumentsPage extends ConsumerWidget {
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) =>
-            const Center(child: Text('Could not load your documents.')),
+            Center(child: Text(context.l10n.couldNotLoadDocuments)),
       ),
     );
   }
@@ -102,12 +104,13 @@ class _RenewDocCardState extends ConsumerState<_RenewDocCard> {
       return;
     }
     setState(() => _submitting = true);
-    final String? error =
-        await ref.read(riderProfileRepositoryProvider).renewComplianceDocument(
-              kind: widget.status.kind,
-              photoBytes: _newPhotoBytes!,
-              expiresAt: _newExpiresAt!,
-            );
+    final String? error = await ref
+        .read(riderProfileRepositoryProvider)
+        .renewComplianceDocument(
+          kind: widget.status.kind,
+          photoBytes: _newPhotoBytes!,
+          expiresAt: _newExpiresAt!,
+        );
     if (!mounted) {
       return;
     }
@@ -122,7 +125,7 @@ class _RenewDocCardState extends ConsumerState<_RenewDocCard> {
     });
     showRiderSnackBar(
       context,
-      '${widget.status.kind.label} renewed — awaiting admin review.',
+      context.l10n.docRenewedAwaitingReview(widget.status.kind.label),
     );
   }
 
@@ -161,13 +164,16 @@ class _RenewDocCardState extends ConsumerState<_RenewDocCard> {
             const SizedBox(height: 4),
             Text(
               status.expiresAt == null
-                  ? 'No expiry date on file'
-                  : 'Expires ${DateFormat('dd MMM yyyy').format(status.expiresAt!)}',
+                  ? context.l10n.noExpiryOnFile
+                  : context.l10n.expiresOn(
+                      DateFormat('dd MMM yyyy').format(status.expiresAt!),
+                    ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: cs.onSurfaceVariant,
               ),
             ),
-            if (widget.currentPhotoUrl != null && _newPhotoBytes == null) ...<Widget>[
+            if (widget.currentPhotoUrl != null &&
+                _newPhotoBytes == null) ...<Widget>[
               const SizedBox(height: 10),
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
@@ -182,8 +188,8 @@ class _RenewDocCardState extends ConsumerState<_RenewDocCard> {
             ],
             const SizedBox(height: 12),
             RiderPhotoPickerTile(
-              label: 'New photo',
-              hint: 'Upload a clear photo of the renewed document',
+              label: context.l10n.newPhotoLabel,
+              hint: context.l10n.uploadRenewedDocHint,
               bytes: _newPhotoBytes,
               icon: Icons.badge_outlined,
               onPicked: (Uint8List data) =>
@@ -215,8 +221,8 @@ class _RenewDocCardState extends ConsumerState<_RenewDocCard> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text(
-                        'Save renewal',
+                    : Text(
+                        context.l10n.saveRenewal,
                         style: TextStyle(fontWeight: FontWeight.w800),
                       ),
               ),
@@ -236,10 +242,13 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (String label, Color color) = status.isExpired
-        ? ('Expired', AppColors.errorRed)
+        ? (context.l10n.expiredBadge, AppColors.errorRed)
         : status.isExpiringSoon
-            ? ('Expires in ${status.daysUntilExpiry}d', AppColors.warningAmber)
-            : ('Valid', AppColors.onlineGreen);
+        ? (
+            context.l10n.expiresInDays('${status.daysUntilExpiry}'),
+            AppColors.warningAmber,
+          )
+        : (context.l10n.validBadge, AppColors.onlineGreen);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -250,9 +259,9 @@ class _StatusChip extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
+          color: color,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -288,7 +297,7 @@ class _DateField extends StatelessWidget {
               Expanded(
                 child: Text(
                   value == null
-                      ? 'New expiry date'
+                      ? context.l10n.newExpiryDate
                       : DateFormat('dd MMM yyyy').format(value!),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,

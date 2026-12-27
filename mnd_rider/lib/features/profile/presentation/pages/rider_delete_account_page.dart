@@ -1,3 +1,5 @@
+import 'package:mnd_rider/core/utils/lkr_format.dart';
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -35,12 +37,9 @@ class _RiderDeleteAccountPageState
   Future<void> _confirmAndDelete(RiderProfile profile) async {
     final bool confirm = await showRiderConfirmDialog(
       context,
-      title: 'Delete account?',
-      message:
-          'This permanently removes your Brum Driver sign-in and compliance '
-          'photos. Earnings, cash-ledger, and payout records are kept for '
-          'audit purposes. This cannot be undone.',
-      confirmLabel: 'Delete',
+      title: context.l10n.deleteAccountQuestion,
+      message: context.l10n.deleteAccountConfirmBody,
+      confirmLabel: context.l10n.deleteButton,
       isDestructive: true,
     );
     if (!confirm || !mounted) {
@@ -71,14 +70,17 @@ class _RiderDeleteAccountPageState
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
-    final RiderProfile? profile =
-        ref.watch(riderProfileStreamProvider).valueOrNull;
+    final RiderProfile? profile = ref
+        .watch(riderProfileStreamProvider)
+        .valueOrNull;
 
-    final bool cashBlocked = profile != null &&
-        (profile.cashOwedToAdminLkr > 0 || profile.cashPendingSettlementLkr > 0);
+    final bool cashBlocked =
+        profile != null &&
+        (profile.cashOwedToAdminLkr > 0 ||
+            profile.cashPendingSettlementLkr > 0);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Delete account')),
+      appBar: AppBar(title: Text(context.l10n.deleteAccountTitle)),
       body: profile == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -92,46 +94,34 @@ class _RiderDeleteAccountPageState
                 Icon(Icons.delete_forever_rounded, size: 56, color: cs.error),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'What happens when you delete your account',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                  context.l10n.whatHappensOnDelete,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                _Bullet(
-                  text:
-                      'Your sign-in and profile/compliance photos (license, '
-                      'insurance, vehicle, revenue license) are removed.',
-                ),
-                const _Bullet(
-                  text: 'You immediately go offline and stop receiving jobs.',
-                ),
-                const _Bullet(
-                  text:
-                      'Earnings, cash-ledger, and payout records are kept '
-                      'for audit and tax purposes, as required by law.',
-                ),
-                const _Bullet(
-                  text: 'This action cannot be undone from the app.',
-                ),
+                _Bullet(text: context.l10n.deleteBulletPhotos),
+                _Bullet(text: context.l10n.deleteBulletOffline),
+                _Bullet(text: context.l10n.deleteBulletRecordsKept),
+                _Bullet(text: context.l10n.deleteBulletCannotUndo),
                 if (cashBlocked) ...<Widget>[
                   const SizedBox(height: AppSpacing.lg),
                   _WarningCard(
                     message: profile.cashPendingSettlementLkr > 0
-                        ? 'A cash handover is awaiting admin confirmation. '
-                            'Wait for it to be confirmed before deleting your '
-                            'account.'
-                        : 'You are holding LKR ${profile.cashOwedToAdminLkr} '
-                            'owed to admin. Hand it over before deleting your '
-                            'account.',
-                    actionLabel: 'Go to transactions',
+                        ? context.l10n.cashHandoverAwaitingBeforeDelete
+                        : context.l10n.holdingCashBeforeDelete(
+                            LkrFormat.money(profile.cashOwedToAdminLkr),
+                          ),
+                    actionLabel: context.l10n.goToTransactions,
                     onAction: () => context.push(RoutePaths.transactions),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.lg),
                 Text(
-                  'Reason (optional)',
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  context.l10n.reasonOptional,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 TextField(
@@ -139,8 +129,8 @@ class _RiderDeleteAccountPageState
                   enabled: !cashBlocked && !_submitting,
                   maxLines: 3,
                   maxLength: 500,
-                  decoration: const InputDecoration(
-                    hintText: 'Tell us why you\'re leaving…',
+                  decoration: InputDecoration(
+                    hintText: context.l10n.tellUsWhyLeaving,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -156,8 +146,9 @@ class _RiderDeleteAccountPageState
                       foregroundColor: cs.onError,
                       minimumSize: const Size.fromHeight(48),
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppSpacing.buttonRadius),
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.buttonRadius,
+                        ),
                       ),
                     ),
                     child: _submitting
@@ -169,7 +160,7 @@ class _RiderDeleteAccountPageState
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Delete account'),
+                        : Text(context.l10n.deleteAccountTitle),
                   ),
                 ),
               ],
@@ -196,10 +187,10 @@ class _Bullet extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: cs.onSurfaceVariant, height: 1.35),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.35,
+              ),
             ),
           ),
         ],
@@ -242,8 +233,10 @@ class _WarningCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   message,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: cs.onSurface, height: 1.35),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: cs.onSurface,
+                    height: 1.35,
+                  ),
                 ),
               ),
             ],

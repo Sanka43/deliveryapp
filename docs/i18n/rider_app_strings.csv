@@ -308,7 +308,7 @@ extendButton,Extend,දිගු කරන්න,நீட்டிக்கவ�
 subscriptionExpired,Subscription Expired,සැලැස්ම කල් ඉකුත් විය,சந்தா காலாவதியானது,HIGH,draft
 noActiveSubscription,No Active Subscription,සක්‍රිය සැලැස්මක් නැත,செயலில் சந்தா இல்லை,HIGH,draft
 payPerRideNote,You are on pay per ride. A plan is optional.,ඔබ ගමනකට ගෙවීමේ ක්‍රමයේ සිටී. සැලැස්මක් අත්‍යවශ්‍ය නැත.,நீங்கள் சவாரிக்கு ஏற்ப கட்டணம் செலுத்தும் முறையில் உள்ளீர்கள். திட்டம் விருப்பத்தேர்வு.,HIGH,draft
-expiredBadge,Expired,කල් ඉකුත්,காலாவதி,HIGH,draft
+expiredBadge,Expired,කල් ඉකුත්,காலாவதியானது,LOW,draft
 inactiveBadge,Inactive,අක්‍රියයි,செயலற்றது,HIGH,draft
 planOptionalExplainer,"You can go online without a plan and pay BRUM a fee per job. With a 1, 7, 14 or 30-day plan you pay no fee per job.","ඔබට සැලැස්මක් නොමැතිව online ගොස් එක් job එකකට BRUM ගාස්තුවක් ගෙවිය හැක. දින 1, 7, 14 හෝ 30 සැලැස්මක් සමඟ job එකකට ගාස්තුවක් නැත.","திட்டம் இல்லாமல் online ஆகி ஒவ்வொரு வேலைக்கும் BRUM க்குக் கட்டணம் செலுத்தலாம். 1, 7, 14 அல்லது 30 நாள் திட்டத்துடன் வேலைக்குக் கட்டணம் இல்லை.",HIGH,draft
 chooseSubscriptionPlan,Choose a Subscription Plan,සැලැස්මක් තෝරන්න,சந்தாத் திட்டத்தைத் தேர்ந்தெடுக்கவும்,LOW,draft
@@ -481,3 +481,98 @@ walletTransactions,Wallet transactions,Wallet ගනුදෙනු,Wallet ப�
 recentActivity,Recent activity,මෑත ක්‍රියාකාරකම්,சமீபத்திய செயல்பாடு,LOW,draft
 moreInFullPdf,+ {count} more in the full PDF,සම්පූර්ණ PDF හි තවත් {count}ක්,முழு PDF இல் மேலும் {count},LOW,draft
 reportPreviewTitle,Report preview,වාර්තා පෙරදසුන,அறிக்கை முன்னோட்டம்,LOW,draft
+deleteAccountQuestion,Delete account?,ගිණුම මකන්නද?,கணக்கை நீக்கவா?,HIGH,draft
+deleteAccountConfirmBody,"This permanently removes your Brum Driver sign-in and compliance photos. Earnings, cash-ledger, and payout records are kept for audit purposes. This cannot be undone.","මෙය ඔබේ Brum Driver පිවිසුම සහ අනුකූලතා ඡායාරූප ස්ථිරවම ඉවත් කරයි. ඉපැයීම්, මුදල් ලෙජරය සහ ගෙවීම් වාර්තා විගණනය සඳහා තබා ගනී. මෙය අහෝසි කළ නොහැක.","இது உங்கள் Brum Driver உள்நுழைவையும் இணக்கப் புகைப்படங்களையும் நிரந்தரமாக நீக்கும். வருமானம், பணப் பேரேடு மற்றும் கொடுப்பனவு பதிவுகள் தணிக்கைக்காக வைக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது.",HIGH,draft
+deleteButton,Delete,මකන්න,நீக்கு,HIGH,draft
+deleteAccountTitle,Delete account,ගිණුම මකන්න,கணக்கை நீக்கு,HIGH,draft
+whatHappensOnDelete,What happens when you delete your account,ඔබ ගිණුම මකන විට සිදුවන්නේ කුමක්ද,உங்கள் கணக்கை நீக்கும்போது என்ன நடக்கும்,LOW,draft
+deleteBulletPhotos,"Your sign-in and profile/compliance photos (license, insurance, vehicle, revenue license) are removed.","ඔබේ පිවිසුම සහ පැතිකඩ/අනුකූලතා ඡායාරූප (බලපත්‍රය, රක්ෂණය, වාහනය, ආදායම් බලපත්‍රය) ඉවත් කෙරේ.","உங்கள் உள்நுழைவும் சுயவிவர/இணக்கப் புகைப்படங்களும் (உரிமம், காப்பீடு, வாகனம், வருவாய் உரிமம்) நீக்கப்படும்.",HIGH,draft
+deleteBulletOffline,You immediately go offline and stop receiving jobs.,ඔබ වහාම offline වී jobs ලැබීම නවතී.,நீங்கள் உடனடியாக offline ஆகி வேலைகள் பெறுவது நின்றுவிடும்.,LOW,draft
+deleteBulletRecordsKept,"Earnings, cash-ledger, and payout records are kept for audit and tax purposes, as required by law.","නීතියෙන් අවශ්‍ය පරිදි ඉපැයීම්, මුදල් ලෙජරය සහ ගෙවීම් වාර්තා විගණන සහ බදු කටයුතු සඳහා තබා ගනී.","சட்டப்படி தேவையானபடி வருமானம், பணப் பேரேடு மற்றும் கொடுப்பனவு பதிவுகள் தணிக்கை மற்றும் வரி நோக்கங்களுக்காக வைக்கப்படும்.",HIGH,draft
+deleteBulletCannotUndo,This action cannot be undone from the app.,මෙම ක්‍රියාව යෙදුමෙන් අහෝසි කළ නොහැක.,இந்தச் செயலை செயலியிலிருந்து செயல்தவிர்க்க முடியாது.,HIGH,draft
+cashHandoverAwaitingBeforeDelete,A cash handover is awaiting admin confirmation. Wait for it to be confirmed before deleting your account.,මුදල් භාර දීමක් Admin තහවුරුව බලාපොරොත්තුවෙන්. ගිණුම මැකීමට පෙර එය තහවුරු වන තුරු රැඳී සිටින්න.,பணம் ஒப்படைப்பு Admin உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது. கணக்கை நீக்கும் முன் அது உறுதிப்படுத்தப்படும் வரை காத்திருக்கவும்.,HIGH,draft
+holdingCashBeforeDelete,You are holding {amount} owed to admin. Hand it over before deleting your account.,ඔබ Admin හට ගෙවිය යුතු {amount}ක් තබාගෙන සිටී. ගිණුම මැකීමට පෙර එය භාර දෙන්න.,நீங்கள் Admin க்குச் செலுத்த வேண்டிய {amount} வைத்திருக்கிறீர்கள். கணக்கை நீக்கும் முன் அதை ஒப்படைக்கவும்.,HIGH,draft
+goToTransactions,Go to transactions,ගනුදෙනු වෙත යන්න,பரிவர்த்தனைகளுக்குச் செல்,LOW,draft
+reasonOptional,Reason (optional),හේතුව (විකල්ප),காரணம் (விருப்பத்தேர்வு),LOW,draft
+tellUsWhyLeaving,Tell us why you're leaving…,ඔබ ඉවත් වන්නේ ඇයිදැයි අපට කියන්න…,நீங்கள் ஏன் வெளியேறுகிறீர்கள் என்று சொல்லுங்கள்…,LOW,draft
+profileUpdated,Profile updated,පැතිකඩ යාවත්කාලීන කළා,சுயவிவரம் புதுப்பிக்கப்பட்டது,LOW,draft
+editProfileTitle,Edit profile,පැතිකඩ සංස්කරණය,சுயவிவரத்தைத் திருத்து,LOW,draft
+saveButton,Save,සුරකින්න,சேமி,LOW,draft
+profilePhotoLabel,Profile photo,පැතිකඩ ඡායාරූපය,சுயவிவரப் புகைப்படம்,LOW,draft
+tapToChangePhoto,Tap to change from gallery or camera,ගැලරිය හෝ කැමරාවෙන් වෙනස් කිරීමට තට්ටු කරන්න,கேலரி அல்லது கேமராவிலிருந்து மாற்றத் தட்டவும்,LOW,draft
+personalDetails,Personal details,පුද්ගලික විස්තර,தனிப்பட்ட விவரங்கள்,LOW,draft
+fullNameLabel,Full name,සම්පූර්ණ නම,முழுப் பெயர்,LOW,draft
+mobileVerifiedLabel,Mobile (verified),ජංගම (තහවුරු කළ),மொபைல் (சரிபார்க்கப்பட்டது),LOW,draft
+phoneChangeNeedsOtp,Phone can only change with a new OTP sign-in.,දුරකථනය වෙනස් කළ හැක්කේ නව OTP පිවිසුමකින් පමණි.,புதிய OTP உள்நுழைவு மூலம் மட்டுமே தொலைபேசியை மாற்றலாம்.,LOW,draft
+nicNumberLabel,NIC number,NIC අංකය,NIC எண்,LOW,draft
+cityLabel,City,නගරය,நகரம்,LOW,draft
+vehicleDetails,Vehicle details,වාහන විස්තර,வாகன விவரங்கள்,LOW,draft
+vehicleNumberLabel,Vehicle number,වාහන අංකය,வாகன எண்,LOW,draft
+savingEllipsis,Saving…,සුරකිමින්…,சேமிக்கிறது…,LOW,draft
+saveChanges,Save changes,වෙනස්කම් සුරකින්න,மாற்றங்களைச் சேமி,LOW,draft
+loadingProfile,Loading profile…,පැතිකඩ පූරණය වෙමින්…,சுயவிவரம் ஏற்றப்படுகிறது…,LOW,draft
+couldNotLoadProfile,Could not load profile. Please try again.,පැතිකඩ පූරණය කළ නොහැක. නැවත උත්සාහ කරන්න.,சுயவிவரத்தை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.,LOW,draft
+docsAllValid,All valid,සියල්ල වලංගුයි,அனைத்தும் செல்லுபடியானவை,LOW,draft
+docsExpiredCount,"{count, plural, =1{1 document expired} other{{count} documents expired}}","{count, plural, =1{ලේඛන 1ක් කල් ඉකුත් වී ඇත} other{ලේඛන {count}ක් කල් ඉකුත් වී ඇත}}","{count, plural, =1{1 ஆவணம் காலாவதியானது} other{{count} ஆவணங்கள் காலாவதியாயின}}",LOW,draft
+docExpiresInDays,{doc} expires in {days}d,{doc} දින {days}කින් කල් ඉකුත් වේ,{doc} {days} நாளில் காலாவதியாகும்,LOW,draft
+driverHubTitle,Driver Hub,රියදුරු මධ්‍යස්ථානය,ஓட்டுநர் மையம்,LOW,draft
+settingsTitle,Settings,සැකසුම්,அமைப்புகள்,LOW,draft
+zeroCommission,0% commission,0% කොමිස්,0% கமிஷன்,HIGH,draft
+getBadge,Get,ලබා ගන්න,பெறு,LOW,draft
+documentsTitle,Documents,ලේඛන,ஆவணங்கள்,LOW,draft
+actionBadge,Action,ක්‍රියාව,நடவடிக்கை,LOW,draft
+validBadge,Valid,වලංගුයි,செல்லுபடி,LOW,draft
+reportsTitle,Reports,වාර්තා,அறிக்கைகள்,LOW,draft
+pdfEarningsExport,PDF earnings export,PDF ඉපැයීම් අපනයනය,PDF வருமான ஏற்றுமதி,LOW,draft
+historyTitle,History,ඉතිහාසය,வரலாறு,LOW,draft
+pastTripsOrders,Past trips & orders,පසුගිය ගමන් සහ ඇණවුම්,கடந்த பயணங்கள் & ஆர்டர்கள்,LOW,draft
+logBadge,Log,ලොග්,பதிவு,LOW,draft
+accountSection,Account,ගිණුම,கணக்கு,LOW,draft
+unreadAlerts,"{count, plural, =1{1 unread alert} other{{count} unread alerts}}","{count, plural, =1{නොකියවූ දැනුම්දීම් 1ක්} other{නොකියවූ දැනුම්දීම් {count}ක්}}","{count, plural, =1{படிக்காத 1 அறிவிப்பு} other{படிக்காத {count} அறிவிப்புகள்}}",LOW,draft
+inboxAndAlerts,Inbox and alerts,එන ලිපි සහ දැනුම්දීම්,இன்பாக்ஸ் மற்றும் அறிவிப்புகள்,LOW,draft
+profileAndVehicle,Profile & vehicle,පැතිකඩ සහ වාහනය,சுயவிவரம் & வாகனம்,LOW,draft
+transactionsTitle,Transactions,ගනුදෙනු,பரிவர்த்தனைகள்,HIGH,draft
+payoutsAndLedger,Payouts and wallet ledger,ගෙවීම් සහ wallet ලෙජරය,கொடுப்பனவுகள் மற்றும் wallet பேரேடு,HIGH,draft
+helpSection,Help,උදව්,உதவி,LOW,draft
+sendFeedback,Send feedback,ප්‍රතිචාර යවන්න,கருத்து அனுப்பு,LOW,draft
+reportProblemOrIdea,Report a problem or suggest an idea,ගැටලුවක් වාර්තා කරන්න හෝ අදහසක් යෝජනා කරන්න,சிக்கலைப் புகாரளிக்கவும் அல்லது யோசனை பரிந்துரைக்கவும்,LOW,draft
+couldNotOpenFeedback,Could not open WhatsApp or email. Message {contact}.,WhatsApp හෝ email විවෘත කළ නොහැක. {contact} වෙත පණිවිඩයක් යවන්න.,WhatsApp அல்லது email ஐத் திறக்க முடியவில்லை. {contact} க்குச் செய்தி அனுப்பவும்.,LOW,draft
+preferencesSection,Preferences,මනාප,விருப்பங்கள்,LOW,draft
+ridePrefsAndAlerts,Ride preferences and alerts,ගමන් මනාප සහ දැනුම්දීම්,சவாரி விருப்பங்கள் மற்றும் அறிவிப்புகள்,LOW,draft
+darkMode,Dark mode,අඳුරු ප්‍රකාරය,இருண்ட பயன்முறை,LOW,draft
+onLabel,On,සක්‍රියයි,இயக்கத்தில்,LOW,draft
+offLabel,Off,අක්‍රියයි,அணைப்பில்,LOW,draft
+signOutQuestion,Sign out?,ඉවත් වන්නද?,வெளியேறவா?,LOW,draft
+signOutBody,You will go offline and need to sign in again.,ඔබ offline වන අතර නැවත පිවිසිය යුතුය.,நீங்கள் offline ஆகி மீண்டும் உள்நுழைய வேண்டும்.,LOW,draft
+signOutButton,Sign out,ඉවත් වන්න,வெளியேறு,LOW,draft
+signInRequired,Sign in required.,පිවිසීම අවශ්‍යයි.,உள்நுழைவு தேவை.,LOW,draft
+couldNotLoadDocuments,Could not load your documents.,ඔබේ ලේඛන පූරණය කළ නොහැක.,உங்கள் ஆவணங்களை ஏற்ற முடியவில்லை.,LOW,draft
+docRenewedAwaitingReview,{doc} renewed — awaiting admin review.,{doc} අලුත් කළා — Admin සමාලෝචනය බලාපොරොත්තුවෙන්.,{doc} புதுப்பிக்கப்பட்டது — Admin மதிப்பாய்வுக்காகக் காத்திருக்கிறது.,LOW,draft
+noExpiryOnFile,No expiry date on file,කල් ඉකුත් වන දිනයක් නැත,காலாவதி தேதி பதிவில் இல்லை,LOW,draft
+expiresOn,Expires {date},{date} කල් ඉකුත් වේ,{date} அன்று காலாவதியாகும்,LOW,draft
+newPhotoLabel,New photo,නව ඡායාරූපය,புதிய புகைப்படம்,LOW,draft
+uploadRenewedDocHint,Upload a clear photo of the renewed document,අලුත් කළ ලේඛනයේ පැහැදිලි ඡායාරූපයක් උඩුගත කරන්න,புதுப்பிக்கப்பட்ட ஆவணத்தின் தெளிவான புகைப்படத்தைப் பதிவேற்றவும்,LOW,draft
+saveRenewal,Save renewal,අලුත් කිරීම සුරකින්න,புதுப்பிப்பைச் சேமி,LOW,draft
+expiresInDays,Expires in {days}d,දින {days}කින් කල් ඉකුත් වේ,{days} நாளில் காலாவதி,LOW,draft
+newExpiryDate,New expiry date,නව කල් ඉකුත් දිනය,புதிய காலாவதி தேதி,LOW,draft
+drivingAndPass,Driving & Pass,රිය පැදවීම සහ Pass,ஓட்டுதல் & Pass,LOW,draft
+acceptPassengerRides,Accept passenger rides,මගී ගමන් භාර ගන්න,பயணிகள் சவாரிகளை ஏற்கவும்,LOW,draft
+youWillSeeRideOffers,You'll see passenger ride offers,ඔබට මගී ගමන් ඇණවුම් පෙනේ,பயணிகள் சவாரி வாய்ப்புகளைக் காண்பீர்கள்,LOW,draft
+deliveryJobsOnly,Delivery jobs only,බෙදාහැරීම් jobs පමණි,டெலிவரி வேலைகள் மட்டும்,LOW,draft
+subscriptionPlans,Subscription plans,සැලසුම්,சந்தா திட்டங்கள்,HIGH,draft
+managePlanSubtitle,Manage your active plan or buy a new plan,ඔබේ සක්‍රිය සැලැස්ම කළමනාකරණය කරන්න හෝ නව එකක් මිලදී ගන්න,உங்கள் செயலில் உள்ள திட்டத்தை நிர்வகிக்கவும் அல்லது புதியதை வாங்கவும்,HIGH,draft
+peakAlerts,Peak alerts,කාර්යබහුල කාල දැනුම්දීම්,உச்ச நேர அறிவிப்புகள்,LOW,draft
+peakAlertsOn,Busy-area nudges while you are offline,ඔබ offline විට කාර්යබහුල ප්‍රදේශ දැනුම්දීම්,நீங்கள் offline ஆக இருக்கும்போது பரபரப்பான பகுதி நினைவூட்டல்கள்,LOW,draft
+peakAlertsOff,No busy-area alerts,කාර්යබහුල ප්‍රදේශ දැනුම්දීම් නැත,பரபரப்பான பகுதி அறிவிப்புகள் இல்லை,LOW,draft
+newDeliveryOffers,New delivery offers,නව බෙදාහැරීම් ඇණවුම්,புதிய டெலிவரி வாய்ப்புகள்,LOW,draft
+deliveryUpdates,Delivery updates,බෙදාහැරීම් යාවත්කාලීන,டெலிவரி புதுப்பிப்புகள்,LOW,draft
+earningsAlerts,Earnings alerts,ඉපැයීම් දැනුම්දීම්,வருமான அறிவிப்புகள்,LOW,draft
+promotionsAndTips,Promotions & tips,ප්‍රවර්ධන සහ ඉඟි,விளம்பரங்கள் & குறிப்புகள்,LOW,draft
+appearanceSection,Appearance,පෙනුම,தோற்றம்,LOW,draft
+newRatingBadge,New,නව,புதியவர்,LOW,draft
+verifiedBadge,Verified,තහවුරු කළ,சரிபார்க்கப்பட்டது,LOW,draft
+editButton,Edit,සංස්කරණය,திருத்து,LOW,draft
+ratingCaps,RATING,ශ්‍රේණිගත කිරීම,மதிப்பீடு,LOW,draft
+accountCaps,ACCOUNT,ගිණුම,கணக்கு,LOW,draft
+rideAlertSound,Ride alert sound,ගමන් දැනුම්දීම් හඬ,சவாரி அறிவிப்பு ஒலி,LOW,draft
+previewButton,Preview,පෙරදසුන,முன்னோட்டம்,LOW,draft

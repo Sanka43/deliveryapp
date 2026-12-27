@@ -1072,7 +1072,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'நீங்கள் சவாரிக்கு ஏற்ப கட்டணம் செலுத்தும் முறையில் உள்ளீர்கள். திட்டம் விருப்பத்தேர்வு.';
 
   @override
-  String get expiredBadge => 'காலாவதி';
+  String get expiredBadge => 'காலாவதியானது';
 
   @override
   String get inactiveBadge => 'செயலற்றது';
@@ -1655,4 +1655,331 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get reportPreviewTitle => 'அறிக்கை முன்னோட்டம்';
+
+  @override
+  String get deleteAccountQuestion => 'கணக்கை நீக்கவா?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'இது உங்கள் Brum Driver உள்நுழைவையும் இணக்கப் புகைப்படங்களையும் நிரந்தரமாக நீக்கும். வருமானம், பணப் பேரேடு மற்றும் கொடுப்பனவு பதிவுகள் தணிக்கைக்காக வைக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது.';
+
+  @override
+  String get deleteButton => 'நீக்கு';
+
+  @override
+  String get deleteAccountTitle => 'கணக்கை நீக்கு';
+
+  @override
+  String get whatHappensOnDelete => 'உங்கள் கணக்கை நீக்கும்போது என்ன நடக்கும்';
+
+  @override
+  String get deleteBulletPhotos =>
+      'உங்கள் உள்நுழைவும் சுயவிவர/இணக்கப் புகைப்படங்களும் (உரிமம், காப்பீடு, வாகனம், வருவாய் உரிமம்) நீக்கப்படும்.';
+
+  @override
+  String get deleteBulletOffline =>
+      'நீங்கள் உடனடியாக offline ஆகி வேலைகள் பெறுவது நின்றுவிடும்.';
+
+  @override
+  String get deleteBulletRecordsKept =>
+      'சட்டப்படி தேவையானபடி வருமானம், பணப் பேரேடு மற்றும் கொடுப்பனவு பதிவுகள் தணிக்கை மற்றும் வரி நோக்கங்களுக்காக வைக்கப்படும்.';
+
+  @override
+  String get deleteBulletCannotUndo =>
+      'இந்தச் செயலை செயலியிலிருந்து செயல்தவிர்க்க முடியாது.';
+
+  @override
+  String get cashHandoverAwaitingBeforeDelete =>
+      'பணம் ஒப்படைப்பு Admin உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது. கணக்கை நீக்கும் முன் அது உறுதிப்படுத்தப்படும் வரை காத்திருக்கவும்.';
+
+  @override
+  String holdingCashBeforeDelete(String amount) {
+    return 'நீங்கள் Admin க்குச் செலுத்த வேண்டிய $amount வைத்திருக்கிறீர்கள். கணக்கை நீக்கும் முன் அதை ஒப்படைக்கவும்.';
+  }
+
+  @override
+  String get goToTransactions => 'பரிவர்த்தனைகளுக்குச் செல்';
+
+  @override
+  String get reasonOptional => 'காரணம் (விருப்பத்தேர்வு)';
+
+  @override
+  String get tellUsWhyLeaving =>
+      'நீங்கள் ஏன் வெளியேறுகிறீர்கள் என்று சொல்லுங்கள்…';
+
+  @override
+  String get profileUpdated => 'சுயவிவரம் புதுப்பிக்கப்பட்டது';
+
+  @override
+  String get editProfileTitle => 'சுயவிவரத்தைத் திருத்து';
+
+  @override
+  String get saveButton => 'சேமி';
+
+  @override
+  String get profilePhotoLabel => 'சுயவிவரப் புகைப்படம்';
+
+  @override
+  String get tapToChangePhoto =>
+      'கேலரி அல்லது கேமராவிலிருந்து மாற்றத் தட்டவும்';
+
+  @override
+  String get personalDetails => 'தனிப்பட்ட விவரங்கள்';
+
+  @override
+  String get fullNameLabel => 'முழுப் பெயர்';
+
+  @override
+  String get mobileVerifiedLabel => 'மொபைல் (சரிபார்க்கப்பட்டது)';
+
+  @override
+  String get phoneChangeNeedsOtp =>
+      'புதிய OTP உள்நுழைவு மூலம் மட்டுமே தொலைபேசியை மாற்றலாம்.';
+
+  @override
+  String get nicNumberLabel => 'NIC எண்';
+
+  @override
+  String get cityLabel => 'நகரம்';
+
+  @override
+  String get vehicleDetails => 'வாகன விவரங்கள்';
+
+  @override
+  String get vehicleNumberLabel => 'வாகன எண்';
+
+  @override
+  String get savingEllipsis => 'சேமிக்கிறது…';
+
+  @override
+  String get saveChanges => 'மாற்றங்களைச் சேமி';
+
+  @override
+  String get loadingProfile => 'சுயவிவரம் ஏற்றப்படுகிறது…';
+
+  @override
+  String get couldNotLoadProfile =>
+      'சுயவிவரத்தை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get docsAllValid => 'அனைத்தும் செல்லுபடியானவை';
+
+  @override
+  String docsExpiredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ஆவணங்கள் காலாவதியாயின',
+      one: '1 ஆவணம் காலாவதியானது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docExpiresInDays(String doc, String days) {
+    return '$doc $days நாளில் காலாவதியாகும்';
+  }
+
+  @override
+  String get driverHubTitle => 'ஓட்டுநர் மையம்';
+
+  @override
+  String get settingsTitle => 'அமைப்புகள்';
+
+  @override
+  String get zeroCommission => '0% கமிஷன்';
+
+  @override
+  String get getBadge => 'பெறு';
+
+  @override
+  String get documentsTitle => 'ஆவணங்கள்';
+
+  @override
+  String get actionBadge => 'நடவடிக்கை';
+
+  @override
+  String get validBadge => 'செல்லுபடி';
+
+  @override
+  String get reportsTitle => 'அறிக்கைகள்';
+
+  @override
+  String get pdfEarningsExport => 'PDF வருமான ஏற்றுமதி';
+
+  @override
+  String get historyTitle => 'வரலாறு';
+
+  @override
+  String get pastTripsOrders => 'கடந்த பயணங்கள் & ஆர்டர்கள்';
+
+  @override
+  String get logBadge => 'பதிவு';
+
+  @override
+  String get accountSection => 'கணக்கு';
+
+  @override
+  String unreadAlerts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'படிக்காத $count அறிவிப்புகள்',
+      one: 'படிக்காத 1 அறிவிப்பு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inboxAndAlerts => 'இன்பாக்ஸ் மற்றும் அறிவிப்புகள்';
+
+  @override
+  String get profileAndVehicle => 'சுயவிவரம் & வாகனம்';
+
+  @override
+  String get transactionsTitle => 'பரிவர்த்தனைகள்';
+
+  @override
+  String get payoutsAndLedger => 'கொடுப்பனவுகள் மற்றும் wallet பேரேடு';
+
+  @override
+  String get helpSection => 'உதவி';
+
+  @override
+  String get sendFeedback => 'கருத்து அனுப்பு';
+
+  @override
+  String get reportProblemOrIdea =>
+      'சிக்கலைப் புகாரளிக்கவும் அல்லது யோசனை பரிந்துரைக்கவும்';
+
+  @override
+  String couldNotOpenFeedback(String contact) {
+    return 'WhatsApp அல்லது email ஐத் திறக்க முடியவில்லை. $contact க்குச் செய்தி அனுப்பவும்.';
+  }
+
+  @override
+  String get preferencesSection => 'விருப்பங்கள்';
+
+  @override
+  String get ridePrefsAndAlerts => 'சவாரி விருப்பங்கள் மற்றும் அறிவிப்புகள்';
+
+  @override
+  String get darkMode => 'இருண்ட பயன்முறை';
+
+  @override
+  String get onLabel => 'இயக்கத்தில்';
+
+  @override
+  String get offLabel => 'அணைப்பில்';
+
+  @override
+  String get signOutQuestion => 'வெளியேறவா?';
+
+  @override
+  String get signOutBody => 'நீங்கள் offline ஆகி மீண்டும் உள்நுழைய வேண்டும்.';
+
+  @override
+  String get signOutButton => 'வெளியேறு';
+
+  @override
+  String get signInRequired => 'உள்நுழைவு தேவை.';
+
+  @override
+  String get couldNotLoadDocuments => 'உங்கள் ஆவணங்களை ஏற்ற முடியவில்லை.';
+
+  @override
+  String docRenewedAwaitingReview(String doc) {
+    return '$doc புதுப்பிக்கப்பட்டது — Admin மதிப்பாய்வுக்காகக் காத்திருக்கிறது.';
+  }
+
+  @override
+  String get noExpiryOnFile => 'காலாவதி தேதி பதிவில் இல்லை';
+
+  @override
+  String expiresOn(String date) {
+    return '$date அன்று காலாவதியாகும்';
+  }
+
+  @override
+  String get newPhotoLabel => 'புதிய புகைப்படம்';
+
+  @override
+  String get uploadRenewedDocHint =>
+      'புதுப்பிக்கப்பட்ட ஆவணத்தின் தெளிவான புகைப்படத்தைப் பதிவேற்றவும்';
+
+  @override
+  String get saveRenewal => 'புதுப்பிப்பைச் சேமி';
+
+  @override
+  String expiresInDays(String days) {
+    return '$days நாளில் காலாவதி';
+  }
+
+  @override
+  String get newExpiryDate => 'புதிய காலாவதி தேதி';
+
+  @override
+  String get drivingAndPass => 'ஓட்டுதல் & Pass';
+
+  @override
+  String get acceptPassengerRides => 'பயணிகள் சவாரிகளை ஏற்கவும்';
+
+  @override
+  String get youWillSeeRideOffers => 'பயணிகள் சவாரி வாய்ப்புகளைக் காண்பீர்கள்';
+
+  @override
+  String get deliveryJobsOnly => 'டெலிவரி வேலைகள் மட்டும்';
+
+  @override
+  String get subscriptionPlans => 'சந்தா திட்டங்கள்';
+
+  @override
+  String get managePlanSubtitle =>
+      'உங்கள் செயலில் உள்ள திட்டத்தை நிர்வகிக்கவும் அல்லது புதியதை வாங்கவும்';
+
+  @override
+  String get peakAlerts => 'உச்ச நேர அறிவிப்புகள்';
+
+  @override
+  String get peakAlertsOn =>
+      'நீங்கள் offline ஆக இருக்கும்போது பரபரப்பான பகுதி நினைவூட்டல்கள்';
+
+  @override
+  String get peakAlertsOff => 'பரபரப்பான பகுதி அறிவிப்புகள் இல்லை';
+
+  @override
+  String get newDeliveryOffers => 'புதிய டெலிவரி வாய்ப்புகள்';
+
+  @override
+  String get deliveryUpdates => 'டெலிவரி புதுப்பிப்புகள்';
+
+  @override
+  String get earningsAlerts => 'வருமான அறிவிப்புகள்';
+
+  @override
+  String get promotionsAndTips => 'விளம்பரங்கள் & குறிப்புகள்';
+
+  @override
+  String get appearanceSection => 'தோற்றம்';
+
+  @override
+  String get newRatingBadge => 'புதியவர்';
+
+  @override
+  String get verifiedBadge => 'சரிபார்க்கப்பட்டது';
+
+  @override
+  String get editButton => 'திருத்து';
+
+  @override
+  String get ratingCaps => 'மதிப்பீடு';
+
+  @override
+  String get accountCaps => 'கணக்கு';
+
+  @override
+  String get rideAlertSound => 'சவாரி அறிவிப்பு ஒலி';
+
+  @override
+  String get previewButton => 'முன்னோட்டம்';
 }

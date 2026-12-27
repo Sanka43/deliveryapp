@@ -1,3 +1,4 @@
+import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -31,8 +32,9 @@ class RiderProfilePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<RiderProfile?> profileAsync =
-        ref.watch(riderProfileStreamProvider);
+    final AsyncValue<RiderProfile?> profileAsync = ref.watch(
+      riderProfileStreamProvider,
+    );
     final ThemeMode themeMode =
         ref.watch(themeModeProvider).valueOrNull ?? ThemeMode.light;
     final ThemeData theme = Theme.of(context);
@@ -49,7 +51,7 @@ class RiderProfilePage extends ConsumerWidget {
     });
 
     if (profileAsync.isLoading && !profileAsync.hasValue) {
-      return const RiderLoadingScaffold(message: 'Loading profile…');
+      return RiderLoadingScaffold(message: context.l10n.loadingProfile);
     }
 
     return Scaffold(
@@ -60,7 +62,7 @@ class RiderProfilePage extends ConsumerWidget {
           child: RiderErrorState(
             message: userFacingError(
               e,
-              fallback: 'Could not load profile. Please try again.',
+              fallback: context.l10n.couldNotLoadProfile,
             ),
             onRetry: () => ref.invalidate(riderProfileStreamProvider),
           ),
@@ -69,11 +71,12 @@ class RiderProfilePage extends ConsumerWidget {
           final RiderProfile profile = p ?? const RiderProfile.guest();
           final int unread =
               ref.watch(riderUnreadNotificationCountProvider).valueOrNull ?? 0;
-          final RiderActivePlan? plan =
-              ref.watch(riderActivePlanStreamProvider).valueOrNull;
+          final RiderActivePlan? plan = ref
+              .watch(riderActivePlanStreamProvider)
+              .valueOrNull;
           final bool hasActivePlan = plan != null && plan.isActive;
-          final String docSummary = _documentsSubtitle(profile);
-          final bool docsWarning = docSummary != 'All valid';
+          final String docSummary = _documentsSubtitle(context, profile);
+          final bool docsWarning = docSummary != context.l10n.docsAllValid;
 
           return CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -82,7 +85,7 @@ class RiderProfilePage extends ConsumerWidget {
                 pinned: true,
                 automaticallyImplyLeading: false,
                 title: Text(
-                  'Driver Hub',
+                  context.l10n.driverHubTitle,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
@@ -94,7 +97,7 @@ class RiderProfilePage extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(right: 12),
                     child: IconButton.outlined(
-                      tooltip: 'Settings',
+                      tooltip: context.l10n.settingsTitle,
                       onPressed: () => context.push(RoutePaths.settings),
                       style: IconButton.styleFrom(
                         side: BorderSide(color: cs.outlineVariant),
@@ -112,202 +115,204 @@ class RiderProfilePage extends ConsumerWidget {
                   16 + riderFloatingNavTotalHeight(context),
                 ),
                 sliver: SliverList(
-                  delegate: SliverChildListDelegate(
-                    <Widget>[
-                      RiderProfileHeaderCard(
-                        profile: profile,
-                        onEdit: () => context.push(
-                          RoutePaths.profileEdit,
-                          extra: profile,
+                  delegate: SliverChildListDelegate(<Widget>[
+                    RiderProfileHeaderCard(
+                      profile: profile,
+                      onEdit: () =>
+                          context.push(RoutePaths.profileEdit, extra: profile),
+                    ),
+                    const SizedBox(height: 10),
+                    // 2x2 Bento Quick Hub Grid
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: _HubBentoTile(
+                            icon: Icons.bolt_rounded,
+                            title: 'Brum Pass',
+                            subtitle: hasActivePlan
+                                ? plan.remainingLabel
+                                : context.l10n.zeroCommission,
+                            badge: hasActivePlan
+                                ? context.l10n.activeBadge
+                                : context.l10n.getBadge,
+                            accent: hasActivePlan
+                                ? AppColors.onlineGreen
+                                : cs.primary,
+                            onTap: () => context.push(RoutePaths.riderPlans),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      // 2x2 Bento Quick Hub Grid
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: _HubBentoTile(
-                              icon: Icons.bolt_rounded,
-                              title: 'Brum Pass',
-                              subtitle: hasActivePlan
-                                  ? plan.remainingLabel
-                                  : '0% commission',
-                              badge: hasActivePlan ? 'Active' : 'Get',
-                              accent: hasActivePlan
-                                  ? AppColors.onlineGreen
-                                  : cs.primary,
-                              onTap: () => context.push(RoutePaths.riderPlans),
-                            ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _HubBentoTile(
+                            icon: Icons.verified_user_outlined,
+                            title: context.l10n.documentsTitle,
+                            subtitle: docSummary,
+                            badge: docsWarning
+                                ? context.l10n.actionBadge
+                                : context.l10n.validBadge,
+                            accent: docsWarning
+                                ? AppColors.warningAmber
+                                : AppColors.onlineGreen,
+                            onTap: () =>
+                                context.push(RoutePaths.renewDocuments),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _HubBentoTile(
-                              icon: Icons.verified_user_outlined,
-                              title: 'Documents',
-                              subtitle: docSummary,
-                              badge: docsWarning ? 'Action' : 'Valid',
-                              accent: docsWarning
-                                  ? AppColors.warningAmber
-                                  : AppColors.onlineGreen,
-                              onTap: () =>
-                                  context.push(RoutePaths.renewDocuments),
-                            ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: _HubBentoTile(
+                            icon: Icons.summarize_outlined,
+                            title: context.l10n.reportsTitle,
+                            subtitle: context.l10n.pdfEarningsExport,
+                            badge: 'PDF',
+                            accent: cs.primary,
+                            onTap: () => context.push(RoutePaths.report),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: _HubBentoTile(
-                              icon: Icons.summarize_outlined,
-                              title: 'Reports',
-                              subtitle: 'PDF earnings export',
-                              badge: 'PDF',
-                              accent: cs.primary,
-                              onTap: () => context.push(RoutePaths.report),
-                            ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _HubBentoTile(
+                            icon: Icons.history_rounded,
+                            title: context.l10n.historyTitle,
+                            subtitle: context.l10n.pastTripsOrders,
+                            badge: context.l10n.logBadge,
+                            accent: cs.primary,
+                            onTap: () => context.push(RoutePaths.history),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _HubBentoTile(
-                              icon: Icons.history_rounded,
-                              title: 'History',
-                              subtitle: 'Past trips & orders',
-                              badge: 'Log',
-                              accent: cs.primary,
-                              onTap: () => context.push(RoutePaths.history),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      const RiderActivePlanCountdownCard(),
-                      const RiderSettingsSectionHeader(title: 'Account'),
-                      RiderProfileMenuGroup(
-                        children: <Widget>[
-                          RiderProfileMenuRow(
-                            icon: Icons.notifications_outlined,
-                            title: 'Notifications',
-                            subtitle: unread > 0
-                                ? '$unread unread alerts'
-                                : 'Inbox and alerts',
-                            trailing: unread > 0
-                                ? Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: cs.primary,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      '$unread',
-                                      style: TextStyle(
-                                        color: cs.onPrimary,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 11,
-                                        fontFeatures: const <FontFeature>[
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                : const Icon(
-                                    Icons.chevron_right_rounded,
-                                    size: 22,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    const RiderActivePlanCountdownCard(),
+                    RiderSettingsSectionHeader(
+                      title: context.l10n.accountSection,
+                    ),
+                    RiderProfileMenuGroup(
+                      children: <Widget>[
+                        RiderProfileMenuRow(
+                          icon: Icons.notifications_outlined,
+                          title: context.l10n.notificationsTitle,
+                          subtitle: unread > 0
+                              ? context.l10n.unreadAlerts(unread)
+                              : context.l10n.inboxAndAlerts,
+                          trailing: unread > 0
+                              ? Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
                                   ),
-                            onTap: () =>
-                                context.push(RoutePaths.notifications),
+                                  decoration: BoxDecoration(
+                                    color: cs.primary,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    '$unread',
+                                    style: TextStyle(
+                                      color: cs.onPrimary,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 11,
+                                      fontFeatures: const <FontFeature>[
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 22,
+                                ),
+                          onTap: () => context.push(RoutePaths.notifications),
+                        ),
+                        RiderProfileMenuRow(
+                          icon: Icons.badge_outlined,
+                          title: context.l10n.profileAndVehicle,
+                          subtitle: profile.vehicleNumber.isEmpty
+                              ? profile.vehicleType.label
+                              : '${profile.vehicleType.label} · ${profile.vehicleNumber}',
+                          onTap: () => context.push(
+                            RoutePaths.profileEdit,
+                            extra: profile,
                           ),
-                          RiderProfileMenuRow(
-                            icon: Icons.badge_outlined,
-                            title: 'Profile & vehicle',
-                            subtitle: profile.vehicleNumber.isEmpty
-                                ? profile.vehicleType.label
-                                : '${profile.vehicleType.label} · ${profile.vehicleNumber}',
-                            onTap: () => context.push(
-                              RoutePaths.profileEdit,
-                              extra: profile,
-                            ),
+                        ),
+                        RiderProfileMenuRow(
+                          icon: Icons.receipt_long_outlined,
+                          title: context.l10n.transactionsTitle,
+                          subtitle: context.l10n.payoutsAndLedger,
+                          onTap: () => context.push(RoutePaths.transactions),
+                        ),
+                      ],
+                    ),
+                    RiderSettingsSectionHeader(title: context.l10n.helpSection),
+                    RiderProfileMenuGroup(
+                      children: <Widget>[
+                        RiderProfileMenuRow(
+                          icon: Icons.feedback_outlined,
+                          title: context.l10n.sendFeedback,
+                          subtitle: context.l10n.reportProblemOrIdea,
+                          onTap: () async {
+                            final bool opened = await launchRiderFeedback();
+                            if (!opened && context.mounted) {
+                              showRiderSnackBar(
+                                context,
+                                context.l10n.couldNotOpenFeedback(
+                                  RiderFeedbackContacts.whatsAppDisplay,
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                    RiderSettingsSectionHeader(
+                      title: context.l10n.preferencesSection,
+                    ),
+                    RiderProfileMenuGroup(
+                      children: <Widget>[
+                        RiderProfileMenuRow(
+                          icon: Icons.tune_rounded,
+                          title: context.l10n.settingsTitle,
+                          subtitle: context.l10n.ridePrefsAndAlerts,
+                          onTap: () => context.push(RoutePaths.settings),
+                        ),
+                        RiderProfileMenuRow(
+                          icon: themeMode == ThemeMode.dark
+                              ? Icons.dark_mode_outlined
+                              : Icons.light_mode_outlined,
+                          title: context.l10n.darkMode,
+                          subtitle: themeMode == ThemeMode.dark
+                              ? context.l10n.onLabel
+                              : context.l10n.offLabel,
+                          trailing: Switch.adaptive(
+                            value: themeMode == ThemeMode.dark,
+                            onChanged: (_) =>
+                                ref.read(themeModeProvider.notifier).toggle(),
                           ),
-                          RiderProfileMenuRow(
-                            icon: Icons.receipt_long_outlined,
-                            title: 'Transactions',
-                            subtitle: 'Payouts and wallet ledger',
-                            onTap: () =>
-                                context.push(RoutePaths.transactions),
-                          ),
-                        ],
-                      ),
-                      const RiderSettingsSectionHeader(title: 'Help'),
-                      RiderProfileMenuGroup(
-                        children: <Widget>[
-                          RiderProfileMenuRow(
-                            icon: Icons.feedback_outlined,
-                            title: 'Send feedback',
-                            subtitle: 'Report a problem or suggest an idea',
-                            onTap: () async {
-                              final bool opened = await launchRiderFeedback();
-                              if (!opened && context.mounted) {
-                                showRiderSnackBar(
-                                  context,
-                                  'Could not open WhatsApp or email. Message '
-                                  '${RiderFeedbackContacts.whatsAppDisplay}.',
-                                );
-                              }
-                            },
-                          ),
-                        ],
-                      ),
-                      const RiderSettingsSectionHeader(title: 'Preferences'),
-                      RiderProfileMenuGroup(
-                        children: <Widget>[
-                          RiderProfileMenuRow(
-                            icon: Icons.tune_rounded,
-                            title: 'Settings',
-                            subtitle: 'Ride preferences and alerts',
-                            onTap: () => context.push(RoutePaths.settings),
-                          ),
-                          RiderProfileMenuRow(
-                            icon: themeMode == ThemeMode.dark
-                                ? Icons.dark_mode_outlined
-                                : Icons.light_mode_outlined,
-                            title: 'Dark mode',
-                            subtitle:
-                                themeMode == ThemeMode.dark ? 'On' : 'Off',
-                            trailing: Switch.adaptive(
-                              value: themeMode == ThemeMode.dark,
-                              onChanged: (_) => ref
-                                  .read(themeModeProvider.notifier)
-                                  .toggle(),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 22),
-                      _SignOutButton(
-                        onPressed: () async {
-                          final bool confirm = await showRiderConfirmDialog(
-                            context,
-                            title: 'Sign out?',
-                            message:
-                                'You will go offline and need to sign in again.',
-                            confirmLabel: 'Sign out',
-                            isDestructive: true,
-                          );
-                          if (confirm) {
-                            await riderSignOutAndClear(ref);
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 10),
-                      _DeleteAccountTextButton(
-                        onPressed: () => context.push(RoutePaths.deleteAccount),
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
+                    _SignOutButton(
+                      onPressed: () async {
+                        final bool confirm = await showRiderConfirmDialog(
+                          context,
+                          title: context.l10n.signOutQuestion,
+                          message: context.l10n.signOutBody,
+                          confirmLabel: context.l10n.signOutButton,
+                          isDestructive: true,
+                        );
+                        if (confirm) {
+                          await riderSignOutAndClear(ref);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    _DeleteAccountTextButton(
+                      onPressed: () => context.push(RoutePaths.deleteAccount),
+                    ),
+                  ]),
                 ),
               ),
             ],
@@ -373,7 +378,9 @@ class _HubBentoTile extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: accent.withValues(alpha: 0.13),
-                      borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.pillRadius,
+                      ),
                     ),
                     child: Text(
                       badge,
@@ -416,7 +423,7 @@ class _HubBentoTile extends StatelessWidget {
 }
 
 /// "All valid" or a note about the soonest-expiring/expired document.
-String _documentsSubtitle(RiderProfile profile) {
+String _documentsSubtitle(BuildContext context, RiderProfile profile) {
   final List<RiderComplianceDocStatus> statuses = riderComplianceDocStatuses(
     licenseExpiresAt: profile.licenseExpiresAt,
     insuranceExpiresAt: profile.insuranceExpiresAt,
@@ -424,17 +431,18 @@ String _documentsSubtitle(RiderProfile profile) {
   );
   final int expiredCount = statuses.where((s) => s.isExpired).length;
   if (expiredCount > 0) {
-    return '$expiredCount document${expiredCount == 1 ? '' : 's'} expired';
+    return context.l10n.docsExpiredCount(expiredCount);
   }
   final List<RiderComplianceDocStatus> expiringSoon =
       statuses.where((s) => s.isExpiringSoon).toList()
-        ..sort(
-          (a, b) => a.daysUntilExpiry!.compareTo(b.daysUntilExpiry!),
-        );
+        ..sort((a, b) => a.daysUntilExpiry!.compareTo(b.daysUntilExpiry!));
   if (expiringSoon.isNotEmpty) {
-    return '${expiringSoon.first.kind.label} expires in ${expiringSoon.first.daysUntilExpiry}d';
+    return context.l10n.docExpiresInDays(
+      expiringSoon.first.kind.label,
+      '${expiringSoon.first.daysUntilExpiry}',
+    );
   }
-  return 'All valid';
+  return context.l10n.docsAllValid;
 }
 
 class _SignOutButton extends StatelessWidget {
@@ -464,13 +472,13 @@ class _SignOutButton extends StatelessWidget {
             letterSpacing: 0,
           ),
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Icon(Icons.logout_rounded, size: 18),
             SizedBox(width: 8),
-            Text('Sign out'),
+            Text(context.l10n.signOutButton),
           ],
         ),
       ),
@@ -491,7 +499,7 @@ class _DeleteAccountTextButton extends StatelessWidget {
       child: TextButton(
         onPressed: onPressed,
         child: Text(
-          'Delete account',
+          context.l10n.deleteAccountTitle,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: cs.error,
