@@ -1,18 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mnd_rider/features/auth/domain/rider_auth_issue.dart';
 import 'package:mnd_rider/features/auth/data/rider_auth_repository.dart';
 import 'package:mnd_rider/features/auth/data/rider_registration_validator.dart';
 
 class RiderPhoneAuthState {
   const RiderPhoneAuthState({
     this.isLoading = false,
-    this.errorMessage,
+    this.error,
     this.verificationId,
     this.e164Phone,
     this.intent = '',
   });
 
   final bool isLoading;
-  final String? errorMessage;
+  final RiderAuthIssue? error;
 
   /// SMSlenz OTP session id from [sendOtp].
   final String? verificationId;
@@ -29,7 +30,7 @@ class RiderPhoneAuthState {
 
   RiderPhoneAuthState copyWith({
     bool? isLoading,
-    String? errorMessage,
+    RiderAuthIssue? error,
     String? verificationId,
     String? e164Phone,
     String? intent,
@@ -38,9 +39,10 @@ class RiderPhoneAuthState {
   }) {
     return RiderPhoneAuthState(
       isLoading: isLoading ?? this.isLoading,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      verificationId:
-          clearSession ? null : (verificationId ?? this.verificationId),
+      error: clearError ? null : (error ?? this.error),
+      verificationId: clearSession
+          ? null
+          : (verificationId ?? this.verificationId),
       e164Phone: clearSession ? null : (e164Phone ?? this.e164Phone),
       intent: clearSession ? '' : (intent ?? this.intent),
     );
@@ -48,10 +50,10 @@ class RiderPhoneAuthState {
 }
 
 final StateNotifierProvider<RiderPhoneAuthController, RiderPhoneAuthState>
-    riderPhoneAuthProvider =
+riderPhoneAuthProvider =
     StateNotifierProvider<RiderPhoneAuthController, RiderPhoneAuthState>(
-  (Ref ref) => RiderPhoneAuthController(ref),
-);
+      (Ref ref) => RiderPhoneAuthController(ref),
+    );
 
 class RiderPhoneAuthController extends StateNotifier<RiderPhoneAuthState> {
   RiderPhoneAuthController(this._ref) : super(const RiderPhoneAuthState());
@@ -75,10 +77,10 @@ class RiderPhoneAuthController extends StateNotifier<RiderPhoneAuthState> {
       state = state.copyWith(clearError: true);
     }
 
-    final String? validation =
-        const RiderRegistrationValidator().validatePhoneLogin(localPhoneDigits);
+    final RiderAuthIssueCode? validation = const RiderRegistrationValidator()
+        .validatePhoneLogin(localPhoneDigits);
     if (validation != null) {
-      state = state.copyWith(errorMessage: validation);
+      state = state.copyWith(error: RiderAuthIssue(validation));
       return null;
     }
 
@@ -91,11 +93,9 @@ class RiderPhoneAuthController extends StateNotifier<RiderPhoneAuthState> {
       final String purpose = intent.trim().toLowerCase() == 'register'
           ? 'rider_register'
           : 'rider_login';
-      final String verificationId =
-          await _ref.read(riderAuthRepositoryProvider).sendPhoneOtp(
-                e164,
-                purpose: purpose,
-              );
+      final String verificationId = await _ref
+          .read(riderAuthRepositoryProvider)
+          .sendPhoneOtp(e164, purpose: purpose);
 
       state = state.copyWith(
         isLoading: false,
@@ -108,7 +108,7 @@ class RiderPhoneAuthController extends StateNotifier<RiderPhoneAuthState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: RiderAuthRepository.mapAuthError(e),
+        error: RiderAuthRepository.mapAuthError(e),
       );
       return null;
     } finally {
@@ -124,15 +124,18 @@ class RiderPhoneAuthController extends StateNotifier<RiderPhoneAuthState> {
     if (state.isLoading) {
       return false;
     }
-    final String? validation = const RiderRegistrationValidator().validateOtp(otp);
+    final RiderAuthIssueCode? validation = const RiderRegistrationValidator()
+        .validateOtp(otp);
     if (validation != null) {
-      state = state.copyWith(errorMessage: validation);
+      state = state.copyWith(error: RiderAuthIssue(validation));
       return false;
     }
 
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      await _ref.read(riderAuthRepositoryProvider).verifyPhoneOtp(
+      await _ref
+          .read(riderAuthRepositoryProvider)
+          .verifyPhoneOtp(
             verificationId: verificationId,
             smsCode: otp,
             e164Phone: e164Phone,
@@ -142,7 +145,7 @@ class RiderPhoneAuthController extends StateNotifier<RiderPhoneAuthState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: RiderAuthRepository.mapAuthError(e),
+        error: RiderAuthRepository.mapAuthError(e),
       );
       return false;
     }

@@ -831,3 +831,58 @@ fgsTripTitle,Brum Driver — active delivery,Brum Driver — සක්‍රි�
 fgsTripText,Sharing your location for live tracking,සජීවී ලුහුබැඳීම සඳහා ඔබේ ස්ථානය බෙදාගනිමින්,நேரலைக் கண்காணிப்புக்காக உங்கள் இருப்பிடம் பகிரப்படுகிறது,LOW,draft
 fgsIdleTitle,Brum Driver — online,Brum Driver — online,Brum Driver — online,LOW,draft
 fgsIdleText,Waiting for delivery offers nearby,ළඟපාත බෙදාහැරීම් ඇණවුම් බලාපොරොත්තුවෙන්,அருகிலுள்ள டெலிவரி வாய்ப்புகளுக்காகக் காத்திருக்கிறது,LOW,draft
+authErrInvalidPhone,This phone number is not valid.,මෙම දුරකථන අංකය වලංගු නැත.,இந்த தொலைபேசி எண் செல்லுபடியாகாது.,LOW,draft
+authErrInvalidOtp,Invalid or expired OTP. Try again.,OTP වැරදියි හෝ කල් ඉකුත් වී ඇත. නැවත උත්සාහ කරන්න.,OTP தவறானது அல்லது காலாவதியானது. மீண்டும் முயலவும்.,LOW,draft
+authErrNotRegistered,Still not registered,තවමත් ලියාපදිංචි වී නැත,இன்னும் பதிவு செய்யப்படவில்லை,LOW,draft
+authErrAlreadyRegistered,This number is already registered. Sign in instead.,මෙම අංකය දැනටමත් ලියාපදිංචියි. ඒ වෙනුවට පුරනය වන්න.,இந்த எண் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது. உள்நுழையவும்.,LOW,draft
+authErrVerificationExpired,Phone verification expired. Request a new OTP.,දුරකථන සත්‍යාපනය කල් ඉකුත් විය. නව OTP එකක් ඉල්ලන්න.,தொலைபேசி சரிபார்ப்பு காலாவதியானது. புதிய OTP கோரவும்.,LOW,draft
+authErrTooManyAttempts,Too many attempts. Please wait and try again.,උත්සාහයන් වැඩියි. මඳක් රැඳී නැවත උත්සාහ කරන්න.,அதிக முயற்சிகள். சிறிது காத்திருந்து மீண்டும் முயலவும்.,LOW,draft
+authErrSmsSendFailed,Could not send verification SMS. Try again.,සත්‍යාපන SMS යැවිය නොහැකි විය. නැවත උත්සාහ කරන්න.,சரிபார்ப்பு SMS அனுப்ப முடியவில்லை. மீண்டும் முயலவும்.,LOW,draft
+authErrAuthFailed,Authentication failed.,සත්‍යාපනය අසාර්ථක විය.,அங்கீகாரம் தோல்வியடைந்தது.,LOW,draft
+authErrUploadDenied,Could not upload photos. Try again or contact support.,ඡායාරූප උඩුගත කළ නොහැකි විය. නැවත උත්සාහ කරන්න හෝ සහාය අමතන්න.,புகைப்படங்களைப் பதிவேற்ற முடியவில்லை. மீண்டும் முயலவும் அல்லது உதவியைத் தொடர்புகொள்ளவும்.,LOW,draft
+authErrUploadCancelled,Photo upload was cancelled. Check your connection and try again.,ඡායාරූප උඩුගත කිරීම අවලංගු විය. සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.,புகைப்படப் பதிவேற்றம் ரத்துசெய்யப்பட்டது. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.,LOW,draft
+authErrUploadTimeout,Upload timed out. Use Wi‑Fi and try again.,උඩුගත කිරීමේ කාලය ඉකුත් විය. Wi‑Fi භාවිතා කර නැවත උත්සාහ කරන්න.,பதிவேற்ற நேரம் முடிந்தது. Wi‑Fi பயன்படுத்தி மீண்டும் முயலவும்.,LOW,draft
+authErrUploadFailed,Could not upload photos. Please try again.,ඡායාරූප උඩුගත කළ නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.,புகைப்படங்களைப் பதிவேற்ற முடியவில்லை. மீண்டும் முயலவும்.,LOW,draft
+authErrPhoneMismatch,Verified phone does not match the number you entered.,සත්‍යාපිත දුරකථනය ඔබ ඇතුළත් කළ අංකයට නොගැළපේ.,சரிபார்க்கப்பட்ட தொலைபேசி நீங்கள் உள்ளிட்ட எண்ணுடன் பொருந்தவில்லை.,LOW,draft
+authErrPhoneNotVerified,Verify your phone with OTP before registering.,ලියාපදිංචි වීමට පෙර OTP මඟින් දුරකථනය සත්‍යාපනය කරන්න.,பதிவு செய்வதற்கு முன் OTP மூலம் தொலைபேசியைச் சரிபார்க்கவும்.,LOW,draft
+authErrSessionMismatch,"Another phone session is active. Sign out, then try again.",වෙනත් දුරකථන සැසියක් සක්‍රියයි. ඉවත් වී නැවත උත්සාහ කරන්න.,மற்றொரு தொலைபேசி அமர்வு செயலில் உள்ளது. வெளியேறி மீண்டும் முயலவும்.,LOW,draft
+authErrVerificationTimeout,Phone verification timed out. Check your connection and try again.,දුරකථන සත්‍යාපනයේ කාලය ඉකුත් විය. සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.,தொலைபேசி சரிபார்ப்பு நேரம் முடிந்தது. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.,LOW,draft
+authErrSignInFailed,Sign-in failed. Request a new OTP and try again.,පුරනය අසාර්ථකයි. නව OTP එකක් ඉල්ලා නැවත උත්සාහ කරන්න.,உள்நுழைவு தோல்வி. புதிய OTP கோரி மீண்டும் முயலவும்.,LOW,draft
+authErrSignInUnavailable,Sign-in is temporarily unavailable. Try again later.,පුරනය තාවකාලිකව ලබා ගත නොහැක. පසුව උත්සාහ කරන්න.,உள்நுழைவு தற்காலிகமாக கிடைக்கவில்லை. பின்னர் முயலவும்.,LOW,draft
+authErrProfileSaveDenied,Could not save your rider profile. Sign in again and retry.,ඔබේ රයිඩර් පැතිකඩ සුරැකිය නොහැකි විය. නැවත පුරනය වී උත්සාහ කරන්න.,உங்கள் ரைடர் சுயவிவரத்தைச் சேமிக்க முடியவில்லை. மீண்டும் உள்நுழைந்து முயலவும்.,LOW,draft
+authErrProfileSaveFailed,Could not save your rider profile. Please try again.,ඔබේ රයිඩර් පැතිකඩ සුරැකිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.,உங்கள் ரைடர் சுயவிவரத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.,LOW,draft
+authErrOtpStartFailed,Could not start phone verification. Try again.,දුරකථන සත්‍යාපනය ආරම්භ කළ නොහැකි විය. නැවත උත්සාහ කරන්න.,தொலைபேசி சரிபார்ப்பைத் தொடங்க முடியவில்லை. மீண்டும் முயலவும்.,LOW,draft
+authErrOtpCompleteFailed,Could not complete phone sign-in. Try again.,දුරකථන පුරනය සම්පූර්ණ කළ නොහැකි විය. නැවත උත්සාහ කරන්න.,தொலைபேசி உள்நுழைவை முடிக்க முடியவில்லை. மீண்டும் முயலவும்.,LOW,draft
+authErrRegistrationDetailsLost,Your registration details were lost — this can happen if the app restarts while you are entering the OTP code. Please fill in your details and photos again.,ඔබේ ලියාපදිංචි විස්තර නැති විය — OTP කේතය ඇතුළත් කරන අතරතුර යෙදුම නැවත ආරම්භ වුවහොත් මෙය සිදු විය හැක. කරුණාකර ඔබේ විස්තර සහ ඡායාරූප නැවත ඇතුළත් කරන්න.,உங்கள் பதிவு விவரங்கள் இழக்கப்பட்டன — OTP குறியீட்டை உள்ளிடும்போது பயன்பாடு மீண்டும் தொடங்கினால் இது நிகழலாம். உங்கள் விவரங்களையும் புகைப்படங்களையும் மீண்டும் நிரப்பவும்.,LOW,draft
+valFullNameShort,Enter your full name (at least 2 characters).,ඔබේ සම්පූර්ණ නම ඇතුළත් කරන්න (අවම අකුරු 2ක්).,உங்கள் முழுப் பெயரை உள்ளிடவும் (குறைந்தது 2 எழுத்துகள்).,LOW,draft
+valPhoneInvalidRegister,Enter a valid mobile number (e.g. 771234567 or 0771234567).,වලංගු ජංගම අංකයක් ඇතුළත් කරන්න (උදා. 771234567 හෝ 0771234567).,செல்லுபடியான மொபைல் எண்ணை உள்ளிடவும் (எ.கா. 771234567 அல்லது 0771234567).,LOW,draft
+valPhoneInvalidLogin,Enter a valid mobile number (e.g. 771234567).,වලංගු ජංගම අංකයක් ඇතුළත් කරන්න (උදා. 771234567).,செல்லுபடியான மொபைல் எண்ணை உள்ளிடவும் (எ.கா. 771234567).,LOW,draft
+valOtpCodeInvalid,Enter the 6-digit code.,ඉලක්කම් 6 කේතය ඇතුළත් කරන්න.,6 இலக்கக் குறியீட்டை உள்ளிடவும்.,LOW,draft
+valNicInvalid,Enter a valid NIC (9 digits + V or 12 digits).,වලංගු NIC අංකයක් ඇතුළත් කරන්න (ඉලක්කම් 9 + V හෝ ඉලක්කම් 12).,செல்லுபடியான NIC ஐ உள்ளிடவும் (9 இலக்கங்கள் + V அல்லது 12 இலக்கங்கள்).,LOW,draft
+valVehicleTypeMissing,Select your vehicle type.,ඔබේ වාහන වර්ගය තෝරන්න.,உங்கள் வாகன வகையைத் தேர்ந்தெடுக்கவும்.,LOW,draft
+valVehicleNumberInvalid,Enter a valid vehicle number.,වලංගු වාහන අංකයක් ඇතුළත් කරන්න.,செல்லுபடியான வாகன எண்ணை உள்ளிடவும்.,LOW,draft
+valCityMissing,Enter your city.,ඔබේ නගරය ඇතුළත් කරන්න.,உங்கள் நகரத்தை உள்ளிடவும்.,LOW,draft
+valServiceTypesMissing,Select at least one job type you want to receive.,ඔබට ලැබීමට අවශ්‍ය අවම වශයෙන් එක් රැකියා වර්ගයක් තෝරන්න.,நீங்கள் பெற விரும்பும் குறைந்தது ஒரு வேலை வகையைத் தேர்ந்தெடுக்கவும்.,LOW,draft
+valProfilePhotoMissing,Add a profile photo.,පැතිකඩ ඡායාරූපයක් එක් කරන්න.,சுயவிவரப் புகைப்படத்தைச் சேர்க்கவும்.,LOW,draft
+valLicenseFrontMissing,Add a photo of the front of your driving license.,රියදුරු බලපත්‍රයේ ඉදිරිපස ඡායාරූපයක් එක් කරන්න.,ஓட்டுநர் உரிமத்தின் முன்பக்கப் புகைப்படத்தைச் சேர்க்கவும்.,LOW,draft
+valLicenseBackMissing,Add a photo of the back of your driving license.,රියදුරු බලපත්‍රයේ පසුපස ඡායාරූපයක් එක් කරන්න.,ஓட்டுநர் உரிமத்தின் பின்பக்கப் புகைப்படத்தைச் சேர்க்கவும்.,LOW,draft
+valVehiclePhotoFront,Add a front photo.,ඉදිරිපස ඡායාරූපයක් එක් කරන්න.,முன்பக்கப் புகைப்படத்தைச் சேர்க்கவும்.,LOW,draft
+valVehiclePhotoBack,Add a back photo.,පසුපස ඡායාරූපයක් එක් කරන්න.,பின்பக்கப் புகைப்படத்தைச் சேர்க்கவும்.,LOW,draft
+valVehiclePhotoLeft,Add a left side photo.,වම් පැත්තේ ඡායාරූපයක් එක් කරන්න.,இடது பக்கப் புகைப்படத்தைச் சேர்க்கவும்.,LOW,draft
+valVehiclePhotoRight,Add a right side photo.,දකුණු පැත්තේ ඡායාරූපයක් එක් කරන්න.,வலது பக்கப் புகைப்படத்தைச் சேர்க்கவும்.,LOW,draft
+valLicenseExpiryMissing,Select license expiry date.,බලපත්‍රය කල් ඉකුත් වන දිනය තෝරන්න.,உரிமம் காலாவதியாகும் தேதியைத் தேர்ந்தெடுக்கவும்.,LOW,draft
+valLicenseExpired,License must not be expired.,බලපත්‍රය කල් ඉකුත් වී නොතිබිය යුතුය.,உரிமம் காலாவதியாகியிருக்கக் கூடாது.,LOW,draft
+valInsurancePhotoMissing,Add a photo of your insurance.,ඔබේ රක්ෂණයේ ඡායාරූපයක් එක් කරන්න.,உங்கள் காப்பீட்டின் புகைப்படத்தைச் சேர்க்கவும்.,LOW,draft
+valInsuranceExpiryMissing,Select insurance expiry date.,රක්ෂණය කල් ඉකුත් වන දිනය තෝරන්න.,காப்பீடு காலாவதியாகும் தேதியைத் தேர்ந்தெடுக்கவும்.,LOW,draft
+valInsuranceExpired,Insurance must not be expired.,රක්ෂණය කල් ඉකුත් වී නොතිබිය යුතුය.,காப்பீடு காலாவதியாகியிருக்கக் கூடாது.,LOW,draft
+valRevenuePhotoMissing,Add a photo of your revenue license.,ඔබේ ආදායම් බලපත්‍රයේ ඡායාරූපයක් එක් කරන්න.,உங்கள் வருவாய் உரிமத்தின் புகைப்படத்தைச் சேர்க்கவும்.,LOW,draft
+valRevenueExpiryMissing,Select revenue license expiry date.,ආදායම් බලපත්‍රය කල් ඉකුත් වන දිනය තෝරන්න.,வருவாய் உரிமம் காலாவதியாகும் தேதியைத் தேர்ந்தெடுக்கவும்.,LOW,draft
+valRevenueExpired,Revenue license must not be expired.,ආදායම් බලපත්‍රය කල් ඉකුත් වී නොතිබිය යුතුය.,வருவாய் உரிமம் காலாவதியாகியிருக்கக் கூடாது.,LOW,draft
+vehicleSideFront,Front,ඉදිරිපස,முன்பக்கம்,LOW,draft
+vehicleSideBack,Back,පසුපස,பின்பக்கம்,LOW,draft
+vehicleSideLeft,Left side,වම් පැත්ත,இடது பக்கம்,LOW,draft
+vehicleSideRight,Right side,දකුණු පැත්ත,வலது பக்கம்,LOW,draft
+vehicleSideFrontHint,Clear front view of your vehicle,ඔබේ වාහනයේ පැහැදිලි ඉදිරිපස දර්ශනය,உங்கள் வாகனத்தின் தெளிவான முன்பக்கக் காட்சி,LOW,draft
+vehicleSideBackHint,Clear rear view of your vehicle,ඔබේ වාහනයේ පැහැදිලි පසුපස දර්ශනය,உங்கள் வாகனத்தின் தெளிவான பின்பக்கக் காட்சி,LOW,draft
+vehicleSideLeftHint,Clear left-side view,පැහැදිලි වම් පැති දර්ශනය,தெளிவான இடது பக்கக் காட்சி,LOW,draft
+vehicleSideRightHint,Clear right-side view,පැහැදිලි දකුණු පැති දර්ශනය,தெளிவான வலது பக்கக் காட்சி,LOW,draft

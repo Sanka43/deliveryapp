@@ -1,3 +1,5 @@
+import 'package:mnd_rider/features/auth/presentation/rider_auth_issue_text.dart';
+import 'package:mnd_rider/features/auth/domain/rider_auth_issue.dart';
 import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:async';
 
@@ -195,9 +197,9 @@ class _RiderOtpVerificationPageState
           otp: otp,
         );
     if (!mounted || !ok) {
-      final String? err = ref.read(riderPhoneAuthProvider).errorMessage;
+      final RiderAuthIssue? err = ref.read(riderPhoneAuthProvider).error;
       if (err != null && mounted) {
-        setState(() => _otpError = err);
+        setState(() => _otpError = context.l10n.authIssue(err));
       }
       return;
     }
@@ -277,8 +279,12 @@ class _RiderOtpVerificationPageState
     }
 
     if (verificationId == null || verificationId.isEmpty) {
-      final String? err = ref.read(riderPhoneAuthProvider).errorMessage;
-      _showSnack(err ?? context.l10n.couldNotResendOtp);
+      final RiderAuthIssue? err = ref.read(riderPhoneAuthProvider).error;
+      _showSnack(
+        err != null
+            ? context.l10n.authIssue(err)
+            : context.l10n.couldNotResendOtp,
+      );
       return;
     }
 
@@ -306,7 +312,9 @@ class _RiderOtpVerificationPageState
     final bool isRegisterIntent =
         auth.intent.trim().toLowerCase() == 'register';
     final String phoneLabel = _formatPhone(auth.e164Phone ?? '');
-    final String? errorText = _otpError ?? auth.errorMessage;
+    final String? errorText =
+        _otpError ??
+        (auth.error != null ? context.l10n.authIssue(auth.error!) : null);
     final bool keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     if (!auth.hasPendingOtpSession && !auth.isLoading) {

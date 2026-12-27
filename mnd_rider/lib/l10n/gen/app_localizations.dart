@@ -4347,6 +4347,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting for delivery offers nearby'**
   String get fgsIdleText;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number is not valid.'**
+  String get authErrInvalidPhone;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or expired OTP. Try again.'**
+  String get authErrInvalidOtp;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Still not registered'**
+  String get authErrNotRegistered;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'This number is already registered. Sign in instead.'**
+  String get authErrAlreadyRegistered;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Phone verification expired. Request a new OTP.'**
+  String get authErrVerificationExpired;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait and try again.'**
+  String get authErrTooManyAttempts;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send verification SMS. Try again.'**
+  String get authErrSmsSendFailed;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed.'**
+  String get authErrAuthFailed;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload photos. Try again or contact support.'**
+  String get authErrUploadDenied;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Photo upload was cancelled. Check your connection and try again.'**
+  String get authErrUploadCancelled;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Upload timed out. Use Wi‑Fi and try again.'**
+  String get authErrUploadTimeout;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload photos. Please try again.'**
+  String get authErrUploadFailed;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Verified phone does not match the number you entered.'**
+  String get authErrPhoneMismatch;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your phone with OTP before registering.'**
+  String get authErrPhoneNotVerified;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Another phone session is active. Sign out, then try again.'**
+  String get authErrSessionMismatch;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Phone verification timed out. Check your connection and try again.'**
+  String get authErrVerificationTimeout;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed. Request a new OTP and try again.'**
+  String get authErrSignInFailed;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in is temporarily unavailable. Try again later.'**
+  String get authErrSignInUnavailable;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your rider profile. Sign in again and retry.'**
+  String get authErrProfileSaveDenied;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your rider profile. Please try again.'**
+  String get authErrProfileSaveFailed;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start phone verification. Try again.'**
+  String get authErrOtpStartFailed;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete phone sign-in. Try again.'**
+  String get authErrOtpCompleteFailed;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Your registration details were lost — this can happen if the app restarts while you are entering the OTP code. Please fill in your details and photos again.'**
+  String get authErrRegistrationDetailsLost;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name (at least 2 characters).'**
+  String get valFullNameShort;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid mobile number (e.g. 771234567 or 0771234567).'**
+  String get valPhoneInvalidRegister;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid mobile number (e.g. 771234567).'**
+  String get valPhoneInvalidLogin;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code.'**
+  String get valOtpCodeInvalid;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid NIC (9 digits + V or 12 digits).'**
+  String get valNicInvalid;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Select your vehicle type.'**
+  String get valVehicleTypeMissing;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid vehicle number.'**
+  String get valVehicleNumberInvalid;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your city.'**
+  String get valCityMissing;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one job type you want to receive.'**
+  String get valServiceTypesMissing;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Add a profile photo.'**
+  String get valProfilePhotoMissing;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo of the front of your driving license.'**
+  String get valLicenseFrontMissing;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo of the back of your driving license.'**
+  String get valLicenseBackMissing;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Add a front photo.'**
+  String get valVehiclePhotoFront;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Add a back photo.'**
+  String get valVehiclePhotoBack;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Add a left side photo.'**
+  String get valVehiclePhotoLeft;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Add a right side photo.'**
+  String get valVehiclePhotoRight;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Select license expiry date.'**
+  String get valLicenseExpiryMissing;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'License must not be expired.'**
+  String get valLicenseExpired;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo of your insurance.'**
+  String get valInsurancePhotoMissing;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Select insurance expiry date.'**
+  String get valInsuranceExpiryMissing;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance must not be expired.'**
+  String get valInsuranceExpired;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo of your revenue license.'**
+  String get valRevenuePhotoMissing;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Select revenue license expiry date.'**
+  String get valRevenueExpiryMissing;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue license must not be expired.'**
+  String get valRevenueExpired;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get vehicleSideFront;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get vehicleSideBack;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Left side'**
+  String get vehicleSideLeft;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Right side'**
+  String get vehicleSideRight;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear front view of your vehicle'**
+  String get vehicleSideFrontHint;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear rear view of your vehicle'**
+  String get vehicleSideBackHint;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear left-side view'**
+  String get vehicleSideLeftHint;
+
+  /// Auth/registration error (T5b).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear right-side view'**
+  String get vehicleSideRightHint;
 }
 
 class _AppLocalizationsDelegate

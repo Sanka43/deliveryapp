@@ -1,25 +1,24 @@
 import 'dart:typed_data';
 
+import 'package:mnd_rider/features/auth/domain/rider_auth_issue.dart';
 import 'package:mnd_rider/features/auth/domain/rider_registration_form.dart';
 
 class RiderRegistrationValidationResult {
   const RiderRegistrationValidationResult({
-    this.fieldErrors = const <String, String>{},
+    this.fieldErrors = const <String, RiderAuthIssueCode>{},
   });
 
-  final Map<String, String> fieldErrors;
+  final Map<String, RiderAuthIssueCode> fieldErrors;
 
   bool get isValid => fieldErrors.isEmpty;
 
-  String? operator [](String key) => fieldErrors[key];
+  RiderAuthIssueCode? operator [](String key) => fieldErrors[key];
 }
 
 class RiderRegistrationValidator {
   const RiderRegistrationValidator();
 
-  static final RegExp _nicPattern = RegExp(
-    r'^(\d{9}[vVxX]|\d{12})$',
-  );
+  static final RegExp _nicPattern = RegExp(r'^(\d{9}[vVxX]|\d{12})$');
 
   /// Sri Lanka mobile: 9 digits starting with 7 (771234567) or leading 0 (0771234567).
   static final RegExp _phoneLocalPattern = RegExp(r'^(0)?7[0-9]{8}$');
@@ -51,97 +50,97 @@ class RiderRegistrationValidator {
     RiderRegistrationForm form,
     int step,
   ) {
-    final Set<String> keys =
-        step >= 0 && step < stepFieldKeys.length ? stepFieldKeys[step] : <String>{};
-    final Map<String, String> all = _collectErrors(form);
-    final Map<String, String> filtered = <String, String>{
-      for (final MapEntry<String, String> e in all.entries)
-        if (keys.contains(e.key)) e.key: e.value,
-    };
+    final Set<String> keys = step >= 0 && step < stepFieldKeys.length
+        ? stepFieldKeys[step]
+        : <String>{};
+    final Map<String, RiderAuthIssueCode> all = _collectErrors(form);
+    final Map<String, RiderAuthIssueCode> filtered =
+        <String, RiderAuthIssueCode>{
+          for (final MapEntry<String, RiderAuthIssueCode> e in all.entries)
+            if (keys.contains(e.key)) e.key: e.value,
+        };
     return RiderRegistrationValidationResult(fieldErrors: filtered);
   }
 
-  Map<String, String> _collectErrors(RiderRegistrationForm form) {
-    final Map<String, String> errors = <String, String>{};
+  Map<String, RiderAuthIssueCode> _collectErrors(RiderRegistrationForm form) {
+    final Map<String, RiderAuthIssueCode> errors =
+        <String, RiderAuthIssueCode>{};
 
     if (form.fullName.trim().length < 2) {
-      errors['fullName'] = 'Enter your full name (at least 2 characters).';
+      errors['fullName'] = RiderAuthIssueCode.fullNameShort;
     }
 
     if (!_phoneLocalPattern.hasMatch(form.phone.trim())) {
-      errors['phone'] =
-          'Enter a valid mobile number (e.g. 771234567 or 0771234567).';
+      errors['phone'] = RiderAuthIssueCode.phoneInvalidRegister;
     }
 
     if (!_nicPattern.hasMatch(form.nicNumber.trim())) {
-      errors['nicNumber'] = 'Enter a valid NIC (9 digits + V or 12 digits).';
+      errors['nicNumber'] = RiderAuthIssueCode.nicInvalid;
     }
 
     if (form.vehicleType == null) {
-      errors['vehicleType'] = 'Select your vehicle type.';
+      errors['vehicleType'] = RiderAuthIssueCode.vehicleTypeMissing;
     }
 
     if (form.vehicleNumber.trim().length < 3) {
-      errors['vehicleNumber'] = 'Enter a valid vehicle number.';
+      errors['vehicleNumber'] = RiderAuthIssueCode.vehicleNumberInvalid;
     }
 
     if (form.city.trim().length < 2) {
-      errors['city'] = 'Enter your city.';
+      errors['city'] = RiderAuthIssueCode.cityMissing;
     }
 
     if (form.serviceTypes.isEmpty) {
-      errors['serviceTypes'] =
-          'Select at least one job type you want to receive.';
+      errors['serviceTypes'] = RiderAuthIssueCode.serviceTypesMissing;
     }
 
     if (form.profilePhotoBytes == null || form.profilePhotoBytes!.isEmpty) {
-      errors['profilePhoto'] = 'Add a profile photo.';
+      errors['profilePhoto'] = RiderAuthIssueCode.profilePhotoMissing;
     }
 
     if (form.licensePhotoFrontBytes == null ||
         form.licensePhotoFrontBytes!.isEmpty) {
-      errors['licensePhotoFront'] =
-          'Add a photo of the front of your driving license.';
+      errors['licensePhotoFront'] = RiderAuthIssueCode.licenseFrontMissing;
     }
 
     if (form.licensePhotoBackBytes == null ||
         form.licensePhotoBackBytes!.isEmpty) {
-      errors['licensePhotoBack'] =
-          'Add a photo of the back of your driving license.';
+      errors['licensePhotoBack'] = RiderAuthIssueCode.licenseBackMissing;
     }
 
     for (final RiderVehiclePhotoSide side in RiderVehiclePhotoSide.values) {
       final Uint8List? bytes = form.vehiclePhotoBytesFor(side);
       if (bytes == null || bytes.isEmpty) {
-        errors[side.fieldErrorKey] = 'Add a ${side.label.toLowerCase()} photo.';
+        errors[side.fieldErrorKey] = side.missingPhotoIssue;
       }
     }
 
     if (form.licenseExpiresAt == null) {
-      errors['licenseExpiresAt'] = 'Select license expiry date.';
+      errors['licenseExpiresAt'] = RiderAuthIssueCode.licenseExpiryMissing;
     } else if (!_isFutureOrToday(form.licenseExpiresAt!)) {
-      errors['licenseExpiresAt'] = 'License must not be expired.';
+      errors['licenseExpiresAt'] = RiderAuthIssueCode.licenseExpired;
     }
 
     if (form.insurancePhotoBytes == null || form.insurancePhotoBytes!.isEmpty) {
-      errors['insurancePhoto'] = 'Add a photo of your insurance.';
+      errors['insurancePhoto'] = RiderAuthIssueCode.insurancePhotoMissing;
     }
 
     if (form.insuranceExpiresAt == null) {
-      errors['insuranceExpiresAt'] = 'Select insurance expiry date.';
+      errors['insuranceExpiresAt'] = RiderAuthIssueCode.insuranceExpiryMissing;
     } else if (!_isFutureOrToday(form.insuranceExpiresAt!)) {
-      errors['insuranceExpiresAt'] = 'Insurance must not be expired.';
+      errors['insuranceExpiresAt'] = RiderAuthIssueCode.insuranceExpired;
     }
 
     if (form.revenueLicensePhotoBytes == null ||
         form.revenueLicensePhotoBytes!.isEmpty) {
-      errors['revenueLicensePhoto'] = 'Add a photo of your revenue license.';
+      errors['revenueLicensePhoto'] = RiderAuthIssueCode.revenuePhotoMissing;
     }
 
     if (form.revenueLicenseExpiresAt == null) {
-      errors['revenueLicenseExpiresAt'] = 'Select revenue license expiry date.';
+      errors['revenueLicenseExpiresAt'] =
+          RiderAuthIssueCode.revenueExpiryMissing;
     } else if (!_isFutureOrToday(form.revenueLicenseExpiresAt!)) {
-      errors['revenueLicenseExpiresAt'] = 'Revenue license must not be expired.';
+      errors['revenueLicenseExpiresAt'] = RiderAuthIssueCode.revenueExpired;
     }
 
     return errors;
@@ -154,17 +153,17 @@ class RiderRegistrationValidator {
     return !day.isBefore(today);
   }
 
-  String? validatePhoneLogin(String localDigits) {
+  RiderAuthIssueCode? validatePhoneLogin(String localDigits) {
     if (!_phoneLocalPattern.hasMatch(localDigits.trim())) {
-      return 'Enter a valid mobile number (e.g. 771234567).';
+      return RiderAuthIssueCode.phoneInvalidLogin;
     }
     return null;
   }
 
-  String? validateOtp(String code) {
+  RiderAuthIssueCode? validateOtp(String code) {
     final String trimmed = code.trim();
     if (!RegExp(r'^\d{6}$').hasMatch(trimmed)) {
-      return 'Enter the 6-digit code.';
+      return RiderAuthIssueCode.otpCodeInvalid;
     }
     return null;
   }

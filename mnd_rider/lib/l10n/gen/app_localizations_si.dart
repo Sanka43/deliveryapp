@@ -2416,4 +2416,198 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get fgsIdleText => 'ළඟපාත බෙදාහැරීම් ඇණවුම් බලාපොරොත්තුවෙන්';
+
+  @override
+  String get authErrInvalidPhone => 'මෙම දුරකථන අංකය වලංගු නැත.';
+
+  @override
+  String get authErrInvalidOtp =>
+      'OTP වැරදියි හෝ කල් ඉකුත් වී ඇත. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authErrNotRegistered => 'තවමත් ලියාපදිංචි වී නැත';
+
+  @override
+  String get authErrAlreadyRegistered =>
+      'මෙම අංකය දැනටමත් ලියාපදිංචියි. ඒ වෙනුවට පුරනය වන්න.';
+
+  @override
+  String get authErrVerificationExpired =>
+      'දුරකථන සත්‍යාපනය කල් ඉකුත් විය. නව OTP එකක් ඉල්ලන්න.';
+
+  @override
+  String get authErrTooManyAttempts =>
+      'උත්සාහයන් වැඩියි. මඳක් රැඳී නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authErrSmsSendFailed =>
+      'සත්‍යාපන SMS යැවිය නොහැකි විය. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authErrAuthFailed => 'සත්‍යාපනය අසාර්ථක විය.';
+
+  @override
+  String get authErrUploadDenied =>
+      'ඡායාරූප උඩුගත කළ නොහැකි විය. නැවත උත්සාහ කරන්න හෝ සහාය අමතන්න.';
+
+  @override
+  String get authErrUploadCancelled =>
+      'ඡායාරූප උඩුගත කිරීම අවලංගු විය. සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authErrUploadTimeout =>
+      'උඩුගත කිරීමේ කාලය ඉකුත් විය. Wi‑Fi භාවිතා කර නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authErrUploadFailed =>
+      'ඡායාරූප උඩුගත කළ නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authErrPhoneMismatch =>
+      'සත්‍යාපිත දුරකථනය ඔබ ඇතුළත් කළ අංකයට නොගැළපේ.';
+
+  @override
+  String get authErrPhoneNotVerified =>
+      'ලියාපදිංචි වීමට පෙර OTP මඟින් දුරකථනය සත්‍යාපනය කරන්න.';
+
+  @override
+  String get authErrSessionMismatch =>
+      'වෙනත් දුරකථන සැසියක් සක්‍රියයි. ඉවත් වී නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authErrVerificationTimeout =>
+      'දුරකථන සත්‍යාපනයේ කාලය ඉකුත් විය. සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authErrSignInFailed =>
+      'පුරනය අසාර්ථකයි. නව OTP එකක් ඉල්ලා නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authErrSignInUnavailable =>
+      'පුරනය තාවකාලිකව ලබා ගත නොහැක. පසුව උත්සාහ කරන්න.';
+
+  @override
+  String get authErrProfileSaveDenied =>
+      'ඔබේ රයිඩර් පැතිකඩ සුරැකිය නොහැකි විය. නැවත පුරනය වී උත්සාහ කරන්න.';
+
+  @override
+  String get authErrProfileSaveFailed =>
+      'ඔබේ රයිඩර් පැතිකඩ සුරැකිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authErrOtpStartFailed =>
+      'දුරකථන සත්‍යාපනය ආරම්භ කළ නොහැකි විය. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authErrOtpCompleteFailed =>
+      'දුරකථන පුරනය සම්පූර්ණ කළ නොහැකි විය. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authErrRegistrationDetailsLost =>
+      'ඔබේ ලියාපදිංචි විස්තර නැති විය — OTP කේතය ඇතුළත් කරන අතරතුර යෙදුම නැවත ආරම්භ වුවහොත් මෙය සිදු විය හැක. කරුණාකර ඔබේ විස්තර සහ ඡායාරූප නැවත ඇතුළත් කරන්න.';
+
+  @override
+  String get valFullNameShort =>
+      'ඔබේ සම්පූර්ණ නම ඇතුළත් කරන්න (අවම අකුරු 2ක්).';
+
+  @override
+  String get valPhoneInvalidRegister =>
+      'වලංගු ජංගම අංකයක් ඇතුළත් කරන්න (උදා. 771234567 හෝ 0771234567).';
+
+  @override
+  String get valPhoneInvalidLogin =>
+      'වලංගු ජංගම අංකයක් ඇතුළත් කරන්න (උදා. 771234567).';
+
+  @override
+  String get valOtpCodeInvalid => 'ඉලක්කම් 6 කේතය ඇතුළත් කරන්න.';
+
+  @override
+  String get valNicInvalid =>
+      'වලංගු NIC අංකයක් ඇතුළත් කරන්න (ඉලක්කම් 9 + V හෝ ඉලක්කම් 12).';
+
+  @override
+  String get valVehicleTypeMissing => 'ඔබේ වාහන වර්ගය තෝරන්න.';
+
+  @override
+  String get valVehicleNumberInvalid => 'වලංගු වාහන අංකයක් ඇතුළත් කරන්න.';
+
+  @override
+  String get valCityMissing => 'ඔබේ නගරය ඇතුළත් කරන්න.';
+
+  @override
+  String get valServiceTypesMissing =>
+      'ඔබට ලැබීමට අවශ්‍ය අවම වශයෙන් එක් රැකියා වර්ගයක් තෝරන්න.';
+
+  @override
+  String get valProfilePhotoMissing => 'පැතිකඩ ඡායාරූපයක් එක් කරන්න.';
+
+  @override
+  String get valLicenseFrontMissing =>
+      'රියදුරු බලපත්‍රයේ ඉදිරිපස ඡායාරූපයක් එක් කරන්න.';
+
+  @override
+  String get valLicenseBackMissing =>
+      'රියදුරු බලපත්‍රයේ පසුපස ඡායාරූපයක් එක් කරන්න.';
+
+  @override
+  String get valVehiclePhotoFront => 'ඉදිරිපස ඡායාරූපයක් එක් කරන්න.';
+
+  @override
+  String get valVehiclePhotoBack => 'පසුපස ඡායාරූපයක් එක් කරන්න.';
+
+  @override
+  String get valVehiclePhotoLeft => 'වම් පැත්තේ ඡායාරූපයක් එක් කරන්න.';
+
+  @override
+  String get valVehiclePhotoRight => 'දකුණු පැත්තේ ඡායාරූපයක් එක් කරන්න.';
+
+  @override
+  String get valLicenseExpiryMissing => 'බලපත්‍රය කල් ඉකුත් වන දිනය තෝරන්න.';
+
+  @override
+  String get valLicenseExpired => 'බලපත්‍රය කල් ඉකුත් වී නොතිබිය යුතුය.';
+
+  @override
+  String get valInsurancePhotoMissing => 'ඔබේ රක්ෂණයේ ඡායාරූපයක් එක් කරන්න.';
+
+  @override
+  String get valInsuranceExpiryMissing => 'රක්ෂණය කල් ඉකුත් වන දිනය තෝරන්න.';
+
+  @override
+  String get valInsuranceExpired => 'රක්ෂණය කල් ඉකුත් වී නොතිබිය යුතුය.';
+
+  @override
+  String get valRevenuePhotoMissing =>
+      'ඔබේ ආදායම් බලපත්‍රයේ ඡායාරූපයක් එක් කරන්න.';
+
+  @override
+  String get valRevenueExpiryMissing =>
+      'ආදායම් බලපත්‍රය කල් ඉකුත් වන දිනය තෝරන්න.';
+
+  @override
+  String get valRevenueExpired => 'ආදායම් බලපත්‍රය කල් ඉකුත් වී නොතිබිය යුතුය.';
+
+  @override
+  String get vehicleSideFront => 'ඉදිරිපස';
+
+  @override
+  String get vehicleSideBack => 'පසුපස';
+
+  @override
+  String get vehicleSideLeft => 'වම් පැත්ත';
+
+  @override
+  String get vehicleSideRight => 'දකුණු පැත්ත';
+
+  @override
+  String get vehicleSideFrontHint => 'ඔබේ වාහනයේ පැහැදිලි ඉදිරිපස දර්ශනය';
+
+  @override
+  String get vehicleSideBackHint => 'ඔබේ වාහනයේ පැහැදිලි පසුපස දර්ශනය';
+
+  @override
+  String get vehicleSideLeftHint => 'පැහැදිලි වම් පැති දර්ශනය';
+
+  @override
+  String get vehicleSideRightHint => 'පැහැදිලි දකුණු පැති දර්ශනය';
 }

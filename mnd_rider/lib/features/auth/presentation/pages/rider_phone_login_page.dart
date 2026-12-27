@@ -1,3 +1,5 @@
+import 'package:mnd_rider/features/auth/presentation/rider_auth_issue_text.dart';
+import 'package:mnd_rider/features/auth/domain/rider_auth_issue.dart';
 import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -54,12 +56,12 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
     if (!mounted) {
       return;
     }
-    final String? error = ref.read(riderPhoneAuthProvider).errorMessage;
+    final RiderAuthIssue? error = ref.read(riderPhoneAuthProvider).error;
     if (error != null) {
-      if (_isNotRegisteredError(error)) {
+      if (error.isNotRegistered) {
         _showSnack(context.l10n.numberNotRegistered);
       } else {
-        _showSnack(error);
+        _showSnack(context.l10n.authIssue(error));
       }
       return;
     }
@@ -81,20 +83,17 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
     context.push(RoutePaths.register);
   }
 
-  bool _isNotRegisteredError(String? message) {
-    if (message == null) {
-      return false;
-    }
-    final String lower = message.toLowerCase();
-    return lower.contains('still not registered') ||
-        lower.contains('not registered');
+  String? _validatePhone(BuildContext context, String? value) {
+    final RiderAuthIssueCode? code = const RiderRegistrationValidator()
+        .validatePhoneLogin(value ?? '');
+    return code == null ? null : context.l10n.authIssueCode(code);
   }
 
   @override
   Widget build(BuildContext context) {
     final RiderPhoneAuthState auth = ref.watch(riderPhoneAuthProvider);
     final bool busy = auth.isLoading;
-    final bool notRegistered = _isNotRegisteredError(auth.errorMessage);
+    final bool notRegistered = auth.error?.isNotRegistered ?? false;
     final bool keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -163,13 +162,12 @@ class _RiderPhoneLoginPageState extends ConsumerState<RiderPhoneLoginPage> {
                                     prefixIcon: const _CountryCodePrefix(),
                                   ),
                                   validator: (String? value) =>
-                                      const RiderRegistrationValidator()
-                                          .validatePhoneLogin(value ?? ''),
+                                      _validatePhone(context, value),
                                 ),
-                                if (auth.errorMessage != null) ...<Widget>[
+                                if (auth.error != null) ...<Widget>[
                                   const SizedBox(height: AppSpacing.md),
                                   Text(
-                                    auth.errorMessage!,
+                                    context.l10n.authIssue(auth.error!),
                                     style: GoogleFonts.plusJakartaSans(
                                       color: AppColors.errorRed,
                                       fontSize: 13,

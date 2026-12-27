@@ -1,3 +1,5 @@
+import 'package:mnd_rider/features/auth/domain/rider_auth_issue.dart';
+import 'package:mnd_rider/features/auth/presentation/rider_auth_issue_text.dart';
 import 'package:mnd_rider/l10n/l10n.dart';
 import 'dart:typed_data';
 
@@ -68,7 +70,10 @@ class _RiderEditProfilePageState extends ConsumerState<RiderEditProfilePage> {
   }
 
   String? _fieldError(String key) {
-    return ref.watch(riderProfileEditProvider(_seed)).fieldErrors[key];
+    final RiderAuthIssueCode? code = ref
+        .watch(riderProfileEditProvider(_seed))
+        .fieldErrors[key];
+    return code == null ? null : context.l10n.authIssueCode(code);
   }
 
   Future<void> _save() async {

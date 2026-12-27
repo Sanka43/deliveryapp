@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:mnd_rider/features/auth/domain/rider_auth_issue.dart';
 import 'package:mnd_rider/features/auth/domain/rider_service_type.dart';
 import 'package:mnd_rider/features/auth/domain/rider_vehicle_type.dart';
 
@@ -12,31 +13,12 @@ enum RiderVehiclePhotoSide {
 
   String get firestoreKey => name;
 
-  String get label {
-    switch (this) {
-      case RiderVehiclePhotoSide.front:
-        return 'Front';
-      case RiderVehiclePhotoSide.back:
-        return 'Back';
-      case RiderVehiclePhotoSide.left:
-        return 'Left side';
-      case RiderVehiclePhotoSide.right:
-        return 'Right side';
-    }
-  }
-
-  String get hint {
-    switch (this) {
-      case RiderVehiclePhotoSide.front:
-        return 'Clear front view of your vehicle';
-      case RiderVehiclePhotoSide.back:
-        return 'Clear rear view of your vehicle';
-      case RiderVehiclePhotoSide.left:
-        return 'Clear left-side view';
-      case RiderVehiclePhotoSide.right:
-        return 'Clear right-side view';
-    }
-  }
+  RiderAuthIssueCode get missingPhotoIssue => switch (this) {
+    RiderVehiclePhotoSide.front => RiderAuthIssueCode.vehiclePhotoFrontMissing,
+    RiderVehiclePhotoSide.back => RiderAuthIssueCode.vehiclePhotoBackMissing,
+    RiderVehiclePhotoSide.left => RiderAuthIssueCode.vehiclePhotoLeftMissing,
+    RiderVehiclePhotoSide.right => RiderAuthIssueCode.vehiclePhotoRightMissing,
+  };
 
   String get fieldErrorKey => 'vehiclePhoto_$name';
 }
@@ -111,12 +93,11 @@ class RiderRegistrationForm {
     }
   }
 
-  bool get hasAllVehiclePhotos => RiderVehiclePhotoSide.values.every(
-        (RiderVehiclePhotoSide side) {
-          final Uint8List? bytes = vehiclePhotoBytesFor(side);
-          return bytes != null && bytes.isNotEmpty;
-        },
-      );
+  bool get hasAllVehiclePhotos =>
+      RiderVehiclePhotoSide.values.every((RiderVehiclePhotoSide side) {
+        final Uint8List? bytes = vehiclePhotoBytesFor(side);
+        return bytes != null && bytes.isNotEmpty;
+      });
 
   RiderRegistrationForm copyWith({
     String? fullName,
@@ -159,8 +140,9 @@ class RiderRegistrationForm {
       vehicleType: vehicleType ?? this.vehicleType,
       vehicleNumber: vehicleNumber ?? this.vehicleNumber,
       city: city ?? this.city,
-      profilePhotoBytes:
-          clearProfilePhoto ? null : (profilePhotoBytes ?? this.profilePhotoBytes),
+      profilePhotoBytes: clearProfilePhoto
+          ? null
+          : (profilePhotoBytes ?? this.profilePhotoBytes),
       licensePhotoFrontBytes: clearLicensePhotoFront
           ? null
           : (licensePhotoFrontBytes ?? this.licensePhotoFrontBytes),

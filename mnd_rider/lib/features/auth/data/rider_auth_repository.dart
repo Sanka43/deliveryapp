@@ -8,21 +8,21 @@ import 'package:mnd_rider/app/providers/firebase_providers.dart';
 import 'package:mnd_rider/core/constants/firebase_collections.dart';
 import 'package:mnd_rider/core/services/analytics_service.dart';
 import 'package:mnd_rider/core/services/firebase/firebase_storage_service.dart';
-import 'package:mnd_rider/core/utils/user_facing_error.dart';
 import 'package:mnd_rider/features/auth/data/rider_registration_validator.dart';
+import 'package:mnd_rider/features/auth/domain/rider_auth_issue.dart';
 import 'package:mnd_rider/features/auth/domain/rider_profile_document.dart';
 import 'package:mnd_rider/features/auth/domain/rider_registration_form.dart';
 import 'package:mnd_rider/features/auth/domain/rider_service_type.dart';
 
 final Provider<RiderAuthRepository> riderAuthRepositoryProvider =
     Provider<RiderAuthRepository>((Ref ref) {
-  return RiderAuthRepository(
-    auth: ref.watch(firebaseAuthProvider),
-    firestore: ref.watch(firestoreProvider),
-    storage: ref.watch(firebaseStorageServiceProvider),
-    functions: ref.watch(firebaseFunctionsProvider),
-  );
-});
+      return RiderAuthRepository(
+        auth: ref.watch(firebaseAuthProvider),
+        firestore: ref.watch(firestoreProvider),
+        storage: ref.watch(firebaseStorageServiceProvider),
+        functions: ref.watch(firebaseFunctionsProvider),
+      );
+    });
 
 class RiderAuthRepository {
   RiderAuthRepository({
@@ -30,10 +30,10 @@ class RiderAuthRepository {
     required FirebaseFirestore firestore,
     required FirebaseStorageService storage,
     required FirebaseFunctions functions,
-  })  : _auth = auth,
-        _firestore = firestore,
-        _storage = storage,
-        _functions = functions;
+  }) : _auth = auth,
+       _firestore = firestore,
+       _storage = storage,
+       _functions = functions;
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
@@ -46,7 +46,9 @@ class RiderAuthRepository {
   User? get currentUser => _auth.currentUser;
 
   Future<RiderProfileDocument?> fetchRiderProfile(String uid) async {
-    final DocumentSnapshot<Map<String, dynamic>> snap = await _riders.doc(uid).get();
+    final DocumentSnapshot<Map<String, dynamic>> snap = await _riders
+        .doc(uid)
+        .get();
     if (!snap.exists || snap.data() == null) {
       return null;
     }
@@ -54,14 +56,14 @@ class RiderAuthRepository {
   }
 
   Stream<RiderProfileDocument?> watchRiderProfile(String uid) {
-    return _riders.doc(uid).snapshots().map(
-      (DocumentSnapshot<Map<String, dynamic>> snap) {
-        if (!snap.exists || snap.data() == null) {
-          return null;
-        }
-        return RiderProfileDocument.fromFirestore(snap.id, snap.data()!);
-      },
-    );
+    return _riders.doc(uid).snapshots().map((
+      DocumentSnapshot<Map<String, dynamic>> snap,
+    ) {
+      if (!snap.exists || snap.data() == null) {
+        return null;
+      }
+      return RiderProfileDocument.fromFirestore(snap.id, snap.data()!);
+    });
   }
 
   /// Requests an OTP via SMSlenz Cloud Function. Returns server `sessionId`.
@@ -73,10 +75,7 @@ class RiderAuthRepository {
   }) async {
     final HttpsCallableResult<dynamic> result = await _functions
         .httpsCallable('requestPhoneOtp')
-        .call(<String, dynamic>{
-      'phone': e164Phone,
-      'purpose': purpose,
-    });
+        .call(<String, dynamic>{'phone': e164Phone, 'purpose': purpose});
     final Object? data = result.data;
     if (data is Map) {
       final Object? sessionId = data['sessionId'];
@@ -84,10 +83,7 @@ class RiderAuthRepository {
         return sessionId;
       }
     }
-    throw FirebaseAuthException(
-      code: 'internal-error',
-      message: 'Could not start phone verification. Try again.',
-    );
+    throw FirebaseAuthException(code: 'otp-start-failed');
   }
 
   Future<void> verifyPhoneOtp({
@@ -96,19 +92,16 @@ class RiderAuthRepository {
     required String e164Phone,
   }) async {
     if (verificationId.isEmpty) {
-      throw FirebaseAuthException(
-        code: 'invalid-verification-id',
-        message: 'Phone verification expired. Request a new OTP.',
-      );
+      throw FirebaseAuthException(code: 'invalid-verification-id');
     }
 
     final HttpsCallableResult<dynamic> result = await _functions
         .httpsCallable('verifyPhoneOtp')
         .call(<String, dynamic>{
-      'phone': e164Phone,
-      'otp': smsCode.trim(),
-      'sessionId': verificationId,
-    });
+          'phone': e164Phone,
+          'otp': smsCode.trim(),
+          'sessionId': verificationId,
+        });
 
     final Object? data = result.data;
     String? customToken;
@@ -119,10 +112,7 @@ class RiderAuthRepository {
       }
     }
     if (customToken == null) {
-      throw FirebaseAuthException(
-        code: 'internal-error',
-        message: 'Could not complete phone sign-in. Try again.',
-      );
+      throw FirebaseAuthException(code: 'otp-complete-failed');
     }
 
     await _auth.signInWithCustomToken(customToken);
@@ -135,10 +125,7 @@ class RiderAuthRepository {
     // Custom token already signed the rider in. Do not throw phone-mismatch
     // after the OTP was consumed — phoneNumber can lag on custom tokens.
     if (_auth.currentUser == null) {
-      throw FirebaseAuthException(
-        code: 'internal-error',
-        message: 'Could not complete phone sign-in. Try again.',
-      );
+      throw FirebaseAuthException(code: 'otp-complete-failed');
     }
   }
 
@@ -155,29 +142,20 @@ class RiderAuthRepository {
     final String e164 = normalizeSriLankaPhone('+94', form.phone);
     final User? current = _auth.currentUser;
     if (current == null) {
-      throw FirebaseAuthException(
-        code: 'phone-not-verified',
-        message: 'Verify your phone with OTP before registering.',
-      );
+      throw FirebaseAuthException(code: 'phone-not-verified');
     }
     // Custom-token sign-in can leave phoneNumber empty briefly; only reject
     // when Auth already has a *different* number.
     if (isPhoneVerifiedFor(e164) == false &&
         (current.phoneNumber?.trim().isNotEmpty ?? false)) {
-      throw FirebaseAuthException(
-        code: 'phone-not-verified',
-        message: 'Verify your phone with OTP before registering.',
-      );
+      throw FirebaseAuthException(code: 'phone-not-verified');
     }
 
     final User user = current;
 
     final RiderProfileDocument? existing = await fetchRiderProfile(user.uid);
     if (existing != null && existing.isRegistrationComplete) {
-      throw FirebaseAuthException(
-        code: 'already-exists',
-        message: 'This number is already registered. Sign in instead.',
-      );
+      throw FirebaseAuthException(code: 'already-exists');
     }
 
     await user.updateDisplayName(form.fullName.trim());
@@ -187,7 +165,8 @@ class RiderAuthRepository {
 
     // Upload all photos concurrently — sequential uploads of 9 photos made
     // the submitting screen hang for a long time on mobile data.
-    final List<RiderVehiclePhotoSide> vehicleSides = RiderVehiclePhotoSide.values;
+    final List<RiderVehiclePhotoSide> vehicleSides =
+        RiderVehiclePhotoSide.values;
     final List<String> urls = await Future.wait(<Future<String>>[
       _storage.uploadRiderProfilePhoto(
         riderId: user.uid,
@@ -227,7 +206,8 @@ class RiderAuthRepository {
       for (int i = 0; i < vehicleSides.length; i++)
         vehicleSides[i].firestoreKey: urls[5 + i],
     };
-    final String vehicleUrl = vehiclePhotoUrls[RiderVehiclePhotoSide.front.firestoreKey]!;
+    final String vehicleUrl =
+        vehiclePhotoUrls[RiderVehiclePhotoSide.front.firestoreKey]!;
 
     // Fresh ID token so Firestore rules can see phone_number / phoneVerified.
     await user.getIdToken(true);
@@ -286,92 +266,76 @@ class RiderAuthRepository {
 
   Future<void> signOut() => _auth.signOut();
 
-  static String mapAuthError(Object e) {
+  static RiderAuthIssue mapAuthError(Object e) {
+    RiderAuthIssue server(RiderAuthIssueCode fallback) {
+      final String? msg = (e as FirebaseFunctionsException).message?.trim();
+      return RiderAuthIssue(
+        fallback,
+        serverMessage: msg != null && msg.isNotEmpty ? msg : null,
+      );
+    }
+
     if (e is FirebaseFunctionsException) {
       switch (e.code) {
         case 'invalid-argument':
-          return e.message?.trim().isNotEmpty == true
-              ? e.message!.trim()
-              : 'This phone number is not valid.';
+          return server(RiderAuthIssueCode.invalidPhone);
         case 'permission-denied':
-          return 'Invalid or expired OTP. Try again.';
+          return const RiderAuthIssue(RiderAuthIssueCode.invalidOtp);
         case 'not-found':
-          return e.message?.trim().isNotEmpty == true
-              ? e.message!.trim()
-              : 'Still not registered';
+          return server(RiderAuthIssueCode.notRegistered);
         case 'already-exists':
-          return e.message?.trim().isNotEmpty == true
-              ? e.message!.trim()
-              : 'This number is already registered. Sign in instead.';
+          return server(RiderAuthIssueCode.alreadyRegistered);
         case 'failed-precondition':
         case 'deadline-exceeded':
-          return e.message?.trim().isNotEmpty == true
-              ? e.message!.trim()
-              : 'Phone verification expired. Request a new OTP.';
+          return server(RiderAuthIssueCode.verificationExpired);
         case 'resource-exhausted':
-          return e.message?.trim().isNotEmpty == true
-              ? e.message!.trim()
-              : 'Too many attempts. Please wait and try again.';
+          return server(RiderAuthIssueCode.tooManyAttempts);
         case 'unavailable':
-          return e.message?.trim().isNotEmpty == true
-              ? e.message!.trim()
-              : 'Could not send verification SMS. Try again.';
+          return server(RiderAuthIssueCode.smsSendFailed);
         default:
-          return e.message?.trim().isNotEmpty == true
-              ? e.message!.trim()
-              : 'Authentication failed.';
+          return server(RiderAuthIssueCode.authFailed);
       }
     }
     if (e is FirebaseException && e.plugin == 'firebase_storage') {
       switch (e.code) {
         case 'unauthorized':
         case 'permission-denied':
-          return 'Could not upload photos. Try again or contact support.';
+          return const RiderAuthIssue(RiderAuthIssueCode.uploadDenied);
         case 'canceled':
-          return 'Photo upload was cancelled. Check your connection and try again.';
+          return const RiderAuthIssue(RiderAuthIssueCode.uploadCancelled);
         case 'retry-limit-exceeded':
-          return 'Upload timed out. Use Wi‑Fi and try again.';
+          return const RiderAuthIssue(RiderAuthIssueCode.uploadTimeout);
         default:
-          return e.message ?? 'Could not upload photos. Please try again.';
+          return const RiderAuthIssue(RiderAuthIssueCode.uploadFailed);
       }
     }
     if (e is FirebaseAuthException) {
-      switch (e.code) {
-        case 'invalid-phone-number':
-          return 'This phone number is not valid.';
-        case 'invalid-verification-code':
-          return 'Invalid or expired OTP. Try again.';
-        case 'invalid-verification-id':
-          return 'Phone verification expired. Request a new OTP.';
-        case 'phone-mismatch':
-          return 'Verified phone does not match the number you entered.';
-        case 'too-many-requests':
-          return 'Too many attempts. Please wait and try again.';
-        case 'phone-not-verified':
-          return 'Verify your phone with OTP before registering.';
-        case 'session-mismatch':
-          return 'Another phone session is active. Sign out, then try again.';
-        case 'timeout':
-          return 'Phone verification timed out. Check your connection and try again.';
-        case 'invalid-custom-token':
-        case 'custom-token-mismatch':
-          return 'Sign-in failed. Request a new OTP and try again.';
-        case 'operation-not-allowed':
-          return 'Sign-in is temporarily unavailable. Try again later.';
-        case 'already-exists':
-          return 'This number is already registered. Sign in instead.';
-        default:
-          return e.message ?? 'Authentication failed.';
-      }
+      final RiderAuthIssueCode code = switch (e.code) {
+        'invalid-phone-number' => RiderAuthIssueCode.invalidPhone,
+        'invalid-verification-code' => RiderAuthIssueCode.invalidOtp,
+        'invalid-verification-id' => RiderAuthIssueCode.verificationExpired,
+        'phone-mismatch' => RiderAuthIssueCode.phoneMismatch,
+        'too-many-requests' => RiderAuthIssueCode.tooManyAttempts,
+        'phone-not-verified' => RiderAuthIssueCode.phoneNotVerified,
+        'session-mismatch' => RiderAuthIssueCode.sessionMismatch,
+        'timeout' => RiderAuthIssueCode.verificationTimeout,
+        'invalid-custom-token' ||
+        'custom-token-mismatch' => RiderAuthIssueCode.signInFailed,
+        'operation-not-allowed' => RiderAuthIssueCode.signInUnavailable,
+        'already-exists' => RiderAuthIssueCode.alreadyRegistered,
+        'otp-start-failed' => RiderAuthIssueCode.otpStartFailed,
+        'otp-complete-failed' => RiderAuthIssueCode.otpCompleteFailed,
+        _ => RiderAuthIssueCode.authFailed,
+      };
+      return RiderAuthIssue(code);
     }
     if (e is FirebaseException && e.plugin == 'cloud_firestore') {
-      switch (e.code) {
-        case 'permission-denied':
-          return 'Could not save your rider profile. Sign in again and retry.';
-        default:
-          return e.message ?? 'Could not save your rider profile. Please try again.';
-      }
+      return RiderAuthIssue(
+        e.code == 'permission-denied'
+            ? RiderAuthIssueCode.profileSaveDenied
+            : RiderAuthIssueCode.profileSaveFailed,
+      );
     }
-    return userFacingError(e, fallback: 'Authentication failed.');
+    return const RiderAuthIssue(RiderAuthIssueCode.authFailed);
   }
 }

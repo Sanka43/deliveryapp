@@ -1,3 +1,4 @@
+import 'package:mnd_rider/features/auth/presentation/rider_auth_issue_text.dart';
 import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -52,8 +53,9 @@ class _RiderRegisterSubmittingPageState
       final RiderRegistrationSubmitState state = ref.read(
         riderRegistrationSubmitProvider,
       );
-      final String message =
-          state.errorMessage ?? context.l10n.couldNotFinishRegistration;
+      final String message = state.error != null
+          ? context.l10n.authIssue(state.error!)
+          : context.l10n.couldNotFinishRegistration;
       showRiderSnackBar(context, message);
       context.go(RoutePaths.register);
       return;

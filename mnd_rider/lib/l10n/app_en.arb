@@ -3306,5 +3306,225 @@
   "fgsIdleText": "Waiting for delivery offers nearby",
   "@fgsIdleText": {
     "description": "Foreground service notification."
+  },
+  "authErrInvalidPhone": "This phone number is not valid.",
+  "@authErrInvalidPhone": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrInvalidOtp": "Invalid or expired OTP. Try again.",
+  "@authErrInvalidOtp": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrNotRegistered": "Still not registered",
+  "@authErrNotRegistered": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrAlreadyRegistered": "This number is already registered. Sign in instead.",
+  "@authErrAlreadyRegistered": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrVerificationExpired": "Phone verification expired. Request a new OTP.",
+  "@authErrVerificationExpired": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrTooManyAttempts": "Too many attempts. Please wait and try again.",
+  "@authErrTooManyAttempts": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrSmsSendFailed": "Could not send verification SMS. Try again.",
+  "@authErrSmsSendFailed": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrAuthFailed": "Authentication failed.",
+  "@authErrAuthFailed": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrUploadDenied": "Could not upload photos. Try again or contact support.",
+  "@authErrUploadDenied": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrUploadCancelled": "Photo upload was cancelled. Check your connection and try again.",
+  "@authErrUploadCancelled": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrUploadTimeout": "Upload timed out. Use Wi‑Fi and try again.",
+  "@authErrUploadTimeout": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrUploadFailed": "Could not upload photos. Please try again.",
+  "@authErrUploadFailed": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrPhoneMismatch": "Verified phone does not match the number you entered.",
+  "@authErrPhoneMismatch": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrPhoneNotVerified": "Verify your phone with OTP before registering.",
+  "@authErrPhoneNotVerified": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrSessionMismatch": "Another phone session is active. Sign out, then try again.",
+  "@authErrSessionMismatch": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrVerificationTimeout": "Phone verification timed out. Check your connection and try again.",
+  "@authErrVerificationTimeout": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrSignInFailed": "Sign-in failed. Request a new OTP and try again.",
+  "@authErrSignInFailed": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrSignInUnavailable": "Sign-in is temporarily unavailable. Try again later.",
+  "@authErrSignInUnavailable": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrProfileSaveDenied": "Could not save your rider profile. Sign in again and retry.",
+  "@authErrProfileSaveDenied": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrProfileSaveFailed": "Could not save your rider profile. Please try again.",
+  "@authErrProfileSaveFailed": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrOtpStartFailed": "Could not start phone verification. Try again.",
+  "@authErrOtpStartFailed": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrOtpCompleteFailed": "Could not complete phone sign-in. Try again.",
+  "@authErrOtpCompleteFailed": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "authErrRegistrationDetailsLost": "Your registration details were lost — this can happen if the app restarts while you are entering the OTP code. Please fill in your details and photos again.",
+  "@authErrRegistrationDetailsLost": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valFullNameShort": "Enter your full name (at least 2 characters).",
+  "@valFullNameShort": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valPhoneInvalidRegister": "Enter a valid mobile number (e.g. 771234567 or 0771234567).",
+  "@valPhoneInvalidRegister": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valPhoneInvalidLogin": "Enter a valid mobile number (e.g. 771234567).",
+  "@valPhoneInvalidLogin": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valOtpCodeInvalid": "Enter the 6-digit code.",
+  "@valOtpCodeInvalid": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valNicInvalid": "Enter a valid NIC (9 digits + V or 12 digits).",
+  "@valNicInvalid": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valVehicleTypeMissing": "Select your vehicle type.",
+  "@valVehicleTypeMissing": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valVehicleNumberInvalid": "Enter a valid vehicle number.",
+  "@valVehicleNumberInvalid": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valCityMissing": "Enter your city.",
+  "@valCityMissing": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valServiceTypesMissing": "Select at least one job type you want to receive.",
+  "@valServiceTypesMissing": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valProfilePhotoMissing": "Add a profile photo.",
+  "@valProfilePhotoMissing": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valLicenseFrontMissing": "Add a photo of the front of your driving license.",
+  "@valLicenseFrontMissing": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valLicenseBackMissing": "Add a photo of the back of your driving license.",
+  "@valLicenseBackMissing": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valVehiclePhotoFront": "Add a front photo.",
+  "@valVehiclePhotoFront": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valVehiclePhotoBack": "Add a back photo.",
+  "@valVehiclePhotoBack": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valVehiclePhotoLeft": "Add a left side photo.",
+  "@valVehiclePhotoLeft": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valVehiclePhotoRight": "Add a right side photo.",
+  "@valVehiclePhotoRight": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valLicenseExpiryMissing": "Select license expiry date.",
+  "@valLicenseExpiryMissing": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valLicenseExpired": "License must not be expired.",
+  "@valLicenseExpired": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valInsurancePhotoMissing": "Add a photo of your insurance.",
+  "@valInsurancePhotoMissing": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valInsuranceExpiryMissing": "Select insurance expiry date.",
+  "@valInsuranceExpiryMissing": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valInsuranceExpired": "Insurance must not be expired.",
+  "@valInsuranceExpired": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valRevenuePhotoMissing": "Add a photo of your revenue license.",
+  "@valRevenuePhotoMissing": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valRevenueExpiryMissing": "Select revenue license expiry date.",
+  "@valRevenueExpiryMissing": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "valRevenueExpired": "Revenue license must not be expired.",
+  "@valRevenueExpired": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "vehicleSideFront": "Front",
+  "@vehicleSideFront": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "vehicleSideBack": "Back",
+  "@vehicleSideBack": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "vehicleSideLeft": "Left side",
+  "@vehicleSideLeft": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "vehicleSideRight": "Right side",
+  "@vehicleSideRight": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "vehicleSideFrontHint": "Clear front view of your vehicle",
+  "@vehicleSideFrontHint": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "vehicleSideBackHint": "Clear rear view of your vehicle",
+  "@vehicleSideBackHint": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "vehicleSideLeftHint": "Clear left-side view",
+  "@vehicleSideLeftHint": {
+    "description": "Auth/registration error (T5b)."
+  },
+  "vehicleSideRightHint": "Clear right-side view",
+  "@vehicleSideRightHint": {
+    "description": "Auth/registration error (T5b)."
   }
 }

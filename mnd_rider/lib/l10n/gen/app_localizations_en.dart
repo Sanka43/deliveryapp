@@ -2421,4 +2421,194 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fgsIdleText => 'Waiting for delivery offers nearby';
+
+  @override
+  String get authErrInvalidPhone => 'This phone number is not valid.';
+
+  @override
+  String get authErrInvalidOtp => 'Invalid or expired OTP. Try again.';
+
+  @override
+  String get authErrNotRegistered => 'Still not registered';
+
+  @override
+  String get authErrAlreadyRegistered =>
+      'This number is already registered. Sign in instead.';
+
+  @override
+  String get authErrVerificationExpired =>
+      'Phone verification expired. Request a new OTP.';
+
+  @override
+  String get authErrTooManyAttempts =>
+      'Too many attempts. Please wait and try again.';
+
+  @override
+  String get authErrSmsSendFailed =>
+      'Could not send verification SMS. Try again.';
+
+  @override
+  String get authErrAuthFailed => 'Authentication failed.';
+
+  @override
+  String get authErrUploadDenied =>
+      'Could not upload photos. Try again or contact support.';
+
+  @override
+  String get authErrUploadCancelled =>
+      'Photo upload was cancelled. Check your connection and try again.';
+
+  @override
+  String get authErrUploadTimeout =>
+      'Upload timed out. Use Wi‑Fi and try again.';
+
+  @override
+  String get authErrUploadFailed =>
+      'Could not upload photos. Please try again.';
+
+  @override
+  String get authErrPhoneMismatch =>
+      'Verified phone does not match the number you entered.';
+
+  @override
+  String get authErrPhoneNotVerified =>
+      'Verify your phone with OTP before registering.';
+
+  @override
+  String get authErrSessionMismatch =>
+      'Another phone session is active. Sign out, then try again.';
+
+  @override
+  String get authErrVerificationTimeout =>
+      'Phone verification timed out. Check your connection and try again.';
+
+  @override
+  String get authErrSignInFailed =>
+      'Sign-in failed. Request a new OTP and try again.';
+
+  @override
+  String get authErrSignInUnavailable =>
+      'Sign-in is temporarily unavailable. Try again later.';
+
+  @override
+  String get authErrProfileSaveDenied =>
+      'Could not save your rider profile. Sign in again and retry.';
+
+  @override
+  String get authErrProfileSaveFailed =>
+      'Could not save your rider profile. Please try again.';
+
+  @override
+  String get authErrOtpStartFailed =>
+      'Could not start phone verification. Try again.';
+
+  @override
+  String get authErrOtpCompleteFailed =>
+      'Could not complete phone sign-in. Try again.';
+
+  @override
+  String get authErrRegistrationDetailsLost =>
+      'Your registration details were lost — this can happen if the app restarts while you are entering the OTP code. Please fill in your details and photos again.';
+
+  @override
+  String get valFullNameShort =>
+      'Enter your full name (at least 2 characters).';
+
+  @override
+  String get valPhoneInvalidRegister =>
+      'Enter a valid mobile number (e.g. 771234567 or 0771234567).';
+
+  @override
+  String get valPhoneInvalidLogin =>
+      'Enter a valid mobile number (e.g. 771234567).';
+
+  @override
+  String get valOtpCodeInvalid => 'Enter the 6-digit code.';
+
+  @override
+  String get valNicInvalid => 'Enter a valid NIC (9 digits + V or 12 digits).';
+
+  @override
+  String get valVehicleTypeMissing => 'Select your vehicle type.';
+
+  @override
+  String get valVehicleNumberInvalid => 'Enter a valid vehicle number.';
+
+  @override
+  String get valCityMissing => 'Enter your city.';
+
+  @override
+  String get valServiceTypesMissing =>
+      'Select at least one job type you want to receive.';
+
+  @override
+  String get valProfilePhotoMissing => 'Add a profile photo.';
+
+  @override
+  String get valLicenseFrontMissing =>
+      'Add a photo of the front of your driving license.';
+
+  @override
+  String get valLicenseBackMissing =>
+      'Add a photo of the back of your driving license.';
+
+  @override
+  String get valVehiclePhotoFront => 'Add a front photo.';
+
+  @override
+  String get valVehiclePhotoBack => 'Add a back photo.';
+
+  @override
+  String get valVehiclePhotoLeft => 'Add a left side photo.';
+
+  @override
+  String get valVehiclePhotoRight => 'Add a right side photo.';
+
+  @override
+  String get valLicenseExpiryMissing => 'Select license expiry date.';
+
+  @override
+  String get valLicenseExpired => 'License must not be expired.';
+
+  @override
+  String get valInsurancePhotoMissing => 'Add a photo of your insurance.';
+
+  @override
+  String get valInsuranceExpiryMissing => 'Select insurance expiry date.';
+
+  @override
+  String get valInsuranceExpired => 'Insurance must not be expired.';
+
+  @override
+  String get valRevenuePhotoMissing => 'Add a photo of your revenue license.';
+
+  @override
+  String get valRevenueExpiryMissing => 'Select revenue license expiry date.';
+
+  @override
+  String get valRevenueExpired => 'Revenue license must not be expired.';
+
+  @override
+  String get vehicleSideFront => 'Front';
+
+  @override
+  String get vehicleSideBack => 'Back';
+
+  @override
+  String get vehicleSideLeft => 'Left side';
+
+  @override
+  String get vehicleSideRight => 'Right side';
+
+  @override
+  String get vehicleSideFrontHint => 'Clear front view of your vehicle';
+
+  @override
+  String get vehicleSideBackHint => 'Clear rear view of your vehicle';
+
+  @override
+  String get vehicleSideLeftHint => 'Clear left-side view';
+
+  @override
+  String get vehicleSideRightHint => 'Clear right-side view';
 }

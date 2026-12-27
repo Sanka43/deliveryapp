@@ -1,3 +1,5 @@
+import 'package:mnd_rider/features/auth/presentation/rider_auth_issue_text.dart';
+import 'package:mnd_rider/features/auth/domain/rider_auth_issue.dart';
 import 'package:mnd_rider/l10n/l10n.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -231,8 +233,12 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
     setState(() => _sendingOtp = false);
 
     if (verificationId == null || verificationId.isEmpty) {
-      final String? err = ref.read(riderPhoneAuthProvider).errorMessage;
-      _showSnack(err ?? context.l10n.couldNotSendCode);
+      final RiderAuthIssue? err = ref.read(riderPhoneAuthProvider).error;
+      _showSnack(
+        err != null
+            ? context.l10n.authIssue(err)
+            : context.l10n.couldNotSendCode,
+      );
       return;
     }
 
@@ -297,8 +303,12 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
     );
   }
 
-  String? _fieldError(String key) =>
-      ref.read(riderRegistrationSubmitProvider).fieldErrors[key];
+  String? _fieldError(String key) {
+    final RiderAuthIssueCode? code = ref
+        .read(riderRegistrationSubmitProvider)
+        .fieldErrors[key];
+    return code == null ? null : context.l10n.authIssueCode(code);
+  }
 
   String _formatDate(DateTime? date) {
     if (date == null) {
@@ -734,8 +744,10 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
         ...RiderVehiclePhotoSide.values.expand((RiderVehiclePhotoSide side) {
           return <Widget>[
             RiderPhotoPickerTile(
-              label: context.l10n.vehicleSidePhoto(side.label),
-              hint: side.hint,
+              label: context.l10n.vehicleSidePhoto(
+                context.l10n.vehicleSideLabel(side),
+              ),
+              hint: context.l10n.vehicleSideHint(side),
               bytes: _vehiclePhotos[side],
               errorText: _fieldError(side.fieldErrorKey),
               icon: Icons.two_wheeler_rounded,
@@ -973,11 +985,10 @@ class _RiderRegisterPageState extends ConsumerState<RiderRegisterPage> {
                                         CrossAxisAlignment.stretch,
                                     children: <Widget>[
                                       _buildVehicleSection(busy),
-                                      if (submit.errorMessage !=
-                                          null) ...<Widget>[
+                                      if (submit.error != null) ...<Widget>[
                                         const SizedBox(height: AppSpacing.md),
                                         Text(
-                                          submit.errorMessage!,
+                                          context.l10n.authIssue(submit.error!),
                                           style: GoogleFonts.plusJakartaSans(
                                             color: AppColors.errorRed,
                                             fontSize: 13,

@@ -2458,4 +2458,203 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get fgsIdleText =>
       'அருகிலுள்ள டெலிவரி வாய்ப்புகளுக்காகக் காத்திருக்கிறது';
+
+  @override
+  String get authErrInvalidPhone => 'இந்த தொலைபேசி எண் செல்லுபடியாகாது.';
+
+  @override
+  String get authErrInvalidOtp =>
+      'OTP தவறானது அல்லது காலாவதியானது. மீண்டும் முயலவும்.';
+
+  @override
+  String get authErrNotRegistered => 'இன்னும் பதிவு செய்யப்படவில்லை';
+
+  @override
+  String get authErrAlreadyRegistered =>
+      'இந்த எண் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது. உள்நுழையவும்.';
+
+  @override
+  String get authErrVerificationExpired =>
+      'தொலைபேசி சரிபார்ப்பு காலாவதியானது. புதிய OTP கோரவும்.';
+
+  @override
+  String get authErrTooManyAttempts =>
+      'அதிக முயற்சிகள். சிறிது காத்திருந்து மீண்டும் முயலவும்.';
+
+  @override
+  String get authErrSmsSendFailed =>
+      'சரிபார்ப்பு SMS அனுப்ப முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get authErrAuthFailed => 'அங்கீகாரம் தோல்வியடைந்தது.';
+
+  @override
+  String get authErrUploadDenied =>
+      'புகைப்படங்களைப் பதிவேற்ற முடியவில்லை. மீண்டும் முயலவும் அல்லது உதவியைத் தொடர்புகொள்ளவும்.';
+
+  @override
+  String get authErrUploadCancelled =>
+      'புகைப்படப் பதிவேற்றம் ரத்துசெய்யப்பட்டது. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.';
+
+  @override
+  String get authErrUploadTimeout =>
+      'பதிவேற்ற நேரம் முடிந்தது. Wi‑Fi பயன்படுத்தி மீண்டும் முயலவும்.';
+
+  @override
+  String get authErrUploadFailed =>
+      'புகைப்படங்களைப் பதிவேற்ற முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get authErrPhoneMismatch =>
+      'சரிபார்க்கப்பட்ட தொலைபேசி நீங்கள் உள்ளிட்ட எண்ணுடன் பொருந்தவில்லை.';
+
+  @override
+  String get authErrPhoneNotVerified =>
+      'பதிவு செய்வதற்கு முன் OTP மூலம் தொலைபேசியைச் சரிபார்க்கவும்.';
+
+  @override
+  String get authErrSessionMismatch =>
+      'மற்றொரு தொலைபேசி அமர்வு செயலில் உள்ளது. வெளியேறி மீண்டும் முயலவும்.';
+
+  @override
+  String get authErrVerificationTimeout =>
+      'தொலைபேசி சரிபார்ப்பு நேரம் முடிந்தது. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.';
+
+  @override
+  String get authErrSignInFailed =>
+      'உள்நுழைவு தோல்வி. புதிய OTP கோரி மீண்டும் முயலவும்.';
+
+  @override
+  String get authErrSignInUnavailable =>
+      'உள்நுழைவு தற்காலிகமாக கிடைக்கவில்லை. பின்னர் முயலவும்.';
+
+  @override
+  String get authErrProfileSaveDenied =>
+      'உங்கள் ரைடர் சுயவிவரத்தைச் சேமிக்க முடியவில்லை. மீண்டும் உள்நுழைந்து முயலவும்.';
+
+  @override
+  String get authErrProfileSaveFailed =>
+      'உங்கள் ரைடர் சுயவிவரத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get authErrOtpStartFailed =>
+      'தொலைபேசி சரிபார்ப்பைத் தொடங்க முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get authErrOtpCompleteFailed =>
+      'தொலைபேசி உள்நுழைவை முடிக்க முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get authErrRegistrationDetailsLost =>
+      'உங்கள் பதிவு விவரங்கள் இழக்கப்பட்டன — OTP குறியீட்டை உள்ளிடும்போது பயன்பாடு மீண்டும் தொடங்கினால் இது நிகழலாம். உங்கள் விவரங்களையும் புகைப்படங்களையும் மீண்டும் நிரப்பவும்.';
+
+  @override
+  String get valFullNameShort =>
+      'உங்கள் முழுப் பெயரை உள்ளிடவும் (குறைந்தது 2 எழுத்துகள்).';
+
+  @override
+  String get valPhoneInvalidRegister =>
+      'செல்லுபடியான மொபைல் எண்ணை உள்ளிடவும் (எ.கா. 771234567 அல்லது 0771234567).';
+
+  @override
+  String get valPhoneInvalidLogin =>
+      'செல்லுபடியான மொபைல் எண்ணை உள்ளிடவும் (எ.கா. 771234567).';
+
+  @override
+  String get valOtpCodeInvalid => '6 இலக்கக் குறியீட்டை உள்ளிடவும்.';
+
+  @override
+  String get valNicInvalid =>
+      'செல்லுபடியான NIC ஐ உள்ளிடவும் (9 இலக்கங்கள் + V அல்லது 12 இலக்கங்கள்).';
+
+  @override
+  String get valVehicleTypeMissing => 'உங்கள் வாகன வகையைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get valVehicleNumberInvalid => 'செல்லுபடியான வாகன எண்ணை உள்ளிடவும்.';
+
+  @override
+  String get valCityMissing => 'உங்கள் நகரத்தை உள்ளிடவும்.';
+
+  @override
+  String get valServiceTypesMissing =>
+      'நீங்கள் பெற விரும்பும் குறைந்தது ஒரு வேலை வகையைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get valProfilePhotoMissing => 'சுயவிவரப் புகைப்படத்தைச் சேர்க்கவும்.';
+
+  @override
+  String get valLicenseFrontMissing =>
+      'ஓட்டுநர் உரிமத்தின் முன்பக்கப் புகைப்படத்தைச் சேர்க்கவும்.';
+
+  @override
+  String get valLicenseBackMissing =>
+      'ஓட்டுநர் உரிமத்தின் பின்பக்கப் புகைப்படத்தைச் சேர்க்கவும்.';
+
+  @override
+  String get valVehiclePhotoFront => 'முன்பக்கப் புகைப்படத்தைச் சேர்க்கவும்.';
+
+  @override
+  String get valVehiclePhotoBack => 'பின்பக்கப் புகைப்படத்தைச் சேர்க்கவும்.';
+
+  @override
+  String get valVehiclePhotoLeft => 'இடது பக்கப் புகைப்படத்தைச் சேர்க்கவும்.';
+
+  @override
+  String get valVehiclePhotoRight => 'வலது பக்கப் புகைப்படத்தைச் சேர்க்கவும்.';
+
+  @override
+  String get valLicenseExpiryMissing =>
+      'உரிமம் காலாவதியாகும் தேதியைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get valLicenseExpired => 'உரிமம் காலாவதியாகியிருக்கக் கூடாது.';
+
+  @override
+  String get valInsurancePhotoMissing =>
+      'உங்கள் காப்பீட்டின் புகைப்படத்தைச் சேர்க்கவும்.';
+
+  @override
+  String get valInsuranceExpiryMissing =>
+      'காப்பீடு காலாவதியாகும் தேதியைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get valInsuranceExpired => 'காப்பீடு காலாவதியாகியிருக்கக் கூடாது.';
+
+  @override
+  String get valRevenuePhotoMissing =>
+      'உங்கள் வருவாய் உரிமத்தின் புகைப்படத்தைச் சேர்க்கவும்.';
+
+  @override
+  String get valRevenueExpiryMissing =>
+      'வருவாய் உரிமம் காலாவதியாகும் தேதியைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get valRevenueExpired => 'வருவாய் உரிமம் காலாவதியாகியிருக்கக் கூடாது.';
+
+  @override
+  String get vehicleSideFront => 'முன்பக்கம்';
+
+  @override
+  String get vehicleSideBack => 'பின்பக்கம்';
+
+  @override
+  String get vehicleSideLeft => 'இடது பக்கம்';
+
+  @override
+  String get vehicleSideRight => 'வலது பக்கம்';
+
+  @override
+  String get vehicleSideFrontHint =>
+      'உங்கள் வாகனத்தின் தெளிவான முன்பக்கக் காட்சி';
+
+  @override
+  String get vehicleSideBackHint =>
+      'உங்கள் வாகனத்தின் தெளிவான பின்பக்கக் காட்சி';
+
+  @override
+  String get vehicleSideLeftHint => 'தெளிவான இடது பக்கக் காட்சி';
+
+  @override
+  String get vehicleSideRightHint => 'தெளிவான வலது பக்கக் காட்சி';
 }
