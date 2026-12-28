@@ -7,15 +7,21 @@ import 'package:mnd_rider/features/dashboard/presentation/providers/rider_dashbo
 import 'package:mnd_rider/features/delivery_requests/presentation/providers/order_request_session_provider.dart';
 import 'package:mnd_rider/features/presence/data/rider_presence_repository.dart';
 
+/// Firestore writes resolve only on server ack, so each cleanup step is capped;
+/// otherwise an unreachable backend blocks sign-out forever.
+const Duration _kSignOutStepTimeout = Duration(seconds: 4);
+
 /// Signs out: stops GPS, goes offline, clears session state, FCM, Firebase Auth.
 Future<void> riderSignOutAndClear(WidgetRef ref) async {
   try {
-    await ref.read(riderLocationServiceProvider).setTrackingEnabled(false);
+    await ref.read(riderLocationServiceProvider).setTrackingEnabled(false)
+        .timeout(_kSignOutStepTimeout);
   } catch (e, st) {
     reportHandledError(e, st, context: 'sign-out: stop tracking');
   }
   try {
-    await ref.read(riderDashboardProvider.notifier).setOnline(false);
+    await ref.read(riderDashboardProvider.notifier).setOnline(false)
+        .timeout(_kSignOutStepTimeout);
   } catch (e, st) {
     reportHandledError(e, st, context: 'sign-out: dashboard offline');
   }
@@ -23,7 +29,10 @@ Future<void> riderSignOutAndClear(WidgetRef ref) async {
   // fail the server's stale-presence sweep flips the rider offline.
   for (int attempt = 0; attempt < 2; attempt++) {
     try {
-      await ref.read(riderPresenceRepositoryProvider).setOnline(false);
+      await ref
+          .read(riderPresenceRepositoryProvider)
+          .setOnline(false)
+          .timeout(_kSignOutStepTimeout);
       break;
     } catch (e, st) {
       if (attempt == 1) {
@@ -33,7 +42,8 @@ Future<void> riderSignOutAndClear(WidgetRef ref) async {
   }
   ref.read(orderRequestSessionProvider.notifier).resetSession();
   try {
-    await ref.read(firebaseMessagingServiceProvider).unsubscribeOnSignOut();
+    await ref.read(firebaseMessagingServiceProvider).unsubscribeOnSignOut()
+        .timeout(_kSignOutStepTimeout);
   } catch (e, st) {
     reportHandledError(e, st, context: 'sign-out: FCM unsubscribe');
   }
