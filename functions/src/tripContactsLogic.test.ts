@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {
-  buildCustomerSnapshot, buildRiderSnapshot, buildTripContacts, contactsActionFor,
+  buildCustomerSnapshot, buildRiderSnapshot, buildTripContacts, contactsActionFor, tripRiderId,
 } from "./tripContactsLogic";
 
 const rider = {
@@ -38,13 +38,35 @@ test("contacts prefer the booking phone", () => {
   assert.equal(buildTripContacts({}, rider, {phone: "+94711111111"}).customerPhone, "+94711111111");
 });
 
-test("action follows status transitions", () => {
+const snap = {riderSnapshot: {name: "K"}, customerSnapshot: {name: "N"}};
+
+test("rider id is riderId only, matching the rules", () => {
+  assert.equal(tripRiderId({riderId: "r"}), "r");
+  assert.equal(tripRiderId({riderId: "", assignedRiderId: "a"}), "");
+  assert.equal(tripRiderId({assignedRiderId: "a"}), "");
+  assert.equal(contactsActionFor({status: "searching"}, {status: "accepted", riderId: "", assignedRiderId: "a"}), "none");
+  assert.equal(contactsActionFor({status: "searching"}, {status: "accepted", assignedRiderId: "a"}), "none");
+});
+
+test("write on becoming active, or when snapshots are missing in any active status", () => {
   assert.equal(contactsActionFor({status: "searching"}, {status: "accepted", riderId: "r"}), "write");
-  assert.equal(contactsActionFor({status: "searching"}, {status: "accepted"}), "none");
-  assert.equal(contactsActionFor({status: "accepted"}, {status: "accepted", riderId: "r"}), "none");
-  assert.equal(contactsActionFor({status: "accepted"}, {status: "arrived", riderId: "r"}), "none");
-  assert.equal(contactsActionFor({status: "in_progress"}, {status: "completed"}), "delete");
-  assert.equal(contactsActionFor({status: "accepted"}, {status: "cancelled"}), "delete");
+  assert.equal(contactsActionFor(undefined, {status: "accepted", riderId: "r"}), "write");
+  for (const status of ["accepted", "arrived", "in_progress"]) {
+    assert.equal(contactsActionFor({status, riderId: "r"}, {status, riderId: "r"}), "write");
+    assert.equal(contactsActionFor({status, riderId: "r", ...snap}, {status, riderId: "r", ...snap}), "none");
+  }
+  assert.equal(contactsActionFor({status: "accepted", riderId: "r", ...snap}, {status: "arrived", riderId: "r", ...snap}), "none");
+  assert.equal(contactsActionFor({status: "accepted", riderId: "r", ...snap}, {status: "accepted", riderId: "r2", ...snap}), "write");
+});
+
+test("clear when the trip leaves active for anything", () => {
+  for (const status of ["completed", "cancelled", "searching"]) {
+    assert.equal(contactsActionFor({status: "in_progress", riderId: "r", ...snap}, {status, riderId: "r", ...snap}), "clear");
+    assert.equal(contactsActionFor({status: "accepted", riderId: "r"}, {status}), "clear");
+  }
+  assert.equal(contactsActionFor({status: "accepted", riderId: "r", ...snap}, undefined), "clear");
+  // After the clear lands (snapshots gone), nothing more to do.
+  assert.equal(contactsActionFor({status: "completed", ...snap}, {status: "completed"}), "none");
   assert.equal(contactsActionFor({status: "completed"}, {status: "completed"}), "none");
   assert.equal(contactsActionFor(undefined, undefined), "none");
 });

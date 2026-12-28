@@ -38,6 +38,8 @@ await env.withSecurityRulesDisabled(async (ctx) => {
     await setDoc(doc(db, 'trips', id), { ...active, status });
     await setDoc(doc(db, 'trips', id, 'contacts', 'current'), contacts);
   }
+  await setDoc(doc(db, 'trips', 'reopened'), { ...active, status: 'searching', openForRiders: true });
+  await setDoc(doc(db, 'trips', 'reopened', 'contacts', 'current'), contacts);
   await setDoc(doc(db, 'trips', 'open'), { ...base, status: 'searching', openForRiders: true });
   await setDoc(doc(db, 'trips', 'open', 'contacts', 'current'), contacts);
 });
@@ -56,6 +58,8 @@ for (const id of ['done', 'canc']) {
   await check(`customer CANNOT read contacts after ${id}`, assertFails(getDoc(c(as('cust1'), id))));
   await check(`rider CANNOT read contacts after ${id}`, assertFails(getDoc(c(as('r1'), id))));
 }
+await check('customer CANNOT read contacts after the trip goes back to searching', assertFails(getDoc(c(as('cust1'), 'reopened'))));
+await check('old rider CANNOT read contacts after the trip goes back to searching', assertFails(getDoc(c(as('r1'), 'reopened'))));
 for (const uid of ['cust1', 'r1', 'r2']) {
   await check(`${uid} CANNOT create contacts`, assertFails(setDoc(c(as(uid), 'arr'), contacts)));
   await check(`${uid} CANNOT update contacts`, assertFails(updateDoc(c(as(uid), 'acc'), { riderPhone: '+94' })));

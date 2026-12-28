@@ -3,6 +3,7 @@ import * as logger from "firebase-functions/logger";
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import {
   buildCustomerSnapshot, buildRiderSnapshot, buildTripContacts, contactsActionFor,
+  isActiveTrip, tripRiderId,
 } from "./tripContactsLogic";
 
 /**
@@ -19,27 +20,30 @@ import {
 export const onTripContactsSync = onDocumentWritten(
   {document: "trips/{tripId}", region: "asia-south1"},
   async (event) => {
-    const before = event.data?.before.data();
-    const after = event.data?.after.data();
-    const action = contactsActionFor(before, after);
+    const action = contactsActionFor(event.data?.before.data(), event.data?.after.data());
     if (action === "none") return;
 
     const db = getFirestore();
     const tripRef = db.collection("trips").doc(event.params.tripId);
     const contactsRef = tripRef.collection("contacts").doc("current");
 
-    if (action === "delete") {
-      await contactsRef.delete();
-      return;
-    }
-
-    const riderId = String(after?.riderId ?? after?.assignedRiderId ?? "").trim();
     await db.runTransaction(async (tx) => {
       const tripSnap = await tx.get(tripRef);
       const trip = tripSnap.data();
-      const currentRider = String(trip?.riderId ?? trip?.assignedRiderId ?? "").trim();
-      if (!trip || trip.status !== "accepted" || currentRider !== riderId) return;
-      const customerId = String(trip.customerId ?? "").trim();
+      if (!isActiveTrip(trip)) {
+        // Ended, reopened or deleted: phones and snapshots go.
+        tx.delete(contactsRef);
+        if (tripSnap.exists && (trip?.riderSnapshot || trip?.customerSnapshot)) {
+          tx.update(tripRef, {
+            riderSnapshot: FieldValue.delete(),
+            customerSnapshot: FieldValue.delete(),
+          });
+        }
+        return;
+      }
+      if (action !== "write") return;
+      const riderId = tripRiderId(trip);
+      const customerId = String(trip?.customerId ?? "").trim();
       const riderSnap = await tx.get(db.collection("riders").doc(riderId));
       const customerSnap = customerId ?
         await tx.get(db.collection("customers").doc(customerId)) :
@@ -48,11 +52,11 @@ export const onTripContactsSync = onDocumentWritten(
       const customer = customerSnap?.data();
       tx.update(tripRef, {
         riderSnapshot: buildRiderSnapshot(rider,
-          trip.riderAcceptedAt ?? FieldValue.serverTimestamp()),
+          trip?.riderAcceptedAt ?? FieldValue.serverTimestamp()),
         customerSnapshot: buildCustomerSnapshot(customer),
       });
       tx.set(contactsRef, buildTripContacts(trip, rider, customer));
     });
-    logger.info("trip contacts written", {tripId: event.params.tripId});
+    logger.info("trip contacts synced", {tripId: event.params.tripId, action});
   },
 );

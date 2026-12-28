@@ -77,19 +77,37 @@ export function buildTripContacts(trip: Doc, rider: Doc, customer: Doc): TripCon
   };
 }
 
-export type ContactsAction = "write" | "delete" | "none";
+export type ContactsAction = "write" | "clear" | "none";
 
 /**
- * Decides from a trip write what to do: `write` when the trip has just become
- * accepted with a rider, `delete` when it has just ended, else `none`.
+ * The rider who may read `contacts/current`. Keyed on `riderId` only, the
+ * same field the rules check, so we never write a doc its rider can't read.
+ */
+export function tripRiderId(trip: Doc): string {
+  return str(trip?.riderId, 128);
+}
+
+export function isActiveTrip(trip: Doc): boolean {
+  return ACTIVE_TRIP_STATUSES.includes(str(trip?.status, 40)) &&
+    tripRiderId(trip) !== "";
+}
+
+/**
+ * From a trip write: `write` when the trip is active with a rider and its
+ * snapshots are missing or were taken for another rider; `clear` when it was
+ * active and no longer is (completed, cancelled, back to searching, deleted);
+ * else `none`.
  */
 export function contactsActionFor(before: Doc, after: Doc): ContactsAction {
-  const was = str(before?.status, 40);
-  const now = str(after?.status, 40);
-  const rider = str(after?.riderId, 128) || str(after?.assignedRiderId, 128);
-  if (now === "accepted" && was !== "accepted" && rider) return "write";
-  if (ENDED_TRIP_STATUSES.includes(now) && !ENDED_TRIP_STATUSES.includes(was)) {
-    return "delete";
+  if (isActiveTrip(after)) {
+    const fresh = !isActiveTrip(before) ||
+      tripRiderId(before) !== tripRiderId(after) ||
+      !after?.riderSnapshot || !after?.customerSnapshot;
+    return fresh ? "write" : "none";
+  }
+  if (isActiveTrip(before) || before?.riderSnapshot || before?.customerSnapshot) {
+    return after?.riderSnapshot || after?.customerSnapshot || isActiveTrip(before) ?
+      "clear" : "none";
   }
   return "none";
 }
