@@ -769,5 +769,9 @@
   "orderItemsFallback": "ஆர்டர்",
   "docKindDrivingLicense": "ஓட்டுநர் உரிமம்",
   "docKindInsurance": "காப்பீடு",
-  "docKindRevenueLicense": "வருவாய் உரிமம்"
+  "docKindRevenueLicense": "வருவாய் உரிமம்",
+  "customerCardTitle": "பயணி",
+  "customerCardFallbackName": "பயணி",
+  "customerCardPickup": "ஏற்றும் இடம்",
+  "customerCardDrop": "இறக்கும் இடம்"
 }

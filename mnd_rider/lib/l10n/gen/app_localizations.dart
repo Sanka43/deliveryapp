@@ -4719,6 +4719,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Revenue license'**
   String get docKindRevenueLicense;
+
+  /// Heading of the passenger details card on ride navigation. (Phase 1).
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger'**
+  String get customerCardTitle;
+
+  /// Shown when the passenger name is unknown. (Phase 1).
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger'**
+  String get customerCardFallbackName;
+
+  /// Label before the pickup address on the passenger card. (Phase 1).
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get customerCardPickup;
+
+  /// Label before the drop-off address on the passenger card. (Phase 1).
+  ///
+  /// In en, this message translates to:
+  /// **'Drop'**
+  String get customerCardDrop;
 }
 
 class _AppLocalizationsDelegate

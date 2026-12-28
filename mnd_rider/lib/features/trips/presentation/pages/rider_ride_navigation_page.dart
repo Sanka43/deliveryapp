@@ -27,6 +27,7 @@ import 'package:mnd_rider/features/subscription/presentation/widgets/rider_fee_l
 import 'package:mnd_rider/features/payments/presentation/pages/rider_ride_qr_page.dart';
 import 'package:mnd_rider/features/trips/data/rider_trips_repository.dart';
 import 'package:mnd_rider/features/trips/presentation/widgets/ride_start_pin_field.dart';
+import 'package:mnd_rider/features/trips/presentation/widgets/rider_customer_card.dart';
 import 'package:mnd_rider/features/trips/presentation/widgets/rider_ride_summary_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -231,8 +232,15 @@ class _RiderRideNavigationPageState
     showRiderSnackBar(context, context.l10n.couldNotOpenMaps);
   }
 
+  /// Contacts doc phone first, then the trip's own `contactPhone`.
+  String get _passengerPhone {
+    final String? live =
+        ref.watch(riderTripCustomerPhoneProvider(_trip.id)).valueOrNull;
+    return (live != null && live.isNotEmpty) ? live : _trip.contactPhone;
+  }
+
   Future<void> _callPassenger() async {
-    final String digits = _trip.contactPhone.replaceAll(RegExp(r'[^\d+]'), '');
+    final String digits = _passengerPhone.replaceAll(RegExp(r'[^\d+]'), '');
     if (digits.isEmpty) {
       return;
     }
@@ -678,7 +686,7 @@ class _RiderRideNavigationPageState
                     compact: true,
                   ),
                   const Spacer(),
-                  if (_trip.contactPhone.isNotEmpty)
+                  if (_passengerPhone.isNotEmpty)
                     Semantics(
                       button: true,
                       label: context.l10n.callPassenger,
@@ -774,6 +782,16 @@ class _RiderRideNavigationPageState
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 12),
+                    RiderCustomerCard(
+                      name: _trip.customerName,
+                      phone: _passengerPhone,
+                      pickup: _trip.pickupLabel,
+                      drop: _trip.dropoffLabel,
+                      onCall: _passengerPhone.isEmpty || _busy
+                          ? null
+                          : _callPassenger,
                     ),
                     const SizedBox(height: 14),
                     Text(

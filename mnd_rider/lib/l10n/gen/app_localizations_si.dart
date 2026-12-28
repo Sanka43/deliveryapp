@@ -2639,4 +2639,16 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get docKindRevenueLicense => 'ආදායම් බලපත්‍රය';
+
+  @override
+  String get customerCardTitle => 'මගියා';
+
+  @override
+  String get customerCardFallbackName => 'මගියා';
+
+  @override
+  String get customerCardPickup => 'ගන්නා ස්ථානය';
+
+  @override
+  String get customerCardDrop => 'බස්සන ස්ථානය';
 }

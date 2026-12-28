@@ -2640,4 +2640,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get docKindRevenueLicense => 'Revenue license';
+
+  @override
+  String get customerCardTitle => 'Passenger';
+
+  @override
+  String get customerCardFallbackName => 'Passenger';
+
+  @override
+  String get customerCardPickup => 'Pickup';
+
+  @override
+  String get customerCardDrop => 'Drop';
 }

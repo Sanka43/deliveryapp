@@ -2686,4 +2686,16 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get docKindRevenueLicense => 'வருவாய் உரிமம்';
+
+  @override
+  String get customerCardTitle => 'பயணி';
+
+  @override
+  String get customerCardFallbackName => 'பயணி';
+
+  @override
+  String get customerCardPickup => 'ஏற்றும் இடம்';
+
+  @override
+  String get customerCardDrop => 'இறக்கும் இடம்';
 }

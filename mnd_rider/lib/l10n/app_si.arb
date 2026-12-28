@@ -769,5 +769,9 @@
   "orderItemsFallback": "ඇණවුම",
   "docKindDrivingLicense": "රියදුරු බලපත්‍රය",
   "docKindInsurance": "රක්ෂණය",
-  "docKindRevenueLicense": "ආදායම් බලපත්‍රය"
+  "docKindRevenueLicense": "ආදායම් බලපත්‍රය",
+  "customerCardTitle": "මගියා",
+  "customerCardFallbackName": "මගියා",
+  "customerCardPickup": "ගන්නා ස්ථානය",
+  "customerCardDrop": "බස්සන ස්ථානය"
 }

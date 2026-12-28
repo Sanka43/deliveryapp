@@ -3559,5 +3559,21 @@
   "docKindRevenueLicense": "Revenue license",
   "@docKindRevenueLicense": {
     "description": "Compliance document name (vehicle revenue licence). (T5b)."
+  },
+  "customerCardTitle": "Passenger",
+  "@customerCardTitle": {
+    "description": "Heading of the passenger details card on ride navigation. (Phase 1)."
+  },
+  "customerCardFallbackName": "Passenger",
+  "@customerCardFallbackName": {
+    "description": "Shown when the passenger name is unknown. (Phase 1)."
+  },
+  "customerCardPickup": "Pickup",
+  "@customerCardPickup": {
+    "description": "Label before the pickup address on the passenger card. (Phase 1)."
+  },
+  "customerCardDrop": "Drop",
+  "@customerCardDrop": {
+    "description": "Label before the drop-off address on the passenger card. (Phase 1)."
   }
 }

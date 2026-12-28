@@ -121,11 +121,15 @@ class RiderPassengerTrip {
     this.dispatchRadiusKm,
     this.riderFee,
     this.startPinRequired = false,
+    this.customerName = '',
     this.unpaidReported = false,
   });
 
   /// The ride starts only with the 4-digit PIN in the customer's app.
   final bool startPinRequired;
+
+  /// `customerSnapshot.name`; empty on trips that predate it.
+  final String customerName;
 
   /// The rider told BRUM that the customer did not pay.
   final bool unpaidReported;
@@ -296,6 +300,9 @@ class RiderPassengerTrip {
             ?.trim(),
       ),
       startPinRequired: data['startPinRequired'] == true,
+      customerName: data['customerSnapshot'] is Map
+          ? ((data['customerSnapshot'] as Map)['name'] as String?)?.trim() ?? ''
+          : '',
       unpaidReported: data['unpaidReport'] != null,
     );
   }
@@ -806,3 +813,23 @@ final AutoDisposeStreamProviderFamily<RiderPassengerTrip?, String>
     StreamProvider.autoDispose.family<RiderPassengerTrip?, String>((Ref ref, String tripId) {
   return ref.watch(riderTripsRepositoryProvider).watchTrip(tripId);
 });
+
+/// Customer phone from `trips/{id}/contacts/current`. Emits null when the doc
+/// is missing or the read is denied; callers fall back to `contactPhone`.
+final AutoDisposeStreamProviderFamily<String?, String>
+    riderTripCustomerPhoneProvider =
+    StreamProvider.autoDispose.family<String?, String>(
+  (Ref ref, String tripId) {
+    return ref
+        .watch(firestoreProvider)
+        .collection(FirebaseCollections.trips)
+        .doc(tripId)
+        .collection('contacts')
+        .doc('current')
+        .snapshots()
+        .map<String?>((DocumentSnapshot<Map<String, dynamic>> s) {
+      final String p = (s.data()?['customerPhone'] as String?)?.trim() ?? '';
+      return p.isEmpty ? null : p;
+    }).handleError((Object _) {});
+  },
+);
