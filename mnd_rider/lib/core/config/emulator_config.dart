@@ -19,7 +19,14 @@ Future<void> connectFirebaseEmulatorsIfEnabled() async {
     return;
   }
   await FirebaseAuth.instance.useAuthEmulator(kEmulatorHost, 9099);
-  FirebaseFirestore.instance.useFirestoreEmulator(kEmulatorHost, 8080);
+  // useFirestoreEmulator rewrites 127.0.0.1 to 10.0.2.2 on Android, which only
+  // reaches the PC from an emulator. Set the host directly so a USB phone with
+  // `adb reverse tcp:8080 tcp:8080` works too.
+  FirebaseFirestore.instance.settings = const Settings(
+    host: '$kEmulatorHost:8080',
+    sslEnabled: false,
+    persistenceEnabled: false,
+  );
   FirebaseFunctions.instanceFor(region: 'asia-south1')
       .useFunctionsEmulator(kEmulatorHost, 5001);
   await FirebaseStorage.instance.useStorageEmulator(kEmulatorHost, 9199);
