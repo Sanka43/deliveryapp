@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {
-  buildCustomerSnapshot, buildRiderSnapshot, buildTripContacts, contactsActionFor, tripRiderId,
+  buildCustomerSnapshot, buildRiderSnapshot, buildTripContacts, contactsActionFor, keepsSnapshots, tripRiderId,
 } from "./tripContactsLogic";
 
 const rider = {
@@ -65,6 +65,12 @@ test("clear when the trip leaves active for anything", () => {
     assert.equal(contactsActionFor({status: "accepted", riderId: "r"}, {status}), "clear");
   }
   assert.equal(contactsActionFor({status: "accepted", riderId: "r", ...snap}, undefined), "clear");
+  // Completed keeps its snapshots: later writes (e.g. rating) do nothing.
+  assert.equal(keepsSnapshots({status: "completed"}), true);
+  assert.equal(keepsSnapshots({status: "cancelled"}), false);
+  assert.equal(contactsActionFor({status: "completed", ...snap}, {status: "completed", riderRated: true, ...snap}), "none");
+  // Cancelled/reopened with snapshots still present clears them.
+  assert.equal(contactsActionFor({status: "cancelled", ...snap}, {status: "cancelled", ...snap}), "clear");
   // After the clear lands (snapshots gone), nothing more to do.
   assert.equal(contactsActionFor({status: "completed", ...snap}, {status: "completed"}), "none");
   assert.equal(contactsActionFor({status: "completed"}, {status: "completed"}), "none");

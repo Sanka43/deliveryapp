@@ -3,7 +3,7 @@ import * as logger from "firebase-functions/logger";
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import {
   buildCustomerSnapshot, buildRiderSnapshot, buildTripContacts, contactsActionFor,
-  isActiveTrip, tripRiderId,
+  isActiveTrip, keepsSnapshots, tripRiderId,
 } from "./tripContactsLogic";
 
 /**
@@ -31,9 +31,10 @@ export const onTripContactsSync = onDocumentWritten(
       const tripSnap = await tx.get(tripRef);
       const trip = tripSnap.data();
       if (!isActiveTrip(trip)) {
-        // Ended, reopened or deleted: phones and snapshots go.
+        // Ended, reopened or deleted: phones go; snapshots too unless completed.
         tx.delete(contactsRef);
-        if (tripSnap.exists && (trip?.riderSnapshot || trip?.customerSnapshot)) {
+        if (tripSnap.exists && !keepsSnapshots(trip) &&
+          (trip?.riderSnapshot || trip?.customerSnapshot)) {
           tx.update(tripRef, {
             riderSnapshot: FieldValue.delete(),
             customerSnapshot: FieldValue.delete(),

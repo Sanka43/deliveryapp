@@ -77,6 +77,14 @@ export function buildTripContacts(trip: Doc, rider: Doc, customer: Doc): TripCon
   };
 }
 
+/**
+ * A completed trip keeps its snapshots (the rating screen shows the driver);
+ * its contacts doc is still deleted.
+ */
+export function keepsSnapshots(trip: Doc): boolean {
+  return str(trip?.status, 40) === "completed";
+}
+
 export type ContactsAction = "write" | "clear" | "none";
 
 /**
@@ -105,9 +113,8 @@ export function contactsActionFor(before: Doc, after: Doc): ContactsAction {
       !after?.riderSnapshot || !after?.customerSnapshot;
     return fresh ? "write" : "none";
   }
-  if (isActiveTrip(before) || before?.riderSnapshot || before?.customerSnapshot) {
-    return after?.riderSnapshot || after?.customerSnapshot || isActiveTrip(before) ?
-      "clear" : "none";
-  }
+  if (isActiveTrip(before)) return "clear";
+  const hasSnapshots = !!(after?.riderSnapshot || after?.customerSnapshot);
+  if (hasSnapshots && !keepsSnapshots(after)) return "clear";
   return "none";
 }
