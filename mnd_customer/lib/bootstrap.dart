@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mnd_delivery_app/app/app.dart';
+import 'package:mnd_delivery_app/core/config/emulator_config.dart';
 import 'package:mnd_delivery_app/core/config/env_config.dart';
 import 'package:mnd_delivery_app/core/services/firebase_messaging_service.dart';
 import 'package:mnd_delivery_app/core/services/google_maps_web_loader.dart';
@@ -21,6 +22,7 @@ Future<void> bootstrap() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await connectFirebaseEmulatorsIfEnabled();
   if (!kIsWeb) {
     // Crashlytics has no web implementation — native platforms only.
     // Debug/profile builds fire layout assertions (RenderFlex overflow,
