@@ -182,6 +182,12 @@ async function assertPhoneAvailableForRegister(e164: string): Promise<void> {
 
 /** Fixed code when [e164] is the configured store-review phone, else null. */
 function reviewOtpFor(e164: string): string | null {
+  // Local emulator only: every number gets EMULATOR_OTP and no SMS is sent.
+  // FUNCTIONS_EMULATOR is set by the Functions emulator, never in production.
+  const emuOtp = (process.env.EMULATOR_OTP ?? "").trim();
+  if (process.env.FUNCTIONS_EMULATOR === "true" && /^\d{6}$/.test(emuOtp)) {
+    return emuOtp;
+  }
   const phone = normalizeCustomerPhoneE164(reviewPhone.value());
   const otp = reviewOtp.value().trim();
   if (!phone.ok || !/^\d{6}$/.test(otp)) {

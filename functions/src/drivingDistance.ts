@@ -17,6 +17,11 @@ export async function fetchDrivingDistanceKm(
   destLng: number,
   avoid?: string,
 ): Promise<number | null> {
+  // MAPS_API_MOCK=true (emulators / load tests): never bill a real request;
+  // callers fall back to the straight-line estimate.
+  if (process.env.MAPS_API_MOCK === "true") {
+    return null;
+  }
   const key = mapsKey();
   if (!key) {
     return null;
