@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_place.dart';
+import 'package:mnd_delivery_app/features/rides/domain/entities/ride_rider_snapshot.dart';
 import 'package:mnd_delivery_app/features/rides/domain/ride_constants.dart';
 
 class RideTrip {
@@ -40,6 +41,7 @@ class RideTrip {
     this.waitingFareLkr = 0,
     this.midRideWaitingFareLkr = 0,
     this.startPinRequired = false,
+    this.riderSnapshot,
   });
 
   final String id;
@@ -99,6 +101,9 @@ class RideTrip {
 
   /// The rider must type the customer's Start PIN before the ride can start.
   final bool startPinRequired;
+
+  /// Driver details set on accept; null for older trips.
+  final RideRiderSnapshot? riderSnapshot;
 
   /// The rider is at the pickup and needs the Start PIN now.
   bool get isStartPinNeeded =>
@@ -245,6 +250,7 @@ class RideTrip {
       midRideWaitingFareLkr:
           (data['midRideWaitingFareLkr'] as num?)?.toInt() ?? 0,
       startPinRequired: data['startPinRequired'] == true,
+      riderSnapshot: RideRiderSnapshot.fromValue(data['riderSnapshot']),
     );
   }
 }

@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mnd_delivery_app/core/utils/money_format.dart';
 import 'package:mnd_delivery_app/core/utils/phone_call_launcher.dart';
 import 'package:mnd_delivery_app/features/rides/data/customer_trip_rider_contact_repository.dart';
+import 'package:mnd_delivery_app/features/rides/data/trip_contacts_repository.dart';
+import 'package:mnd_delivery_app/features/rides/domain/entities/ride_rider_snapshot.dart';
 import 'package:mnd_delivery_app/features/rides/domain/entities/ride_trip.dart';
 import 'package:mnd_delivery_app/features/rides/domain/ride_constants.dart';
 import 'package:mnd_delivery_app/features/rides/presentation/ride_status_style.dart';
@@ -108,9 +110,14 @@ class RideInProgressCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                if (riderId != null) _CallRiderButton(tripId: trip.id),
+                if (riderId != null && trip.riderSnapshot == null)
+                  _CallRiderButton(tripId: trip.id),
               ],
             ),
+            if (riderId != null && trip.riderSnapshot != null) ...<Widget>[
+              const SizedBox(height: 12),
+              RideDriverCard(tripId: trip.id, snapshot: trip.riderSnapshot!),
+            ],
             if (trip.status == RideConstants.statusInProgress &&
                 (trip.isWaiting || trip.midRideWaitingSec > 0)) ...<Widget>[
               const SizedBox(height: 12),
@@ -183,6 +190,164 @@ class RideInProgressCard extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The accepted driver: photo, name, phone, plate, vehicle and rating, with
+/// a Call button that opens the phone dialer.
+class RideDriverCard extends ConsumerWidget {
+  const RideDriverCard({
+    super.key,
+    required this.tripId,
+    required this.snapshot,
+  });
+
+  final String tripId;
+  final RideRiderSnapshot snapshot;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final String phone =
+        ref.watch(tripContactsProvider(tripId)).valueOrNull?.riderPhone ?? '';
+    final String? photo = snapshot.photoUrl;
+    final double? rating = snapshot.rating;
+    final String vehicleLabel =
+        RideVehicleType.fromFirestore(snapshot.vehicleType)?.label ??
+            snapshot.vehicleType;
+
+    return RidesTile(
+      color: RidesColors.accentSoft,
+      child: Row(
+        children: <Widget>[
+          CircleAvatar(
+            radius: 26,
+            backgroundColor: RidesColors.accent,
+            foregroundImage: photo != null ? NetworkImage(photo) : null,
+            onForegroundImageError: photo != null ? (_, __) {} : null,
+            child: Text(
+              snapshot.initials,
+              style: textTheme.titleMedium?.copyWith(
+                color: RidesColors.onAccent,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        snapshot.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.titleSmall?.copyWith(
+                          color: RidesColors.ink,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    if (rating != null) ...<Widget>[
+                      const SizedBox(width: 6),
+                      Text(
+                        '⭐ ${rating.toStringAsFixed(1)}',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: RidesColors.ink,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                if (phone.isNotEmpty)
+                  Text(
+                    phone,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: RidesColors.muted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    if (snapshot.vehicleNumber.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFD84D),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: RidesColors.ink, width: 1.5),
+                        ),
+                        child: Text(
+                          snapshot.vehicleNumber.toUpperCase(),
+                          style: textTheme.labelLarge?.copyWith(
+                            color: RidesColors.ink,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                      ),
+                    if (vehicleLabel.isNotEmpty)
+                      Text(
+                        vehicleLabel,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: RidesColors.muted,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          phone.isNotEmpty
+              ? _DialButton(onTap: () => launchPhoneCall(context, phone))
+              : _CallRiderButton(tripId: tripId),
+        ],
+      ),
+    );
+  }
+}
+
+class _DialButton extends StatelessWidget {
+  const _DialButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Call driver',
+      child: Material(
+        color: RidesColors.accent,
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: const SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(
+              Icons.phone_rounded,
+              size: 20,
+              color: RidesColors.onAccent,
+            ),
+          ),
         ),
       ),
     );
