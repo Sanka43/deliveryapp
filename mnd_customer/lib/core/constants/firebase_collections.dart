@@ -74,6 +74,13 @@ class FirebaseCollections {
   static const String trips = 'trips';
   /// Customer-only start PIN — `trips/{tripId}/start_pin/code` (server-written).
   static const String tripStartPin = 'start_pin';
+  /// Phones for an active ride — `trips/{tripId}/contacts/current`
+  /// {riderName, riderPhone, customerName, customerPhone}; server-written,
+  /// readable by the trip's customer and assigned rider only while the trip is
+  /// accepted / arrived / in_progress. Trip doc also carries server-written
+  /// `riderSnapshot` and `customerSnapshot` (no phones).
+  static const String tripContacts = 'contacts';
+  static const String tripContactsDocId = 'current';
   /// Short-lived fare quotes created by `quoteRideFare` Cloud Function.
   static const String rideFareQuotes = 'ride_fare_quotes';
   /// Admin-managed base / per-km / min rates — doc id `rates`.

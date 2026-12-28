@@ -2151,6 +2151,25 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      // Phones for both sides of an accepted ride: `contacts/current` =
+      // {riderName, riderPhone, customerName, customerPhone}. Written and
+      // deleted only by onTripContactsSync / the complete+cancel callables.
+      // Readable by the trip's customer or its assigned rider, and only while
+      // the trip is active; riders browsing open offers never match (an open
+      // trip has no riderId and is not in an active status).
+      match /contacts/{docId} {
+        allow get: if isSignedIn()
+          && docId == 'current'
+          && get(/databases/$(database)/documents/trips/$(tripId)).data.status
+            in ['accepted', 'arrived', 'in_progress']
+          && (get(/databases/$(database)/documents/trips/$(tripId)).data.customerId
+              == request.auth.uid
+            || get(/databases/$(database)/documents/trips/$(tripId)).data.get('riderId', '')
+              == request.auth.uid);
+        allow list: if false;
+        allow write: if false;
+      }
+
       match /start_pin/{docId} {
         // Start PIN: same access as the drop-off PIN above.
         allow get: if isSignedIn()

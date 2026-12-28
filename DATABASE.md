@@ -883,6 +883,8 @@ Written only by Cloud Function `quoteRideFare` / `quoteRideFares` (Admin SDK). C
 | `openForRiders` | bool |
 | `riderId` / `assignedRiderId` | string? |
 | `riderAcceptedAt` | timestamp? |
+| `riderSnapshot` | `{ name, photoUrl\|null, vehicleNumber, vehicleType, rating\|null, acceptedAt }`? — what the customer sees about the driver once a ride is accepted; copied from `riders/{riderId}` (`fullName`, `profilePhotoUrl`, `vehicleNumber`, `vehicleType`; `rating` only from the server aggregate `rating`/`ratingCount`, null with no ratings). No phone. Server-written by `onTripContactsSync`; no client can write it |
+| `customerSnapshot` | `{ name }`? — what the driver sees about the customer (from `customers/{customerId}.displayName`). No phone. Server-written by `onTripContactsSync` |
 | `paymentMethod` | `'cash'` \| `'payhere'` \| `'bank_qr'` (set by the server when an admin approves a QR payment) |
 | `paymentChoice` | `'cash'` \| `'qr'` \| `'bank'` \| `'payhere'` — what the customer picked at booking; a `qr` or `bank` ride keeps `paymentMethod: 'cash'` until approved (both use the same QR/bank sheet after the ride) |
 | `originalPaymentMethod` | string? — the method before it became `bank_qr` |
@@ -905,6 +907,8 @@ Written only by Cloud Function `quoteRideFare` / `quoteRideFares` (Admin SDK). C
 **Rider claim (`mnd_rider`):** `openForRiders == true` && `status == 'searching'`. Sets `accepted`, clears pool flag.
 
 **PayHere:** `createPayHereCheckout` creates `draft_payment`; `payHereNotify` / `paymentWebhook` with `tripId` sets `paid` then `searching` + `openForRiders: true`. For rides paid online, payment is actually collected after the trip ends — see `needsOnlinePayment` in the customer app (`status == 'completed' && paymentMethod == 'payhere' && paymentStatus != 'paid'`) and `createPayHereCheckoutForTrip` / `markTripPaidAfterCompletion`.
+
+**Contacts (`trips/{id}/contacts/current`):** `{ riderName, riderPhone, customerName, customerPhone }` (`customerPhone` = the trip's `contactPhone`, else `customers.phone`). Written by `onTripContactsSync` in one transaction with `riderSnapshot`/`customerSnapshot` when the trip moves to `accepted` (the rider app claims by a client write, so this trigger is the server side of the claim). Deleted when the trip reaches `completed` or `cancelled` (by `completeCashOrRideTrip`/`cancelRideTrip` in their transactions, and by the trigger for client-side cancels). Readable only by the trip's customer or its `riderId`, and only while the trip `status` is `accepted`, `arrived` or `in_progress`; no client writes. `contactPhone` on the trip and `getCustomerTripRiderContact` still work for older apps.
 
 **Start PIN (`trips/{id}/start_pin/code`):** `{ code, createdAt, attempts, lockedUntil }`. Created by `confirmCashRide` when the customer app sends `supportsStartPin`. Only the customer can read it; the rider types it and `startRideTrip` checks it (5 wrong tries lock it for 2 minutes).
 

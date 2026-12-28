@@ -4,6 +4,13 @@ class FirebaseCollections {
   static const String orders = 'orders';
   /// Passenger ride trips (hail / book a ride).
   static const String trips = 'trips';
+  /// Phones for an active ride — `trips/{tripId}/contacts/current`
+  /// {riderName, riderPhone, customerName, customerPhone}; server-written,
+  /// readable by the trip's customer and assigned rider only while the trip is
+  /// accepted / arrived / in_progress. Trip doc also carries server-written
+  /// `riderSnapshot` and `customerSnapshot` (no phones).
+  static const String tripContacts = 'contacts';
+  static const String tripContactsDocId = 'current';
   static const String riders = 'riders';
   /// Optional `riders/{uid}` UI language: 'en' | 'si' | 'ta' (missing = 'en').
   static const String riderLocale = 'locale';

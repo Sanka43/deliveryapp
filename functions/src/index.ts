@@ -64,6 +64,7 @@ export {
   adminSettleRiderWithdrawal,
 } from "./riderEarnings";
 export {onOrderRiderFeeLock, onTripRiderFeeLock} from "./riderFee";
+export {onTripContactsSync} from "./tripContacts";
 export {
   onOrderCompletedCreditVendor,
   requestVendorPayout,

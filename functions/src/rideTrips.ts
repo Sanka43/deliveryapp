@@ -665,6 +665,8 @@ export const completeCashOrRideTrip = onCall(
       const riderRef = getFirestore().collection("riders").doc(riderUid);
       const riderExists = waiting && (await tx.get(riderRef)).exists;
       tx.update(tripRef, patch);
+      // Phones are visible only while the ride is active (tripContacts.ts).
+      tx.delete(tripRef.collection("contacts").doc("current"));
       if (riderExists) {
         tx.update(riderRef, {unpaidTripIds: FieldValue.arrayUnion(tripId)});
       }
@@ -1335,6 +1337,7 @@ export const cancelRideTrip = onCall(
         cancelledAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
       });
+      tx.delete(ref.collection("contacts").doc("current"));
       return {cancelled: true, status, riderId};
     });
 
