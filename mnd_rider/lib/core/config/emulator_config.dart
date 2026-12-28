@@ -20,7 +20,11 @@ Future<void> connectFirebaseEmulatorsIfEnabled() async {
   if (!kUseEmulators || kReleaseMode) {
     return;
   }
-  await FirebaseAuth.instance.useAuthEmulator(kEmulatorHost, 9099);
+  await FirebaseAuth.instance.useAuthEmulator(
+    kEmulatorHost,
+    9099,
+    automaticHostMapping: false,
+  );
   // The plugins rewrite 127.0.0.1 to 10.0.2.2 on Android, which only
   // reaches the PC from an emulator. Set the host directly so a USB phone with
   // `adb reverse tcp:8080 tcp:8080` works too.
