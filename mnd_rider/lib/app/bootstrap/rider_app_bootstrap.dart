@@ -3,6 +3,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:mnd_rider/core/config/emulator_config.dart';
 import 'package:mnd_rider/core/config/rider_env_config.dart';
 import 'package:mnd_rider/core/notifications/firebase_messaging_background.dart';
 import 'package:mnd_rider/firebase_options.dart';
@@ -13,6 +14,7 @@ Future<void> bootstrapRiderApp() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await connectFirebaseEmulatorsIfEnabled();
   if (!kIsWeb) {
     // Crashlytics has no web implementation — native platforms only.
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
